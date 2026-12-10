@@ -1,0 +1,320 @@
+[
+  {
+    "name": "encode the empty string",
+    "ref": "Bubble Babble specification (Antti Huima, 2000) example the empty string; checked with a python implementation",
+    "op": "bubblebabble:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "xexax",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode the empty string",
+    "ref": "Bubble Babble specification (Antti Huima, 2000) example the empty string; checked with a python implementation",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xexax",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode \"1234567890\"",
+    "ref": "Bubble Babble specification (Antti Huima, 2000) example \"1234567890\"; checked with a python implementation",
+    "op": "bubblebabble:encode",
+    "params": {},
+    "input": {
+      "value": "1234567890",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "xesef-disof-gytuf-katof-movif-baxux",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode \"1234567890\"",
+    "ref": "Bubble Babble specification (Antti Huima, 2000) example \"1234567890\"; checked with a python implementation",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xesef-disof-gytuf-katof-movif-baxux",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "31323334353637383930",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode \"Pineapple\"",
+    "ref": "Bubble Babble specification (Antti Huima, 2000) example \"Pineapple\"; checked with a python implementation",
+    "op": "bubblebabble:encode",
+    "params": {},
+    "input": {
+      "value": "Pineapple",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "xigak-nyryk-humil-bosek-sonax",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Bubble Babble of Pineapple",
+      "note": "Nine bytes: four groups of two and a last group of one byte, between the x of the start and the x of the end."
+    }
+  },
+  {
+    "name": "decode \"Pineapple\"",
+    "ref": "Bubble Babble specification (Antti Huima, 2000) example \"Pineapple\"; checked with a python implementation",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xigak-nyryk-humil-bosek-sonax",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "50696e656170706c65",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode one byte",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:encode",
+    "params": {},
+    "input": {
+      "value": "61",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ximex",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode one byte",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "ximex",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "61",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode two bytes",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:encode",
+    "params": {},
+    "input": {
+      "value": "6162",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ximek-dixux",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode two bytes",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "ximek-dixux",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6162",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode all byte values",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:encode",
+    "params": {},
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "xebab-cabob-fyceb-hucub-lodob-nidab-refyb-tafib-zygac-cugoc-fohic-hihyc-lekuc-nakec-rylyc-tulic-zomed-cimud-fenod-hanad-lypud-nuped-rorad-tirod-zesif-casyf-fytof-hutaf-lovyf-nivif-rezef-tazuf-zabig-cybyg-fucug-hoceg-lidag-nedog-rafeg-tyfug-zugoh-cogah-fihyh-hehih-lakah-nykoh-rulih-tolyh-zimuk-cemek-fanyk-hynik-lupek-nopuk-rirok-terak-zasul-cysel-futal-hotol-livil-nevyl-razol-tyzal-zybym-cubim-focem-hicum-ledim-nadym-ryfum-tufem-zogan-cigon-fehen-hahun-lykon-nukan-rolyn-tilin-zemap-camop-fynip-hunyp-lopup-nipep-reryp-tarip-zyser-cusur-fotor-hitar-levur-naver-ryzar-tuzor-zubis-cobys-ficos-hecas-ladys-nydis-rufes-tofus-zigit-cegyt-fahut-hyhet-lukat-nokot-rilet-telut-zamov-cymav-funyv-honiv-lipav-nepov-rariv-tyryv-zusuz-cosez-fityz-hetiz-lavez-nyvuz-ruzoz-tozaz-zyxux",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode all byte values",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xebab-cabob-fyceb-hucub-lodob-nidab-refyb-tafib-zygac-cugoc-fohic-hihyc-lekuc-nakec-rylyc-tulic-zomed-cimud-fenod-hanad-lypud-nuped-rorad-tirod-zesif-casyf-fytof-hutaf-lovyf-nivif-rezef-tazuf-zabig-cybyg-fucug-hoceg-lidag-nedog-rafeg-tyfug-zugoh-cogah-fihyh-hehih-lakah-nykoh-rulih-tolyh-zimuk-cemek-fanyk-hynik-lupek-nopuk-rirok-terak-zasul-cysel-futal-hotol-livil-nevyl-razol-tyzal-zybym-cubim-focem-hicum-ledim-nadym-ryfum-tufem-zogan-cigon-fehen-hahun-lykon-nukan-rolyn-tilin-zemap-camop-fynip-hunyp-lopup-nipep-reryp-tarip-zyser-cusur-fotor-hitar-levur-naver-ryzar-tuzor-zubis-cobys-ficos-hecas-ladys-nydis-rufes-tofus-zigit-cegyt-fahut-hyhet-lukat-nokot-rilet-telut-zamov-cymav-funyv-honiv-lipav-nepov-rariv-tyryv-zusuz-cosez-fityz-hetiz-lavez-nyvuz-ruzoz-tozaz-zyxux",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode SHA-1 sized",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:encode",
+    "params": {},
+    "input": {
+      "value": "a9993e364706816aba3e25717850c26c9cd0d89d",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "xopen-nozof-kaceb-kibek-povif-venel-cavih-babek-selet-bikon-tixox",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode SHA-1 sized",
+    "ref": "python implementation of Bubble Babble, written from the specification (decoded back by brute force)",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xopen-nozof-kaceb-kibek-povif-venel-cavih-babek-selet-bikon-tixox",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a9993e364706816aba3e25717850c26c9cd0d89d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode in capitals and without hyphens",
+    "ref": "hyphens are optional and the case does not matter",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "XESEFDISOFGYTUFKATOFMOVIFBAXUX",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "31323334353637383930",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode error: a wrong vowel breaks the checksum",
+    "ref": "the seed shifts the vowels of every later group",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xesef-dusof-gytuf-katof-movif-baxux",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the closing group does not match the seed",
+    "ref": "the last group of an even length holds the seed",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xesef-disof-gytuf-katof-movif-bixux",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a group that is not a byte",
+    "ref": "the high part of a byte is at most 3",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xusef-disof-gytuf-katof-movif-baxux",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the text does not start with x",
+    "ref": "the text is framed by x",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "esef-disof-gytuf-katof-movif-baxuxx",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the text does not end with x",
+    "ref": "the text is framed by x",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xesef-disof-gytuf-katof-movif-baxu",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a letter outside the alphabets",
+    "ref": "q is not a Bubble Babble letter",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xesef-disof-qytuf-katof-movif-baxux",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a missing letter",
+    "ref": "groups have five letters, the last three",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "xesef-disof-gytuf-katof-movif-baxx",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: x alone",
+    "ref": "the shortest text is xexax",
+    "op": "bubblebabble:decode",
+    "params": {},
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

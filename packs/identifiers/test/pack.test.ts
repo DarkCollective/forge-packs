@@ -43,14 +43,17 @@ const coreRoot = fileURLToPath(new URL("../../../packages/ops", import.meta.url)
 // To add a vocabulary: list it here with its ops. Everything else (the manifest's vocabulary list, the vector files, the
 // loaded vocabularies, the catalogue) is checked against this one table.
 const VOCABS: Record<string, string[]> = {
+  bip39: ["bip39:decode", "bip39:encode", "bip39:to-seed", "bip39:validate"],
+  bubblebabble: ["bubblebabble:decode", "bubblebabble:encode"],
+  luhn: ["luhn:check-digit", "luhn:validate"],
   damm: ["damm:check-digit", "damm:validate"],
   ean: ["ean:check-digit", "ean:validate"],
   iban: ["iban:check-digits", "iban:format", "iban:validate"],
-  iso7064: ["iso7064:check-digit", "iso7064:validate"],
   isbn: ["isbn:check-digit", "isbn:to-10", "isbn:to-13", "isbn:validate"],
-  luhn: ["luhn:check-digit", "luhn:validate"],
+  iso7064: ["iso7064:check-digit", "iso7064:validate"],
   verhoeff: ["verhoeff:check-digit", "verhoeff:validate"],
   vin: ["vin:check-digit", "vin:validate"],
+  proquint: ["proquint:decode", "proquint:encode"],
 };
 const VOCAB_NAMES = Object.keys(VOCABS).sort();
 const OPS = Object.values(VOCABS).flat().sort();
@@ -297,6 +300,97 @@ describe("luhn against Luhn mod N (Wikipedia), through the baker", () => {
     expect(await run(baker, "luhn:validate", 10, digits + check)).toBe("true");
     await baker.dispose();
   }, 60_000);
+});
+
+describe("bip39, bubblebabble and proquint: round trips and the seed, through the baker", () => {
+  const hex = (b: Uint8Array): string => Buffer.from(b).toString("hex");
+  /** Pseudo-random bytes from a seed (a linear congruential generator, enough for test data). */
+  function randBytes(n: number, seed: number): Uint8Array {
+    let s = seed >>> 0;
+    const out = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      out[i] = s >>> 24;
+    }
+    return out;
+  }
+  async function bakeOk(
+    baker: Baker,
+    op: string,
+    input: Uint8Array,
+    params: Record<string, unknown> = {},
+  ): Promise<OutputValue> {
+    const r = await baker.bake(recipe(op, params), input, { trust: "trusted" });
+    if (!r.ok) throw new Error(`${op}: ${JSON.stringify(r.error)}`);
+    return r.output;
+  }
+  const bytesOf = (o: OutputValue): Uint8Array => {
+    if (o.kind !== "bytes") throw new Error(`unexpected output kind ${o.kind}`);
+    return o.bytes;
+  };
+
+  test("bip39: every entropy size round-trips and validates", async () => {
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    for (const n of [16, 20, 24, 28, 32]) {
+      for (let k = 0; k < 6; k++) {
+        const entropy = randBytes(n, n * 100 + k);
+        const mnemonic = shown(await bakeOk(baker, "bip39:encode", entropy));
+        expect(mnemonic.split(" ").length).toBe((n * 8 + (n * 8) / 32) / 11);
+        expect(hex(bytesOf(await bakeOk(baker, "bip39:decode", bytes(mnemonic))))).toBe(
+          hex(entropy),
+        );
+        expect(shown(await bakeOk(baker, "bip39:validate", bytes(mnemonic)))).toBe("true");
+      }
+    }
+    await baker.dispose();
+  }, 60_000);
+
+  test("bip39:to-seed agrees with node's PBKDF2 and takes well under ten seconds", async () => {
+    const { pbkdf2Sync } = await import("node:crypto");
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    const mnemonic = "legal winner thank year wave sausage worth useful legal winner thank yellow";
+    for (const passphrase of ["", "TREZOR", "pässwörd①"]) {
+      const started = Date.now();
+      const seed = bytesOf(await bakeOk(baker, "bip39:to-seed", bytes(mnemonic), { passphrase }));
+      expect(Date.now() - started).toBeLessThan(10_000);
+      const salt = `mnemonic${passphrase}`.normalize("NFKD");
+      const expected = pbkdf2Sync(mnemonic.normalize("NFKD"), salt, 2048, 64, "sha512");
+      expect(hex(seed)).toBe(expected.toString("hex"));
+    }
+    await baker.dispose();
+  }, 60_000);
+
+  test("bubblebabble and proquint: every length round-trips", async () => {
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    for (let n = 0; n <= 40; n++) {
+      const data = randBytes(n, 7000 + n);
+      const babble = shown(await bakeOk(baker, "bubblebabble:encode", data));
+      expect(babble).toMatch(/^x[a-z-]*x$/);
+      expect(hex(bytesOf(await bakeOk(baker, "bubblebabble:decode", bytes(babble))))).toBe(
+        hex(data),
+      );
+      if (n % 2 === 0) {
+        const quint = shown(await bakeOk(baker, "proquint:encode", data));
+        expect(quint.split("-").length).toBe(n / 2 || 1);
+        expect(hex(bytesOf(await bakeOk(baker, "proquint:decode", bytes(quint))))).toBe(hex(data));
+      }
+    }
+    await baker.dispose();
+  }, 60_000);
+
+  test("bubblebabble and proquint: 32 KiB fit inside the default limits", async () => {
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    const data = randBytes(32768, 11);
+    const babble = shown(await bakeOk(baker, "bubblebabble:encode", data));
+    expect(hex(bytesOf(await bakeOk(baker, "bubblebabble:decode", bytes(babble))))).toBe(hex(data));
+    const quint = shown(await bakeOk(baker, "proquint:encode", data));
+    expect(hex(bytesOf(await bakeOk(baker, "proquint:decode", bytes(quint))))).toBe(hex(data));
+    await baker.dispose();
+  }, 120_000);
 });
 
 describe("the check-digit vocabularies, through the baker", () => {

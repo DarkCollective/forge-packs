@@ -1,0 +1,394 @@
+[
+  {
+    "name": "encode 127.0.0.1",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (127.0.0.1)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "7f000001",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "lusab-babad",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The proquint of the address 127.0.0.1",
+      "note": "The four bytes 7f 00 00 01 give two words: lusab for 7f00 and babad for 0001."
+    }
+  },
+  {
+    "name": "encode 63.84.220.193",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (63.84.220.193)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "3f54dcc1",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "gutih-tugad",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 63.118.7.35",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (63.118.7.35)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "3f760723",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "gutuk-bisog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 140.98.193.141",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (140.98.193.141)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "8c62c18d",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "mudof-sakat",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 64.255.6.200",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (64.255.6.200)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "40ff06c8",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "haguz-biram",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 128.30.52.45",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (128.30.52.45)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "801e342d",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "mabiv-gibot",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 147.67.119.2",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (147.67.119.2)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "93437702",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "natag-lisaf",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 212.58.253.68",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (212.58.253.68)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "d43afd44",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "tibup-zujah",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 216.35.68.215",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (216.35.68.215)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "d82344d7",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "tobog-higil",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 216.68.232.21",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (216.68.232.21)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "d844e815",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "todah-vobij",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 198.81.129.136",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (198.81.129.136)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "c6518188",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "sinid-makam",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 12.110.110.204",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (12.110.110.204)",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "0c6e6ecc",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "budov-kuras",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode lusab-babad",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (127.0.0.1)",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "lusab-babad",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7f000001",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode gutih-tugad",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (63.84.220.193)",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "gutih-tugad",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3f54dcc1",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode gutuk-bisog",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (63.118.7.35)",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "gutuk-bisog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3f760723",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode mudof-sakat",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (140.98.193.141)",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "mudof-sakat",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "8c62c18d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode haguz-biram",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (64.255.6.200)",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "haguz-biram",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "40ff06c8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode mabiv-gibot",
+    "ref": "A Proposal for Proquints (arXiv:0901.4016), section 4 table of IPv4 examples; checked with a python implementation of the encoding (128.30.52.45)",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "mabiv-gibot",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "801e342d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode empty input",
+    "ref": "the empty input has no words",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode empty text",
+    "ref": "the empty text has no words",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode six bytes",
+    "ref": "python implementation of the proquint encoding",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "deadbeef00ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "tupot-ruroz-baguz",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode six bytes",
+    "ref": "python implementation of the proquint encoding",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "tupot-ruroz-baguz",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "deadbeef00ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode without hyphens and in capitals",
+    "ref": "hyphens are optional and case is not significant",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "LUSABBABAD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7f000001",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode 0000 and ffff",
+    "ref": "the smallest and the largest word: babab and zuzuz",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "babab-zuzuz",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0000ffff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode of an odd number of bytes is an error",
+    "ref": "a proquint holds 16 bits",
+    "op": "proquint:encode",
+    "params": {},
+    "input": {
+      "value": "7f0000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode error: a vowel where a consonant belongs",
+    "ref": "consonant vowel consonant vowel consonant",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "lusab-aabad",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a letter outside the alphabets",
+    "ref": "q is not a proquint letter",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "lusab-qabad",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a word of the wrong length",
+    "ref": "five letters to a word",
+    "op": "proquint:decode",
+    "params": {},
+    "input": {
+      "value": "lusab-bab",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

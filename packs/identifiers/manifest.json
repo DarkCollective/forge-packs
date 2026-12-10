@@ -3,23 +3,26 @@
   "format": 1,
   "id": "identifiers",
   "name": "Identifiers",
-  "summary": "Check digits and identifier encodings: the Luhn check digit and, in time, more.",
-  "description": "Compute and verify check digits and encode identifiers. Starts with the Luhn check digit and validity test for any even radix. Written in FL only: no kinds, no viewers, no primitives, no libraries.",
+  "summary": "Check digits (Luhn, ISBN, EAN, IBAN, VIN and more) and identifier encodings (BIP-39, Bubble Babble, Proquint).",
+  "description": "Compute and verify check digits (Luhn for any even radix, Verhoeff, Damm, ISBN-10 and ISBN-13 with their conversions, EAN-8, EAN-13, UPC-A and GTIN-14, IBAN, the eight ISO 7064 systems, and the North American VIN) and encode identifiers (BIP-39 mnemonics with the seed, Bubble Babble and Proquint). Written in FL only: no kinds, no viewers, no primitives, no libraries.",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",
   "requires": { "packApi": 1 },
   "vocabularies": [
+    { "name": "bip39" },
+    { "name": "bubblebabble" },
     { "name": "damm" },
     { "name": "ean" },
     { "name": "iban" },
     { "name": "isbn" },
     { "name": "iso7064" },
     { "name": "luhn" },
+    { "name": "proquint" },
     { "name": "verhoeff" },
     { "name": "vin" }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
-  "budget": { "total": 40000, "worker": 38000, "page": 2000 }
+  "budget": { "total": 53000, "worker": 51000, "page": 2000 }
 }
