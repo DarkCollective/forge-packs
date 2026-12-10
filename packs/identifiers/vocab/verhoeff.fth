@@ -32,13 +32,6 @@ IN: verhoeff
 : _inv ( -- list )
   { 0 4 3 2 1 5 6 7 8 9 } ;
 
-\ The digit values of the text, most significant first; a character that is not a decimal digit is E_COERCE.
-: _values ( digits:str -- list )
-  digits str>codes [
-    dup dec-digit? not [ "a character is not a decimal digit" fail-coerce ] when
-    48 -
-  ] map ;
-
 \ The running value c of the algorithm. Counting from the right, the digit at position i goes through row
 \ (i + shift) mod 8 of the permutation table, and c becomes d(c, that value).
 : _run ( vals:list shift:int -- int )
@@ -50,7 +43,7 @@ IN: verhoeff
   "Hashing" category
   digits len 0 =
   [ "" ]
-  [ digits _values 1 _run _inv swap nth int>str ]
+  [ digits idutil:digit-values 1 _run _inv swap nth int>str ]
   if ;
 
 META: check-digit
@@ -62,7 +55,7 @@ META: check-digit
 : validate ( digits:str -- bool )
   "True when the digits, including their last digit as the check digit, pass the Verhoeff test. The empty input is not valid. A character that is not a decimal digit is an error." doc
   "Hashing" category
-  digits len 0 = [ false ] [ digits _values 0 _run 0 = ] if ;
+  digits len 0 = [ false ] [ digits idutil:digit-values 0 _run 0 = ] if ;
 
 META: validate
   use-when "You have a number with its Verhoeff check digit and want to see whether it passes the test. A pass is not proof the number is real." ;

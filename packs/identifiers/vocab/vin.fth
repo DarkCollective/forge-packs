@@ -13,10 +13,6 @@ IN: vin
 : _weights ( -- list )
   { 8 7 6 5 4 3 2 10 0 9 8 7 6 5 4 3 2 } ;
 
-\ The text without spaces and hyphens, which are allowed as separators, in upper case.
-: _clean ( text:str -- str )
-  text upper strip-space "-" split "" join ;
-
 \ The transliterated value of a character: a digit is itself, a letter other than I, O and Q is its number, anything
 \ else is E_COERCE.
 : _value ( c:int -- int )
@@ -36,7 +32,7 @@ IN: vin
 : check-digit ( vin:str -- str )
   "The check digit of a VIN, as one character: a digit, or X for 10. The VIN has 17 characters; the character in position 9 is not used (it may be the old check digit or any placeholder such as 0, but must itself be a VIN character). Spaces and hyphens in the input are ignored and it is read in upper case. The letters I, O and Q and any other character that is not a letter or a digit are an error. Any other length is an error. The empty input gives the empty text. This is the check of North America (49 CFR 565); other regions do not always have a check digit." doc
   "Hashing" category
-  vin _clean :> text
+  vin idutil:strip-separators :> text
   text len 0 = [ "" exit ] when
   text str>codes [ _value ] map drop
   text len 17 = not [ "a VIN has 17 characters" fail-range ] when
@@ -51,7 +47,7 @@ META: check-digit
 : validate ( vin:str -- bool )
   "True when the VIN has 17 characters and the character in position 9 is the check digit of the other 16 (a digit or X). Spaces and hyphens in the input are ignored and it is read in upper case. The letters I, O and Q and any other character that is not a letter or a digit are an error. Any other length is not valid (false), as is the empty input. A pass is the North American test (49 CFR 565): other regions do not always have a check digit in position 9, so a real VIN of such a vehicle can fail." doc
   "Hashing" category
-  vin _clean :> text
+  vin idutil:strip-separators :> text
   text str>codes [ _value ] map drop
   text len 17 =
   [ text _check _show text 8 9 slice = ]

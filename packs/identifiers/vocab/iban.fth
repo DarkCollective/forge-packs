@@ -19,7 +19,7 @@ MEMO: _lengths ( -- record )
 \ The text without spaces and hyphens, which are allowed as separators, in upper case. A character that is not a letter
 \ or a digit is E_COERCE.
 : _clean ( text:str -- str )
-  text upper strip-space "-" split "" join :> t
+  text idutil:strip-separators :> t
   t str>codes [ dup dec-digit? swap 65 90 between? or not ] any?
   [ "an IBAN has only letters, digits, spaces and hyphens" fail-coerce ] when
   t ;

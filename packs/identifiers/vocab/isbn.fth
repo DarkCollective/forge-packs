@@ -4,23 +4,15 @@
 \ validity flag, and the conversions between the two forms.
 IN: isbn
 
-\ The text without spaces and hyphens, which are allowed as separators, in upper case.
-: _clean ( text:str -- str )
-  text upper strip-space "-" split "" join ;
-
 \ The values of the characters of the text, most significant first. A character that is not a decimal digit is E_COERCE,
 \ except an X in the last place when x-ok is true, which has the value 10 (the check digit of an ISBN-10).
 : _values ( text:str x-ok:bool -- list )
   text len 1 - :> last
-  text str>codes [
-    :> i
-    :> c
-    {
-      [ c dec-digit? ] [ c 48 - ]
-      [ c 88 = x-ok and i last = and ] [ 10 ]
-      [ "a character is not allowed in an ISBN" fail-coerce 0 ]
-    } cond
-  ] mapi ;
+  {
+    [ x-ok not text len 0 = or ] [ text idutil:digit-values ]
+    [ text last text len slice "X" = ] [ text 0 last slice idutil:digit-values 10 append ]
+    [ text idutil:digit-values ]
+  } cond ;
 
 \ The check digit of an ISBN-10 with the nine digits vals: 11 minus the sum of digit times (10 - position), modulo 11.
 : _check10 ( vals:list -- str )
@@ -53,7 +45,7 @@ IN: isbn
 : check-digit ( digits:str format:choice{auto|isbn-10|isbn-13}=auto -- str )
   "The check digit of an ISBN without its check digit, as one character: 9 digits for an ISBN-10 (the check digit is a digit or X) and 12 for an ISBN-13, told apart by the length when the format is auto. Spaces and hyphens in the input are ignored. A character that is not a decimal digit is an error, and so is a length that is not 9 or 12 (or not the one the format says). The empty input gives the empty text." doc
   "Hashing" category
-  digits _clean :> text
+  digits idutil:strip-separators :> text
   text len 0 = [ "" exit ] when
   text false _values :> vals
   text len format 9 12 _form :> form
@@ -70,7 +62,7 @@ META: check-digit
 : validate ( isbn:str format:choice{auto|isbn-10|isbn-13}=auto -- bool )
   "True when the ISBN, with its last character as the check digit, passes the test of its form: an ISBN-10 (10 characters, the last may be X) or an ISBN-13 (13 digits), told apart by the length when the format is auto. Spaces and hyphens in the input are ignored. Any other length is not valid. A character that is not a decimal digit, or an X anywhere but last, is an error. The empty input is not valid." doc
   "Hashing" category
-  isbn _clean :> text
+  isbn idutil:strip-separators :> text
   text true _values drop
   text len format 10 13 _form :> form
   {
@@ -89,7 +81,7 @@ META: validate
 : to-13 ( isbn:str -- str )
   "The ISBN-13 of an ISBN-10: 978, then its first nine digits, then the new check digit, as 13 digits without hyphens. The ISBN-10 must have a valid check digit. Spaces and hyphens in the input are ignored. A character that is not a decimal digit, or an X anywhere but last, is an error. The empty input gives the empty text." doc
   "Hashing" category
-  isbn _clean :> text
+  isbn idutil:strip-separators :> text
   text len 0 = [ "" exit ] when
   text true _values drop
   text len 10 = not [ "an ISBN-10 has 10 characters" fail-range ] when
@@ -107,7 +99,7 @@ META: to-13
 : to-10 ( isbn:str -- str )
   "The ISBN-10 of an ISBN-13 that begins with 978: its digits 4 to 12, then the new check digit (a digit or X), as 10 characters without hyphens. The ISBN-13 must have a valid check digit, and one that begins with 979 has no ISBN-10 (an error). Spaces and hyphens in the input are ignored. A character that is not a decimal digit is an error. The empty input gives the empty text." doc
   "Hashing" category
-  isbn _clean :> text
+  isbn idutil:strip-separators :> text
   text len 0 = [ "" exit ] when
   text false _values drop
   text len 13 = not [ "an ISBN-13 has 13 digits" fail-range ] when

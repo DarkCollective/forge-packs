@@ -21,10 +21,7 @@ IN: damm
 \ The interim digit after all the digits of the text, from 0: each digit d turns the interim i into t(i, d). A character
 \ that is not a decimal digit is E_COERCE.
 : _interim ( digits:str -- int )
-  digits str>codes 0 [
-    dup dec-digit? not [ "a character is not a decimal digit" fail-coerce ] when
-    48 - swap 10 * + _t swap nth
-  ] reduce ;
+  digits idutil:digit-values 0 [ swap 10 * + _t swap nth ] reduce ;
 
 : check-digit ( digits:str -- str )
   "The Damm check digit for the digits, as one decimal digit: append it to make a valid number (the interim digit of the digits is the check digit). A character that is not a decimal digit is an error. The empty input gives the empty text." doc

@@ -15,6 +15,7 @@
     { "name": "damm" },
     { "name": "ean" },
     { "name": "iban" },
+    { "name": "idutil", "internal": true },
     { "name": "isbn" },
     { "name": "iso7064" },
     { "name": "luhn" },

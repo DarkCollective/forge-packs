@@ -56,6 +56,8 @@ const VOCABS: Record<string, string[]> = {
   proquint: ["proquint:decode", "proquint:encode"],
 };
 const VOCAB_NAMES = Object.keys(VOCABS).sort();
+// The internal helper vocabularies: callable from the pack's words, never in the catalogue, no vectors of their own.
+const INTERNAL_NAMES = ["idutil"];
 const OPS = Object.values(VOCABS).flat().sort();
 
 /** The text of a str or bool output. */
@@ -76,6 +78,7 @@ function entry(): WorkerPackEntry {
   return {
     requires: manifestJson.requires.packs ?? [],
     vocabularies: manifestJson.vocabularies.map((v) => v.name),
+    internalVocabularies: INTERNAL_NAMES,
     kinds: (manifestJson.kinds ?? []).map((k) => k.name),
     effects: manifestJson.capabilities.effects,
     load: () => import("../src/worker.js"),
@@ -119,7 +122,12 @@ describe("the manifest (PACKS.md section 2.4)", () => {
     expect(manifestJson.channel).toBe("stable");
     expect(manifestJson.capabilities.effects).toEqual([]);
     expect(manifestJson.kinds ?? []).toEqual([]);
-    expect(manifestJson.vocabularies.map((v) => v.name)).toEqual(VOCAB_NAMES);
+    expect(manifestJson.vocabularies.filter((v) => v.internal !== true).map((v) => v.name)).toEqual(
+      VOCAB_NAMES,
+    );
+    expect(manifestJson.vocabularies.filter((v) => v.internal === true).map((v) => v.name)).toEqual(
+      INTERNAL_NAMES,
+    );
   });
 
   test("the package exports what the registries and the page import", () => {
@@ -208,6 +216,7 @@ describe("the vectors of the pack (PACKS.md section 10.3)", () => {
     const bundle = await loader.loadBundle("all", ["identifiers"]);
     const runtime = assembleRuntime(bundle);
     const catalogue = buildCatalogue(runtime, {
+      internalVocabs: bundle.internalVocabs,
       onlyVocabs: VOCAB_NAMES,
       warn: () => undefined,
     });
