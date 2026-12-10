@@ -13,9 +13,10 @@ Licensed under the Apache License 2.0 (see LICENSE.txt and NOTICE).
 |---|---|---|
 | `legacy-text` | uuencode, xxencode and yEnc 1.3: encode and decode (FL only; no kinds, no primitives) | stable |
 | `identifiers` | check digits and identifier encodings: `luhn`, `verhoeff`, `damm`, `isbn`, `ean`, `iban`, `iso7064`, `vin`, `bip39`, `bubblebabble`, `proquint` (FL only, no kinds, no primitives) | stable |
+| `national-crypto` | national cryptography: `gost28147`, `gost-mac`, `gost3410` (GOST) and `sm2`, `sm4` (SM); FL over a few private TypeScript primitives, and `@noble/curves` | stable |
 
-The other packs planned for this repository are machines, national-crypto, binfmt,
-cryptanalysis, stego and unicode-data.
+The other packs planned for this repository are machines, binfmt, cryptanalysis, stego and
+unicode-data.
 
 ## Layout
 

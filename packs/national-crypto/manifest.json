@@ -1,0 +1,22 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "national-crypto",
+  "name": "National cryptography",
+  "summary": "GOST 28147-89, GOST R 34.10-2012, SM2 and SM4: the national ciphers and signatures of Russia and China.",
+  "description": "Ciphers, a MAC, a signature and public-key encryption from national standards: GOST 28147-89 (five modes, the S-box sets of RFC 4357, CryptoPro key meshing, key wrap and unwrap), its MAC (IMIT) with a length of 8 to 64 bits, GOST R 34.10-2012 signatures (RFC 7091) with Streebog, SM2 public-key encryption (GB/T 32918.4) and SM4 (GB/T 32907-2016). Written in FL over a few private TypeScript primitives for the block functions and the elliptic-curve arithmetic. The hash words gost, streebog and sm3 stay in the core, which the pack uses.",
+  "version": "0.1.0",
+  "channel": "stable",
+  "licence": "Apache-2.0",
+  "requires": { "packApi": 1 },
+  "vocabularies": [
+    { "name": "gost-mac" },
+    { "name": "gost28147" },
+    { "name": "gost3410" },
+    { "name": "sm2" },
+    { "name": "sm4" }
+  ],
+  "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
+  "capabilities": { "effects": [] },
+  "budget": { "total": 56000, "worker": 54000, "page": 2000 }
+}
