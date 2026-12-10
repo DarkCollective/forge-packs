@@ -1,0 +1,69 @@
+# forge-packs
+
+The optional, off-by-default, first-party packs of [Forge](https://github.com/DarkCollective/forge),
+the browser toolkit whose ops are written in FL. A pack is a bundle of vocabularies (and, for some,
+kinds, viewers and primitives) that the user switches on; what a pack is, how it is described and what
+it may do are in `docs/PACKS.md` of the Forge repository (sections 1, 2 and 3.1).
+
+Licensed under the Apache License 2.0 (see LICENSE.txt and NOTICE).
+
+## Packs
+
+| id | what it adds | status |
+|---|---|---|
+| `legacy-text` | uuencode, xxencode and yEnc 1.3: encode and decode (FL only; no kinds, no primitives) | stable |
+
+The other packs planned for this repository are machines, national-crypto, binfmt, identifiers,
+cryptanalysis, stego and unicode-data.
+
+## Layout
+
+```
+packs/<id>/
+  manifest.json        the pack's manifest (PACKS.md section 2)
+  package.json         @forge/pack-<id>, as the demo pack's
+  tsconfig.json, tsconfig.build.json, vitest.config.ts
+  src/worker.ts        the worker entry (the vocabulary sources, and kinds if any)
+  src/page.ts          the page entry (viewers and parameter helpers, if any)
+  test/pack.test.ts    the manifest, the real loader, the baker and the vectors
+  vocab/<name>.fth     the vocabularies, in FL
+  vocab/<name>.test.json   the test vectors of each vocabulary
+```
+
+A pack here is laid out exactly as a pack in the `packs/` folder of Forge, and works when copied there
+unchanged. The model is `packs/demo` in the Forge repository.
+
+## How Forge uses this repository
+
+Forge pins one commit of this repository. Before `npm ci`, its build copies each `packs/<id>` folder
+into the `packs/<id>` folder of the Forge checkout, where the folder is a workspace like any other:
+`npm run packs:gen` writes the registries and fragments, `npm run build` builds it, and the Forge
+checks (`lint`, `typecheck`, `test`) cover it. This repository holds no copy of Forge and no
+lock file; the dependencies of a pack are those of Forge's workspace (`@forge/lang`, `@forge/ops`,
+and so on), plus whatever the pack's `package.json` lists.
+
+## Developing a pack
+
+1. Check out Forge and, in it, copy the pack into place:
+
+   ```
+   cp -r ../forge-packs/packs/legacy-text packs/legacy-text
+   npm install
+   ```
+
+2. Run the Forge checks, which now include the pack:
+
+   ```
+   npm run lint && npm run typecheck && npm test && npm run build
+   npm run packs:gen
+   npx vitest run --project pack-legacy-text   # the pack's own tests and vectors
+   ```
+
+3. Edit the files here (not the copy) and copy them over again, or work in the copy and copy the
+   changes back before committing. Do not commit `node_modules` or `dist`.
+
+The pack's test (`test/pack.test.ts`) loads the pack through the real pack loader and the real baker
+core, bakes its ops, and runs every vector of `vocab/*.test.json`: it expects the Forge checkout
+around it (`../../packages/ops` is the core), which is why a pack is tested in Forge and not here.
+
+See CLAUDE.md for the rules for contributors.

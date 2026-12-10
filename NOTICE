@@ -1,0 +1,16 @@
+Forge packs
+Copyright 2026 Darkcollective, LLC
+
+This product includes software developed at Darkcollective, LLC
+(https://github.com/DarkCollective/forge-packs). It is the set of optional
+first-party packs of Forge (https://github.com/DarkCollective/forge), and is
+built into Forge as the packs/<id> folders of the Forge repository.
+
+The legacy-text pack (uuencode, xxencode and yEnc) is written in FL on the core
+words of Forge and contains no code of anyone else. Its test vectors were
+produced with the binascii module of Python (uuencode) and with the CRC-32 of
+Python's zlib module; the yEnc output is that of an independent implementation
+of the yEnc 1.3 specification (http://www.yenc.org/yenc-draft.1.3.txt).
+
+A pack that uses third-party code lists it here, with its licence, as the
+manifest of the pack (externalCode and notice) says.
