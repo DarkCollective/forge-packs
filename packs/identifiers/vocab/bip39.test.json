@@ -1,0 +1,1592 @@
+[
+  {
+    "name": "encode 0: 16 bytes of entropy 00000000...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 0); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "00000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "BIP-39 words for 16 zero bytes",
+      "note": "Sixteen zero bytes give eleven times abandon and then about, whose last word carries the checksum."
+    }
+  },
+  {
+    "name": "decode 0",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 0)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "00000000000000000000000000000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 0",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 0); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "The seed of a mnemonic with a passphrase",
+      "note": "PBKDF2-HMAC-SHA512 over the words, 2048 iterations, the salt mnemonicTREZOR."
+    }
+  },
+  {
+    "name": "validate 0",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 0)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 1: 16 bytes of entropy 7f7f7f7f...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 1); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank yellow",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 1",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 1)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank yellow",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 1",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 1); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank yellow",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2e8905819b8723fe2c1d161860e5ee1830318dbf49a83bd451cfb8440c28bd6fa457fe1296106559a3c80937a1c1069be3a3a5bd381ee6260e8d9739fce1f607",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 1",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 1)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank yellow",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 2: 16 bytes of entropy 80808080...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 2); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "80808080808080808080808080808080",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage above",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 2",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 2)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage above",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "80808080808080808080808080808080",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 2",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 2); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage above",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "d71de856f81a8acc65e6fc851a38d4d7ec216fd0796d0a6827a3ad6ed5511a30fa280f12eb2e47ed2ac03b5c462a0358d18d69fe4f985ec81778c1b370b652a8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 2",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 2)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage above",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 3: 16 bytes of entropy ffffffff...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 3); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "ffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 3",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 3)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 3",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 3); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ac27495480225222079d7be181583751e86f571027b0497b5b5d11218e0a8a13332572917f0f8e5a589620c6f15b11c61dee327651a14c34e18231052e48c069",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 3",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 3)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 4: 24 bytes of entropy 00000000...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 4); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon agent",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 4",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 4)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon agent",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 4",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 4); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon agent",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "035895f2f481b1b0f01fcf8c289c794660b289981a78f8106447707fdd9666ca06da5a9a565181599b79f53b844d8a71dd9f439c52a3d7b3e8a79c906ac845fa",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 4",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 4)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon agent",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 5: 24 bytes of entropy 7f7f7f7f...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 5); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal will",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 5",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 5)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal will",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 5",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 5); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal will",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "f2b94508732bcbacbcc020faefecfc89feafa6649a5491b8c952cede496c214a0c7b3c392d168748f2d4a612bada0753b52a1c7ac53c1e93abd5c6320b9e95dd",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 5",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 5)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal will",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 6: 24 bytes of entropy 80808080...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 6); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "808080808080808080808080808080808080808080808080",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter always",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 6",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 6)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter always",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "808080808080808080808080808080808080808080808080",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 6",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 6); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter always",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "107d7c02a5aa6f38c58083ff74f04c607c2d2c0ecc55501dadd72d025b751bc27fe913ffb796f841c49b1d33b610cf0e91d3aa239027f5e99fe4ce9e5088cd65",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 6",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 6)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter always",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 7: 24 bytes of entropy ffffffff...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 7); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "ffffffffffffffffffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo when",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 7",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 7)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo when",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ffffffffffffffffffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 7",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 7); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo when",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0cd6e5d827bb62eb8fc1e262254223817fd068a74b5b449cc2f667c3f1f985a76379b43348d952e2265b4cd129090758b3e3c2c49103b5051aac2eaeb890a528",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 7",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 7)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo when",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 8: 32 bytes of entropy 00000000...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 8); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 8",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 8)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 8",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 8); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "bda85446c68413707090a52022edd26a1c9462295029f2e60cd7c4f2bbd3097170af7a4d73245cafa9c3cca8d561a7c3de6f5d4a10be8ed2a5e608d68f92fcc8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 8",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 8)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 9: 32 bytes of entropy 7f7f7f7f...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 9); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 9",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 9)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 9",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 9); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "bc09fca1804f7e69da93c2f2028eb238c227f2e9dda30cd63699232578480a4021b146ad717fbb7e451ce9eb835f43620bf5c514db0f8add49f5d121449d3e87",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 9",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 9)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 10: 32 bytes of entropy 80808080...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 10); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "8080808080808080808080808080808080808080808080808080808080808080",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic bless",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 10",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 10)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic bless",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "8080808080808080808080808080808080808080808080808080808080808080",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 10",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 10); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic bless",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "c0c519bd0e91a2ed54357d9d1ebef6f5af218a153624cf4f2da911a0ed8f7a09e2ef61af0aca007096df430022f7a2b6fb91661a9589097069720d015e4e982f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 10",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 10)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic avoid letter advice cage absurd amount doctor acoustic bless",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 11: 32 bytes of entropy ffffffff...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 11); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo vote",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 11",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 11)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo vote",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 11",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 11); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo vote",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "dd48c104698c30cfe2b6142103248622fb7bb0ff692eebb00089b32d22484e1613912f0a5b694407be899ffd31ed3992c456cdf60f5d4564b8ba3f05a69890ad",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 11",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 11)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo vote",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 12: 16 bytes of entropy 9e885d95...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 12); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "9e885d952ad362caeb4efe34a8e91bd2",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 12",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 12)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9e885d952ad362caeb4efe34a8e91bd2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 12",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 12); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "274ddc525802f7c828d8ef7ddbcdc5304e87ac3535913611fbbfa986d0c9e5476c91689f9c8a54fd55bd38606aa6a8595ad213d4c9c9f9aca3fb217069a41028",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 12",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 12)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 13: 24 bytes of entropy 6610b259...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 13); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "6610b25967cdcca9d59875f5cb50b0ea75433311869e930b",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "gravity machine north sort system female filter attitude volume fold club stay feature office ecology stable narrow fog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 13",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 13)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "gravity machine north sort system female filter attitude volume fold club stay feature office ecology stable narrow fog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6610b25967cdcca9d59875f5cb50b0ea75433311869e930b",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 13",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 13); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "gravity machine north sort system female filter attitude volume fold club stay feature office ecology stable narrow fog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "628c3827a8823298ee685db84f55caa34b5cc195a778e52d45f59bcf75aba68e4d7590e101dc414bc1bbd5737666fbbef35d1f1903953b66624f910feef245ac",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 13",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 13)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "gravity machine north sort system female filter attitude volume fold club stay feature office ecology stable narrow fog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 14: 32 bytes of entropy 68a79eac...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 14); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "68a79eaca2324873eacc50cb9c6eca8cc68ea5d936f98787c60c7ebc74e6ce7c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "hamster diagram private dutch cause delay private meat slide toddler razor book happy fancy gospel tennis maple dilemma loan word shrug inflict delay length",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 14",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 14)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "hamster diagram private dutch cause delay private meat slide toddler razor book happy fancy gospel tennis maple dilemma loan word shrug inflict delay length",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "68a79eaca2324873eacc50cb9c6eca8cc68ea5d936f98787c60c7ebc74e6ce7c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 14",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 14); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "hamster diagram private dutch cause delay private meat slide toddler razor book happy fancy gospel tennis maple dilemma loan word shrug inflict delay length",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "64c87cde7e12ecf6704ab95bb1408bef047c22db4cc7491c4271d170a1b213d20b385bc1588d9c7b38f1b39d415665b8a9030c9ec653d75e65f847d8fc1fc440",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 14",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 14)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "hamster diagram private dutch cause delay private meat slide toddler razor book happy fancy gospel tennis maple dilemma loan word shrug inflict delay length",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 15: 16 bytes of entropy c0ba5a8e...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 15); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "c0ba5a8e914111210f2bd131f3d5e08d",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "scheme spot photo card baby mountain device kick cradle pact join borrow",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 15",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 15)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "scheme spot photo card baby mountain device kick cradle pact join borrow",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "c0ba5a8e914111210f2bd131f3d5e08d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 15",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 15); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "scheme spot photo card baby mountain device kick cradle pact join borrow",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ea725895aaae8d4c1cf682c1bfd2d358d52ed9f0f0591131b559e2724bb234fca05aa9c02c57407e04ee9dc3b454aa63fbff483a8b11de949624b9f1831a9612",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 15",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 15)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "scheme spot photo card baby mountain device kick cradle pact join borrow",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 16: 24 bytes of entropy 6d9be1ee...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 16); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "6d9be1ee6ebd27a258115aad99b7317b9c8d28b6d76431c3",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "horn tenant knee talent sponsor spell gate clip pulse soap slush warm silver nephew swap uncle crack brave",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 16",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 16)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "horn tenant knee talent sponsor spell gate clip pulse soap slush warm silver nephew swap uncle crack brave",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6d9be1ee6ebd27a258115aad99b7317b9c8d28b6d76431c3",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 16",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 16); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "horn tenant knee talent sponsor spell gate clip pulse soap slush warm silver nephew swap uncle crack brave",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "fd579828af3da1d32544ce4db5c73d53fc8acc4ddb1e3b251a31179cdb71e853c56d2fcb11aed39898ce6c34b10b5382772db8796e52837b54468aeb312cfc3d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 16",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 16)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "horn tenant knee talent sponsor spell gate clip pulse soap slush warm silver nephew swap uncle crack brave",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 17: 32 bytes of entropy 9f6a2878...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 17); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "9f6a2878b2520799a44ef18bc7df394e7061a224d2c33cd015b157d746869863",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "panda eyebrow bullet gorilla call smoke muffin taste mesh discover soft ostrich alcohol speed nation flash devote level hobby quick inner drive ghost inside",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 17",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 17)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "panda eyebrow bullet gorilla call smoke muffin taste mesh discover soft ostrich alcohol speed nation flash devote level hobby quick inner drive ghost inside",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9f6a2878b2520799a44ef18bc7df394e7061a224d2c33cd015b157d746869863",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 17",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 17); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "panda eyebrow bullet gorilla call smoke muffin taste mesh discover soft ostrich alcohol speed nation flash devote level hobby quick inner drive ghost inside",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "72be8e052fc4919d2adf28d5306b5474b0069df35b02303de8c1729c9538dbb6fc2d731d5f832193cd9fb6aeecbc469594a70e3dd50811b5067f3b88b28c3e8d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 17",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 17)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "panda eyebrow bullet gorilla call smoke muffin taste mesh discover soft ostrich alcohol speed nation flash devote level hobby quick inner drive ghost inside",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 18: 16 bytes of entropy 23db8160...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 18); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "23db8160a31d3e0dca3688ed941adbf3",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "cat swing flag economy stadium alone churn speed unique patch report train",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 18",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 18)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "cat swing flag economy stadium alone churn speed unique patch report train",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "23db8160a31d3e0dca3688ed941adbf3",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 18",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 18); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "cat swing flag economy stadium alone churn speed unique patch report train",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "deb5f45449e615feff5640f2e49f933ff51895de3b4381832b3139941c57b59205a42480c52175b6efcffaa58a2503887c1e8b363a707256bdd2b587b46541f5",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 18",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 18)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "cat swing flag economy stadium alone churn speed unique patch report train",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 19: 24 bytes of entropy 8197a4a4...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 19); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "8197a4a47f0425faeaa69deebc05ca29c0a5b5cc76ceacc0",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "light rule cinnamon wrap drastic word pride squirrel upgrade then income fatal apart sustain crack supply proud access",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 19",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 19)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "light rule cinnamon wrap drastic word pride squirrel upgrade then income fatal apart sustain crack supply proud access",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "8197a4a47f0425faeaa69deebc05ca29c0a5b5cc76ceacc0",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 19",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 19); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "light rule cinnamon wrap drastic word pride squirrel upgrade then income fatal apart sustain crack supply proud access",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4cbdff1ca2db800fd61cae72a57475fdc6bab03e441fd63f96dabd1f183ef5b782925f00105f318309a7e9c3ea6967c7801e46c8a58082674c860a37b93eda02",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 19",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 19)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "light rule cinnamon wrap drastic word pride squirrel upgrade then income fatal apart sustain crack supply proud access",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 20: 32 bytes of entropy 066dca1a...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 20); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "066dca1a2bb7e8a1db2832148ce9933eea0f3ac9548d793112d9a95c9407efad",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "all hour make first leader extend hole alien behind guard gospel lava path output census museum junior mass reopen famous sing advance salt reform",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 20",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 20)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "all hour make first leader extend hole alien behind guard gospel lava path output census museum junior mass reopen famous sing advance salt reform",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "066dca1a2bb7e8a1db2832148ce9933eea0f3ac9548d793112d9a95c9407efad",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 20",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 20); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "all hour make first leader extend hole alien behind guard gospel lava path output census museum junior mass reopen famous sing advance salt reform",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "26e975ec644423f4a4c4f4215ef09b4bd7ef924e85d1d17c4cf3f136c2863cf6df0a475045652c57eb5fb41513ca2a2d67722b77e954b4b3fc11f7590449191d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 20",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 20)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "all hour make first leader extend hole alien behind guard gospel lava path output census museum junior mass reopen famous sing advance salt reform",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 21: 16 bytes of entropy f30f8c1d...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 21); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "f30f8c1da665478f49b001d94c5fc452",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "vessel ladder alter error federal sibling chat ability sun glass valve picture",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 21",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 21)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "vessel ladder alter error federal sibling chat ability sun glass valve picture",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "f30f8c1da665478f49b001d94c5fc452",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 21",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 21); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "vessel ladder alter error federal sibling chat ability sun glass valve picture",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2aaa9242daafcee6aa9d7269f17d4efe271e1b9a529178d7dc139cd18747090bf9d60295d0ce74309a78852a9caadf0af48aae1c6253839624076224374bc63f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 21",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 21)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "vessel ladder alter error federal sibling chat ability sun glass valve picture",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 22: 24 bytes of entropy c10ec20d...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 22); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "c10ec20dc3cd9f652c7fac2f1230f7a3c828389a14392f05",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "scissors invite lock maple supreme raw rapid void congress muscle digital elegant little brisk hair mango congress clump",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 22",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 22)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "scissors invite lock maple supreme raw rapid void congress muscle digital elegant little brisk hair mango congress clump",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "c10ec20dc3cd9f652c7fac2f1230f7a3c828389a14392f05",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 22",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 22); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "scissors invite lock maple supreme raw rapid void congress muscle digital elegant little brisk hair mango congress clump",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7b4a10be9d98e6cba265566db7f136718e1398c71cb581e1b2f464cac1ceedf4f3e274dc270003c670ad8d02c4558b2f8e39edea2775c9e232c7cb798b069e88",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 22",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 22)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "scissors invite lock maple supreme raw rapid void congress muscle digital elegant little brisk hair mango congress clump",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "encode 23: 32 bytes of entropy f585c11a...",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 23); checked with a python implementation",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "f585c11aec520db57dd353c69554b21a89b20fb0650966fa0a9d6f74fd989d8f",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "void come effort suffer camp survey warrior heavy shoot primary clutch crush open amazing screen patrol group space point ten exist slush involve unfold",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 23",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 23)",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "void come effort suffer camp survey warrior heavy shoot primary clutch crush open amazing screen patrol group space point ten exist slush involve unfold",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "f585c11aec520db57dd353c69554b21a89b20fb0650966fa0a9d6f74fd989d8f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed 23",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 23); hashlib.pbkdf2_hmac agrees",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "TREZOR"
+    },
+    "input": {
+      "value": "void come effort suffer camp survey warrior heavy shoot primary clutch crush open amazing screen patrol group space point ten exist slush involve unfold",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "01f5bced59dec48e362f2c45b5de68b9fd6c92c6634f44d6d40aab69056506f0e35524a518034ddc1192e1dacd32c1ed3eaa3c3b131c88ed8e7e54c49a5d0998",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate 23",
+    "ref": "trezor/python-mnemonic vectors.json (english), passphrase TREZOR (entry 23)",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "void come effort suffer camp survey warrior heavy shoot primary clutch crush open amazing screen patrol group space point ten exist slush involve unfold",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "to-seed with no passphrase",
+    "ref": "python hashlib.pbkdf2_hmac(\"sha512\", mnemonic, \"mnemonic\", 2048)",
+    "op": "bip39:to-seed",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed normalises the passphrase to NFKD",
+    "ref": "python unicodedata.normalize(\"NFKD\") then hashlib.pbkdf2_hmac; the passphrase is accented letters and a circled digit",
+    "op": "bip39:to-seed",
+    "params": {
+      "passphrase": "pásswörd①"
+    },
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "17ea5c29cede71554e0302925089ed378f27f5ad557ab2fa2ddb70885ad02f52536150542328118d8a362ae5b1625bde74a168e78416139c80519d713f317669",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "to-seed does not check the words",
+    "ref": "BIP-39 derives a seed from any sentence; python hashlib.pbkdf2_hmac",
+    "op": "bip39:to-seed",
+    "params": {},
+    "input": {
+      "value": "not a mnemonic at all",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2886c0e622d6ee66fcaa78389d3dc3df12cc768474c531a7d09f3275bb423751a90e3abaa8748a7a178b57c13009bd9e4ec189366496b6d0128554006ea3a3af",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode in capitals and with irregular spacing",
+    "ref": "white space and case do not matter",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "  ABANDON\n\nABANDON  ABANDON  ABANDON ABANDON ABANDON ABANDON ABANDON ABANDON ABANDON ABANDON ABOUT\t",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "00000000000000000000000000000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "validate: a wrong checksum is false",
+    "ref": "the last word of the first vector changed from about to abandon",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "validate: an unknown word is false",
+    "ref": "abandonx is not in the wordlist",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "abandonx abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "validate: eleven words is false",
+    "ref": "a mnemonic has 12, 15, 18, 21 or 24 words",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "validate: the empty text is false",
+    "ref": "no words",
+    "op": "bip39:validate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "encode empty input is an error",
+    "ref": "BIP-39 entropy is 128 to 256 bits",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: 15 bytes of entropy",
+    "ref": "BIP-39 entropy is a multiple of 32 bits, 128 to 256",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: 36 bytes of entropy",
+    "ref": "BIP-39 entropy is at most 256 bits",
+    "op": "bip39:encode",
+    "params": {},
+    "input": {
+      "value": "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode error: wrong checksum",
+    "ref": "the last word of the first vector changed from about to abandon",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: unknown word",
+    "ref": "abandonx is not in the wordlist",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "abandonx abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: only the first four letters of a word",
+    "ref": "whole words are required",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "aban abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: thirteen words",
+    "ref": "a mnemonic has 12, 15, 18, 21 or 24 words",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about abandon",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the empty text",
+    "ref": "no words",
+    "op": "bip39:decode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

@@ -9,7 +9,12 @@
   "channel": "stable",
   "licence": "Apache-2.0",
   "requires": { "packApi": 1 },
-  "vocabularies": [{ "name": "luhn" }],
+  "vocabularies": [
+    { "name": "bip39" },
+    { "name": "bubblebabble" },
+    { "name": "luhn" },
+    { "name": "proquint" }
+  ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
   "budget": { "total": 40000, "worker": 38000, "page": 2000 }
