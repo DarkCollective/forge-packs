@@ -1,0 +1,659 @@
+[
+  {
+    "name": "check digits of GBWEST12345698765432",
+    "ref": "Wikipedia, IBAN: the United Kingdom example",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "GBWEST12345698765432",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "82",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digits of a UK IBAN",
+      "note": "GB and the 18 characters WEST12345698765432 give 82: GB82 WEST 1234 5698 7654 32."
+    }
+  },
+  {
+    "name": "GB82 WEST 1234 5698 7654 32 is valid",
+    "ref": "Wikipedia, IBAN: the United Kingdom example",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "GB82 WEST 1234 5698 7654 32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A valid IBAN",
+      "note": "GB82 WEST 1234 5698 7654 32 is the example of the United Kingdom: the length, the country and the check digits are right."
+    }
+  },
+  {
+    "name": "check digits of DE370400440532013000",
+    "ref": "Wikipedia, IBAN: the German example",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "DE370400440532013000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "89",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "DE89 3704 0044 0532 0130 00 is valid",
+    "ref": "Wikipedia, IBAN: the German example",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "DE89 3704 0044 0532 0130 00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of FR20041010050500013M02606",
+    "ref": "the French example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "FR20041010050500013M02606",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "14",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "FR14 2004 1010 0505 0001 3M02 606 is valid",
+    "ref": "the French example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "FR14 2004 1010 0505 0001 3M02 606",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of NLABNA0417164300",
+    "ref": "the Dutch example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "NLABNA0417164300",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "91",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "NL91 ABNA 0417 1643 00 is valid",
+    "ref": "the Dutch example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "NL91 ABNA 0417 1643 00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of NO86011117947",
+    "ref": "the Norwegian example of the IBAN registry (the shortest, 15 characters)",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "NO86011117947",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "93",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "NO93 8601 1117 947 is valid",
+    "ref": "the Norwegian example of the IBAN registry (the shortest, 15 characters)",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "NO93 8601 1117 947",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of BE539007547034",
+    "ref": "the Belgian example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "BE539007547034",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "68",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "BE68 5390 0754 7034 is valid",
+    "ref": "the Belgian example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "BE68 5390 0754 7034",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of IEAIBK93115212345678",
+    "ref": "the Irish example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "IEAIBK93115212345678",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "29",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "IE29 AIBK 9311 5212 3456 78 is valid",
+    "ref": "the Irish example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "IE29 AIBK 9311 5212 3456 78",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of CH00762011623852957",
+    "ref": "the Swiss example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "CH00762011623852957",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "93",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "CH93 0076 2011 6238 5295 7 is valid",
+    "ref": "the Swiss example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "CH93 0076 2011 6238 5295 7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of ES21000418450200051332",
+    "ref": "the Spanish example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "ES21000418450200051332",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "91",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "ES91 2100 0418 4502 0005 1332 is valid",
+    "ref": "the Spanish example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "ES91 2100 0418 4502 0005 1332",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of ITX0542811101000000123456",
+    "ref": "the Italian example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "ITX0542811101000000123456",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "60",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "IT60 X054 2811 1010 0000 0123 456 is valid",
+    "ref": "the Italian example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "IT60 X054 2811 1010 0000 0123 456",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of BR00360305000010009795493C1",
+    "ref": "Wikipedia, IBAN: the Brazilian example (29 characters)",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "BR00360305000010009795493C1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "18",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "BR18 0036 0305 0000 1000 9795 493C 1 is valid",
+    "ref": "Wikipedia, IBAN: the Brazilian example (29 characters)",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "BR18 0036 0305 0000 1000 9795 493C 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of LCHEMM000100010012001200023015",
+    "ref": "the Saint Lucian example of the IBAN registry (32 characters, the longest but Russia)",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "LCHEMM000100010012001200023015",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "55",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "LC55 HEMM 0001 0001 0012 0012 0002 3015 is valid",
+    "ref": "the Saint Lucian example of the IBAN registry (32 characters, the longest but Russia)",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "LC55 HEMM 0001 0001 0012 0012 0002 3015",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of SA80000000608010167519",
+    "ref": "the Saudi Arabian example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "SA80000000608010167519",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "03",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "SA03 8000 0000 6080 1016 7519 is valid",
+    "ref": "the Saudi Arabian example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "SA03 8000 0000 6080 1016 7519",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "check digits of AE0331234567890123456",
+    "ref": "the Emirati example of the IBAN registry",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "AE0331234567890123456",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "07",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "AE07 0331 2345 6789 0123 456 is valid",
+    "ref": "the Emirati example of the IBAN registry",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "AE07 0331 2345 6789 0123 456",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "separators and lower case are ignored",
+    "ref": "design: spaces and hyphens ignored, upper case",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "gb-west 1234 5698 7654 32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "82",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digits of the empty input",
+    "ref": "design: an empty input gives an empty text",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the check digits are not part of the input",
+    "ref": "design: the length is the registry's less 2",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "GB82WEST12345698765432",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an unknown country",
+    "ref": "design: the country must be in the registry (ZZ is not)",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "ZZ1234567890",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a symbol is not allowed",
+    "ref": "design: E_COERCE for a character that is not a letter or digit",
+    "op": "iban:check-digits",
+    "params": {},
+    "input": {
+      "value": "GBWEST1234569876543!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a wrong check digit",
+    "ref": "GB82 WEST... with the check digits 82 changed to 83",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "GB83 WEST 1234 5698 7654 32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a transposition",
+    "ref": "GB82 WEST 1234 5698 7654 32 with two digits swapped",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "GB82 WEST 1234 5698 7645 32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a wrong length",
+    "ref": "GB82 WEST 1234 5698 7654 3 is one character short (the registry gives 22)",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "GB82 WEST 1234 5698 7654 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "an unknown country",
+    "ref": "design: a country without an entry in the registry is false (ZZ)",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "ZZ82 WEST 1234 5698 7654 32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "check digits that are not digits",
+    "ref": "design: structure is checked before the MOD 97-10 test",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "GBAB WEST 1234 5698 7654 32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "hyphens, lower case and no spaces",
+    "ref": "design: separators ignored, upper case",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "gb82-west-1234-5698-7654-32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "the empty input is not valid",
+    "ref": "design: nothing to validate",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a very short text is not valid",
+    "ref": "design: fewer than four characters",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "GB8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a symbol is not allowed",
+    "ref": "design: E_COERCE for a character that is not a letter or digit",
+    "op": "iban:validate",
+    "params": {},
+    "input": {
+      "value": "GB82 WEST!234 5698 7654 32",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the print form",
+    "ref": "Wikipedia, IBAN: groups of four",
+    "op": "iban:format",
+    "params": {},
+    "input": {
+      "value": "GB82WEST12345698765432",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "GB82 WEST 1234 5698 7654 32",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The print form of an IBAN",
+      "note": "The 22 characters GB82WEST12345698765432 are written in groups of four: GB82 WEST 1234 5698 7654 32."
+    }
+  },
+  {
+    "name": "the last group is shorter",
+    "ref": "Wikipedia, IBAN: NO93 8601 1117 947",
+    "op": "iban:format",
+    "params": {},
+    "input": {
+      "value": "NO9386011117947",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "NO93 8601 1117 947",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "ragged input",
+    "ref": "design: separators ignored and upper case",
+    "op": "iban:format",
+    "params": {},
+    "input": {
+      "value": "de89-3704 0044053201 3000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "DE89 3704 0044 0532 0130 00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the IBAN is not checked",
+    "ref": "design: format does not validate",
+    "op": "iban:format",
+    "params": {},
+    "input": {
+      "value": "XX1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "XX1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the empty input",
+    "ref": "design: an empty input gives an empty text",
+    "op": "iban:format",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a symbol is not allowed",
+    "ref": "design: E_COERCE for a character that is not a letter or digit",
+    "op": "iban:format",
+    "params": {},
+    "input": {
+      "value": "GB82/WEST",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

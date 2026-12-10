@@ -1,0 +1,228 @@
+[
+  {
+    "name": "check digit of 236",
+    "ref": "Wikipedia, Verhoeff algorithm worked example (236 gets 3, giving 2363)",
+    "op": "verhoeff:check-digit",
+    "params": {},
+    "input": {
+      "value": "236",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digit for 236",
+      "note": "The digit is 3. Appended, it gives 2363, which passes verhoeff:validate."
+    }
+  },
+  {
+    "name": "check digit of 12345",
+    "ref": "computed with an independent implementation whose tables are generated from the group D5",
+    "op": "verhoeff:check-digit",
+    "params": {},
+    "input": {
+      "value": "12345",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 142857",
+    "ref": "computed with an independent implementation whose tables are generated from the group D5",
+    "op": "verhoeff:check-digit",
+    "params": {},
+    "input": {
+      "value": "142857",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 0",
+    "ref": "hand-computed: p(1,0)=1, d(0,1)=1, inverse of 1 is 4",
+    "op": "verhoeff:check-digit",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 75872",
+    "ref": "computed with an independent implementation whose tables are generated from the group D5",
+    "op": "verhoeff:check-digit",
+    "params": {},
+    "input": {
+      "value": "75872",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of the empty input",
+    "ref": "design: an empty input gives an empty text, as luhn",
+    "op": "verhoeff:check-digit",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a letter is not a digit",
+    "ref": "a character that is not a decimal digit is refused",
+    "op": "verhoeff:check-digit",
+    "params": {},
+    "input": {
+      "value": "12a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "2363 is valid",
+    "ref": "Wikipedia, Verhoeff algorithm worked example",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "2363",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A number that passes the Verhoeff test",
+      "note": "2363 passes, so the result is true. The last digit is the check digit."
+    }
+  },
+  {
+    "name": "2364 is not valid",
+    "ref": "Wikipedia, Verhoeff algorithm (wrong check digit)",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "2364",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "2633 is not valid",
+    "ref": "an adjacent transposition of 2363 is caught",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "2633",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    },
+    "example": {
+      "title": "A transposition is caught",
+      "note": "Swapping two neighbouring digits of 2363 gives 2633, which fails."
+    }
+  },
+  {
+    "name": "123451 is valid",
+    "ref": "check digit appended by the independent generator, round trip of check-digit",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "123451",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "1428570 is valid",
+    "ref": "check digit appended by the independent generator, round trip of check-digit",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "1428570",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "04 is valid",
+    "ref": "check digit appended by the independent generator, round trip of check-digit",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "04",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "758722 is valid",
+    "ref": "check digit appended by the independent generator, round trip of check-digit",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "758722",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "the empty input is not valid",
+    "ref": "design: nothing to validate",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a space is not a digit",
+    "ref": "design: E_COERCE for a character that is not a decimal digit",
+    "op": "verhoeff:validate",
+    "params": {},
+    "input": {
+      "value": "23 63",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

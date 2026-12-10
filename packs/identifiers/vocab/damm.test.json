@@ -1,0 +1,215 @@
+[
+  {
+    "name": "check digit of 572",
+    "ref": "Wikipedia, Damm algorithm worked example (572 gets 4: 0 to 9, 9 to 7, 7 to 4)",
+    "op": "damm:check-digit",
+    "params": {},
+    "input": {
+      "value": "572",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digit for 572",
+      "note": "The digit is 4. Appended, it gives 5724, which passes damm:validate."
+    }
+  },
+  {
+    "name": "check digit of 4388",
+    "ref": "re-run with an independent implementation of the table of Damm's thesis",
+    "op": "damm:check-digit",
+    "params": {},
+    "input": {
+      "value": "4388",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 0",
+    "ref": "re-run with an independent implementation of the table of Damm's thesis",
+    "op": "damm:check-digit",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 123456789",
+    "ref": "re-run with an independent implementation of the table of Damm's thesis",
+    "op": "damm:check-digit",
+    "params": {},
+    "input": {
+      "value": "123456789",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 7",
+    "ref": "re-run with an independent implementation of the table of Damm's thesis",
+    "op": "damm:check-digit",
+    "params": {},
+    "input": {
+      "value": "7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of the empty input",
+    "ref": "design: an empty input gives an empty text, as luhn",
+    "op": "damm:check-digit",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a letter is not a digit",
+    "ref": "a character that is not a decimal digit is refused",
+    "op": "damm:check-digit",
+    "params": {},
+    "input": {
+      "value": "57x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "5724 is valid",
+    "ref": "Wikipedia, Damm algorithm worked example",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "5724",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A number that passes the Damm test",
+      "note": "5724 passes, so the result is true. The last digit is the check digit."
+    }
+  },
+  {
+    "name": "5727 is not valid",
+    "ref": "Wikipedia, Damm algorithm (wrong check digit)",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "5727",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "5274 is not valid",
+    "ref": "an adjacent transposition of 5724 is caught",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "5274",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    },
+    "example": {
+      "title": "A transposition is caught",
+      "note": "Swapping two neighbouring digits of 5724 gives 5274, which fails."
+    }
+  },
+  {
+    "name": "43881 is valid",
+    "ref": "the 4388 check digit from the independent implementation, appended",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "43881",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "00 is valid",
+    "ref": "hand-computed: t(0,0)=0 twice",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "1234567894 is valid",
+    "ref": "round trip of check-digit",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "1234567894",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "the empty input is not valid",
+    "ref": "design: nothing to validate",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a space is not a digit",
+    "ref": "design: E_COERCE for a character that is not a decimal digit",
+    "op": "damm:validate",
+    "params": {},
+    "input": {
+      "value": "57 24",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

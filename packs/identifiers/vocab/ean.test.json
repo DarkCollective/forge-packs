@@ -1,0 +1,291 @@
+[
+  {
+    "name": "check digit of 400638133393 (12 digits)",
+    "ref": "Wikipedia, International Article Number: EAN-13 4006381333931",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "400638133393",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digit of an EAN-13",
+      "note": "The twelve digits 400638133393 give the check digit 1: the EAN-13 4006381333931."
+    }
+  },
+  {
+    "name": "check digit of 03600029145 (11 digits)",
+    "ref": "Wikipedia, Universal Product Code: UPC-A 036000291452 (0 36000 29145 2)",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "03600029145",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 7351353 (7 digits)",
+    "ref": "Wikipedia, International Article Number: EAN-8 73513537",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "7351353",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 9638507 (7 digits)",
+    "ref": "GS1 EAN-8 example 96385074 (value re-checked by an independent implementation)",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "9638507",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 1061414100041 (13 digits)",
+    "ref": "GTIN-14 example 10614141000415 (GS1 sample number; value re-checked by an independent implementation)",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "1061414100041",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "separators are ignored",
+    "ref": "design: spaces and hyphens are ignored",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "4 006381-333 93",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of the empty input",
+    "ref": "design: an empty input gives an empty text, as luhn",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 0000000",
+    "ref": "hand-computed: sum 0, check digit 0",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "0000000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a letter is not a digit",
+    "ref": "a character that is not a decimal digit is refused",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "40063813339x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "6 digits is not a length",
+    "ref": "design: EAN-8 7, UPC-A 11, EAN-13 12, GTIN-14 13 digits; others are E_RANGE",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "123456",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "8 digits is not a length",
+    "ref": "design: the check digit is not part of the input",
+    "op": "ean:check-digit",
+    "params": {},
+    "input": {
+      "value": "12345678",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "4006381333931 is valid",
+    "ref": "Wikipedia EAN-13 example",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "4006381333931",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A valid EAN-13",
+      "note": "4006381333931 passes, so the result is true."
+    }
+  },
+  {
+    "name": "036000291452 is valid",
+    "ref": "Wikipedia UPC-A example",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "036000291452",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "73513537 is valid",
+    "ref": "Wikipedia EAN-8 example",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "73513537",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "10614141000415 is valid",
+    "ref": "GTIN-14 sample number",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "10614141000415",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "4006381333932 is not valid",
+    "ref": "Wikipedia EAN-13 example with a wrong check digit",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "4006381333932",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "separators are ignored",
+    "ref": "design: spaces and hyphens are ignored",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "4 006381 333931",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "4006381333391 is not valid",
+    "ref": "an adjacent transposition of the EAN-13 example is caught",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "4006381333391",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a 9-digit number is not valid",
+    "ref": "design: only 8, 12, 13 and 14 digits are valid lengths",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "123456789",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "the empty input is not valid",
+    "ref": "design: nothing to validate",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a letter is not a digit",
+    "ref": "a character that is not a decimal digit is refused",
+    "op": "ean:validate",
+    "params": {},
+    "input": {
+      "value": "40063813339x1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

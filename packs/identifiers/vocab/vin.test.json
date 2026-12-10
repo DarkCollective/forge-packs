@@ -1,0 +1,264 @@
+[
+  {
+    "name": "check digit of 1M8GDM9AXKP042788",
+    "ref": "Wikipedia, Vehicle identification number: the example 1M8GDM9AXKP042788 (check digit X)",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9AXKP042788",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "X",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digit of a VIN",
+      "note": "For 1M8GDM9AXKP042788 the digit in position 9 is X (the value 10)."
+    }
+  },
+  {
+    "name": "check digit of 11111111111111111",
+    "ref": "hand-computed: every value is 1, the weights sum to 89, 89 mod 11 = 1",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "11111111111111111",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 1HGCM82633A004352",
+    "ref": "a Honda Accord VIN in wide use as an example, 1HGCM82633A004352 (check digit 3; value re-checked by an independent implementation)",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "1HGCM82633A004352",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of JH4KA7561PC008269",
+    "ref": "an Acura VIN in wide use as an example, JH4KA7561PC008269 (check digit 1; value re-checked by an independent implementation)",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "JH4KA7561PC008269",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "position 9 is not used",
+    "ref": "design: any VIN character in position 9 gives the same result",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9A0KP042788",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "X",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lower case and separators",
+    "ref": "design: read in upper case, spaces and hyphens ignored",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "1m8gdm9a-xkp 042788",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "X",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of the empty input",
+    "ref": "design: an empty input gives an empty text",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "16 characters is not a length",
+    "ref": "design: a VIN has 17 characters",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9AXKP04278",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the letter I is not used",
+    "ref": "design: I, O and Q are not VIN characters",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9AXKP04278I",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a symbol is not a VIN character",
+    "ref": "design: only letters and digits",
+    "op": "vin:check-digit",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9AXKP04278!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "1M8GDM9AXKP042788 is valid",
+    "ref": "Wikipedia, Vehicle identification number: the example 1M8GDM9AXKP042788 (check digit X)",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9AXKP042788",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A valid VIN",
+      "note": "1M8GDM9AXKP042788 passes: the X in position 9 is the check digit."
+    }
+  },
+  {
+    "name": "11111111111111111 is valid",
+    "ref": "hand-computed: every value is 1, the weights sum to 89, 89 mod 11 = 1",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "11111111111111111",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "1HGCM82633A004352 is valid",
+    "ref": "a Honda Accord VIN in wide use as an example, 1HGCM82633A004352 (check digit 3; value re-checked by an independent implementation)",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "1HGCM82633A004352",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "JH4KA7561PC008269 is valid",
+    "ref": "an Acura VIN in wide use as an example, JH4KA7561PC008269 (check digit 1; value re-checked by an independent implementation)",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "JH4KA7561PC008269",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "a wrong check digit",
+    "ref": "1M8GDM9AXKP042788 with 3 in position 9 instead of X",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9A3KP042788",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "lower case and separators",
+    "ref": "design: read in upper case, spaces and hyphens ignored",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "1m8 gdm9axkp-042788",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "16 characters is not valid",
+    "ref": "design: a VIN has 17 characters",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9AXKP04278",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "the empty input is not valid",
+    "ref": "design: nothing to validate",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "the letter O is not used",
+    "ref": "design: I, O and Q are not VIN characters",
+    "op": "vin:validate",
+    "params": {},
+    "input": {
+      "value": "1M8GDM9AXKP04278O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

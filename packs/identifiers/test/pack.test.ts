@@ -43,7 +43,14 @@ const coreRoot = fileURLToPath(new URL("../../../packages/ops", import.meta.url)
 // To add a vocabulary: list it here with its ops. Everything else (the manifest's vocabulary list, the vector files, the
 // loaded vocabularies, the catalogue) is checked against this one table.
 const VOCABS: Record<string, string[]> = {
+  damm: ["damm:check-digit", "damm:validate"],
+  ean: ["ean:check-digit", "ean:validate"],
+  iban: ["iban:check-digits", "iban:format", "iban:validate"],
+  iso7064: ["iso7064:check-digit", "iso7064:validate"],
+  isbn: ["isbn:check-digit", "isbn:to-10", "isbn:to-13", "isbn:validate"],
   luhn: ["luhn:check-digit", "luhn:validate"],
+  verhoeff: ["verhoeff:check-digit", "verhoeff:validate"],
+  vin: ["vin:check-digit", "vin:validate"],
 };
 const VOCAB_NAMES = Object.keys(VOCABS).sort();
 const OPS = Object.values(VOCABS).flat().sort();
@@ -290,4 +297,130 @@ describe("luhn against Luhn mod N (Wikipedia), through the baker", () => {
     expect(await run(baker, "luhn:validate", 10, digits + check)).toBe("true");
     await baker.dispose();
   }, 60_000);
+});
+
+describe("the check-digit vocabularies, through the baker", () => {
+  async function text(
+    baker: Baker,
+    op: string,
+    input: string,
+    params: Record<string, unknown> = {},
+  ): Promise<string> {
+    const r = await baker.bake(recipe(op, params), bytes(input), { trust: "trusted" });
+    if (!r.ok) throw new Error(`${op} ${input}: ${JSON.stringify(r)}`);
+    return shown(r.output);
+  }
+  /** A reproducible pseudo-random string over the characters. */
+  function rand(n: number, chars: string, seed: number): string {
+    let s = seed >>> 0;
+    let out = "";
+    for (let i = 0; i < n; i++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      out += chars[(s >>> 8) % chars.length];
+    }
+    return out;
+  }
+  const DIGITS = "0123456789";
+  const ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  test("every system of iso7064: the check characters make the text validate, and a changed last character does not", async () => {
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    const systems: Record<string, string> = {
+      "mod-11-2": DIGITS,
+      "mod-37-2": ALNUM + "*",
+      "mod-97-10": DIGITS,
+      "mod-661-26": LETTERS,
+      "mod-1271-36": ALNUM,
+      "hybrid-11-10": DIGITS,
+      "hybrid-27-26": LETTERS,
+      "hybrid-37-36": ALNUM,
+    };
+    for (const [system, chars] of Object.entries(systems)) {
+      for (let n = 1; n < 20; n++) {
+        const data = rand(n, chars, n * 31 + system.length);
+        const check = await text(baker, "iso7064:check-digit", data, { system });
+        expect(
+          await text(baker, "iso7064:validate", data + check, { system }),
+          `${system} ${data}`,
+        ).toBe("true");
+        // Change the last character to the next character of the alphabet of the check.
+        const alphabet = chars + (system === "mod-11-2" ? "X" : "");
+        const last = check.slice(-1);
+        const other = alphabet[(alphabet.indexOf(last) + 1) % alphabet.length] as string;
+        expect(
+          await text(baker, "iso7064:validate", data + check.slice(0, -1) + other, { system }),
+          `${system} ${data}`,
+        ).toBe("false");
+      }
+    }
+    await baker.dispose();
+  }, 60_000);
+
+  test("iban: every country of the table, with its length, gets check digits that validate, and the print form validates", async () => {
+    const source = readFileSync(`${root}/vocab/iban.fth`, "utf8");
+    const table = /"(AD24 [^"]+)"/.exec(source)?.[1] ?? "";
+    const entries = table.split(" ");
+    expect(entries.length).toBeGreaterThan(80);
+    expect(entries.every((e) => /^[A-Z]{2}\d{2}$/.test(e))).toBe(true);
+    const countries = entries.map((e) => e.slice(0, 2));
+    expect(new Set(countries).size).toBe(entries.length);
+    expect(countries).toEqual([...countries].sort());
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    for (const e of entries) {
+      const country = e.slice(0, 2);
+      const length = Number(e.slice(2));
+      const account = country + rand(length - 4, ALNUM, length * 7 + country.charCodeAt(0));
+      const digits = await text(baker, "iban:check-digits", account);
+      expect(digits, country).toMatch(/^\d\d$/);
+      const iban = country + digits + account.slice(2);
+      expect(await text(baker, "iban:validate", iban), country).toBe("true");
+      const printed = await text(baker, "iban:format", iban);
+      expect(await text(baker, "iban:validate", printed), country).toBe("true");
+      expect(await text(baker, "iban:validate", iban + "0"), country).toBe("false");
+    }
+    await baker.dispose();
+  }, 60_000);
+
+  test("isbn: to-13 then to-10 gives the ISBN-10 back, and both forms validate", async () => {
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    for (let i = 0; i < 40; i++) {
+      const body = rand(9, DIGITS, i + 1);
+      const isbn10 = body + (await text(baker, "isbn:check-digit", body));
+      expect(await text(baker, "isbn:validate", isbn10)).toBe("true");
+      const isbn13 = await text(baker, "isbn:to-13", isbn10);
+      expect(isbn13).toHaveLength(13);
+      expect(await text(baker, "isbn:validate", isbn13)).toBe("true");
+      expect(await text(baker, "ean:validate", isbn13)).toBe("true");
+      expect(await text(baker, "isbn:to-10", isbn13)).toBe(isbn10);
+    }
+    await baker.dispose();
+  }, 60_000);
+
+  test("verhoeff and damm catch every single-digit error and adjacent transposition of random numbers", async () => {
+    const baker = createBakerCore({ packLoader: loaderOver(entry()) });
+    await baker.init({ packs: ["identifiers"] });
+    for (const vocab of ["verhoeff", "damm"]) {
+      for (let i = 0; i < 4; i++) {
+        const body = rand(8, DIGITS, i * 13 + vocab.length);
+        const full = body + (await text(baker, `${vocab}:check-digit`, body));
+        expect(await text(baker, `${vocab}:validate`, full)).toBe("true");
+        for (let p = 0; p < full.length; p++) {
+          for (const d of DIGITS) {
+            if (d === full[p]) continue;
+            const bad = full.slice(0, p) + d + full.slice(p + 1);
+            expect(await text(baker, `${vocab}:validate`, bad), `${vocab} ${bad}`).toBe("false");
+          }
+          if (p + 1 < full.length && full[p] !== full[p + 1]) {
+            const bad = full.slice(0, p) + full[p + 1] + full[p] + full.slice(p + 2);
+            expect(await text(baker, `${vocab}:validate`, bad), `${vocab} ${bad}`).toBe("false");
+          }
+        }
+      }
+    }
+    await baker.dispose();
+  }, 120_000);
 });

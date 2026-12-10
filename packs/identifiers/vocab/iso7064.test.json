@@ -1,0 +1,786 @@
+[
+  {
+    "name": "mod-11-2 check of 000000021825009",
+    "ref": "ORCID iD 0000-0002-1825-0097, the example of the ORCID documentation (check digit 7)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "000000021825009",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digit of an ORCID iD",
+      "note": "0000-0002-1825-009 without its hyphens gives 7: the ORCID iD 0000-0002-1825-0097."
+    }
+  },
+  {
+    "name": "mod-11-2 check of 000000015179003",
+    "ref": "ORCID check-digit rule (12 - total mod 11) mod 11, X for 10; computed independently",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "000000015179003",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-11-2 check of 0",
+    "ref": "hand-computed: total (0 + 0) * 2 = 0, check (12 - 0) mod 11 = 1",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-11-2 check of 000001",
+    "ref": "the check value 10 is written X (independent implementation)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "000001",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "X",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-37-2 check of ABC123",
+    "ref": "computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-37-2"
+    },
+    "input": {
+      "value": "ABC123",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "G",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-37-2 check of 0",
+    "ref": "hand-computed: sum 0, check (38 - 0) mod 37 = 1",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-37-2"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-37-2 check of A*1",
+    "ref": "the * of MOD 37-2 is value 36 and may be data; computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-37-2"
+    },
+    "input": {
+      "value": "A*1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Y",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-97-10 check of 32142829123456987654321611",
+    "ref": "Wikipedia, IBAN: GB82 WEST 1234 5698 7654 32 rearranged with letters as numbers and 00 for the check digits gives 82; the iso7064 algorithm gives the same",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "32142829123456987654321611",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "82",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digits of an IBAN",
+      "note": "Move GB and the digits 00 to the end and turn the letters into numbers: 32142829123456987654321611 gives 82, the check digits of GB82 WEST 1234 5698 7654 32."
+    }
+  },
+  {
+    "name": "mod-97-10 check of 5390075470342715",
+    "ref": "ISO 11649 creditor reference RF18 5390 0754 7034 (the standard's own example; check digits 18)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "5390075470342715",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "18",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-97-10 check of 0",
+    "ref": "hand-computed: sum 0 gives 98 - 0, two digits",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "98",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-97-10 check of 1234567890",
+    "ref": "computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "1234567890",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "92",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-661-26 check of ABCDEF",
+    "ref": "computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway); no published vector found",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-661-26"
+    },
+    "input": {
+      "value": "ABCDEF",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "RV",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-661-26 check of A",
+    "ref": "computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway); no published vector found",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-661-26"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ZM",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-1271-36 check of ABC123",
+    "ref": "computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway); no published vector found",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-1271-36"
+    },
+    "input": {
+      "value": "ABC123",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "PM",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mod-1271-36 check of abc123",
+    "ref": "the text is read in upper case: same as ABC123",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-1271-36"
+    },
+    "input": {
+      "value": "abc123",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "PM",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hybrid-11-10 check of 6592997048",
+    "ref": "German tax identification number 65929970489 (the example of the BZSt description, from memory) and an independent implementation; check digit 9",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "hybrid-11-10"
+    },
+    "input": {
+      "value": "6592997048",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hybrid-11-10 check of 123",
+    "ref": "computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "hybrid-11-10"
+    },
+    "input": {
+      "value": "123",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hybrid-27-26 check of ABC",
+    "ref": "computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "hybrid-27-26"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Z",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hybrid-37-36 check of ABC123",
+    "ref": "computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "hybrid-37-36"
+    },
+    "input": {
+      "value": "ABC123",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hybrid-37-36 check of 0",
+    "ref": "hand-computed: start 10... s = (36 + 0) mod 36 = 0 so 36, doubled 72 mod 37 = 35, check (37 - 35) mod 36 = 2",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "hybrid-37-36"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of the empty input",
+    "ref": "design: an empty input gives an empty text, as luhn",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the default system is MOD 97-10",
+    "ref": "design: the default is the system of the IBAN",
+    "op": "iso7064:check-digit",
+    "params": {},
+    "input": {
+      "value": "1234567890",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "92",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a letter is not a digit of MOD 97-10",
+    "ref": "a character that is not in the alphabet of the system is refused",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "12a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "an X is not data of MOD 11-2",
+    "ref": "X is a check character of MOD 11-2 only",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "12X",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a digit is not a letter of MOD 661-26",
+    "ref": "a character that is not in the alphabet of the system is refused",
+    "op": "iso7064:check-digit",
+    "params": {
+      "system": "mod-661-26"
+    },
+    "input": {
+      "value": "AB1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "ORCID iD 0000-0002-1825-0097 is valid",
+    "ref": "ORCID iD 0000-0002-1825-0097 (MOD 11-2)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "0000000218250097",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A valid ORCID iD",
+      "note": "0000000218250097, the ORCID iD 0000-0002-1825-0097 without its hyphens, passes MOD 11-2."
+    }
+  },
+  {
+    "name": "a wrong ORCID check digit",
+    "ref": "the same ORCID iD with the check digit 7 changed to 8",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "0000000218250098",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "a MOD 11-2 text may end in X",
+    "ref": "the check value 10 is written X",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "000001X",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "GB82 IBAN rearranged is valid",
+    "ref": "Wikipedia, IBAN: the rearranged number of GB82 WEST 1234 5698 7654 32 leaves remainder 1",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "3214282912345698765432161182",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A valid IBAN, rearranged",
+      "note": "With the letters turned into numbers and GB82 moved to the end, the IBAN GB82 WEST 1234 5698 7654 32 leaves remainder 1 modulo 97."
+    }
+  },
+  {
+    "name": "a wrong MOD 97-10 check",
+    "ref": "the same number with the check digits 82 changed to 83",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "3214282912345698765432161183",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "RF18 creditor reference is valid",
+    "ref": "ISO 11649, creditor reference RF18 5390 0754 7034",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "539007547034271518",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "mod-37-2 round trip of ABC123",
+    "ref": "check-digit then validate, computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-37-2"
+    },
+    "input": {
+      "value": "ABC123G",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "mod-37-2 with a changed last character is not valid",
+    "ref": "the check character changed: computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-37-2"
+    },
+    "input": {
+      "value": "ABC123H",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "mod-661-26 round trip of ABCDEF",
+    "ref": "check-digit then validate, computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-661-26"
+    },
+    "input": {
+      "value": "ABCDEFRV",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "mod-661-26 with a changed last character is not valid",
+    "ref": "the check character changed: computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-661-26"
+    },
+    "input": {
+      "value": "ABCDEFRW",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "mod-1271-36 round trip of ABC123",
+    "ref": "check-digit then validate, computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-1271-36"
+    },
+    "input": {
+      "value": "ABC123PM",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "mod-1271-36 with a changed last character is not valid",
+    "ref": "the check character changed: computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-1271-36"
+    },
+    "input": {
+      "value": "ABC123PN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "mod-97-10 round trip of 1234567890",
+    "ref": "check-digit then validate, computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "123456789092",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "mod-97-10 with a changed last character is not valid",
+    "ref": "the check character changed: computed with an independent implementation of the ISO 7064 weighted-sum definition (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "123456789093",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "hybrid-11-10 round trip of 6592997048",
+    "ref": "check-digit then validate, computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "hybrid-11-10"
+    },
+    "input": {
+      "value": "65929970489",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "hybrid-11-10 with a changed last character is not valid",
+    "ref": "the check character changed: computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "hybrid-11-10"
+    },
+    "input": {
+      "value": "65929970480",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "hybrid-27-26 round trip of ABC",
+    "ref": "check-digit then validate, computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "hybrid-27-26"
+    },
+    "input": {
+      "value": "ABCZ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "hybrid-27-26 with a changed last character is not valid",
+    "ref": "the check character changed: computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "hybrid-27-26"
+    },
+    "input": {
+      "value": "ABCA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "hybrid-37-36 round trip of ABC123",
+    "ref": "check-digit then validate, computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "hybrid-37-36"
+    },
+    "input": {
+      "value": "ABC1230",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "hybrid-37-36 with a changed last character is not valid",
+    "ref": "the check character changed: computed with an independent implementation of the ISO 7064 hybrid recursion (python, throwaway)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "hybrid-37-36"
+    },
+    "input": {
+      "value": "ABC1231",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "German tax number 65929970489 is valid",
+    "ref": "BZSt example number, MOD 11,10 (from memory, arithmetic checked independently)",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "hybrid-11-10"
+    },
+    "input": {
+      "value": "65929970489",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "the empty input is not valid",
+    "ref": "design: nothing to validate",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "the default system is MOD 97-10",
+    "ref": "design: the default is the system of the IBAN",
+    "op": "iso7064:validate",
+    "params": {},
+    "input": {
+      "value": "3214282912345698765432161182",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "a letter is not a digit of MOD 97-10",
+    "ref": "a character that is not in the alphabet of the system is refused",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-97-10"
+    },
+    "input": {
+      "value": "12a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "an X is only allowed last in MOD 11-2",
+    "ref": "X is a check character of MOD 11-2 only",
+    "op": "iso7064:validate",
+    "params": {
+      "system": "mod-11-2"
+    },
+    "input": {
+      "value": "12X4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

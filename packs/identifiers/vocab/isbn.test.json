@@ -1,0 +1,716 @@
+[
+  {
+    "name": "check digit of 030640615 (ISBN-10)",
+    "ref": "Wikipedia, ISBN: 0-306-40615-2 (the page's worked example)",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "030640615",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The check digit of an ISBN-10",
+      "note": "The nine digits 030640615 give the check digit 2: 0-306-40615-2."
+    }
+  },
+  {
+    "name": "check digit of 080442957 (ISBN-10)",
+    "ref": "Wikipedia, ISBN: 0-8044-2957-X (an ISBN-10 whose check digit is X)",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "080442957",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "X",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "An ISBN-10 check digit of X",
+      "note": "The nine digits 080442957 give the check digit X, which stands for 10."
+    }
+  },
+  {
+    "name": "check digit of 013110362 (ISBN-10)",
+    "ref": "Kernighan and Ritchie, The C Programming Language, 2nd ed., 0-13-110362-8",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "013110362",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "8",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 026203384 (ISBN-10)",
+    "ref": "Cormen et al., Introduction to Algorithms, 3rd ed., 0-262-03384-4",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "026203384",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 978030640615 (ISBN-13)",
+    "ref": "Wikipedia, ISBN: 978-0-306-40615-7",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "978030640615",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 978013110362 (ISBN-13)",
+    "ref": "The C Programming Language, 978-0-13-110362-7",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "978013110362",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 978026203384 (ISBN-13)",
+    "ref": "Introduction to Algorithms, 3rd ed., 978-0-262-03384-8",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "978026203384",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "8",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of 979109063607 (ISBN-13)",
+    "ref": "an ISBN-13 with the 979 prefix, 979-10-90636-07-1 (value re-checked by an independent implementation)",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "979109063607",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the format can be fixed",
+    "ref": "design: isbn-10 with nine digits",
+    "op": "isbn:check-digit",
+    "params": {
+      "format": "isbn-10"
+    },
+    "input": {
+      "value": "030640615",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "separators are ignored",
+    "ref": "design: spaces and hyphens are ignored",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "0-306-40615",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "check digit of the empty input",
+    "ref": "design: an empty input gives an empty text, as luhn",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "ten digits is not a length",
+    "ref": "design: 9 or 12 digits; the check digit is not part of the input",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "0306406152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "twelve digits do not fit isbn-10",
+    "ref": "design: a fixed format must match the length",
+    "op": "isbn:check-digit",
+    "params": {
+      "format": "isbn-10"
+    },
+    "input": {
+      "value": "978030640615",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "X is not a data digit",
+    "ref": "design: X is only a check digit",
+    "op": "isbn:check-digit",
+    "params": {},
+    "input": {
+      "value": "03064061X",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "0306406152 is valid",
+    "ref": "Wikipedia, ISBN: 0-306-40615-2 (the page's worked example)",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "0306406152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "A valid ISBN-10",
+      "note": "0-306-40615-2 passes, so the result is true. Hyphens are ignored."
+    }
+  },
+  {
+    "name": "080442957X is valid",
+    "ref": "Wikipedia, ISBN: 0-8044-2957-X (an ISBN-10 whose check digit is X)",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "080442957X",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "0131103628 is valid",
+    "ref": "Kernighan and Ritchie, The C Programming Language, 2nd ed., 0-13-110362-8",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "0131103628",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "0262033844 is valid",
+    "ref": "Cormen et al., Introduction to Algorithms, 3rd ed., 0-262-03384-4",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "0262033844",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "0306406153 is not valid",
+    "ref": "0-306-40615-2 with the wrong check digit 3",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "0306406153",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "9780306406157 is valid",
+    "ref": "Wikipedia, ISBN: 978-0-306-40615-7",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "9780306406157",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "9780131103627 is valid",
+    "ref": "The C Programming Language, 978-0-13-110362-7",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "9780131103627",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "9780262033848 is valid",
+    "ref": "Introduction to Algorithms, 3rd ed., 978-0-262-03384-8",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "9780262033848",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "9791090636071 is valid",
+    "ref": "an ISBN-13 with the 979 prefix, 979-10-90636-07-1 (value re-checked by an independent implementation)",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "9791090636071",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "9780306406158 is not valid",
+    "ref": "978-0-306-40615-7 with the wrong check digit 8",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "9780306406158",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "hyphens and spaces are ignored",
+    "ref": "design: separators are ignored",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "978-0-306-40615-7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "lower-case x is read as X",
+    "ref": "design: input is read in upper case",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "0-8044-2957-x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "the format can be fixed",
+    "ref": "design: isbn-13 given a 13 digit ISBN",
+    "op": "isbn:validate",
+    "params": {
+      "format": "isbn-13"
+    },
+    "input": {
+      "value": "9780306406157",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "a fixed format that does not fit is not valid",
+    "ref": "design: wrong length for the format is false",
+    "op": "isbn:validate",
+    "params": {
+      "format": "isbn-13"
+    },
+    "input": {
+      "value": "0306406152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "an 11 digit number is not valid",
+    "ref": "design: only 10 and 13 are valid lengths",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "03064061522",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "the empty input is not valid",
+    "ref": "design: nothing to validate",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "X is only allowed last",
+    "ref": "design: E_COERCE for an X anywhere but last",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "03064X6152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a letter is not a digit",
+    "ref": "design: E_COERCE for a character that is not a digit",
+    "op": "isbn:validate",
+    "params": {},
+    "input": {
+      "value": "0306A06152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "0306406152 to ISBN-13",
+    "ref": "Wikipedia, ISBN: 0-306-40615-2 (the page's worked example); the ISBN-13 re-computed by an independent implementation",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "0306406152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9780306406157",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "An ISBN-10 as an ISBN-13",
+      "note": "0-306-40615-2 becomes 9780306406157: the prefix 978, the nine digits, and a new check digit."
+    }
+  },
+  {
+    "name": "080442957X to ISBN-13",
+    "ref": "Wikipedia, ISBN: 0-8044-2957-X (an ISBN-10 whose check digit is X); the ISBN-13 re-computed by an independent implementation",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "080442957X",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9780804429573",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "0131103628 to ISBN-13",
+    "ref": "Kernighan and Ritchie, The C Programming Language, 2nd ed., 0-13-110362-8; the ISBN-13 re-computed by an independent implementation",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "0131103628",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9780131103627",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "0262033844 to ISBN-13",
+    "ref": "Cormen et al., Introduction to Algorithms, 3rd ed., 0-262-03384-4; the ISBN-13 re-computed by an independent implementation",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "0262033844",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9780262033848",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hyphens are ignored",
+    "ref": "design: separators are ignored",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "0-306-40615-2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9780306406157",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the empty input",
+    "ref": "design: an empty input gives an empty text",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a wrong ISBN-10 check digit",
+    "ref": "design: the check digit must be right",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "0306406153",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an ISBN-13 is not an ISBN-10",
+    "ref": "design: to-13 needs 10 characters",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "9780306406157",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a letter is not a digit",
+    "ref": "design: E_COERCE for a character that is not a digit",
+    "op": "isbn:to-13",
+    "params": {},
+    "input": {
+      "value": "03064a6152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "9780306406157 to ISBN-10",
+    "ref": "Wikipedia, ISBN: 978-0-306-40615-7; the ISBN-10 re-computed by an independent implementation",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "9780306406157",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0306406152",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "An ISBN-13 as an ISBN-10",
+      "note": "9780306406157 becomes 0306406152: the digits 4 to 12 and a new check digit."
+    }
+  },
+  {
+    "name": "9780131103627 to ISBN-10",
+    "ref": "The C Programming Language, 978-0-13-110362-7; the ISBN-10 re-computed by an independent implementation",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "9780131103627",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0131103628",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "9780262033848 to ISBN-10",
+    "ref": "Introduction to Algorithms, 3rd ed., 978-0-262-03384-8; the ISBN-10 re-computed by an independent implementation",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "9780262033848",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0262033844",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an ISBN-13 that gives an X",
+    "ref": "Wikipedia, ISBN: 0-8044-2957-X, as the ISBN-13 978-0-8044-2957-3 (computed independently)",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "9780804429573",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "080442957X",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hyphens are ignored",
+    "ref": "design: separators are ignored",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "978-0-306-40615-7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0306406152",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the empty input",
+    "ref": "design: an empty input gives an empty text",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a 979 ISBN-13 has no ISBN-10",
+    "ref": "design: only the 978 prefix converts",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "9791090636071",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a wrong ISBN-13 check digit",
+    "ref": "design: the check digit must be right",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "9780306406158",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an ISBN-10 is not an ISBN-13",
+    "ref": "design: to-10 needs 13 digits",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "0306406152",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an X is not a digit of an ISBN-13",
+    "ref": "design: E_COERCE for a character that is not a digit",
+    "op": "isbn:to-10",
+    "params": {},
+    "input": {
+      "value": "978030640615X",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]
