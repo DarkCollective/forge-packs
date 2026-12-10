@@ -1,0 +1,863 @@
+[
+  {
+    "name": "encode Cat",
+    "ref": "Wikipedia, Uuencoding: the example Cat (begin 644 cat.txt)",
+    "op": "uuencode:encode",
+    "params": {
+      "name": "cat.txt"
+    },
+    "input": {
+      "value": "Cat",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 cat.txt\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "uuencode the word Cat",
+      "note": "One line of three bytes: the length character # (3), four characters, the line of zero length and the end line."
+    }
+  },
+  {
+    "name": "encode empty input",
+    "ref": "python binascii.b2a_uu, no data lines",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode one byte",
+    "ref": "python binascii.b2a_uu(b'a', backtick=True)",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n!80``\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode two bytes",
+    "ref": "python binascii.b2a_uu",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "ab",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n\"86(`\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode Hello, World!",
+    "ref": "python binascii.b2a_uu",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "Hello, World!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n-2&5L;&\\L(%=O<FQD(0``\n`\nend\n",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "uuencode a greeting",
+      "note": "Thirteen bytes make one line, with the file name data and the mode 644 by default."
+    }
+  },
+  {
+    "name": "encode the fox sentence",
+    "ref": "python binascii.b2a_uu: 43 bytes",
+    "op": "uuencode:encode",
+    "params": {
+      "name": "fox.txt"
+    },
+    "input": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 fox.txt\nK5&AE('%U:6-K(&)R;W=N(&9O>\"!J=6UP<R!O=F5R('1H92!L87IY(&1O9P``\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode exactly one full line of 45 bytes",
+    "ref": "python binascii.b2a_uu: 45 bytes is the length character M",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklm",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\nM04)#1$5&1TA)2DM,34Y/4%%24U155E=865I;7%U>7V!A8F-D969G:&EJ:VQM\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 46 bytes: a second line of one byte",
+    "ref": "python binascii.b2a_uu, lines of 45 bytes",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmn",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\nM04)#1$5&1TA)2DM,34Y/4%%24U155E=865I;7%U>7V!A8F-D969G:&EJ:VQM\n!;@``\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode ten zero bytes: the zero is the grave accent",
+    "ref": "python binascii.b2a_uu(backtick=True)",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "00000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "begin 644 data\n*````````````````\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode all 256 byte values",
+    "ref": "python binascii.b2a_uu, lines of 45 bytes",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "begin 644 data\nM``$\"`P0%!@<(\"0H+#`T.#Q`1$A,4%187&!D:&QP='A\\@(2(C)\"4F)R@I*BLL\nM+2XO,#$R,S0U-C<X.3H[/#T^/T!!0D-$149'2$E*2TQ-3D]045)35%565UA9\nM6EM<75Y?8&%B8V1E9F=H:6IK;&UN;W!Q<G-T=79W>'EZ>WQ]?G^`@8*#A(6&\nMAXB)BHN,C8Z/D)&2DY25EI>8F9J;G)V>GZ\"AHJ.DI::GJ*FJJZRMKJ^PL;*S\nMM+6VM[BYNKN\\O;Z_P,'\"P\\3%QL?(R<K+S,W.S]#1TM/4U=;7V-G:V]S=WM_@\n?X>+CY.7FY^CIZNOL[>[O\\/'R\\_3U]O?X^?K[_/W^_P``\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 300 pseudo-random bytes",
+    "ref": "python binascii.b2a_uu (random.Random(42)), lines of 45 bytes",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "begin 644 data\nM.0R,?7)'-\"S8$`\\O;W<-9=9PY8X#4=BNCD]NK#0OPC&WL(<6ZS_!*):Y8B,7\nM=)0H=S/\"CNBZ4[VU:X@D5WU3[,**<*8<=1\"AS8DA;*%L_\\KJ28='?H;;S+EP\nM1OPN&#A.4=@@Q</O@`4ZB*XYEMY0Z`&&6S:894Z_4@\"E^@DYN9UZ'7LH*_@C\nM0$'S5(?8;&:?S+_@YSU^<R\"M\"G5P`R0>=2(0J21YCOAM0_)\\\\M!A,#'<M=C2\nM[QLR'\\ZM-W]B8>5'V%V.['\\FXC(9!R]Y5=#X]FW-'E3\"`<>'Z)+8^4]AEV\\=\nM'Z`=&?10'2E?(R)XSCU^%\"G6H85HH'J'RD.9ZJ$E!.HS)6V'0[(C?;V14.\":\n>!)DU1(<[-D^+D&NO:(?Z@!HOV(T6`:I\"AE+BV@0Y\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with another mode and a name with a space",
+    "ref": "begin line: mode 0755, name a b.bin",
+    "op": "uuencode:encode",
+    "params": {
+      "name": "a b.bin",
+      "mode": "0755"
+    },
+    "input": {
+      "value": "Cat",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 0755 a b.bin\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with a name that is not ASCII",
+    "ref": "begin line holds the name as written (UTF-8)",
+    "op": "uuencode:encode",
+    "params": {
+      "name": "café.txt"
+    },
+    "input": {
+      "value": "Cat",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 café.txt\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with lines of 12 bytes",
+    "ref": "python binascii.b2a_uu on chunks of 12 bytes",
+    "op": "uuencode:encode",
+    "params": {
+      "line-length": 12
+    },
+    "input": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n,5&AE('%U:6-K(&)R\n,;W=N(&9O>\"!J=6UP\n,<R!O=F5R('1H92!L\n'87IY(&1O9P``\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with lines of 3 bytes",
+    "ref": "python binascii.b2a_uu on chunks of 3 bytes",
+    "op": "uuencode:encode",
+    "params": {
+      "line-length": 3
+    },
+    "input": {
+      "value": "abcdefg",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n#86)C\n#9&5F\n!9P``\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with lines of 63 bytes",
+    "ref": "python binascii.b2a_uu on chunks of 63 bytes (length character underscore)",
+    "op": "uuencode:encode",
+    "params": {
+      "line-length": 63
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "begin 644 data\n_.0R,?7)'-\"S8$`\\O;W<-9=9PY8X#4=BNCD]NK#0OPC&WL(<6ZS_!*):Y8B,7=)0H=S/\"CNBZ4[VU:X@D5WU3\n_[,**<*8<=1\"AS8DA;*%L_\\KJ28='?H;;S+EP1OPN&#A.4=@@Q</O@`4ZB*XYEMY0Z`&&6S:894Z_4@\"E^@DY\n$N9UZ'0``\n`\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode without framing: only the body lines",
+    "ref": "python binascii.b2a_uu: the lines, no begin, zero or end line",
+    "op": "uuencode:encode",
+    "params": {
+      "framing": false
+    },
+    "input": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "K5&AE('%U:6-K(&)R;W=N(&9O>\"!J=6UP<R!O=F5R('1H92!L87IY(&1O9P``\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode empty input without framing",
+    "ref": "no lines at all",
+    "op": "uuencode:encode",
+    "params": {
+      "framing": false
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with the xx alphabet",
+    "ref": "the uuencode algorithm with the xxencode alphabet (see xxencode:encode)",
+    "op": "uuencode:encode",
+    "params": {
+      "alphabet": "xx"
+    },
+    "input": {
+      "value": "Cat",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n1Eq3o\n+\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode Cat",
+    "ref": "Wikipedia, Uuencoding: the example Cat",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 cat.txt\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Cat",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decode a uuencoded file",
+      "note": "The begin line, the data lines up to the line of zero length, and the end line."
+    }
+  },
+  {
+    "name": "decode empty file",
+    "ref": "begin, zero line and end only",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode Hello, World!",
+    "ref": "python binascii.b2a_uu",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n-2&5L;&\\L(%=O<FQD(0``\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Hello, World!",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode 300 pseudo-random bytes in seven lines",
+    "ref": "python binascii.b2a_uu",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\nM.0R,?7)'-\"S8$`\\O;W<-9=9PY8X#4=BNCD]NK#0OPC&WL(<6ZS_!*):Y8B,7\nM=)0H=S/\"CNBZ4[VU:X@D5WU3[,**<*8<=1\"AS8DA;*%L_\\KJ28='?H;;S+EP\nM1OPN&#A.4=@@Q</O@`4ZB*XYEMY0Z`&&6S:894Z_4@\"E^@DYN9UZ'7LH*_@C\nM0$'S5(?8;&:?S+_@YSU^<R\"M\"G5P`R0>=2(0J21YCOAM0_)\\\\M!A,#'<M=C2\nM[QLR'\\ZM-W]B8>5'V%V.['\\FXC(9!R]Y5=#X]FW-'E3\"`<>'Z)+8^4]AEV\\=\nM'Z`=&?10'2E?(R)XSCU^%\"G6H85HH'J'RD.9ZJ$E!.HS)6V'0[(C?;V14.\":\n>!)DU1(<[-D^+D&NO:(?Z@!HOV(T6`:I\"AE+BV@0Y\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode all 256 byte values",
+    "ref": "python binascii.b2a_uu",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\nM``$\"`P0%!@<(\"0H+#`T.#Q`1$A,4%187&!D:&QP='A\\@(2(C)\"4F)R@I*BLL\nM+2XO,#$R,S0U-C<X.3H[/#T^/T!!0D-$149'2$E*2TQ-3D]045)35%565UA9\nM6EM<75Y?8&%B8V1E9F=H:6IK;&UN;W!Q<G-T=79W>'EZ>WQ]?G^`@8*#A(6&\nMAXB)BHN,C8Z/D)&2DY25EI>8F9J;G)V>GZ\"AHJ.DI::GJ*FJJZRMKJ^PL;*S\nMM+6VM[BYNKN\\O;Z_P,'\"P\\3%QL?(R<K+S,W.S]#1TM/4U=;7V-G:V]S=WM_@\n?X>+CY.7FY^CIZNOL[>[O\\/'R\\_3U]O?X^?K[_/W^_P``\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode with carriage return and line feed line ends",
+    "ref": "mail and Windows line ends",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\r\nK5&AE('%U:6-K(&)R;W=N(&9O>\"!J=6UP<R!O=F5R('1H92!L87IY(&1O9P``\r\n`\r\nend\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode body lines only",
+    "ref": "no begin and end lines: the data stop at the zero line",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "K5&AE('%U:6-K(&)R;W=N(&9O>\"!J=6UP<R!O=F5R('1H92!L87IY(&1O9P``\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode body lines with the line of zero length",
+    "ref": "bare body, then the zero line",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "K5&AE('%U:6-K(&)R;W=N(&9O>\"!J=6UP<R!O=F5R('1H92!L87IY(&1O9P``\n`\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode the classic form with a space for zero",
+    "ref": "old uuencode wrote a space where modern writes the grave accent",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n-             &%B8P  \n \nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "00000000000000000000616263",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a line whose trailing spaces a mailer stripped",
+    "ref": "python binascii.a2b_uu accepts short lines, read as ending in zeros",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 z\n)\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000000000000000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode ignores what follows the end line",
+    "ref": "mail signatures follow the end line",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 cat.txt\n#0V%T\n`\nend\n-- \nsent from my terminal\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Cat",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode a file name with spaces",
+    "ref": "the name is the rest of the begin line",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 my cat file.txt\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Cat",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode with the xx alphabet",
+    "ref": "the uuencode algorithm with the xxencode alphabet",
+    "op": "uuencode:decode",
+    "params": {
+      "alphabet": "xx"
+    },
+    "input": {
+      "value": "begin 644 data\n1Eq3o\n+\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Cat",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode lines of other lengths than 45",
+    "ref": "lines of 12 bytes",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n,5&AE('%U:6-K(&)R\n,;W=N(&9O>\"!J=6UP\n,<R!O=F5R('1H92!L\n'87IY(&1O9P``\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode blank lines before the begin line",
+    "ref": "leading blank lines are skipped",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "\n\nbegin 644 cat.txt\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Cat",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode error: the end line is missing",
+    "ref": "a begin line without end is truncated",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 cat.txt\n#0V%T\n`\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the mode is not octal",
+    "ref": "begin line: mode 6x4",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 6x4 cat.txt\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the mode is too short",
+    "ref": "begin line: mode 64",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 64 cat.txt\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the begin line has no file name",
+    "ref": "begin 644 and nothing else",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a character outside the alphabet",
+    "ref": "the character ~ is above the uuencode alphabet",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 a\n#0V~T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a line does not start with a length character",
+    "ref": "~ is not a length character",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "~0V%T\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: characters after the data of a line",
+    "ref": "length 3 needs four characters, XX is extra",
+    "op": "uuencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 a\n#0V%TXX\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: a character of the uuencode alphabet in xx text",
+    "ref": "the xx alphabet has no # or %",
+    "op": "uuencode:decode",
+    "params": {
+      "alphabet": "xx"
+    },
+    "input": {
+      "value": "#0V%T\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "encode error: the mode is not octal",
+    "ref": "begin line: a mode is octal digits",
+    "op": "uuencode:encode",
+    "params": {
+      "mode": "999"
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: the mode has two digits",
+    "ref": "begin line: a mode has three or four digits",
+    "op": "uuencode:encode",
+    "params": {
+      "mode": "64"
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: a line length that is not a multiple of 3",
+    "ref": "uuencode lines hold whole groups of three bytes",
+    "op": "uuencode:encode",
+    "params": {
+      "line-length": 10
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: the name has a line feed",
+    "ref": "a name cannot break the begin line",
+    "op": "uuencode:encode",
+    "params": {
+      "name": "a\nb"
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: the name is empty",
+    "ref": "the begin line needs a name",
+    "op": "uuencode:encode",
+    "params": {
+      "name": ""
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "round trip of empty",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "round trip of one byte",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "00",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "00",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip of the fox sentence",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "round trip of all byte values",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip of 300 pseudo-random bytes",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {},
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip with lines of 15 bytes",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {
+      "line-length": 15
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip without framing",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {
+      "framing": false
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip with the xx alphabet",
+    "ref": "decode(encode(x)) = x",
+    "op": "uuencode:encode",
+    "params": {
+      "alphabet": "xx"
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "uuencode:decode",
+        "params": {
+          "alphabet": "xx"
+        }
+      }
+    ],
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  }
+]

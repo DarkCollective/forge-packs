@@ -1,0 +1,313 @@
+[
+  {
+    "name": "encode Cat",
+    "ref": "hand computed: 43 61 74 gives the symbols 16 54 5 52, which are E q 3 o; the length 3 is 1",
+    "op": "xxencode:encode",
+    "params": {},
+    "input": {
+      "value": "Cat",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n1Eq3o\n+\nend\n",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "xxencode the word Cat",
+      "note": "The alphabet is + - 0-9 A-Z a-z: the line starts with 1 (the length 3), and the zero line is +."
+    }
+  },
+  {
+    "name": "encode empty input",
+    "ref": "begin, zero line + and end",
+    "op": "xxencode:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\n+\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode Hello, World!",
+    "ref": "uuencode lines (python binascii.b2a_uu) in the xx alphabet",
+    "op": "xxencode:encode",
+    "params": {},
+    "input": {
+      "value": "Hello, World!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 644 data\nBG4JgP4wg63RjQalY6E++\n+\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode the fox sentence with a name and mode",
+    "ref": "uuencode lines in the xx alphabet",
+    "op": "xxencode:encode",
+    "params": {
+      "name": "fox.txt",
+      "mode": "600"
+    },
+    "input": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "begin 600 fox.txt\nfJ4VZ653pOKBf647mPrRi64NjS0-eRKpkQm-jRaJm65FcNG-gMLdt64FjNk++\n+\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode all 256 byte values",
+    "ref": "uuencode lines in the xx alphabet",
+    "op": "xxencode:encode",
+    "params": {},
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "begin 644 data\nh++20+kE3-UQ60Ec91+oC1l+F2VAI3FML4-YO4lkR5VwU6G6X70Ia7mUd8Wgg\nh9GsjA12mAnEpBXQsCHcvD1oyDo--EYB2FIN5G2Z8GolBHYxEIJ7HJ3JKJpVN\nhKZhQLJtTM43WMqFZNaRcOKdfP4piPr-lQbBoRLNrS5ZuSrlxTby+UM81V6K4\nhVsW7WciAXMuDY74GYtGJZdSMaNePb7qSbu0VceCYdOObe8aeeumhfeykgP8n\nhh9KqhvWtifiwjPuzkA50kwH3lgT6mQf9nArCnx1FohDIpRPLqBbOqxnRrhzU\nTsS9XtCLatyXduijgvSvjwD5mwzHpxjTsyTfvzDryzk++\n+\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode 300 pseudo-random bytes with lines of 30 bytes",
+    "ref": "uuencode lines in the xx alphabet",
+    "op": "xxencode:encode",
+    "params": {
+      "line-length": 30
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "begin 644 data\nSCEmATL75B0nM2+wjPrQBNRNktMs1IRWiXYxif1Ej\nSkX4rg6QKunz-87OtMWALR7EcRnD0XiWuIvqpOsUY\nSJrpHvA88Q8MQRF0VnMYVP83gzwfeGMR5TcPPn9Zk\nSFjki41VCIRUUlQDjU+IuW8stZhtEu+44KnOMNIuz\nSIU0ZyUYtiNpu5Lgc8zUXE25nJ6TMP4OTn9zUtnpy\nSQm0h0bJk+mESRG6EeGFtXjVhEz7wwh-VA15QhRXG\nSvlgm5wuhBrxWMSJ5q3qCv5wasX6N-mxtJR1sxarB\nS5ZH0+QS5u79MyIxVZqwR5u+R4TFE5GZT6m7snXpy\nS30bKcMJcc5e5mYCNue2Z-Ccn7Kq5Ev6XTPqFIC0O\nS-7YpF6QvBYy9Y4ijO6TuU-cjq6oK+Od0VZ9WqUEt\n+\nend\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode without framing",
+    "ref": "the body lines only",
+    "op": "xxencode:encode",
+    "params": {
+      "framing": false
+    },
+    "input": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "fJ4VZ653pOKBf647mPrRi64NjS0-eRKpkQm-jRaJm65FcNG-gMLdt64FjNk++\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode Cat",
+    "ref": "hand computed (see encode)",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n1Eq3o\n+\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Cat",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decode xxencoded text"
+    }
+  },
+  {
+    "name": "decode empty file",
+    "ref": "begin, zero line + and end only",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n+\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode all 256 byte values",
+    "ref": "uuencode lines in the xx alphabet",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\nh++20+kE3-UQ60Ec91+oC1l+F2VAI3FML4-YO4lkR5VwU6G6X70Ia7mUd8Wgg\nh9GsjA12mAnEpBXQsCHcvD1oyDo--EYB2FIN5G2Z8GolBHYxEIJ7HJ3JKJpVN\nhKZhQLJtTM43WMqFZNaRcOKdfP4piPr-lQbBoRLNrS5ZuSrlxTby+UM81V6K4\nhVsW7WciAXMuDY74GYtGJZdSMaNePb7qSbu0VceCYdOObe8aeeumhfeykgP8n\nhh9KqhvWtifiwjPuzkA50kwH3lgT6mQf9nArCnx1FohDIpRPLqBbOqxnRrhzU\nTsS9XtCLatyXduijgvSvjwD5mwzHpxjTsyTfvzDryzk++\n+\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode with carriage return and line feed line ends",
+    "ref": "mail and Windows line ends",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\r\nfJ4VZ653pOKBf647mPrRi64NjS0-eRKpkQm-jRaJm65FcNG-gMLdt64FjNk++\r\n+\r\nend\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode body lines only",
+    "ref": "no begin and end lines",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "fJ4VZ653pOKBf647mPrRi64NjS0-eRKpkQm-jRaJm65FcNG-gMLdt64FjNk++\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "The quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode error: the end line is missing",
+    "ref": "a begin line without end is truncated",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n1Eq3o\n+\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: uuencode text",
+    "ref": "the uuencode alphabet has characters that xx has not",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 644 data\n#0V%T\n`\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the begin line has a bad mode",
+    "ref": "begin line: mode 64k",
+    "op": "xxencode:decode",
+    "params": {},
+    "input": {
+      "value": "begin 64k data\n1Eq3o\n+\nend\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "encode error: a line length that is not a multiple of 3",
+    "ref": "xxencode lines hold whole groups of three bytes",
+    "op": "xxencode:encode",
+    "params": {
+      "line-length": 7
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: the mode is not octal",
+    "ref": "begin line: a mode is octal digits",
+    "op": "xxencode:encode",
+    "params": {
+      "mode": "abc"
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "round trip of empty",
+    "ref": "decode(encode(x)) = x",
+    "op": "xxencode:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "xxencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "round trip of all byte values",
+    "ref": "decode(encode(x)) = x",
+    "op": "xxencode:encode",
+    "params": {},
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "xxencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip of 300 pseudo-random bytes",
+    "ref": "decode(encode(x)) = x",
+    "op": "xxencode:encode",
+    "params": {},
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "xxencode:decode"
+      }
+    ],
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  }
+]

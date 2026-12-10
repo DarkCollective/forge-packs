@@ -1,0 +1,678 @@
+[
+  {
+    "name": "encode Hello",
+    "ref": "yEnc 1.3 specification (each byte plus 42); CRC-32 f7d18982 of Hello (python zlib.crc32)",
+    "op": "yenc:encode",
+    "params": {
+      "name": "hello.txt"
+    },
+    "input": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d68656c6c6f2e7478740d0a728f9696990d0a3d79656e642073697a653d352063726333323d66376431383938320d0a",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "yEnc the word Hello",
+      "note": "Each byte plus 42 is one character; the =ybegin and =yend lines carry the size and the CRC-32."
+    }
+  },
+  {
+    "name": "encode empty input",
+    "ref": "no data lines; CRC-32 of nothing is 00000000",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "=ybegin line=128 size=0 name=data\r\n=yend size=0 crc32=00000000\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode the four critical characters",
+    "ref": "yEnc 1.3: NUL, LF, CR and = after the shift of 42 are escaped (= and the character plus 64): bytes d6 e0 e3 13",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "d6e0e313",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=128 size=4 name=data\r\n=@=J=M=}\r\n=yend size=4 crc32=7a740808\r\n",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Escape the critical characters",
+      "note": "NUL, line feed, carriage return and = cannot be sent as they are: each becomes = and the character plus 64."
+    }
+  },
+  {
+    "name": "encode all 256 byte values with lines of 64",
+    "ref": "yEnc 1.3 reference algorithm (python), line length 64",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 64
+    },
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "3d79626567696e206c696e653d36342073697a653d323536206e616d653d646174610d0a2a2b2c2d2e2f303132333435363738393a3b3c3d7d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667680d0a696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a80d0aa9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e80d0ae9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff3d400102030405060708093d4a0b0c3d4d0e0f101112131415161718191a1b1c1d1e1f2021222324250d0a262728290d0a3d79656e642073697a653d3235362063726333323d32393035386337330d0a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode all 256 byte values with the default line length",
+    "ref": "yEnc 1.3 reference algorithm (python), line length 128",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d323536206e616d653d646174610d0a2a2b2c2d2e2f303132333435363738393a3b3c3d7d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a80d0aa9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff3d400102030405060708093d4a0b0c3d4d0e0f101112131415161718191a1b1c1d1e1f2021222324250d0a262728290d0a3d79656e642073697a653d3235362063726333323d32393035386337330d0a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode 300 pseudo-random bytes",
+    "ref": "yEnc 1.3 reference algorithm (python)",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 100
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "3d79626567696e206c696e653d3130302073697a653d333030206e616d653d646174610d0a6336b6a79c715e56023a395999a1378f3d409a0fb82d7b02d8b87998d65e59ec5be1dab1401569eb52c0e38c4d419ebe52a15decb812e47de7df95b24e81a77d16ecb49ad0469f3acbf7b34b96cb9629f41473b171a8b005f6e39a7026584262787b024a0d0aefed19aa2f64b2d863c0087a122bb08560c28f78e97c2acf243363e3c7a447a55255224d6a6b1d7eb1029690c9f6e93d4a1167a89d4ad7349f9a2d4e489f4c3ad34ea3b822976d1ca61cfa8b5a5b06df02fc19455c49f8d761a98c8b0f710287b816a9500d0a0c5c433159a37ffa222097f7487eec2bf1b112bc0223798bc1994749ca47431e7a4753894d4ca2f867a83e533d40cbaf92caa4b1f46dc314cb4f2e145d4f97b16ddc4da7e7bb7a3d4ac42ec35f6eb1656079b5ba95d992b124aa445902b7402bd46cb07c0d0a0c042e630d0a3d79656e642073697a653d3330302063726333323d31663161643034620d0a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode a tab at the start of a line",
+    "ref": "yEnc 1.3: a tab (byte df plus 42 is 9) in the first column is escaped",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "df41",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=128 size=2 name=data\r\n=Ik\r\n=yend size=2 crc32=46a2ba29\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a space at the start of a line",
+    "ref": "yEnc 1.3: a space (byte f6 plus 42 is 32) in the first column is escaped",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "f641",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=128 size=2 name=data\r\n=`k\r\n=yend size=2 crc32=02e425c2\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a dot at the start of a line",
+    "ref": "yEnc 1.3: a dot (byte 04 plus 42 is 46) in the first column is escaped, and the line then holds line-length characters in all",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 6
+    },
+    "input": {
+      "value": "0441414141410441",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=6 size=8 name=data\r\n=nkkkk\r\nk.k\r\n=yend size=8 crc32=95c46bc3\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a space in the last column of a full line",
+    "ref": "yEnc 1.3: a space in the last column of a line is escaped",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 4
+    },
+    "input": {
+      "value": "414141f641",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=4 size=5 name=data\r\nkkk=`\r\nk\r\n=yend size=5 crc32=b27c6976\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a space that ends the data short of the last column",
+    "ref": "only the last column of a full line is escaped",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "41f6",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=128 size=2 name=data\r\nk \r\n=yend size=2 crc32=fc653b92\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode an escape that straddles the line end",
+    "ref": "a line is never broken inside an escape: it holds one character more",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 4
+    },
+    "input": {
+      "value": "4141411341",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=4 size=5 name=data\r\nkkk=}\r\nk\r\n=yend size=5 crc32=91756edf\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with the shortest lines, two characters",
+    "ref": "line length 2",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 2
+    },
+    "input": {
+      "value": "41134142",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "=ybegin line=2 size=4 name=data\r\nk=}\r\nkl\r\n=yend size=4 crc32=6d3ca395\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a name that is not ASCII",
+    "ref": "the name is written as UTF-8",
+    "op": "yenc:encode",
+    "params": {
+      "name": "café.bin"
+    },
+    "input": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d636166c3a92e62696e0d0a728f9696990d0a3d79656e642073697a653d352063726333323d66376431383938320d0a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode without framing: only the data lines",
+    "ref": "no =ybegin and =yend",
+    "op": "yenc:encode",
+    "params": {
+      "framing": false
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "6336b6a79c715e56023a395999a1378f3d409a0fb82d7b02d8b87998d65e59ec5be1dab1401569eb52c0e38c4d419ebe52a15d0d0a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "encode empty input without framing",
+    "ref": "no lines at all",
+    "op": "yenc:encode",
+    "params": {
+      "framing": false
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode Hello",
+    "ref": "yEnc 1.3 specification; CRC-32 f7d18982",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d68656c6c6f2e7478740d0a728f9696990d0a3d79656e642073697a653d352063726333323d66376431383938320d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decode a yEnc block",
+      "note": "The size and the CRC-32 in the =yend line are checked."
+    }
+  },
+  {
+    "name": "decode with line feed line ends",
+    "ref": "yEnc text from tools that write LF",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d68656c6c6f2e7478740a728f9696990a3d79656e642073697a653d352063726333323d66376431383938320a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode the escapes",
+    "ref": "bytes d6 e0 e3 13 are written =@ =J =M =}",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "=ybegin line=128 size=4 name=data\r\n=@=J=M=}\r\n=yend size=4 crc32=7a740808\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "d6e0e313",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode all 256 byte values",
+    "ref": "yEnc 1.3 reference algorithm (python)",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d323536206e616d653d646174610d0a2a2b2c2d2e2f303132333435363738393a3b3c3d7d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a80d0aa9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff3d400102030405060708093d4a0b0c3d4d0e0f101112131415161718191a1b1c1d1e1f2021222324250d0a262728290d0a3d79656e642073697a653d3235362063726333323d32393035386337330d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode 300 pseudo-random bytes",
+    "ref": "yEnc 1.3 reference algorithm (python)",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3130302073697a653d333030206e616d653d646174610d0a6336b6a79c715e56023a395999a1378f3d409a0fb82d7b02d8b87998d65e59ec5be1dab1401569eb52c0e38c4d419ebe52a15decb812e47de7df95b24e81a77d16ecb49ad0469f3acbf7b34b96cb9629f41473b171a8b005f6e39a7026584262787b024a0d0aefed19aa2f64b2d863c0087a122bb08560c28f78e97c2acf243363e3c7a447a55255224d6a6b1d7eb1029690c9f6e93d4a1167a89d4ad7349f9a2d4e489f4c3ad34ea3b822976d1ca61cfa8b5a5b06df02fc19455c49f8d761a98c8b0f710287b816a9500d0a0c5c433159a37ffa222097f7487eec2bf1b112bc0223798bc1994749ca47431e7a4753894d4ca2f867a83e533d40cbaf92caa4b1f46dc314cb4f2e145d4f97b16ddc4da7e7bb7a3d4ac42ec35f6eb1656079b5ba95d992b124aa445902b7402bd46cb07c0d0a0c042e630d0a3d79656e642073697a653d3330302063726333323d31663161643034620d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode empty block",
+    "ref": "size 0, CRC-32 00000000",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "=ybegin line=128 size=0 name=data\r\n=yend size=0 crc32=00000000\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode data lines only",
+    "ref": "text without =ybegin: no size or CRC-32 to check",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "6336b6a79c715e56023a395999a1378f3d409a0fb82d7b02d8b87998d65e59ec5be1dab1401569eb52c0e38c4d419ebe52a15decb812e47de7df95b24e81a77d16ecb49ad0469f3acbf7b34b96cb9629f41473b171a8b005f6e39a7026584262787b024aefed19aa2f64b2d863c0087a122bb08560c28f78e97c2acf243363e30d0ac7a447a55255224d6a6b1d7eb1029690c9f6e93d4a1167a89d4ad7349f9a2d4e489f4c3ad34ea3b822976d1ca61cfa8b5a5b06df02fc19455c49f8d761a98c8b0f710287b816a9500c5c433159a37ffa222097f7487eec2bf1b112bc0223798bc1994749ca47431e7a4753894d4ca2f867a83e533d40cbaf92caa4b1f46dc3140d0acb4f2e145d4f97b16ddc4da7e7bb7a3d4ac42ec35f6eb1656079b5ba95d992b124aa445902b7402bd46cb07c0c042e630d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode escaped tab, space and dot at line starts",
+    "ref": "escapes of any character are accepted",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "=ybegin line=128 size=4 name=data\r\n=I .k\r\n=yend size=4 crc32=8b8dcdb3\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "dff60441",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode ignores the text around the block",
+    "ref": "lines before =ybegin and after =yend",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "5375626a6563743a20612066696c650d0a0d0a3d79626567696e206c696e653d3132382073697a653d35206e616d653d680d0a728f9696990d0a3d79656e642073697a653d352063726333323d66376431383938320d0a2e0d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode a part of a multi-part file",
+    "ref": "=ybegin part, =ypart and =yend with pcrc32 (the CRC-32 of the part) and crc32 (of the whole)",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e20706172743d3120746f74616c3d32206c696e653d3132382073697a653d3130206e616d653d782e62696e0d0a3d797061727420626567696e3d3120656e643d350d0a728f9696990d0a3d79656e642073697a653d3520706172743d31207063726333323d66376431383938322063726333323d31313131313131310d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode an upper case CRC-32",
+    "ref": "hex digits of either case",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d646174610d0a728f9696990d0a3d79656e642073697a653d352063726333323d46374431383938320d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode a block without size and CRC-32",
+    "ref": "a =yend line may carry no fields",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d680d0a728f9696990d0a3d79656e640d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode with verify off ignores a wrong CRC-32",
+    "ref": "verify=false skips the checks",
+    "op": "yenc:decode",
+    "params": {
+      "verify": false
+    },
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d646174610d0a728f9696990d0a3d79656e642073697a653d352063726333323d30303030303030300d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode error: the CRC-32 is wrong",
+    "ref": "the CRC-32 of Hello is f7d18982, not 00000000",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d646174610d0a728f9696990d0a3d79656e642073697a653d352063726333323d30303030303030300d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the size is wrong",
+    "ref": "=yend size says 6, the data are 5 bytes",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d646174610d0a728f9696990d0a3d79656e642073697a653d362063726333323d66376431383938320d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the =yend line is missing",
+    "ref": "a truncated article",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d680d0a728f9696990d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: an = ends a line",
+    "ref": "an escape needs its character",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "=ybegin line=128 size=1 name=h\r\nk=\r\n=yend size=1\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: two = in a row",
+    "ref": "the second = would be an escaped character that is not a critical one, and the text a broken escape",
+    "op": "yenc:decode",
+    "params": {
+      "verify": false
+    },
+    "input": {
+      "value": "=ybegin line=128 size=1 name=h\r\nk==k\r\n=yend\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode error: the size in =yend is not a number",
+    "ref": "size=abc",
+    "op": "yenc:decode",
+    "params": {},
+    "input": {
+      "value": "3d79626567696e206c696e653d3132382073697a653d35206e616d653d680d0a728f9696990d0a3d79656e642073697a653d6162630d0a",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "encode error: the name is empty",
+    "ref": "=ybegin needs a name",
+    "op": "yenc:encode",
+    "params": {
+      "name": ""
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode error: the name has a carriage return",
+    "ref": "a name cannot break the =ybegin line",
+    "op": "yenc:encode",
+    "params": {
+      "name": "a\rb"
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "round trip of empty",
+    "ref": "decode(encode(x)) = x",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "yenc:decode"
+      }
+    ],
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "round trip of one byte",
+    "ref": "decode(encode(x)) = x",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "00",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "yenc:decode"
+      }
+    ],
+    "expect": {
+      "value": "00",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip of all byte values",
+    "ref": "decode(encode(x)) = x",
+    "op": "yenc:encode",
+    "params": {},
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "yenc:decode"
+      }
+    ],
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip of 300 pseudo-random bytes",
+    "ref": "decode(encode(x)) = x",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 77
+    },
+    "input": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "yenc:decode"
+      }
+    ],
+    "expect": {
+      "value": "390c8c7d7247342cd8100f2f6f770d65d670e58e0351d8ae8e4f6eac342fc231b7b08716eb3fc12896b96223177494287733c28ee8ba53bdb56b8824577d53ecc28a70a61c7510a1cd89216ca16cffcaea4987477e86dbccb97046fc2e18384e51d820c5c3ef80053a88ae3996de50e801865b3698654ebf5200a5fa0939b99d7a1d7b282bf8234041f35487d86c669fccbfe0e73d7e7320ad0a757003241e752210a924798ef86d43f27cf2d0613031dcb5d8d2ef1b321fcead377f6261e547d85d8eec7f26e23219072f7955d0f8f66dcd1e54c201c787e892d8f94f61976f1d1fa01d19f4501d295f232278ce3d7e1429d6a18568a07a87ca4399eaa12504ea33256d8743b2237dbd9150e09a04993544873b364f8b906baf6887fa801a2fd88d1601aa428652e2da0439",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip of all byte values with lines of 2",
+    "ref": "decode(encode(x)) = x",
+    "op": "yenc:encode",
+    "params": {
+      "line-length": 2
+    },
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "yenc:decode"
+      }
+    ],
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "round trip without framing",
+    "ref": "decode(encode(x)) = x",
+    "op": "yenc:encode",
+    "params": {
+      "framing": false
+    },
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "yenc:decode"
+      }
+    ],
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    }
+  }
+]
