@@ -11,7 +11,7 @@ IN: gost-mac
 : _mac ( data:bytes key:bytes iv:bytes sbox:str size:int -- bytes )
   data key iv 8 util:iv-or-zeros sbox size _imit ;
 
-: sign ( data:bytes key:key{hex|utf8|latin1|base64} iv:key{hex|utf8|latin1|base64}="" sbox:choice<util:gost-sbox>="E-TEST" mac-length:int[8..64]=32 -- bytes )
+: sign ( data:bytes key:key{hex|utf8|latin1|base64} iv:key{hex|utf8|latin1|base64}="" sbox:choice<gost28147:gost-sbox>="E-TEST" mac-length:int[8..64]=32 -- bytes )
   "The GOST 28147-89 MAC (the IMIT of RFC 5830 section 8) of the input bytes. The key is 256 bits (32 bytes, E_RANGE otherwise); the IV is the initial value of the register, 8 bytes, empty meaning eight zero bytes (the standard's); the data is padded with zero bytes to whole 8-byte blocks; sbox selects the substitution table as in gost28147:encrypt. The MAC is the first mac-length bits of the final register (32 by default; a multiple of 8 from 8 to 64, E_RANGE otherwise), as raw bytes: chain hex:encode for hex text. Not covered: the Magma and Kuznyechik MACs and the E-SC and D-SC S-boxes." doc
   "Encryption" category
   mac-length 8 mod 0 <> [ "the MAC length must be a multiple of 8 bits, from 8 to 64" fail-range ] when
@@ -28,7 +28,7 @@ META: sign
   link "https://www.rfc-editor.org/rfc/rfc4357" "RFC 4357: GOST key wrapping" ;
 ;
 
-: verify ( data:bytes key:key{hex|utf8|latin1|base64} iv:key{hex|utf8|latin1|base64}="" mac:toggle{hex|utf8|latin1|base64}="" sbox:choice<util:gost-sbox>="E-TEST" -- str )
+: verify ( data:bytes key:key{hex|utf8|latin1|base64} iv:key{hex|utf8|latin1|base64}="" mac:toggle{hex|utf8|latin1|base64}="" sbox:choice<gost28147:gost-sbox>="E-TEST" -- str )
   "Check a GOST 28147-89 MAC of the input bytes: the MAC is computed with the key, IV and S-box as gost-mac:sign does, as long as the MAC given (1 to 8 bytes, E_RANGE otherwise), and compared. The answer is The signature matches or The signature does not match." doc
   "Encryption" category
   mac len 1 8 between? not [ "the MAC must be 1 to 8 bytes" fail-range ] when

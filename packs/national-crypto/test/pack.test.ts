@@ -259,6 +259,44 @@ describe("the vectors of the pack (PACKS.md section 10.3)", () => {
   });
 });
 
+describe("the gost-sbox choice (defined in gost28147, used by gost-mac too)", () => {
+  const S_BOXES = ["E-TEST", "E-A", "E-B", "E-C", "E-D", "E-Z", "D-TEST", "D-A"];
+
+  test("the ops keep the option names, their order and the default, so an old link with sbox set still runs", async () => {
+    const loader = loaderOver(entry());
+    const bundle = await loader.loadBundle("all", ["national-crypto"]);
+    const catalogue = buildCatalogue(assembleRuntime(bundle), {
+      internalVocabs: bundle.internalVocabs,
+      onlyVocabs: VOCAB_NAMES,
+      warn: () => undefined,
+    });
+    for (const qname of [
+      "gost28147:encrypt",
+      "gost28147:decrypt",
+      "gost-mac:sign",
+      "gost-mac:verify",
+    ]) {
+      const op = catalogue.ops.find((o) => o.qname === qname);
+      const sbox = op?.params.find((p) => p.name === "sbox");
+      expect(sbox, qname).toMatchObject({ type: "choice", options: S_BOXES, default: "E-TEST" });
+    }
+    const baker: Baker = createBakerCore({ packLoader: loader });
+    await baker.init({ packs: ["national-crypto"] });
+    const key = { value: "10".repeat(32), enc: "hex" };
+    for (const sbox of S_BOXES) {
+      const r = await baker.bake(recipe("gost-mac:sign", { key, sbox }), bytes("abc"), {
+        trust: "trusted",
+      });
+      expect(r, sbox).toMatchObject({ ok: true });
+      const e = await baker.bake(recipe("gost28147:encrypt", { key, sbox }), bytes("abc"), {
+        trust: "trusted",
+      });
+      expect(e, sbox).toMatchObject({ ok: true });
+    }
+    await baker.dispose();
+  }, 60_000);
+});
+
 describe("the page entry", () => {
   test("provides no viewer and no helper, and states the pack API", async () => {
     const page = (await import("../src/page.js")).default;
