@@ -52,28 +52,33 @@ META: encode
 
 \ ---- decode ----
 
-\ The value of the letter at position j of the text in the alphabet, or E_COERCE.
-: _letter ( s:str j:int alphabet:str -- int )
-  alphabet s j nth index-of dup 0 < [ "a letter is not in the Bubble Babble alphabets for its place" fail-coerce ] when ;
+\ The decode tables: entry b is the value of the letter with the code b in the alphabet, 255 for any other code. Built once.
+MEMO: _vtable ( -- bytes ) _vowels 255 255 util:decode-table ;
+
+MEMO: _ctable ( -- bytes ) _consonants 255 255 util:decode-table ;
+
+\ The value of the letter at position j of the text (as bytes) in the table, or E_COERCE.
+: _letter ( s:bytes j:int table:bytes -- int )
+  table s j nth nth dup 255 = [ "a letter is not in the Bubble Babble alphabets for its place" fail-coerce ] when ;
 
 \ The byte of three letters at p of s (vowel consonant vowel), E_COERCE when it is not a byte.
-: _byte3 ( seed:int s:str p:int -- int )
-  s p _vowels _letter seed 6 mod - 6 + 6 mod :> high
-  s p 1 + _consonants _letter :> mid
-  s p 2 + _vowels _letter seed 6 div - 6 + 6 mod :> low
+: _byte3 ( seed:int s:bytes p:int -- int )
+  s p _vtable _letter seed 6 mod - 6 + 6 mod :> high
+  s p 1 + _ctable _letter :> mid
+  s p 2 + _vtable _letter seed 6 div - 6 + 6 mod :> low
   high 3 > low 3 > or mid 15 > or
   [ "the letters do not stand for a byte: the checksum is wrong" fail-coerce ] when
   high 6 shl mid 2 shl bor low bor ;
 
 \ The byte of two consonants at p of s.
-: _byte2 ( s:str p:int -- int )
-  s p _consonants _letter :> high
-  s p 1 + _consonants _letter :> low
+: _byte2 ( s:bytes p:int -- int )
+  s p _ctable _letter :> high
+  s p 1 + _ctable _letter :> low
   high 15 > low 15 > or [ "the letters do not stand for a byte" fail-coerce ] when
   high 4 shl low bor ;
 
 \ Emit the two bytes of the group k of s (five letters each) and return the next seed.
-: _group ( seed:int s:str k:int -- int )
+: _group ( seed:int s:bytes k:int -- int )
   k 5 * :> p
   seed s p _byte3 :> a
   s p 3 + _byte2 :> b
@@ -81,10 +86,10 @@ META: encode
   seed a b _seed ;
 
 \ The text after the last full group: three letters, closing an odd length with a byte or an even length with x.
-: _close ( seed:int s:str p:int -- )
-  s p 1 + _consonants _letter 16 =
+: _close ( seed:int s:bytes p:int -- )
+  s p 1 + _ctable _letter 16 =
   [
-    s p _vowels _letter seed 6 mod <> s p 2 + _vowels _letter seed 6 div <> or
+    s p _vtable _letter seed 6 mod <> s p 2 + _vtable _letter seed 6 div <> or
     [ "the checksum is wrong" fail-coerce ] when
   ] [ seed s p _byte3 emit ] if ;
 
@@ -102,7 +107,7 @@ META: encode
   text lower :> t
   t _framed? not
   [ "a Bubble Babble text starts and ends with x" fail-coerce ] when
-  t 1 t len 1 - slice "-" split "" join :> s
+  t 1 t len 1 - slice "-" split "" join str>bytes :> s
   s len 5 mod 3 <> [ "the text is not a whole number of Bubble Babble groups" fail-coerce ] when
   [
     0 s len 3 - 5 div range 1 [ s swap _group ] reduce s s len 3 - _close

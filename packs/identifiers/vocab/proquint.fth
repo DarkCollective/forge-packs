@@ -39,27 +39,32 @@ META: encode
 
 \ ---- decode ----
 
-\ The value of the letter c in the alphabet; a letter that is not in it is E_COERCE.
-: _digit ( alphabet:str c:str -- int )
-  alphabet c index-of dup 0 < [ "a letter is not a proquint letter for its place" fail-coerce ] when ;
+\ The decode tables: entry b is the value of the letter with the code b, 255 for any other code. Built once.
+MEMO: _ctable ( -- bytes ) _consonants 255 255 util:decode-table ;
 
-\ The 16 bits of the word of five letters at the start of w.
-: _bits ( w:str -- int )
-  _consonants w 0 nth _digit 12 shl
-  _vowels w 1 nth _digit 10 shl bor
-  _consonants w 2 nth _digit 6 shl bor
-  _vowels w 3 nth _digit 4 shl bor
-  _consonants w 4 nth _digit bor ;
+MEMO: _vtable ( -- bytes ) _vowels 255 255 util:decode-table ;
+
+\ The value of the letter with the code c in the table; a letter that is not in the alphabet is E_COERCE.
+: _digit ( table:bytes c:int -- int )
+  table c nth dup 255 = [ "a letter is not a proquint letter for its place" fail-coerce ] when ;
+
+\ The 16 bits of the word of five letters at p of v, the letters as bytes.
+: _bits ( v:bytes p:int -- int )
+  _ctable v p nth _digit 12 shl
+  _vtable v p 1 + nth _digit 10 shl bor
+  _ctable v p 2 + nth _digit 6 shl bor
+  _vtable v p 3 + nth _digit 4 shl bor
+  _ctable v p 4 + nth _digit bor ;
 
 \ Emit the two bytes of the word i of the letters.
-: _emit-word ( letters:str i:int -- )
-  letters i 5 * dup 5 + slice _bits :> w
+: _emit-word ( letters:bytes i:int -- )
+  letters i 5 * _bits :> w
   w 8 shr emit w 255 band emit ;
 
 : decode ( text:str -- bytes )
   "Decode proquints to bytes: two bytes for every word of five letters. The words are separated by hyphens, which are optional, and the case does not matter. A word that is not consonant vowel consonant vowel consonant, or a letter outside the proquint alphabets, is an error (E_COERCE). The empty text gives no bytes." doc
   "Encodings" category
-  text lower "-" split "" join :> letters
+  text lower "-" split "" join str>bytes :> letters
   letters len 5 mod 0 <> [ "a proquint is made of words of five letters" fail-coerce ] when
   [ 0 letters len 5 div range [ letters swap _emit-word ] each ] collect-bytes ;
 
