@@ -1,0 +1,280 @@
+[
+  {
+    "name": "keyboard shift: hello typed on QWERTY, read on Dvorak (the default layouts)",
+    "ref": "hand computation from the layout rows: h is the 6th key of the home row (Dvorak d), e the 3rd of the top row (Dvorak period), l the 9th of the home row (Dvorak n), o the 9th of the top row (Dvorak r) [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {},
+    "input": {
+      "value": "hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "d.nnr",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: upper case stays upper case",
+    "ref": "hand computation: H is the h key, read as d, and kept upper case [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {},
+    "input": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "D.nnr",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: Dvorak text read back as QWERTY (the default layouts reversed)",
+    "ref": "the inverse of the first vector, by hand [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "dvorak",
+      "to-layout": "qwerty"
+    },
+    "input": {
+      "value": "d.nnr",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: QWERTY to Colemak",
+    "ref": "hand computation from the Colemak rows: Colemak keeps H, moves E to the F key, L to the I key and O to the Y key [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "colemak"
+    },
+    "input": {
+      "value": "hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "hfiiy",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: Colemak text read back as QWERTY",
+    "ref": "hand computation, the inverse of the previous vector [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "colemak",
+      "to-layout": "qwerty"
+    },
+    "input": {
+      "value": "hfiiy",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: QWERTY to AZERTY, the first six letters",
+    "ref": "hand computation from the AZERTY rows: Q and A, W and Z swap; E, R, T, Y keep their keys [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "azerty"
+    },
+    "input": {
+      "value": "qwerty",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "azerty",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: QWERTY to QWERTZ swaps Y and Z",
+    "ref": "hand computation from the QWERTZ rows: Z is where QWERTY has Y, and Y where QWERTY has Z [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "qwertz"
+    },
+    "input": {
+      "value": "zy",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "yz",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: QWERTY to QWERTZ keeps the other letters",
+    "ref": "hand computation from the QWERTZ rows: only Y and Z differ on the letter keys [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "qwertz"
+    },
+    "input": {
+      "value": "qwerty",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "qwertz",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: QWERTY to QWERTY shifted one key to the right",
+    "ref": "hand computation from the rows of the variant: each character is the one printed on the key to its right [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "qwerty-right"
+    },
+    "input": {
+      "value": "qwe",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "wer",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: QWERTY to QWERTY shifted one key to the left",
+    "ref": "hand computation from the rows of the variant: each character is the one printed on the key to its left, so the first key of a row gives the last of it [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "qwerty-left"
+    },
+    "input": {
+      "value": "asd",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "'as",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: upper case letters, shifted right, and the bracket key",
+    "ref": "hand computation: P is the last key of the top row and wraps to the bracket, Q goes to W [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "qwerty-right"
+    },
+    "input": {
+      "value": "QWP",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "WE[",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: digits and space, shifted right",
+    "ref": "hand computation: 1 to 2, 2 to 3; the space is not on a key of the layout and is kept [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "qwerty-right"
+    },
+    "input": {
+      "value": "1 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2 3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: punctuation of the top and bottom rows",
+    "ref": "hand computation from the Dvorak rows: [ is the 11th key of the top row and ] the 12th, which are / and = in Dvorak [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "dvorak"
+    },
+    "input": {
+      "value": "[]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "/=",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: characters off the layout are kept (é)",
+    "ref": "hand computation: the e acute is not a key of QWERTY and passes through [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "qwerty",
+      "to-layout": "dvorak"
+    },
+    "input": {
+      "value": "héllo",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "dénnr",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: empty input gives empty text",
+    "ref": "empty input [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: same layout on both sides is the identity",
+    "ref": "by definition: every key maps to itself [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "azerty",
+      "to-layout": "azerty"
+    },
+    "input": {
+      "value": "Bonjour, ça va ?",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Bonjour, ça va ?",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keyboard shift: an unknown layout name is E_RECIPE_INVALID",
+    "ref": "malformed: a layout name that is not one of the choices, so the recipe is not valid [layout rows written from memory of the public layouts (Wikipedia layout pages give them only as images or not at all); not checked against a source here]",
+    "op": "keyboard-shift:remap",
+    "params": {
+      "from-layout": "workman"
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  }
+]

@@ -1,0 +1,410 @@
+[
+  {
+    "name": "multitap: HI is 44 then 444",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161: H is the second letter of 4 (GHI), I the third",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": "HI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "44 444",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: HELLO",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161: H 44, E 33 (DEF, second), L 555 (JKL, third), O 666 (MNO, third)",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "44 33 555 555 666",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: a space is 0 and separates the words",
+    "ref": "hand computation: M is 6 once (MNO, first), O is 666",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": "HI MOM",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "44 444 0 6 666 6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: the fourth letter of 7 and 9 is four presses",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161: S is the fourth of PQRS, Z the fourth of WXYZ",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": "PQRS WXYZ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7 77 777 7777 0 9 99 999 9999",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: lower case, and other bytes dropped",
+    "ref": "hand computation: a is 2; the digit and the mark are dropped",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": "a1!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: comma separator",
+    "ref": "hand computation, as the first vector with the separator changed",
+    "op": "multitap:encode",
+    "params": {
+      "separator": "comma"
+    },
+    "input": {
+      "value": "HI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "44,444",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: newline separator",
+    "ref": "hand computation, as the first vector with the separator changed",
+    "op": "multitap:encode",
+    "params": {
+      "separator": "newline"
+    },
+    "input": {
+      "value": "HI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "44\n444",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: slash separator",
+    "ref": "hand computation, as the first vector with the separator changed",
+    "op": "multitap:encode",
+    "params": {
+      "separator": "slash"
+    },
+    "input": {
+      "value": "HI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "44/444",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: a space alone is 0",
+    "ref": "hand computation: the space is 0",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": " ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: empty input gives empty text",
+    "ref": "empty input",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap: text with no letters or spaces gives empty text",
+    "ref": "digits and marks are dropped",
+    "op": "multitap:encode",
+    "params": {},
+    "input": {
+      "value": "123!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: HI",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161, the inverse of the first vector",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "44 444",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HI",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: HELLO",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "44 33 555 555 666",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLO",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: a 0 is a space",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "44 444 0 6 666 6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HI MOM",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: the four-press letters",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "7 77 777 7777 0 9 99 999 9999",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "PQRS WXYZ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: two letters of one key with a separator",
+    "ref": "hand computation: 2 then 2 is AA, not B",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "2 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: comma and slash separators are read",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "44,444/0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HI ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: a single 0 is a space",
+    "ref": "hand computation from the letter assignment on the Multi-tap Wikipedia page (ABC on 2 to WXYZ on 9, PQRS on 7); the E.161 page itself gives only DEF on 3, so the full assignment is from memory of E.161",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": " ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: empty input gives empty text",
+    "ref": "empty input",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap decode: four presses on the key 2 is E_COERCE",
+    "ref": "malformed: 2 has three letters, ABC",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "2222",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "multitap decode: five presses on the key 9 is E_COERCE",
+    "ref": "malformed: 9 has four letters, WXYZ",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "99999",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "multitap decode: four presses on the key 8 is E_COERCE",
+    "ref": "malformed: 8 has three letters, TUV",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "8888",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "multitap decode: the key 1 is E_COERCE",
+    "ref": "malformed: the key 1 has no letters",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "multitap decode: a double 0 is E_COERCE",
+    "ref": "malformed: 0 is one space, one press",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "multitap decode: a letter in the digits is E_COERCE",
+    "ref": "malformed: only digits and separators are read",
+    "op": "multitap:decode",
+    "params": {},
+    "input": {
+      "value": "4A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "multitap t9: HELLO is one digit per letter",
+    "ref": "hand computation: H 4, E 3, L 5, L 5, O 6",
+    "op": "multitap:t9",
+    "params": {},
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4 3 5 5 6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap t9: HI MOM with a 0 for the space",
+    "ref": "hand computation: H 4, I 4, space 0, M 6, O 6, M 6",
+    "op": "multitap:t9",
+    "params": {},
+    "input": {
+      "value": "HI MOM",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4 4 0 6 6 6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap t9: the same digits for HI and GI, which is why it is lossy",
+    "ref": "hand computation: G, H and I are all on 4",
+    "op": "multitap:t9",
+    "params": {
+      "separator": "comma"
+    },
+    "input": {
+      "value": "GI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4,4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multitap t9: empty input gives empty text",
+    "ref": "empty input",
+    "op": "multitap:t9",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "name": "tap code: A is one dot, a space and one dot",
+    "ref": "hand computation from the 5 by 5 square of the code (Wikipedia, \"Tap code\"): A is row 1, column 1",
+    "op": "tap-code:encode",
+    "params": {},
+    "input": { "value": "A", "enc": "utf8" },
+    "expect": { "value": ". .", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: E is one dot, a space and five dots",
+    "ref": "hand computation from the square: E is row 1, column 5",
+    "op": "tap-code:encode",
+    "params": {},
+    "input": { "value": "E", "enc": "utf8" },
+    "expect": { "value": ". .....", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: HELLO in dots with the comma separator",
+    "ref": "hand computation from the square: H 2,3; E 1,5; L 3,1; L 3,1; O 3,4",
+    "op": "tap-code:encode",
+    "params": { "style": "dots", "separator": "comma" },
+    "input": { "value": "HELLO", "enc": "utf8" },
+    "expect": { "value": ".. ..., . ....., ... ., ... ., ... ....", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: HELLO as digit pairs with the comma separator (the default)",
+    "ref": "hand computation from the square: H 2,3; E 1,5; L 3,1; L 3,1; O 3,4",
+    "op": "tap-code:encode",
+    "params": { "style": "digits" },
+    "input": { "value": "HELLO", "enc": "utf8" },
+    "expect": { "value": "23, 15, 31, 31, 34", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: HELLO as digit pairs with spaces",
+    "ref": "hand computation from the square, as the previous vector",
+    "op": "tap-code:encode",
+    "params": { "style": "digits", "separator": "space" },
+    "input": { "value": "HELLO", "enc": "utf8" },
+    "expect": { "value": "23 15 31 31 34", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: HELLO as digit pairs with no separator",
+    "ref": "hand computation from the square, as the previous vector",
+    "op": "tap-code:encode",
+    "params": { "style": "digits", "separator": "none" },
+    "input": { "value": "HELLO", "enc": "utf8" },
+    "expect": { "value": "2315313134", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: HI in dots with a newline between letters",
+    "ref": "hand computation from the square: H 2,3; I 2,4",
+    "op": "tap-code:encode",
+    "params": { "style": "dots", "separator": "newline" },
+    "input": { "value": "HI", "enc": "utf8" },
+    "expect": { "value": ".. ...\n.. ....", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: K is written as C (BOK is 1,2 3,4 1,3)",
+    "ref": "hand computation from the square, which has C where the code writes K",
+    "op": "tap-code:encode",
+    "params": { "style": "digits", "separator": "space" },
+    "input": { "value": "BOK", "enc": "utf8" },
+    "expect": { "value": "12 34 13", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: lower case, and other bytes dropped",
+    "ref": "hand computation: a is 1,1, b is 1,2, the digits and the mark are dropped",
+    "op": "tap-code:encode",
+    "params": { "style": "digits" },
+    "input": { "value": "a1! b", "enc": "utf8" },
+    "expect": { "value": "11, 12", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: empty input gives empty text",
+    "ref": "empty input",
+    "op": "tap-code:encode",
+    "params": {},
+    "input": { "value": "", "enc": "utf8" },
+    "expect": { "value": "", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: text without letters gives empty text",
+    "ref": "no letters: every byte is dropped",
+    "op": "tap-code:encode",
+    "params": { "style": "digits" },
+    "input": { "value": "123 ?", "enc": "utf8" },
+    "expect": { "value": "", "enc": "utf8" }
+  },
+  {
+    "name": "tap code: dots with a space between letters is E_RANGE",
+    "ref": "argument check: a space would not separate the letters of the dots style",
+    "op": "tap-code:encode",
+    "params": { "style": "dots", "separator": "space" },
+    "input": { "value": "AB", "enc": "utf8" },
+    "expect": { "error": "E_RANGE" }
+  },
+  {
+    "name": "tap code: dots with no separator is E_RANGE",
+    "ref": "argument check: letters with no separator would run together",
+    "op": "tap-code:encode",
+    "params": { "style": "dots", "separator": "none" },
+    "input": { "value": "AB", "enc": "utf8" },
+    "expect": { "error": "E_RANGE" }
+  },
+  {
+    "name": "tap code decode: the dots of HELLO",
+    "ref": "hand computation from the square (the inverse of the vector above)",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": ".. ..., . ....., ... ., ... ., ... ....", "enc": "utf8" },
+    "expect": { "value": "HELLO", "enc": "utf8" }
+  },
+  {
+    "name": "tap code decode: the digit pairs of HELLO with the comma",
+    "ref": "hand computation from the square",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "23, 15, 31, 31, 34", "enc": "utf8" },
+    "expect": { "value": "HELLO", "enc": "utf8" }
+  },
+  {
+    "name": "tap code decode: digit pairs with spaces and with none",
+    "ref": "hand computation from the square",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "23 15 31 31 34", "enc": "utf8" },
+    "expect": { "value": "HELLO", "enc": "utf8" }
+  },
+  {
+    "name": "tap code decode: digit pairs with no separator",
+    "ref": "hand computation from the square",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "2315313134", "enc": "utf8" },
+    "expect": { "value": "HELLO", "enc": "utf8" }
+  },
+  {
+    "name": "tap code decode: 12 34 13 is BOC, as K is never written",
+    "ref": "hand computation from the square, which has C in the place of K",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "12 34 13", "enc": "utf8" },
+    "expect": { "value": "BOC", "enc": "utf8" }
+  },
+  {
+    "name": "tap code decode: the dots of HI with a newline",
+    "ref": "hand computation from the square",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": ".. ...\n.. ....", "enc": "utf8" },
+    "expect": { "value": "HI", "enc": "utf8" }
+  },
+  {
+    "name": "tap code decode: empty input gives empty text",
+    "ref": "empty input",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "", "enc": "utf8" },
+    "expect": { "value": "", "enc": "utf8" }
+  },
+  {
+    "name": "tap code decode: a digit 6 is E_COERCE",
+    "ref": "malformed: the square has rows and columns 1 to 5 only",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "26", "enc": "utf8" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "tap code decode: an odd number of digits is E_COERCE",
+    "ref": "malformed: a letter is a pair of digits",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "123", "enc": "utf8" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "tap code decode: a letter in the digits is E_COERCE",
+    "ref": "malformed: only digits, spaces and commas are read",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "2a", "enc": "utf8" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "tap code decode: a 0 is E_COERCE",
+    "ref": "malformed: the rows and columns are 1 to 5",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "00", "enc": "utf8" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "tap code decode: a row of dots with no column is E_COERCE",
+    "ref": "malformed: a letter is a row, a space and a column",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": "...", "enc": "utf8" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "tap code decode: six dots is E_COERCE",
+    "ref": "malformed: a run of dots is at most five",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": ". ......", "enc": "utf8" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "tap code decode: dots and digits mixed is E_COERCE",
+    "ref": "malformed: one text is one form",
+    "op": "tap-code:decode",
+    "params": {},
+    "input": { "value": ". ....., 23", "enc": "utf8" },
+    "expect": { "error": "E_COERCE" }
+  }
+]
