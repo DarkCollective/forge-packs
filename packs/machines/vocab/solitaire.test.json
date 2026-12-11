@@ -1,0 +1,421 @@
+[
+  {
+    "name": "unkeyed deck, ten As",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key <none>, plaintext AAAAAAAAAA",
+    "op": "solitaire:encrypt",
+    "params": {},
+    "input": {
+      "value": "AAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "EXKYI ZSGEH",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The unkeyed deck: Schneier's first test vector",
+      "note": "The keystream of the deck in order 1 to 54 starts 4 23 10 24 8 25 18 6 4 7."
+    }
+  },
+  {
+    "name": "key f",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key f",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "f"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "XYIUQ BMHKK JBEGY",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key foo",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key foo",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "foo"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ITHZU JIWGR FARMW",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key fo",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key fo",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "fo"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TUJYM BERLG XNDIW",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key a",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key a",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "a"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "XODAL GSCUL IQNSC",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key aa",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key aa",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "aa"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "OHGWM XXCAI MCIQP",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key aaa",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key aaa",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "aaa"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "DCSQY HBQZN GDRUT",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key b",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key b",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "b"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "XQEEM OITLZ VDSQS",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key bc",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key bc",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "bc"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "QNGRK QIHCL GWSCE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key bcd",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key bcd",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "bcd"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "FMUBY BMAXH NQXCJ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key cryptonomicon",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key cryptonomicon (the Cryptonomicon example)",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "cryptonomicon"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "SUGSR SXSWQ RMXOH",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "SOLITAIRE padded with X",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): key cryptonomicon, plaintext SOLITAIRE (padded to SOLITAIREX)",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "CRYPTONOMICON"
+    },
+    "input": {
+      "value": "SOLITAIRE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "KIRAK SFJAN",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Pad with X and group by five",
+      "note": "SOLITAIRE has nine letters, so one X is added to fill the second group."
+    }
+  },
+  {
+    "name": "SOLITAIRE back (the padding X stays)",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation)",
+    "op": "solitaire:decrypt",
+    "params": {
+      "passphrase": "CRYPTONOMICON"
+    },
+    "input": {
+      "value": "KIRAK SFJAN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "SOLITAIREX",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decrypt: spaces are ignored, the X is left in"
+    }
+  },
+  {
+    "name": "group 0: no padding and no spaces",
+    "ref": "the same keystream as the previous vectors, 9 letters",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "CRYPTONOMICON",
+      "group": 0
+    },
+    "input": {
+      "value": "SOLITAIRE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "KIRAKSFJA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lower case and punctuation are dropped",
+    "ref": "letters only: 'Do not use pc' becomes DONOTUSEPC",
+    "op": "solitaire:encrypt",
+    "params": {},
+    "input": {
+      "value": "Do not use PC!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HLXMB TKKTJ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "group of 3",
+    "ref": "independent Python implementation",
+    "op": "solitaire:encrypt",
+    "params": {
+      "group": 3
+    },
+    "input": {
+      "value": "ATTACKATDAWN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "EQD YKJ SZH HQA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "deck in order given explicitly equals the unkeyed deck",
+    "ref": "Schneier, The Solitaire Encryption Algorithm (1999), test vector (from memory; reproduced by the Forge code and by an independent Python implementation): the unkeyed deck",
+    "op": "solitaire:encrypt",
+    "params": {
+      "deck": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54"
+    },
+    "input": {
+      "value": "AAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "EXKYI ZSGEH",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a reversed deck",
+    "ref": "independent Python implementation (deck 54 53 ... 1)",
+    "op": "solitaire:encrypt",
+    "params": {
+      "deck": "54,53,52,51,50,49,48,47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HFKJO AHHNO",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a reversed deck round trip",
+    "ref": "inverse of the previous vector",
+    "op": "solitaire:decrypt",
+    "params": {
+      "deck": "54,53,52,51,50,49,48,47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1"
+    },
+    "input": {
+      "value": "HFKJO AHHNO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "passphrase on top of a given deck",
+    "ref": "independent Python implementation (deck reversed, passphrase key)",
+    "op": "solitaire:encrypt",
+    "params": {
+      "deck": "54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1",
+      "passphrase": "key"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "EKHSE QXNHM",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "an empty message gives an empty ciphertext",
+    "op": "solitaire:encrypt",
+    "params": {
+      "passphrase": "f"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "an empty ciphertext",
+    "op": "solitaire:decrypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a deck with 53 cards is E_RANGE",
+    "ref": "the deck needs 54 numbers",
+    "op": "solitaire:encrypt",
+    "params": {
+      "deck": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a deck with a repeated card is E_RANGE",
+    "ref": "54 numbers 1 to 54 but 1 twice",
+    "op": "solitaire:encrypt",
+    "params": {
+      "deck": "1 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a deck with a card 55 is E_RANGE",
+    "ref": "a card outside 1 to 54",
+    "op": "solitaire:encrypt",
+    "params": {
+      "deck": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 55"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a deck with a word is E_RANGE",
+    "ref": "a token that is not a number",
+    "op": "solitaire:decrypt",
+    "params": {
+      "deck": "one two three"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

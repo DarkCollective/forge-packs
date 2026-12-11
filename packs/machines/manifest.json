@@ -11,11 +11,17 @@
   "requires": { "packApi": 1 },
   "vocabularies": [
     { "name": "bombe" },
+    { "name": "book-cipher" },
+    { "name": "chaocipher" },
+    { "name": "checkerboard" },
     { "name": "colossus" },
     { "name": "enigma" },
+    { "name": "homophonic" },
     { "name": "lorenz" },
     { "name": "machutil", "internal": true },
+    { "name": "running-key" },
     { "name": "sigaba" },
+    { "name": "solitaire" },
     { "name": "typex" }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },

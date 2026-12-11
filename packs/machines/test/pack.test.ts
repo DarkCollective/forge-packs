@@ -43,11 +43,17 @@ const coreRoot = fileURLToPath(new URL("../../../packages/ops", import.meta.url)
 // To add a vocabulary: list it here with its ops. Everything else (the manifest's vocabulary list, the vector files, the
 // loaded vocabularies, the catalogue) is checked against this one table.
 const VOCABS: Record<string, string[]> = {
+  "book-cipher": ["book-cipher:decrypt", "book-cipher:encrypt"],
   bombe: ["bombe:search"],
+  chaocipher: ["chaocipher:decrypt", "chaocipher:encrypt"],
+  checkerboard: ["checkerboard:decrypt", "checkerboard:encrypt"],
   colossus: ["colossus:count"],
   enigma: ["enigma:encrypt"],
+  homophonic: ["homophonic:decrypt", "homophonic:encrypt"],
   lorenz: ["lorenz:decrypt", "lorenz:encrypt"],
+  "running-key": ["running-key:decrypt", "running-key:encrypt"],
   sigaba: ["sigaba:crypt"],
+  solitaire: ["solitaire:decrypt", "solitaire:encrypt"],
   typex: ["typex:encrypt"],
 };
 // The internal helper vocabulary: callable from the pack's words, never in the catalogue, no vectors of its own.
