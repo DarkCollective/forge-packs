@@ -154,3 +154,7 @@ MEMO: ita2-table ( -- bytes )
   pad len 0 = short 0 = or
   [ data ]
   [ data pad w short - repeat-str str>bytes cat ] if ;
+
+: split-white ( s:str -- list )
+  "The pieces of s between runs of ASCII white space (9 to 13 and 32), as a list of strings, empty pieces dropped. Unlike util:number-tokens it does not split at commas." doc
+  s str>codes [ dup space? [ drop 32 ] when ] map codes>str " " split [ len 0 > ] filter ;

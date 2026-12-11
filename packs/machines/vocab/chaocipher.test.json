@@ -1,0 +1,193 @@
+[
+  {
+    "name": "the published example",
+    "ref": "from memory: the example of Moshe Rubin, Chaocipher Revealed: The Algorithm (2010), with these two alphabets; the Forge implementation reproduces it exactly",
+    "op": "chaocipher:encrypt",
+    "params": {},
+    "input": {
+      "value": "WELLDONEISBETTERTHANWELLSAID",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "OAHQHCNYNXTSZJRRHJBYHQKSOUJY",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The published example of the Chaocipher",
+      "note": "The default alphabets are those of Rubin's 2010 description; the plaintext is Byrne's own test message."
+    }
+  },
+  {
+    "name": "the published example back",
+    "ref": "from memory: the example of Moshe Rubin, Chaocipher Revealed: The Algorithm (2010), with these two alphabets; the Forge implementation reproduces it exactly",
+    "op": "chaocipher:decrypt",
+    "params": {},
+    "input": {
+      "value": "OAHQHCNYNXTSZJRRHJBYHQKSOUJY",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "WELLDONEISBETTERTHANWELLSAID",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decrypt the published example"
+    }
+  },
+  {
+    "name": "case kept, other bytes pass through",
+    "ref": "the letters use the same stream as the published example (first 16 letters: OAHQHCNYNXTSZJRR); the space, comma and ! change nothing",
+    "op": "chaocipher:encrypt",
+    "params": {},
+    "input": {
+      "value": "Well done, is better!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Oahq hcny, nx tszjrr!",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Case and punctuation",
+      "note": "Only letters take part; the case of each letter is kept and the other bytes pass through."
+    }
+  },
+  {
+    "name": "other alphabets (identity and reversed)",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) of the published permutations; first letter by hand: A is at position 25 of the right alphabet, which is Z in the left alphabet",
+    "op": "chaocipher:encrypt",
+    "params": {
+      "left": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "right": "ZYXWVUTSRQPONMLKJIHGFEDCBA"
+    },
+    "input": {
+      "value": "ATTACKATDAWN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ZFEWTLTYQRIW",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "other alphabets round trip",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) of the published permutations; first letter by hand: A is at position 25 of the right alphabet, which is Z in the left alphabet",
+    "op": "chaocipher:decrypt",
+    "params": {
+      "left": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "right": "ZYXWVUTSRQPONMLKJIHGFEDCBA"
+    },
+    "input": {
+      "value": "ZFEWTLTYQRIW",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ATTACKATDAWN",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lower-case alphabets are accepted",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) of the published permutations; first letter by hand: A is at position 25 of the right alphabet, which is Z in the left alphabet",
+    "op": "chaocipher:encrypt",
+    "params": {
+      "left": "abcdefghijklmnopqrstuvwxyz",
+      "right": "zyxwvutsrqponmlkjihgfedcba"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "STMLH",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "longer text across many permutations",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) of the published permutations; first letter by hand: A is at position 25 of the right alphabet, which is Z in the left alphabet",
+    "op": "chaocipher:encrypt",
+    "params": {},
+    "input": {
+      "value": "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGTHEQUICKBROWNFOXJUMPSOVERTHELAZYDOG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "XTVXRCGDDKSYCYISFGGNZKIDSMTABWWVWQLDTEULGQWLQKJQCAJAFSXOYBZGQDPXXSDUPW",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "an empty message",
+    "op": "chaocipher:encrypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no letters",
+    "ref": "bytes that are not letters pass through",
+    "op": "chaocipher:encrypt",
+    "params": {},
+    "input": {
+      "value": "1234 ,.",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1234 ,.",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a repeated letter in the left alphabet is E_RANGE",
+    "ref": "not a permutation",
+    "op": "chaocipher:encrypt",
+    "params": {
+      "left": "HXUCZVAMDSLKPEFJRIGTWOBNYH"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a digit in the right alphabet is E_PARAM_INVALID",
+    "ref": "26 characters but not all letters: the parameter pattern refuses it",
+    "op": "chaocipher:encrypt",
+    "params": {
+      "right": "PTLNBQDEOYSFAVZKGJRIHWXUM1"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_PARAM_INVALID"
+    }
+  },
+  {
+    "name": "a repeated letter in the right alphabet is E_RANGE",
+    "ref": "not a permutation",
+    "op": "chaocipher:decrypt",
+    "params": {
+      "right": "PTLNBQDEOYSFAVZKGJRIHWXUMP"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

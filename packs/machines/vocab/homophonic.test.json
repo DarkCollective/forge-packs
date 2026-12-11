@@ -1,0 +1,272 @@
+[
+  {
+    "name": "the default table",
+    "ref": "hand computation: the cycle takes the symbols of a letter in order; H=58, E=03, L=13 then 50, O=94, W=89, O=31 (second O), R=01, L=87 (third L), D=55; then hello: H=95 (second H), E=40, L=24 (fourth L), L=13 (the cycle of four starts again), O=68 (third O)",
+    "op": "homophonic:encrypt",
+    "params": {},
+    "input": {
+      "value": "Hello world, hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "58 03 13 50 94 89 31 01 87 55 95 40 24 13 68",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The default table: each letter goes round its symbols",
+      "note": "The same letter gets its next symbol each time (L: 13, 50, 87, 24), so the frequent letters do not give the same value twice in a row. There is no random choice."
+    }
+  },
+  {
+    "name": "the default table back",
+    "ref": "the symbols map to one letter each; the output is upper case",
+    "op": "homophonic:decrypt",
+    "params": {},
+    "input": {
+      "value": "58 03 13 50 94 89 31 01 87 55 95 40 24 13 68",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLOWORLDHELLO",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decrypt with the same table"
+    }
+  },
+  {
+    "name": "own table, comma separator",
+    "ref": "A has three symbols and goes round them: 1,2,3,1,2",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A:1,2,3 Z:9",
+      "separator": "comma"
+    },
+    "input": {
+      "value": "aaaaa",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1,2,3,1,2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "own table back",
+    "ref": "each symbol is one letter",
+    "op": "homophonic:decrypt",
+    "params": {
+      "table": "A:1,2,3 Z:9",
+      "separator": "comma"
+    },
+    "input": {
+      "value": "1,2,3,1,9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AAAAZ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a letter with one symbol",
+    "ref": "Z has only 9",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A:1,2,3 Z:9",
+      "separator": "comma"
+    },
+    "input": {
+      "value": "zzz Z",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9,9,9,9",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "symbols of several characters, semicolon",
+    "ref": "hand computation: the cycle takes the symbols of a letter in order; a=ab, e=x, f=12, a=cd, f=34",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A:ab,cd E:x F:12,34,56",
+      "separator": "semicolon"
+    },
+    "input": {
+      "value": "aefaf",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ab;x;12;cd;34",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "symbols of several characters back",
+    "ref": "inverse",
+    "op": "homophonic:decrypt",
+    "params": {
+      "table": "A:ab,cd E:x F:12,34,56",
+      "separator": "semicolon"
+    },
+    "input": {
+      "value": "ab;x;12;cd;34",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AEFAF",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "an empty message",
+    "op": "homophonic:encrypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "an empty ciphertext",
+    "op": "homophonic:decrypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "white space around the ciphertext is ignored",
+    "ref": "a trailing line feed",
+    "op": "homophonic:decrypt",
+    "params": {
+      "table": "A:1,2,3 Z:9"
+    },
+    "input": {
+      "value": "1 2\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a letter missing from the table is E_RANGE",
+    "ref": "B has no symbol",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A:1,2,3 Z:9"
+    },
+    "input": {
+      "value": "AB",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a symbol for two letters is E_RANGE",
+    "ref": "2 belongs to A and B",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A:1,2 B:2"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a letter with two entries is E_RANGE",
+    "ref": "A twice",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A:1 A:2"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an entry without a colon is E_RANGE",
+    "ref": "not a letter and symbols",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A1,2"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an entry that does not start with a letter is E_RANGE",
+    "ref": "AB:1",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "AB:1"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a symbol containing the separator is E_RANGE",
+    "ref": "the symbol 1;2 contains the semicolon separator",
+    "op": "homophonic:encrypt",
+    "params": {
+      "table": "A:1;2",
+      "separator": "semicolon"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a symbol that is not in the table is E_COERCE",
+    "ref": "4 is not a symbol of the table",
+    "op": "homophonic:decrypt",
+    "params": {
+      "table": "A:1,2,3 Z:9"
+    },
+    "input": {
+      "value": "1 4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

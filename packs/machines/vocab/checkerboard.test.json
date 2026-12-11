@@ -1,0 +1,357 @@
+[
+  {
+    "name": "ATTACK on the default board",
+    "ref": "hand computation on the default board (ETAONRIS on top with blanks 2 and 6, then BCDFGHJKLM and PQ/UVWXYZ.): A=3, T=1, T=1, A=3, C=21, K=27",
+    "op": "checkerboard:encrypt",
+    "params": {},
+    "input": {
+      "value": "ATTACK",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "31132127",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The default board",
+      "note": "E T A O N R I S are on the top row (blanks 2 and 6), so each of them is one digit; every other letter is the row label 2 or 6 and then its column."
+    }
+  },
+  {
+    "name": "31132127 back",
+    "ref": "hand computation on the default board (ETAONRIS on top with blanks 2 and 6, then BCDFGHJKLM and PQ/UVWXYZ.): inverse",
+    "op": "checkerboard:decrypt",
+    "params": {},
+    "input": {
+      "value": "31132127",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ATTACK",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decrypt: a 2 or 6 starts a two-digit code"
+    }
+  },
+  {
+    "name": "figures between escapes",
+    "ref": "hand computation on the default board (ETAONRIS on top with blanks 2 and 6, then BCDFGHJKLM and PQ/UVWXYZ.): M=29, E=0, E=0, T=1, A=3, T=1, escape / = 62, digits doubled 11 77 00 00, escape 62, H=25, R=7, S=9, . = 69, G=24, O=4; spaces and ! dropped",
+    "op": "checkerboard:encrypt",
+    "params": {},
+    "input": {
+      "value": "Meet at 1700 hrs. Go!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2900131621177000062257969244",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Digits are written between two / escapes, each twice",
+      "note": "The message has the number 1700: it is written as the escape code 62, then 11 77 00 00, then 62 again."
+    }
+  },
+  {
+    "name": "figures back",
+    "ref": "hand computation on the default board (ETAONRIS on top with blanks 2 and 6, then BCDFGHJKLM and PQ/UVWXYZ.): inverse; the board gives upper case",
+    "op": "checkerboard:decrypt",
+    "params": {},
+    "input": {
+      "value": "2900131621177000062257969244",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "MEETAT1700HRS.GO",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a figure run at the end without the closing escape",
+    "ref": "the closing escape may be left out at the end",
+    "op": "checkerboard:decrypt",
+    "params": {},
+    "input": {
+      "value": "6211770000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1700",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "groups of digits and white space are ignored",
+    "ref": "hand computation on the default board (ETAONRIS on top with blanks 2 and 6, then BCDFGHJKLM and PQ/UVWXYZ.): the same digits as the first vector in groups",
+    "op": "checkerboard:decrypt",
+    "params": {},
+    "input": {
+      "value": "31132 127\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ATTACK",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "numeric key",
+    "ref": "hand computation on the default board (ETAONRIS on top with blanks 2 and 6, then BCDFGHJKLM and PQ/UVWXYZ.): 31132127 plus 12345123 digit by digit mod 10: 4 3 4 7 7 2 4 0",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "keynum": "12345"
+    },
+    "input": {
+      "value": "ATTACK",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "43477240",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The numeric key added mod 10 without carry",
+      "note": "31132127 + 12345123 digit by digit gives 43477240; the key repeats when the digits are longer."
+    }
+  },
+  {
+    "name": "numeric key back",
+    "ref": "hand computation on the default board (ETAONRIS on top with blanks 2 and 6, then BCDFGHJKLM and PQ/UVWXYZ.): inverse",
+    "op": "checkerboard:decrypt",
+    "params": {
+      "keynum": "12345"
+    },
+    "input": {
+      "value": "43477240",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ATTACK",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a numeric key shorter than the digits repeats",
+    "ref": "key 7: every digit plus 7 mod 10",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "keynum": "7"
+    },
+    "input": {
+      "value": "ATTACK",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "08809894",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "own board and blanks 3 and 7",
+    "ref": "independent Python implementation (outside the repo) of the board SENORITA / BCDFGHJKLM / /PQUVWXYZ. with blanks 3 and 7; the start by hand: H = row 3 column 5 = 35, E = 1, L = 38, L = 38, O = 4, W = row 7 column 5 = 75",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "board": "SENORITABCDFGHJKLM/PQUVWXYZ.",
+      "blanks": "37"
+    },
+    "input": {
+      "value": "Hello world 42",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "351383847545383270442270",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "own board round trip",
+    "ref": "inverse of the previous vector",
+    "op": "checkerboard:decrypt",
+    "params": {
+      "board": "SENORITABCDFGHJKLM/PQUVWXYZ.",
+      "blanks": "37"
+    },
+    "input": {
+      "value": "351383847545383270442270",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLOWORLD42",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lower case board is accepted",
+    "ref": "the board is read in upper case",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "board": "etaonrisbcdfghjklmpq/uvwxyz."
+    },
+    "input": {
+      "value": "ATTACK",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "31132127",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "an empty message gives no digits",
+    "op": "checkerboard:encrypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no digits gives no text",
+    "op": "checkerboard:decrypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "bytes not on the board are dropped",
+    "ref": "the symbols @ # are not on the board",
+    "op": "checkerboard:encrypt",
+    "params": {},
+    "input": {
+      "value": "@A#",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a board of 27 symbols is E_RECIPE_INVALID",
+    "ref": "the board parameter must be 28 symbols long, which the pipeline check refuses",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "board": "ETAONRISBCDFGHJKLMPQ/UVWXYZ"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "a digit on the board is E_RANGE",
+    "ref": "symbols may not be digits",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "board": "1TAONRISBCDFGHJKLMPQ/UVWXYZ."
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a symbol used twice is E_RANGE",
+    "ref": "E twice",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "board": "ETAONRISBCDFGHJKLMPQ/UVWXYZE"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "blanks that are the same digit are E_RANGE",
+    "ref": "the two blanks must differ",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "blanks": "22"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "digits in the message with / on the top row is E_RANGE",
+    "ref": "the escape / must be in a lower row",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "board": "/TAONRISBCDEFGHJKLMPQUVWXYZ."
+    },
+    "input": {
+      "value": "A1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "digits in the message with no / on the board is E_RANGE",
+    "ref": "the board has no escape symbol",
+    "op": "checkerboard:encrypt",
+    "params": {
+      "board": "ETAONRISBCDFGHJKLMPQ*UVWXYZ."
+    },
+    "input": {
+      "value": "A1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a blank digit at the end is E_COERCE",
+    "ref": "a 2 starts a two-digit code and nothing follows",
+    "op": "checkerboard:decrypt",
+    "params": {},
+    "input": {
+      "value": "312",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a damaged figure run is E_COERCE",
+    "ref": "after the escape 62 the digits 1 2 are not a doubled digit",
+    "op": "checkerboard:decrypt",
+    "params": {},
+    "input": {
+      "value": "62123",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

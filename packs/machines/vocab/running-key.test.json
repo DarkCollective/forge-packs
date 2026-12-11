@@ -1,0 +1,220 @@
+[
+  {
+    "name": "passage as key, case and punctuation kept",
+    "ref": "hand computation, A = 0, each plaintext letter moved forward by the next key letter: A+T=T, t+H=a, t+E=x, a+Q=q, c+U=w, k+I=s; the space and the ! use no key letter",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "The quick brown fox jumps"
+    },
+    "input": {
+      "value": "Attack at dawn!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Taxqws cd erkj!",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A key passage as long as the message",
+      "note": "Only the letters of the key passage count, in either case; the spaces and the ! of the message pass through and use up no key letter."
+    }
+  },
+  {
+    "name": "undo the previous message",
+    "ref": "hand computation, A = 0, each plaintext letter moved back by the next key letter: T-T=A, a-H=t, x-E=t",
+    "op": "running-key:decrypt",
+    "params": {
+      "key": "The quick brown fox jumps"
+    },
+    "input": {
+      "value": "Taxqws cd erkj!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Attack at dawn!",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decrypt with the same passage"
+    }
+  },
+  {
+    "name": "offset 4 skips THEQ",
+    "ref": "hand computation, A = 0, each plaintext letter moved forward by the next key letter: the key letters start at U: A+U=U, T+I=B, T+C=V",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "The quick brown fox jumps",
+      "offset": 4
+    },
+    "input": {
+      "value": "Attack at dawn!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Ubvkdb op qfkk!",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Starting later in the passage",
+      "note": "offset 4 skips the first four letters of the passage, THEQ."
+    }
+  },
+  {
+    "name": "offset 4 round trip",
+    "ref": "hand computation, A = 0, each plaintext letter moved forward by the next key letter: inverse of the previous vector",
+    "op": "running-key:decrypt",
+    "params": {
+      "key": "The quick brown fox jumps",
+      "offset": 4
+    },
+    "input": {
+      "value": "Ubvkdb op qfkk!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Attack at dawn!",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key with punctuation and digits is read by its letters only",
+    "ref": "hand computation, A = 0, each plaintext letter moved forward by the next key letter: key letters CALLMEISHMAEL...: M+C=O, E+A=E, E+L=P, T+L=E",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "Call me Ishmael. Some years ago--never mind how long precisely--having little or no money 1851"
+    },
+    "input": {
+      "value": "MEET ME AT NOON",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "OEPE YI IL UAOR",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "punctuation key round trip",
+    "ref": "hand computation, A = 0, each plaintext letter moved forward by the next key letter: inverse",
+    "op": "running-key:decrypt",
+    "params": {
+      "key": "Call me Ishmael. Some years ago--never mind how long precisely--having little or no money 1851"
+    },
+    "input": {
+      "value": "OEPE YI IL UAOR",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "MEET ME AT NOON",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "an empty message needs no key letters",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "K"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no letters in the data",
+    "ref": "bytes that are not letters pass through and use no key letter",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "K"
+    },
+    "input": {
+      "value": "123 -- 456",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "123 -- 456",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a key as long as the message is enough",
+    "ref": "the key has exactly 4 letters for 4 message letters; A+K=K, B+E=F, C+Y=A, D+S=V",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "KeYs"
+    },
+    "input": {
+      "value": "AbCd",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "KfAv",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key shorter than the message is E_RANGE",
+    "ref": "a running key is not repeated",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "The quick"
+    },
+    "input": {
+      "value": "Attack at dawn!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "key shorter than the message is E_RANGE",
+    "ref": "a running key is not repeated",
+    "op": "running-key:decrypt",
+    "params": {
+      "key": "The quick"
+    },
+    "input": {
+      "value": "Attack at dawn!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "offset leaves too few letters is E_RANGE",
+    "ref": "8 key letters minus offset 6 leaves 2 for 4 message letters",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "THEQUICK",
+      "offset": 6
+    },
+    "input": {
+      "value": "ABCD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a key with no letters is E_RANGE",
+    "ref": "the passage 1851 has no letters",
+    "op": "running-key:encrypt",
+    "params": {
+      "key": "1851 !!"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]
