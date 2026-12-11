@@ -13,9 +13,12 @@
     { "name": "bombe" },
     { "name": "colossus" },
     { "name": "enigma" },
+    { "name": "keyboard-shift" },
     { "name": "lorenz" },
     { "name": "machutil", "internal": true },
+    { "name": "multitap" },
     { "name": "sigaba" },
+    { "name": "tap-code" },
     { "name": "typex" }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },

@@ -46,8 +46,11 @@ const VOCABS: Record<string, string[]> = {
   bombe: ["bombe:search"],
   colossus: ["colossus:count"],
   enigma: ["enigma:encrypt"],
+  "keyboard-shift": ["keyboard-shift:remap"],
+  multitap: ["multitap:decode", "multitap:encode", "multitap:t9"],
   lorenz: ["lorenz:decrypt", "lorenz:encrypt"],
   sigaba: ["sigaba:crypt"],
+  "tap-code": ["tap-code:decode", "tap-code:encode"],
   typex: ["typex:encrypt"],
 };
 // The internal helper vocabulary: callable from the pack's words, never in the catalogue, no vectors of its own.
