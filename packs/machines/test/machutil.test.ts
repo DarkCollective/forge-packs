@@ -282,6 +282,8 @@ describe("machutil:gather, perm-invert-list and pad-to-multiple (shared by the t
     expect(u8(await fl('"ABCDEF" str>bytes 3 "X" machutil:pad-to-multiple'))).toHaveLength(6);
     expect(u8(await fl('"ABCDE" str>bytes 3 "" machutil:pad-to-multiple'))).toHaveLength(5);
     expect(u8(await fl('"" str>bytes 4 "X" machutil:pad-to-multiple'))).toEqual([]);
+  });
+});
 
 describe("machutil:split-white", () => {
   test("splits at runs of ASCII white space, drops empty pieces and keeps commas", async () => {
