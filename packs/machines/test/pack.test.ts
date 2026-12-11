@@ -48,6 +48,7 @@ const VOCABS: Record<string, string[]> = {
   "double-columnar": ["double-columnar:decrypt", "double-columnar:encrypt"],
   enigma: ["enigma:encrypt"],
   grille: ["grille:decrypt", "grille:encrypt"],
+  hagelin: ["hagelin:crypt"],
   "keyboard-shift": ["keyboard-shift:remap"],
   lorenz: ["lorenz:decrypt", "lorenz:encrypt"],
   multitap: ["multitap:decode", "multitap:encode", "multitap:t9"],

@@ -15,6 +15,7 @@
     { "name": "double-columnar" },
     { "name": "enigma" },
     { "name": "grille" },
+    { "name": "hagelin" },
     { "name": "keyboard-shift" },
     { "name": "lorenz" },
     { "name": "machutil", "internal": true },

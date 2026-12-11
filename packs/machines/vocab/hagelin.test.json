@@ -1,0 +1,320 @@
+[
+  {
+    "name": "check string: 26 letters A with the example key at AAAAAA",
+    "ref": "published example key and check string, Wikipedia \"M-209\" (key list, 26 letters A at AAAAAA)",
+    "op": "hagelin:crypt",
+    "params": {
+      "groups": "none"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TNJUWAUQTKCZKNUTOTBCWARWIO",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Check an M-209 setup with the check string",
+      "note": "The example key list of the public record, the wheels at AAAAAA, and 26 letters A: the printed check string comes out. Empty pins and lugs are that key."
+    }
+  },
+  {
+    "name": "check string in groups of five",
+    "ref": "published example key and check string, Wikipedia \"M-209\" (key list, 26 letters A at AAAAAA)",
+    "op": "hagelin:crypt",
+    "params": {},
+    "input": {
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TNJUW AUQTK CZKNU TOTBC WARWI O",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the example key written out gives the same check string",
+    "ref": "published example key and check string, Wikipedia \"M-209\" (key list, 26 letters A at AAAAAA)",
+    "op": "hagelin:crypt",
+    "params": {
+      "pins": "ABDHIKMNSTVW ADEGJKLMORSUX ABGHJLMNRSTUX CEFHIMNPSTU BDEFHIMNPS ABDHKNOQ",
+      "lugs": "3-6 0-6 1-6 1-5 4-5 0-4 0-4 0-4 0-4 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-5 2-5 0-5 0-5 0-5 0-5 0-5 0-5",
+      "groups": "none"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TNJUWAUQTKCZKNUTOTBCWARWIO",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "model C-38 is the M-209",
+    "ref": "Crypto Museum, \"Hagelin C-38\": the civil version of the M-209, functionally identical; same check string",
+    "op": "hagelin:crypt",
+    "params": {
+      "model": "C-38",
+      "groups": "none"
+    },
+    "input": {
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TNJUWAUQTKCZKNUTOTBCWARWIO",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decipher the check string: all A (groups and the Z are read)",
+    "ref": "published example key and check string, Wikipedia \"M-209\" (key list, 26 letters A at AAAAAA), read backwards (the substitution is reciprocal)",
+    "op": "hagelin:crypt",
+    "params": {
+      "mode": "decrypt"
+    },
+    "input": {
+      "value": "TNJUW AUQTK CZKNU TOTBC WARWI O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "first two letters by hand: shift 20 then 14",
+    "ref": "hand computation from Wikipedia M-209 worked example: at AAAAAA arms 2 3 4 6 tilt, 20 bars, A to Z then 20 on gives T; at BBBBBB arms 4 5 tilt, 14 bars, A to Z then 14 on gives N",
+    "op": "hagelin:crypt",
+    "params": {
+      "groups": "none"
+    },
+    "input": {
+      "value": "AA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TN",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one letter P with shift 20 by hand",
+    "ref": "hand computation: (25 + 20 - 15) mod 26 = 4 = E, shift 20 as in the Wikipedia worked example",
+    "op": "hagelin:crypt",
+    "params": {},
+    "input": {
+      "value": "P",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "E",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a space is enciphered as Z, lower case is accepted",
+    "ref": "self-derived: this implementation, agreeing with an independent per-bar reference in test/hagelin.test.ts",
+    "op": "hagelin:crypt",
+    "params": {
+      "positions": "KFQDRM"
+    },
+    "input": {
+      "value": "hello world",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "YKSNA IYMRL N",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decipher turns Z into a space",
+    "ref": "self-derived: this implementation, agreeing with an independent per-bar reference in test/hagelin.test.ts",
+    "op": "hagelin:crypt",
+    "params": {
+      "mode": "decrypt",
+      "positions": "KFQDRM"
+    },
+    "input": {
+      "value": "YKSNA IYMRL N",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLO WORLD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a longer message round trip, step 1",
+    "ref": "self-derived: this implementation, agreeing with an independent per-bar reference in test/hagelin.test.ts",
+    "op": "hagelin:crypt",
+    "params": {
+      "positions": "KFQDRM"
+    },
+    "input": {
+      "value": "ATTACK AT DAWN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "FVKYM XVAPX NQSD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a longer message round trip, step 2 (A, Z of DAWN is not present)",
+    "ref": "self-derived: this implementation, agreeing with an independent per-bar reference in test/hagelin.test.ts",
+    "op": "hagelin:crypt",
+    "params": {
+      "mode": "decrypt",
+      "positions": "KFQDRM"
+    },
+    "input": {
+      "value": "FVKYM XVAPX NQSD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ATTACK AT DAWN",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "empty message",
+    "op": "hagelin:crypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input, decipher",
+    "ref": "empty message",
+    "op": "hagelin:crypt",
+    "params": {
+      "mode": "decrypt"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "other = error with a letter and spaces only",
+    "ref": "the substitution of the check string, with a space as Z",
+    "op": "hagelin:crypt",
+    "params": {
+      "other": "error",
+      "groups": "none"
+    },
+    "input": {
+      "value": "AAA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TNJ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "other = error with a comma",
+    "ref": "a byte that is neither a letter nor a space",
+    "op": "hagelin:crypt",
+    "params": {
+      "other": "error"
+    },
+    "input": {
+      "value": "A,A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a window letter that is not on its wheel (W on wheel 2)",
+    "ref": "malformed settings: wheel 2 has no W",
+    "op": "hagelin:crypt",
+    "params": {
+      "positions": "AWAAAA"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "pins with too few words",
+    "ref": "malformed settings: six pin words are needed",
+    "op": "hagelin:crypt",
+    "params": {
+      "pins": "AB CD"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a pin letter that is not on its wheel (Z on wheel 6)",
+    "ref": "malformed settings: wheel 6 ends at Q",
+    "op": "hagelin:crypt",
+    "params": {
+      "pins": "ABDHIKMNSTVW ADEGJKLMORSUX ABGHJLMNRSTUX CEFHIMNPSTU BDEFHIMNPS ABDHKNOZ"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "lugs with too few bars",
+    "ref": "malformed settings: 27 bars are needed",
+    "op": "hagelin:crypt",
+    "params": {
+      "lugs": "3-6 0-6"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a lug at position 7",
+    "ref": "malformed settings: lug positions are 0 to 6",
+    "op": "hagelin:crypt",
+    "params": {
+      "lugs": "3-7 0-6 1-6 1-5 4-5 0-4 0-4 0-4 0-4 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-0 2-5 2-5 0-5 0-5 0-5 0-5 0-5 0-5"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]
