@@ -1,0 +1,24 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "machines",
+  "name": "Cipher machines",
+  "summary": "Enigma, Typex, SIGABA and the Lorenz cipher machine, and the Bombe and Colossus counting machines that attacked them.",
+  "description": "Simulations of the rotor and teleprinter cipher machines of the Second World War: Enigma I, M3 and M4, a Typex-style five-rotor machine with its wirings as parameters, SIGABA, and the Lorenz SZ40/42a/42b with the KH, ZMUG and BREAM patterns. Also the Turing-Welchman Bombe (a crib search for stops) and a Colossus-style counter for the Lorenz break-in. Written in FL over two private TypeScript primitives, for SIGABA and the Bombe.",
+  "version": "0.1.0",
+  "channel": "stable",
+  "licence": "Apache-2.0",
+  "requires": { "packApi": 1 },
+  "vocabularies": [
+    { "name": "bombe" },
+    { "name": "colossus" },
+    { "name": "enigma" },
+    { "name": "lorenz" },
+    { "name": "machutil", "internal": true },
+    { "name": "sigaba" },
+    { "name": "typex" }
+  ],
+  "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
+  "capabilities": { "effects": [] },
+  "budget": { "total": 76000, "worker": 74000, "page": 2000 }
+}
