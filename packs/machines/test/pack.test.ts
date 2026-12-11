@@ -50,6 +50,7 @@ const VOCABS: Record<string, string[]> = {
   colossus: ["colossus:count"],
   "double-columnar": ["double-columnar:decrypt", "double-columnar:encrypt"],
   enigma: ["enigma:encrypt"],
+  fialka: ["fialka:crypt"],
   grille: ["grille:decrypt", "grille:encrypt"],
   hagelin: ["hagelin:crypt"],
   homophonic: ["homophonic:decrypt", "homophonic:encrypt"],
