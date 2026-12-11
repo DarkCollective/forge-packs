@@ -46,6 +46,7 @@ const VOCABS: Record<string, string[]> = {
   bombe: ["bombe:search"],
   colossus: ["colossus:count"],
   enigma: ["enigma:encrypt"],
+  hagelin: ["hagelin:crypt"],
   lorenz: ["lorenz:decrypt", "lorenz:encrypt"],
   sigaba: ["sigaba:crypt"],
   typex: ["typex:encrypt"],
