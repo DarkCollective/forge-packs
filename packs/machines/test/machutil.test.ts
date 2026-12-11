@@ -260,3 +260,13 @@ describe("machutil:letter-numbers", () => {
     expect(u8(await value("machutil:letter-numbers", [str("é1")]))).toEqual([]);
   });
 });
+
+describe("machutil:split-white", () => {
+  test("splits at runs of ASCII white space, drops empty pieces and keeps commas", async () => {
+    const r = await runtime.run('" a,b \t c\n\nd  " machutil:split-white len');
+    expect(r.ok).toBe(true);
+    const parts = await runtime.run('" a,b \t c\n\nd  " machutil:split-white " " join');
+    expect(parts.ok && (parts.stack[0] as { v: string }).v).toBe("a,b c d");
+    expect((await runtime.run('"" machutil:split-white len')).ok).toBe(true);
+  });
+});

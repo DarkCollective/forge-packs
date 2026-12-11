@@ -139,3 +139,7 @@ MEMO: ita2-table ( -- bytes )
   codes [ 255 = ] any?
   [ "not an ITA2 character: use the letters, 3 4 5 8 9 / (and + and -); white space is ignored" fail-coerce ] when
   codes [ 254 <> ] filter ;
+
+: split-white ( s:str -- list )
+  "The pieces of s between runs of ASCII white space (9 to 13 and 32), as a list of strings, empty pieces dropped. Unlike util:number-tokens it does not split at commas." doc
+  s str>codes [ dup space? [ drop 32 ] when ] map codes>str " " split [ len 0 > ] filter ;

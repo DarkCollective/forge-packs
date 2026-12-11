@@ -18,10 +18,6 @@ IN: book-cipher
 
 \ ---- the text ----
 
-\ util-candidate: split-white ( s:str -- list ): the pieces of s between ASCII white space, empty ones dropped.
-: _bc-tokens ( s:str -- list )
-  s str>codes [ dup space? [ drop 32 ] when ] map codes>str " " split [ len 0 > ] filter ;
-
 \ A word as upper-case ASCII letters and digits.
 : _bc-norm ( t:str -- str )
   t str>bytes [ dup util:letter? swap dec-digit? or ] filter [ dup 96 > [ 223 band ] when ] map bytes>str ;
@@ -30,7 +26,7 @@ IN: book-cipher
 : _bc-units-of ( s:str unit:str -- list )
   unit "letters" =
   [ s str>bytes [ util:letter? ] filter bytes>list [ 223 band 1 int>be-bytes bytes>str ] map ]
-  [ s _bc-tokens [ _bc-norm ] map [ len 0 > ] filter ] if ;
+  [ s machutil:split-white [ _bc-norm ] map [ len 0 > ] filter ] if ;
 
 \ The units of each line of the key text, as a list of lists.
 : _bc-book ( text:str unit:str -- list )

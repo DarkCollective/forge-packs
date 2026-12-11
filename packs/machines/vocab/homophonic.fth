@@ -17,11 +17,6 @@ IN: homophonic
 
 \ ---- the table ----
 
-\ util-candidate: split-white ( s:str -- list ): the pieces of s between ASCII white space, empty ones dropped (the same word as
-\ book-cipher:_bc-tokens).
-: _hp-tokens ( s:str -- list )
-  s str>codes [ dup 9 = over 10 = or over 13 = or [ drop 32 ] when ] map codes>str " " split [ len 0 > ] filter ;
-
 \ One entry as { letter-number symbols }, the letter number 0 to 25.
 : _hp-entry ( e:str sep:str -- list )
   e ":" split :> parts
@@ -53,7 +48,7 @@ IN: homophonic
 
 \ The 26 symbol lists, one per letter A to Z (an empty list for a letter without an entry).
 : _hp-table ( s:str sep:str -- list )
-  s _hp-tokens [ sep _hp-entry ] map :> es
+  s machutil:split-white [ sep _hp-entry ] map :> es
   0 26 range [ es swap _hp-symbols ] map :> tbl
   tbl _hp-reverse drop
   tbl ;
