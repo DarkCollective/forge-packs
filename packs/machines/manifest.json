@@ -3,8 +3,8 @@
   "format": 1,
   "id": "machines",
   "name": "Cipher machines",
-  "summary": "Enigma, Typex, SIGABA and the Lorenz cipher machine, and the Bombe and Colossus counting machines that attacked them.",
-  "description": "Simulations of the rotor and teleprinter cipher machines of the Second World War: Enigma I, M3 and M4, a Typex-style five-rotor machine with its wirings as parameters, SIGABA, and the Lorenz SZ40/42a/42b with the KH, ZMUG and BREAM patterns. Also the Turing-Welchman Bombe (a crib search for stops) and a Colossus-style counter for the Lorenz break-in. Written in FL over two private TypeScript primitives, for SIGABA and the Bombe.",
+  "summary": "Cipher machines (Enigma, Typex, SIGABA, Lorenz, Hagelin, Fialka, Bombe, Colossus) and classical ciphers.",
+  "description": "Simulations of Second World War and Cold War cipher machines: Enigma I, M3 and M4; a Typex-style five-rotor machine with parameter wirings; SIGABA; Lorenz SZ40/42 with the KH, ZMUG and BREAM patterns; Hagelin M-209 (C-38); Fialka M-125 with wheel sets 68, 3K, 5K and 6K. The Bombe (Enigma) and a Colossus-style counter (Lorenz) break them. Classical: transpositions Myszkowski, double columnar, route, scytale and grille; substitutions checkerboard, Chaocipher, Solitaire, homophonic, running key and book cipher; tap code, keyboard shift and multi-tap. FL over two private TypeScript primitives.",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",
@@ -36,5 +36,5 @@
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
-  "budget": { "total": 76000, "worker": 74000, "page": 2000 }
+  "budget": { "total": 155000, "worker": 153000, "page": 2000 }
 }
