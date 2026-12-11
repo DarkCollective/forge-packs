@@ -1,0 +1,894 @@
+[
+  {
+    "name": "set 68, all defaults, Latin keyboard",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {},
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2JK2ZDYVSD",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "HELLOWORLD on the default machine (wheel set 68)",
+      "note": "Crypto Museum's reconstruction of the Soviet wheel set 68 with the Czech Latin key tops: the keys are the 26 letters and the digits 5, 7, 8 and 2."
+    }
+  },
+  {
+    "name": "decrypt: the machine is not reciprocal",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "mode": "decrypt"
+    },
+    "input": {
+      "value": "2JK2ZDYVSD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Decipher with mode decrypt and the same key",
+      "note": "The coding and decoding reflectors differ (the Magic Circuit), so the same text through mode encrypt again would not return the message."
+    }
+  },
+  {
+    "name": "encrypting the output again does not give the message back",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {},
+    "input": {
+      "value": "2JK2ZDYVSD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLO5ORLD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel position row 1 of the museum's table: the text from letter 2 on, started from that row",
+    "ref": "Crypto Museum, M-125-3M page (https://www.cryptomuseum.com/crypto/fialka/m125_3/rus.htm), reference table of wheel positions for the 68 set: wheels А to К in the default order, all rings and the start at А; row 1 reads БЙБАБАБАБА; a machine started at those marks must give the rest of the text that the default machine gives after 1 letters (the stepping is after each letter)",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "БЙБАБАБАБА"
+    },
+    "input": {
+      "value": "HEQUICKBROWNFOXJUMPSOVERTHELAZYDOG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "PJ8MKIIIJUNVR7LEVGWMLOBIAHQWV2ZEAU",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel position row 2 of the museum's table: the text from letter 3 on, started from that row",
+    "ref": "Crypto Museum, M-125-3M page (https://www.cryptomuseum.com/crypto/fialka/m125_3/rus.htm), reference table of wheel positions for the 68 set: wheels А to К in the default order, all rings and the start at А; row 2 reads БЯБЙБАВАВА; a machine started at those marks must give the rest of the text that the default machine gives after 2 letters (the stepping is after each letter)",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "БЯБЙБАВАВА"
+    },
+    "input": {
+      "value": "EQUICKBROWNFOXJUMPSOVERTHELAZYDOG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "J8MKIIIJUNVR7LEVGWMLOBIAHQWV2ZEAU",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel position row 3 of the museum's table: the text from letter 4 on, started from that row",
+    "ref": "Crypto Museum, M-125-3M page (https://www.cryptomuseum.com/crypto/fialka/m125_3/rus.htm), reference table of wheel positions for the 68 set: wheels А to К in the default order, all rings and the start at А; row 3 reads БЮБЙБАГАГА; a machine started at those marks must give the rest of the text that the default machine gives after 3 letters (the stepping is after each letter)",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "БЮБЙБАГАГА"
+    },
+    "input": {
+      "value": "QUICKBROWNFOXJUMPSOVERTHELAZYDOG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "8MKIIIJUNVR7LEVGWMLOBIAHQWV2ZEAU",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel position row 20 of the museum's table: the text from letter 21 on, started from that row",
+    "ref": "Crypto Museum, M-125-3M page (https://www.cryptomuseum.com/crypto/fialka/m125_3/rus.htm), reference table of wheel positions for the 68 set: wheels А to К in the default order, all rings and the start at А; row 20 reads БЛДЫЕЙМАХА; a machine started at those marks must give the rest of the text that the default machine gives after 20 letters (the stepping is after each letter)",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "БЛДЫЕЙМАХА"
+    },
+    "input": {
+      "value": "SOVERTHELAZYDOG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "MLOBIAHQWV2ZEAU",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel position row 0: all at А is the default start",
+    "ref": "Crypto Museum, M-125-3M page (https://www.cryptomuseum.com/crypto/fialka/m125_3/rus.htm), reference table of wheel positions for the 68 set: wheels А to К in the default order, all rings and the start at А; row 0 is all А",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "АААААААААА"
+    },
+    "input": {
+      "value": "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "PPJ8MKIIIJUNVR7LEVGWMLOBIAHQWV2ZEAU",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a message of 40 letters crosses many stepping cases",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {},
+    "input": {
+      "value": "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGTHEQUICK",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "PPJ8MKIIIJUNVR7LEVGWMLOBIAHQWV2ZEAU72LVJI7T",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the isolated reflector contact 13: some letters encipher to themselves",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists; the letters at the listed positions of the output equal the input because the signal reached the isolated reflector contact 13 (manual 4.9) and the plain-text code was printed: input positions [13, 39]",
+    "op": "fialka:crypt",
+    "params": {},
+    "input": {
+      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "8ISII2ADBRQYCN7QGLJ8TEU7WQ8YACXM7WHMREUNQIVH57YIMPS552NG2BTMHOBOWVKECOOSHRIBRB",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel set 3K",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 3K unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "set": "3K"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HY7PACNVQH",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel set 5K",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 5K unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "set": "5K"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2PNNCOSRO5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel set 6K",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 6K unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "set": "6K"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TZGH7W5SVV",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel set 6K, decrypt round trip",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "set": "6K",
+      "mode": "decrypt"
+    },
+    "input": {
+      "value": "TZGH7W5SVV",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "Cyrillic keyboard",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "keyboard": "cyrillic"
+    },
+    "input": {
+      "value": "ПРИВЕТМИР",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ЯЗИШИИКСВ",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A Cyrillic message on the Cyrillic keyboard",
+      "note": "The 30 Cyrillic letters are the keys; letters of either case are enciphered and written in upper case."
+    }
+  },
+  {
+    "name": "Cyrillic keyboard, lower case in",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "keyboard": "cyrillic"
+    },
+    "input": {
+      "value": "привет мир",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ЯЗИШИИ КСВ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "Cyrillic keyboard, decrypt round trip",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "keyboard": "cyrillic",
+      "mode": "decrypt"
+    },
+    "input": {
+      "value": "ЯЗИШИИКСВ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ПРИВЕТМИР",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "Latin keyboard, lower case in",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {},
+    "input": {
+      "value": "hello world 5782",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2JK2Z DYVSD 22LV",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel order as numbers 10 down to 1",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "wheels": "10 9 8 7 6 5 4 3 2 1"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2EVZQFR8VD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel order as letters, the same order",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "wheels": "КИЗЖЕДГВБА"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2EVZQFR8VD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "wheel order in lower case with another order",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "wheels": "бавгдежзик"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2JKZCZXKSD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a core in another wheel (core order)",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "cores": "БАВГДЕЖЗКИ"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "YVUORPHKD7",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "ring settings as letters",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists; the ring-setting sign for the stepping pins is the manual's frame reading and is not checked against a published example",
+    "op": "fialka:crypt",
+    "params": {
+      "rings": "БВГДЕЖЗИКЛ"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "UC72G2Q5ES",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "ring settings as numbers equal the same letters",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists; the ring-setting sign for the stepping pins is the manual's frame reading and is not checked against a published example",
+    "op": "fialka:crypt",
+    "params": {
+      "rings": "2 3 4 5 6 7 8 9 10 11"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "UC72G2Q5ES",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "start positions as letters",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "ЯЮЬЫЩШЧЦХФ"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5CBHFKJKYF",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "start positions as numbers 1 to 30 with commas",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "30,29,28,27,26,25,24,23,22,21"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2S7WU7IS7Y",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "core settings turn the wirings",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "core-turns": "БЯГАВЕДЖЗК"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "88OB2PR2IM",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two cores in side 2 up",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists; the mirrored wiring of a side-2 core is this vocabulary's reading (the manual gives no formula) and is not checked against a published value",
+    "op": "fialka:crypt",
+    "params": {
+      "flipped": "2 5"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HCZMEUPORI",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "all ten cores in side 2 up",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists; the mirrored wiring of a side-2 core is this vocabulary's reading (the manual gives no formula) and is not checked against a published value",
+    "op": "fialka:crypt",
+    "params": {
+      "flipped": "1 2 3 4 5 6 7 8 9 10"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "G8WO5857QP",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key card as 30 letters",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "card": "БВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЫЬЮЯЙА"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "PQKR7DUX7P",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key card as numbers",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "card": "1 8 15 22 29 6 13 20 27 4 11 18 25 2 9 16 23 30 7 14 21 28 5 12 19 26 3 10 17 24"
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "N5BH2AR7C5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty card is the identity (the test triangle)",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "card": ""
+    },
+    "input": {
+      "value": "HELLOWORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2JK2ZDYVSD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "others kept: spaces and punctuation pass through",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {},
+    "input": {
+      "value": "HELLO, WORLD!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2JK2Z, DYVSD!",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "others=remove drops them",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "others": "remove"
+    },
+    "input": {
+      "value": "HELLO, WORLD!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2JK2ZDYVSD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "characters that are not keys pass through: Latin letters on the Cyrillic keyboard",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "keyboard": "cyrillic"
+    },
+    "input": {
+      "value": "ABC ПРИВЕТ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABC ЯЗИШИИ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input, Cyrillic",
+    "ref": "self-derived with an independent simulator (Python, outside the repo) written from the Fialka Reference Manual 2.0 (Reuvers and Simons) sections 3.3.8 and 3.7 and the wheel, entry disc and reflector tables of Crypto Museum's fialka_xml.zip (set 68 unless the params say otherwise); no published ciphertext exists",
+    "op": "fialka:crypt",
+    "params": {
+      "keyboard": "cyrillic"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "error: wheel order with a wheel twice",
+    "ref": "expected error: error: wheel order with a wheel twice",
+    "op": "fialka:crypt",
+    "params": {
+      "wheels": "АААБВГДЕЖЗ"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: wheel order with a mark that is not a wheel (Л)",
+    "ref": "expected error: error: wheel order with a mark that is not a wheel (Л)",
+    "op": "fialka:crypt",
+    "params": {
+      "wheels": "АБВГДЕЖЗИЛ"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: wheel order number 11",
+    "ref": "expected error: error: wheel order number 11",
+    "op": "fialka:crypt",
+    "params": {
+      "wheels": "1 2 3 4 5 6 7 8 9 11"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: wheel order with twelve tokens",
+    "ref": "expected error: error: wheel order with twelve tokens",
+    "op": "fialka:crypt",
+    "params": {
+      "wheels": "1 2 3 4 5 6 7 8 9 9 9 9"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: core order with a core twice",
+    "ref": "expected error: error: core order with a core twice",
+    "op": "fialka:crypt",
+    "params": {
+      "cores": "АААБВГДЕЖЗ"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: rings with a Latin letter",
+    "ref": "expected error: error: rings with a Latin letter",
+    "op": "fialka:crypt",
+    "params": {
+      "rings": "ABCDEFGHIJ"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: rings with number 31",
+    "ref": "expected error: error: rings with number 31",
+    "op": "fialka:crypt",
+    "params": {
+      "rings": "1 2 3 4 5 6 7 8 9 31"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: rings with number 0",
+    "ref": "expected error: error: rings with number 0",
+    "op": "fialka:crypt",
+    "params": {
+      "rings": "0 2 3 4 5 6 7 8 9 10"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: positions with eleven settings",
+    "ref": "expected error: error: positions with eleven settings",
+    "op": "fialka:crypt",
+    "params": {
+      "positions": "1 2 3 4 5 6 7 8 9 10 11"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: core-turns with a bad token",
+    "ref": "expected error: error: core-turns with a bad token",
+    "op": "fialka:crypt",
+    "params": {
+      "core-turns": "1 2 3 4 5 6 7 8 9 Ъ"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: flipped slot 11",
+    "ref": "expected error: error: flipped slot 11",
+    "op": "fialka:crypt",
+    "params": {
+      "flipped": "11"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: flipped slot 0",
+    "ref": "expected error: error: flipped slot 0",
+    "op": "fialka:crypt",
+    "params": {
+      "flipped": "0"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: card that is not a permutation (mark twice)",
+    "ref": "expected error: error: card that is not a permutation (mark twice)",
+    "op": "fialka:crypt",
+    "params": {
+      "card": "АААААААААААААААААААААААААААААА"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: card with 29 settings",
+    "ref": "expected error: error: card with 29 settings",
+    "op": "fialka:crypt",
+    "params": {
+      "card": "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЫЬЮЯ"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: card of numbers with a repeat",
+    "ref": "expected error: error: card of numbers with a repeat",
+    "op": "fialka:crypt",
+    "params": {
+      "card": "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "error: rings of nine marks (static length check)",
+    "ref": "expected error: error: rings of nine marks (static length check)",
+    "op": "fialka:crypt",
+    "params": {
+      "rings": "ААААААААА"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "error: set is not one of the choices",
+    "ref": "expected error: error: set is not one of the choices",
+    "op": "fialka:crypt",
+    "params": {
+      "set": "4K"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "error: keyboard is not one of the choices",
+    "ref": "expected error: error: keyboard is not one of the choices",
+    "op": "fialka:crypt",
+    "params": {
+      "keyboard": "greek"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "error: mode is not one of the choices",
+    "ref": "expected error: error: mode is not one of the choices",
+    "op": "fialka:crypt",
+    "params": {
+      "mode": "reflect"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "error: others is not one of the choices",
+    "ref": "expected error: error: others is not one of the choices",
+    "op": "fialka:crypt",
+    "params": {
+      "others": "drop"
+    },
+    "input": {
+      "value": "HELLO",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  }
+]

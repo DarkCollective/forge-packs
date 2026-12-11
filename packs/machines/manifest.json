@@ -13,6 +13,7 @@
     { "name": "bombe" },
     { "name": "colossus" },
     { "name": "enigma" },
+    { "name": "fialka" },
     { "name": "lorenz" },
     { "name": "machutil", "internal": true },
     { "name": "sigaba" },
