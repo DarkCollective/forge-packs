@@ -1,0 +1,378 @@
+[
+  {
+    "name": "4 by 4, clockwise",
+    "ref": "hand computation, 4 by 4 card with holes 1,1 1,2 1,3 2,2 (cells 0 1 2 5 counting from 0 row by row); the card turned clockwise gives holes at 3 6 7 11, then 10 13 14 15, then 4 8 9 12, so every cell once; letters A to P go to cells 0 1 2 5 3 6 7 11 10 13 14 15 4 8 9 12, and the grid read by rows is ABCEMDFGNOIHPJKL",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKLMNOP",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCEMDFGNOIHPJKL",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A 4 by 4 turning grille",
+      "note": "The holes of the first position take A B C D, the card is turned a quarter, and the next four letters go through its holes, and so on; the grid read by rows is the cipher text."
+    }
+  },
+  {
+    "name": "4 by 4, clockwise, decrypt",
+    "ref": "hand computation, 4 by 4 card with holes 1,1 1,2 1,3 2,2 (cells 0 1 2 5 counting from 0 row by row); the inverse of the previous vector",
+    "op": "grille:decrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "ABCEMDFGNOIHPJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJKLMNOP",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Undo the turning grille",
+      "note": "The cipher text is laid in the grid and read through the holes in each of the four positions."
+    }
+  },
+  {
+    "name": "4 by 4, anticlockwise",
+    "ref": "hand computation, same card turned anticlockwise: holes at 4 8 9 12, then 10 13 14 15, then 3 6 7 11, so the cells are written 0 1 2 5 4 8 9 12 10 13 14 15 3 6 7 11 and the grid is ABCMEDNOFGIPHJKL",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2",
+      "direction": "anticlockwise"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKLMNOP",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCMEDNOFGIPHJKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "4 by 4, anticlockwise, decrypt",
+    "ref": "hand computation: the inverse of the previous vector",
+    "op": "grille:decrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2",
+      "direction": "anticlockwise"
+    },
+    "input": {
+      "value": "ABCMEDNOFGIPHJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJKLMNOP",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short text, no fill",
+    "ref": "hand computation, 4 by 4 card with holes 1,1 1,2 1,3 2,2 (cells 0 1 2 5 counting from 0 row by row); the card turned clockwise gives holes at 3 6 7 11, then 10 13 14 15, then 4 8 9 12, so every cell once; ten letters use the cells 0 1 2 5 3 6 7 11 10 13; the other cells are skipped, so the grid read by rows is ABC E D F G I H J (cells 0 1 2 3 5 6 7 10 11 13): ABCEDFGIHJ",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "ABCDEFGHIJ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCEDFGIHJ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short text, decrypt",
+    "ref": "hand computation: the inverse of the previous vector",
+    "op": "grille:decrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "ABCEDFGIHJ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short text, fill letter",
+    "ref": "hand computation, 4 by 4 card with holes 1,1 1,2 1,3 2,2 (cells 0 1 2 5 counting from 0 row by row); ABCDEFGHIJ filled with X to ABCDEFGHIJXXXXXX, then as for sixteen letters: cells 0 1 2 5 3 6 7 11 10 13 14 15 4 8 9 12 take A B C D E F G H I J X X X X X X, giving ABCEXDFGXXIHXJXX",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2",
+      "fill": "X"
+    },
+    "input": {
+      "value": "ABCDEFGHIJ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCEXDFGXXIHXJXX",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two blocks",
+    "ref": "hand computation: twenty letters are one full block (ABCEMDFGNOIHPJKL) and four letters Q R S T in the cells 0 1 2 5, and the grid read by rows has just these cells in order: Q R S T",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKLMNOPQRST",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCEMDFGNOIHPJKLQRST",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "6 by 6 card",
+    "ref": "computed with an independent script (a card with one hole in each of the nine groups of four cells the turns link); the 4 by 4 vectors are the hand-checked ones",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 6,
+      "holes": "1,1 5,1 6,4 1,4 1,5 2,5 4,2 5,3 4,4"
+    },
+    "input": {
+      "value": "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGSTWICE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TRMHEOELWPQSANOZVYFUOIDXCEKOJUGRTBSHTWICE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "6 by 6 card, decrypt",
+    "ref": "computed with an independent script: the inverse of the previous vector",
+    "op": "grille:decrypt",
+    "params": {
+      "size": 6,
+      "holes": "1,1 5,1 6,4 1,4 1,5 2,5 4,2 5,3 4,4"
+    },
+    "input": {
+      "value": "TRMHEOELWPQSANOZVYFUOIDXCEKOJUGRTBSHTWICE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGSTWICE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "holes may be separated by commas and spaces in any mix",
+    "ref": "hand computation: the same card as the first vector written as 1 1, 1 2, 1 3, 2 2",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1 1, 1 2, 1 3, 2 2"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKLMNOP",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCEMDFGNOIHPJKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input, decrypt",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "grille:decrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an odd size has no grille that covers each cell once",
+    "ref": "a 3 by 3 card has a centre cell that every turn leaves where it is",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 3,
+      "holes": "1,1 1,2"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "two holes meet when the card is turned",
+    "ref": "1,1 and 1,4 are corners of one turn of the card, as are 2,2 and 2,3: cells covered twice and cells never covered",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,4 2,2 2,3"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too few holes",
+    "ref": "a 4 by 4 card needs 4 holes",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many holes",
+    "ref": "a 4 by 4 card needs 4 holes",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2,2 2,1"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a hole outside the card",
+    "ref": "rows and columns run from 1 to the size",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 5,5"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a hole numbered from 0",
+    "ref": "rows and columns are counted from 1",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "0,0 1,2 1,3 2,2"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an odd count of numbers",
+    "ref": "every hole is a row and a column",
+    "op": "grille:encrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,2 1,3 2"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "holes that are not numbers, decrypt",
+    "ref": "the holes are numbers",
+    "op": "grille:decrypt",
+    "params": {
+      "size": 4,
+      "holes": "top left"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an invalid card is refused on decrypt too",
+    "ref": "1,1 and 1,4 meet when the card is turned",
+    "op": "grille:decrypt",
+    "params": {
+      "size": 4,
+      "holes": "1,1 1,4 2,2 2,3"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

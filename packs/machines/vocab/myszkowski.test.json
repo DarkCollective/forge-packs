@@ -1,0 +1,248 @@
+[
+  {
+    "name": "TOMATO example",
+    "ref": "Wikipedia, Transposition cipher (Myszkowski example, key TOMATO; recalled from memory and matched by hand). Grid WEARED/ISCOVE/REDFLE/EATONC/E; A = column 4 (ROFO), M = column 3 (ACDT), the two O columns together row by row (EDSEEEAC), the two T columns together (WEIVRLENE)",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "TOMATO"
+    },
+    "input": {
+      "value": "WEAREDISCOVEREDFLEEATONCE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ROFOACDTEDSEEEACWEIVRLENE",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Repeated key letters: TOMATO",
+      "note": "The two O columns are read together, row by row, and so are the two T columns: ROFO ACDT EDSEEEAC WEIVRLENE."
+    }
+  },
+  {
+    "name": "TOMATO example, decrypt",
+    "ref": "Wikipedia, Transposition cipher (Myszkowski example, key TOMATO; recalled from memory and matched by hand)",
+    "op": "myszkowski:decrypt",
+    "params": {
+      "key": "TOMATO"
+    },
+    "input": {
+      "value": "ROFOACDTEDSEEEACWEIVRLENE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "WEAREDISCOVEREDFLEEATONCE",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Undo the TOMATO example",
+      "note": "The same key puts the columns back: ROFOACDTEDSEEEACWEIVRLENE gives WEAREDISCOVEREDFLEEATONCE."
+    }
+  },
+  {
+    "name": "all letters different is the columnar transposition",
+    "ref": "core vector transposition:columnar-encrypt, the Wikipedia ZEBRAS example",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "ZEBRAS"
+    },
+    "input": {
+      "value": "WEAREDISCOVEREDFLEEATONCE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "EVLNACDTESEAROFODEECWIREE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "all letters different, decrypt",
+    "ref": "core vector transposition:columnar-encrypt, the Wikipedia ZEBRAS example",
+    "op": "myszkowski:decrypt",
+    "params": {
+      "key": "ZEBRAS"
+    },
+    "input": {
+      "value": "EVLNACDTESEAROFODEECWIREE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "WEAREDISCOVEREDFLEEATONCE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a key of one repeated letter reads the rows: no change",
+    "ref": "hand computation: every column ties, so they are read together row by row, which is the text itself",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "AAA"
+    },
+    "input": {
+      "value": "ABCDEFG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFG",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "key in lower case",
+    "ref": "hand computation: the same as TOMATO in capitals",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "tomato"
+    },
+    "input": {
+      "value": "WEAREDISCOVEREDFLEEATONCE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ROFOACDTEDSEEEACWEIVRLENE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "text shorter than the key",
+    "ref": "hand computation: ABC under T O M: M (column 3) is read first, then O, then T, so CBA",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "TOMATO"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "CBA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "pad letter fills the last row",
+    "ref": "hand computation: ABCDEFG padded with X to ABCDEFGXX... with key BAB: rows BAB (ABC/DEF/GXX); A = column 2: BEX; B = columns 1 and 3: row by row AC DF GX; gives BEXACDFGX",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "BAB",
+      "pad": "X"
+    },
+    "input": {
+      "value": "ABCDEFG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "BEXACDFGX",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "pad is not removed",
+    "ref": "hand computation: the inverse of the previous vector",
+    "op": "myszkowski:decrypt",
+    "params": {
+      "key": "BAB"
+    },
+    "input": {
+      "value": "BEXACDFGX",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGXX",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "TOMATO"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input, decrypt",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "myszkowski:decrypt",
+    "params": {
+      "key": "TOMATO"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short last row, decrypt",
+    "ref": "hand computation (explained in the name and checked with an independent script): the inverse of the TOMATO example on ten letters",
+    "op": "myszkowski:decrypt",
+    "params": {
+      "key": "TOMATO"
+    },
+    "input": {
+      "value": "DJCIBFHAEG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the key must be letters",
+    "ref": "a key with a digit is rejected by the parameter check",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": "TO1"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_PARAM_INVALID"
+    }
+  },
+  {
+    "name": "the key must not be empty",
+    "ref": "an empty key is rejected by the parameter check",
+    "op": "myszkowski:encrypt",
+    "params": {
+      "key": ""
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "the key must be letters, decrypt",
+    "ref": "a key with a space is rejected by the parameter check",
+    "op": "myszkowski:decrypt",
+    "params": {
+      "key": "TO MATO"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_PARAM_INVALID"
+    }
+  }
+]

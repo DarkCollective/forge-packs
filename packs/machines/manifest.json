@@ -12,11 +12,16 @@
   "vocabularies": [
     { "name": "bombe" },
     { "name": "colossus" },
+    { "name": "double-columnar" },
     { "name": "enigma" },
+    { "name": "grille" },
     { "name": "keyboard-shift" },
     { "name": "lorenz" },
     { "name": "machutil", "internal": true },
     { "name": "multitap" },
+    { "name": "myszkowski" },
+    { "name": "route" },
+    { "name": "scytale" },
     { "name": "sigaba" },
     { "name": "tap-code" },
     { "name": "typex" }

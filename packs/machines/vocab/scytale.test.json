@@ -1,0 +1,217 @@
+[
+  {
+    "name": "the Wikipedia example, 4 faces",
+    "ref": "Wikipedia, Scytale (I am hurt very badly help, a rod of 4 faces; recalled from memory and matched: lines IAMHU/RTVER/YBADL/YHELP read by columns)",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 4
+    },
+    "input": {
+      "value": "IAMHURTVERYBADLYHELP",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "IRYYATBHMVAEHEDLURLP",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A rod of 4 faces",
+      "note": "The text is written in four lines of five letters; the strip takes the first letter of every line, then the second of every line, and so on."
+    }
+  },
+  {
+    "name": "the Wikipedia example, decrypt",
+    "ref": "Wikipedia, Scytale (I am hurt very badly help, a rod of 4 faces; recalled from memory and matched: lines IAMHU/RTVER/YBADL/YHELP read by columns)",
+    "op": "scytale:decrypt",
+    "params": {
+      "faces": 4
+    },
+    "input": {
+      "value": "IRYYATBHMVAEHEDLURLP",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "IAMHURTVERYBADLYHELP",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Undo the scytale",
+      "note": "Wound on a rod of the same number of faces, the strip shows the lines again."
+    }
+  },
+  {
+    "name": "two faces",
+    "ref": "hand computation: lines ABCD and EFGH, the strip reads A E B F C G D H",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 2
+    },
+    "input": {
+      "value": "ABCDEFGH",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AEBFCGDH",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short last line",
+    "ref": "hand computation: ABCDEFG on 3 faces is lines ABC, DEF, G; the strip reads A D G, B E, C F",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 3
+    },
+    "input": {
+      "value": "ABCDEFG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ADGBECF",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short last line, decrypt",
+    "ref": "hand computation: the inverse of the previous vector",
+    "op": "scytale:decrypt",
+    "params": {
+      "faces": 3
+    },
+    "input": {
+      "value": "ADGBECF",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFG",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "pad letter",
+    "ref": "hand computation: ABCDEFG padded with X to ABCDEFGHX... lines ABC, DEF, GXX: the strip reads ADG, BEX, CFX",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 3,
+      "pad": "X"
+    },
+    "input": {
+      "value": "ABCDEFG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ADGBEXCFX",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the pad is not removed",
+    "ref": "hand computation: the inverse of the previous vector",
+    "op": "scytale:decrypt",
+    "params": {
+      "faces": 3
+    },
+    "input": {
+      "value": "ADGBEXCFX",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGXX",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one face is no change",
+    "ref": "hand computation: one line, read from the left",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 1
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABC",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "more faces than letters",
+    "ref": "hand computation: each letter is the first of its own line, and the lines are read in order",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 5
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABC",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 4
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input, decrypt",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "scytale:decrypt",
+    "params": {
+      "faces": 4
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "faces must be at least 1",
+    "ref": "a rod of no faces is rejected by the parameter check",
+    "op": "scytale:encrypt",
+    "params": {
+      "faces": 0
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "faces must be a number",
+    "ref": "a value that is not a number is rejected by the parameter check",
+    "op": "scytale:decrypt",
+    "params": {
+      "faces": "many"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  }
+]
