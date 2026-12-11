@@ -1,0 +1,442 @@
+[
+  {
+    "name": "the Wikipedia 3 by 9 spiral",
+    "ref": "Wikipedia, Route cipher (the 3 by 9 grid WRIORFEOE/EESVELANJ/ADCEDETCX, read as text row by row; the route starts at the top right and goes clockwise; recalled from memory and matched)",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 9,
+      "route": "spiral",
+      "start": "top-right",
+      "sense": "clockwise"
+    },
+    "input": {
+      "value": "WRIORFEOEEESVELANJADCEDETCX",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "EJXCTEDECDAEWRIORFEONALEVSE",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A spiral from the top right",
+      "note": "The grid is written row by row; the route goes down the right side, left along the bottom, up the left side, and so inwards."
+    }
+  },
+  {
+    "name": "the Wikipedia 3 by 9 spiral, decrypt",
+    "ref": "Wikipedia, Route cipher (the 3 by 9 grid WRIORFEOE/EESVELANJ/ADCEDETCX, read as text row by row; the route starts at the top right and goes clockwise; recalled from memory and matched)",
+    "op": "route:decrypt",
+    "params": {
+      "columns": 9,
+      "route": "spiral",
+      "start": "top-right",
+      "sense": "clockwise"
+    },
+    "input": {
+      "value": "EJXCTEDECDAEWRIORFEONALEVSE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "WRIORFEOEEESVELANJADCEDETCX",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Undo the spiral",
+      "note": "The same grid width, route and start put the letters back in rows: WRIORFEOE EESVELANJ ADCEDETCX."
+    }
+  },
+  {
+    "name": "spiral clockwise from the top left",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): A B C D, down H L, left K J I, up E, right F G",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDHLKJIEFG",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "spiral anticlockwise from the top left",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): A E I down, right J K L, up H D, left C B, then F G",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral",
+      "sense": "anticlockwise"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AEIJKLHDCBFG",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "spiral clockwise from the bottom right",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): L K J I, up E A, right B C D, down H, left G F",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral",
+      "start": "bottom-right"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LKJIEABCDHGF",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "spiral backwards (outwards)",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): the clockwise spiral ABCDHLKJIEFG reversed",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral",
+      "backwards": true
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "GFEIJKLHDCBA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "rows",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): row by row from the top left is the text itself",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "rows"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "rows from the bottom right",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): the last row from its right end: L K J I, H G F E, D C B A",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "rows",
+      "start": "bottom-right"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LKJIHGFEDCBA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "columns",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): AEI BFJ CGK DHL",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "columns"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AEIBFJCGKDHL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "rows-snake",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): ABCD, HGFE, IJKL",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "rows-snake"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDHGFEIJKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "columns-snake",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): AEI, JFB, CGK, LHD",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "columns-snake"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AEIJFBCGKLHD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "diagonal",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): A, BE, CFI, DGJ, HK, L",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "diagonal"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABECFIDGJHKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "diagonal-snake",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): A, BE, IFC, DGJ, KH, L",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "diagonal-snake"
+    },
+    "input": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABEIFCDGJKHL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short last row: the missing cells are skipped",
+    "ref": "hand computation on the grid ABCD/EFGH/IJ (4 columns): A B C D H (L and K do not exist) J I E F G",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral"
+    },
+    "input": {
+      "value": "ABCDEFGHIJ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDHJIEFG",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "pad letter fills the last row",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): ABCDEFGHIJ padded with X to ABCDEFGHIJXX, then the clockwise spiral",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral",
+      "pad": "X"
+    },
+    "input": {
+      "value": "ABCDEFGHIJ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDHXXJIEFG",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one column",
+    "ref": "hand computation: a single column read from the top is the text",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 1,
+      "route": "spiral"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABC",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "more columns than letters",
+    "ref": "hand computation: one row, read from the left",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 5,
+      "route": "spiral"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABC",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "spiral clockwise from the top left, decrypt",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): the inverse of the encryption of ABCDEFGHIJKL",
+    "op": "route:decrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral"
+    },
+    "input": {
+      "value": "ABCDHLKJIEFG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "spiral anticlockwise from the top right, decrypt",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): the inverse of the encryption of ABCDEFGHIJKL",
+    "op": "route:decrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral",
+      "start": "top-right",
+      "sense": "anticlockwise"
+    },
+    "input": {
+      "value": "DCBAEIJKLHGF",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "diagonal-snake from the bottom left, decrypt",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): the inverse of the encryption of ABCDEFGHIJKL",
+    "op": "route:decrypt",
+    "params": {
+      "columns": 4,
+      "route": "diagonal-snake",
+      "start": "bottom-left"
+    },
+    "input": {
+      "value": "IJEAFKLGBCHD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJKL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "short last row, decrypt",
+    "ref": "hand computation on the grid ABCD/EFGH/IJKL (4 columns): the inverse of the encryption of ABCDEFGHIJ",
+    "op": "route:decrypt",
+    "params": {
+      "columns": 4,
+      "route": "spiral"
+    },
+    "input": {
+      "value": "ABCDHJIEFG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHIJ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the columns must be at least 1",
+    "ref": "a width of 0 is rejected by the parameter check",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 0
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "the columns must be a whole number",
+    "ref": "a width that is not a number is rejected by the parameter check",
+    "op": "route:decrypt",
+    "params": {
+      "columns": "four"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "unknown route",
+    "ref": "a route that is not in the list is rejected by the parameter check",
+    "op": "route:encrypt",
+    "params": {
+      "columns": 3,
+      "route": "zigzag"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  }
+]

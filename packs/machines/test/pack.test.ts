@@ -45,8 +45,13 @@ const coreRoot = fileURLToPath(new URL("../../../packages/ops", import.meta.url)
 const VOCABS: Record<string, string[]> = {
   bombe: ["bombe:search"],
   colossus: ["colossus:count"],
+  "double-columnar": ["double-columnar:decrypt", "double-columnar:encrypt"],
   enigma: ["enigma:encrypt"],
+  grille: ["grille:decrypt", "grille:encrypt"],
   lorenz: ["lorenz:decrypt", "lorenz:encrypt"],
+  myszkowski: ["myszkowski:decrypt", "myszkowski:encrypt"],
+  route: ["route:decrypt", "route:encrypt"],
+  scytale: ["scytale:decrypt", "scytale:encrypt"],
   sigaba: ["sigaba:crypt"],
   typex: ["typex:encrypt"],
 };

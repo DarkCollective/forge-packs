@@ -1,0 +1,212 @@
+[
+  {
+    "name": "two keys, ABCDEFGHI",
+    "ref": "hand computation (explained in the name and checked with an independent script): ABC/DEF/GHI by CAB reads A column 2 (BEH), B column 3 (CFI), C column 1 (ADG): BEHCFIADG; that in rows of two (BE/HC/FI/AD/G) by BA reads column 2 (ECID) and column 1 (BHFAG)",
+    "op": "double-columnar:encrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "BA"
+    },
+    "input": {
+      "value": "ABCDEFGHI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ECIDBHFAG",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Two columnar transpositions",
+      "note": "The text goes through CAB, giving BEHCFIADG, and the result through BA, giving ECIDBHFAG."
+    }
+  },
+  {
+    "name": "two keys, decrypt",
+    "ref": "hand computation (explained in the name and checked with an independent script): the inverse of the previous vector",
+    "op": "double-columnar:decrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "BA"
+    },
+    "input": {
+      "value": "ECIDBHFAG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHI",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Undo the double transposition",
+      "note": "The second key is undone first, then the first: ECIDBHFAG gives ABCDEFGHI."
+    }
+  },
+  {
+    "name": "ZEBRAS then STRIPE",
+    "ref": "Wikipedia, Transposition cipher: the first transposition is the ZEBRAS example (core vector transposition:columnar-encrypt); the second, STRIPE, computed by hand and checked with an independent script",
+    "op": "double-columnar:encrypt",
+    "params": {
+      "key1": "ZEBRAS",
+      "key2": "STRIPE"
+    },
+    "input": {
+      "value": "WEAREDISCOVEREDFLEEATONCE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "CAEENSOIAEDRLEFWEDREEVTOC",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "ZEBRAS then STRIPE, decrypt",
+    "ref": "Wikipedia, Transposition cipher: the first transposition is the ZEBRAS example (core vector transposition:columnar-encrypt); the second, STRIPE, computed by hand and checked with an independent script",
+    "op": "double-columnar:decrypt",
+    "params": {
+      "key1": "ZEBRAS",
+      "key2": "STRIPE"
+    },
+    "input": {
+      "value": "CAEENSOIAEDRLEFWEDREEVTOC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "WEAREDISCOVEREDFLEEATONCE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "pad fills the first grid",
+    "ref": "hand computation (explained in the name and checked with an independent script): ABCDEFGH padded with X is ABCDEFGHX; CAB gives BEHCFXADG; BA gives ECXDBHFAG",
+    "op": "double-columnar:encrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "BA",
+      "pad": "X"
+    },
+    "input": {
+      "value": "ABCDEFGH",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ECXDBHFAG",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the pad is not removed",
+    "ref": "hand computation (explained in the name and checked with an independent script): the inverse of the previous vector",
+    "op": "double-columnar:decrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "BA"
+    },
+    "input": {
+      "value": "ECXDBHFAG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ABCDEFGHX",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the same key twice",
+    "ref": "hand computation: CAB gives BEHCFIADG (first vector); CAB again on the grid BEH/CFI/ADG reads A column 2 (EFD), B column 3 (HIG), C column 1 (BCA): EFDHIGBCA",
+    "op": "double-columnar:encrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "CAB"
+    },
+    "input": {
+      "value": "ABCDEFGHI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "EFDHIGBCA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "double-columnar:encrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "BA"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input, decrypt",
+    "ref": "hand computation (explained in the name and checked with an independent script)",
+    "op": "double-columnar:decrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "BA"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the first key must be letters",
+    "ref": "a key with a digit is rejected by the parameter check",
+    "op": "double-columnar:encrypt",
+    "params": {
+      "key1": "CA1",
+      "key2": "BA"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_PARAM_INVALID"
+    }
+  },
+  {
+    "name": "the second key must not be empty",
+    "ref": "an empty key is rejected by the parameter check",
+    "op": "double-columnar:encrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": ""
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RECIPE_INVALID"
+    }
+  },
+  {
+    "name": "the second key must be letters, decrypt",
+    "ref": "a key with a space is rejected by the parameter check",
+    "op": "double-columnar:decrypt",
+    "params": {
+      "key1": "CAB",
+      "key2": "B A"
+    },
+    "input": {
+      "value": "ABC",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_PARAM_INVALID"
+    }
+  }
+]

@@ -12,9 +12,14 @@
   "vocabularies": [
     { "name": "bombe" },
     { "name": "colossus" },
+    { "name": "double-columnar" },
     { "name": "enigma" },
+    { "name": "grille" },
     { "name": "lorenz" },
     { "name": "machutil", "internal": true },
+    { "name": "myszkowski" },
+    { "name": "route" },
+    { "name": "scytale" },
     { "name": "sigaba" },
     { "name": "typex" }
   ],
