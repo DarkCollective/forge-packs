@@ -11,22 +11,6 @@
 \ which is also what the columnar words do without a pad.
 IN: scytale
 
-\ util-candidate: gather ( data:bytes perm:list -- bytes ): the bytes of data at the positions of perm, in order.
-: _pick ( data:bytes perm:list -- bytes )
-  perm [ data swap nth ] map list>bytes ;
-
-\ util-candidate: perm-invert-list ( perm:list -- list ): the inverse of a permutation of 0 to len-1 held as a list
-\ of any length (util:perm-invert takes bytes, so it stops at 256).
-: _undo ( perm:list -- list )
-  0 perm len range [ perm swap nth ] sort-by ;
-
-\ data filled to a multiple of f with the pad letter; empty pad leaves it as it is.
-: _fill-up ( data:bytes f:int pad:str -- bytes )
-  data len f mod :> short
-  pad len 0 = short 0 = or
-  [ data ]
-  [ data pad f short - repeat-str str>bytes cat ] if ;
-
 \ The positions 0 to n-1 in the order the strip carries them: by column of the grid of f lines, then by line.
 : _strip ( n:int f:int -- list )
   n f + 1 - f div :> l
@@ -35,8 +19,8 @@ IN: scytale
 : encrypt ( data:bytes faces:int[1..65535] pad:str[0..1,/[A-Za-z]?/]="" -- bytes )
   "Scytale: the text is written along a rod with the given number of faces (the letters round its circumference), one line to each face, and the strip wound round the rod carries them off one turn after another: it takes the first letter of every line, then the second of every line, and so on. With pad empty the last line may be short; with a pad letter the text is filled to a multiple of the number of faces first, and decryption does not remove it. Every byte takes part; nothing is dropped." doc
   "Classical ciphers" category
-  data faces pad _fill-up :> text
-  text text len faces _strip _pick ;
+  data faces pad machutil:pad-to-multiple :> text
+  text text len faces _strip machutil:gather ;
 
 META: encrypt
   use-when "You have a message and a rod size (the number of faces, or letters round the rod) and want the scytale transposition, for a puzzle or a lesson." ;
@@ -50,7 +34,7 @@ META: encrypt
 : decrypt ( data:bytes faces:int[1..65535] -- bytes )
   "Undo the scytale with the same number of faces: the strip is wound round a rod of that many faces and the lines are read off one after another. A cipher text made with a pad letter decrypts to the padded text; the pad is not removed." doc
   "Classical ciphers" category
-  data data len faces _strip _undo _pick ;
+  data data len faces _strip machutil:perm-invert-list machutil:gather ;
 
 META: decrypt
   use-when "You have scytale ciphertext and the rod size (the number of faces), and want the message read off the rod." ;

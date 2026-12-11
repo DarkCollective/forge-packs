@@ -139,3 +139,18 @@ MEMO: ita2-table ( -- bytes )
   codes [ 255 = ] any?
   [ "not an ITA2 character: use the letters, 3 4 5 8 9 / (and + and -); white space is ignored" fail-coerce ] when
   codes [ 254 <> ] filter ;
+
+: gather ( data:bytes perm:list -- bytes )
+  "The bytes of data at the positions listed in perm, in that order (apply a permutation: result[i] = data[perm[i]])." doc
+  perm [ data swap nth ] map list>bytes ;
+
+: perm-invert-list ( perm:list -- list )
+  "The inverse of a permutation of 0 to len-1 held as a list of any length (util:perm-invert takes bytes, so it stops at 256): element perm[i] = j becomes element j = i." doc
+  0 perm len range [ perm swap nth ] sort-by ;
+
+: pad-to-multiple ( data:bytes w:int pad:str -- bytes )
+  "data followed by as many copies of the one-letter pad as bring its length to a multiple of w; an empty pad, or a length that already fits, leaves it as it is." doc
+  data len w mod :> short
+  pad len 0 = short 0 = or
+  [ data ]
+  [ data pad w short - repeat-str str>bytes cat ] if ;

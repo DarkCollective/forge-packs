@@ -38,22 +38,6 @@ CHOICE: turn
   option anticlockwise "A spiral that turns anticlockwise." ;
 ;
 
-\ util-candidate: gather ( data:bytes perm:list -- bytes ): the bytes of data at the positions of perm, in order.
-: _gather ( data:bytes perm:list -- bytes )
-  perm [ data swap nth ] map list>bytes ;
-
-\ util-candidate: perm-invert-list ( perm:list -- list ): the inverse of a permutation of 0 to len-1 held as a list
-\ of any length (util:perm-invert takes bytes, so it stops at 256).
-: _inverse ( perm:list -- list )
-  0 perm len range [ perm swap nth ] sort-by ;
-
-\ data filled to a whole number of rows of width w with the pad letter; empty pad leaves it as it is.
-: _filled ( data:bytes w:int pad:str -- bytes )
-  data len w mod :> short
-  pad len 0 = short 0 = or
-  [ data ]
-  [ data pad w short - repeat-str str>bytes cat ] if ;
-
 \ The place of cell (r, c) of a rows x cols grid on the spiral that starts at the top left and turns clockwise.
 : _spiral ( r:int c:int rows:int cols:int -- int )
   r c rows 1 - r - cols 1 - c - min min min :> k
@@ -120,8 +104,8 @@ CHOICE: turn
 : encrypt ( data:bytes columns:int[1..4096] route:choice<route-kind>=spiral start:choice<corner>=top-left sense:choice<turn>=clockwise backwards:bool=false pad:str[0..1,/[A-Za-z]?/]="" -- bytes )
   "Route cipher: the bytes are written row by row into a grid of the given number of columns (as many rows as the text needs) and read out along the route. The routes are spiral (inwards, in the chosen sense), rows, columns, rows-snake and columns-snake (each line in the opposite direction to the one before), diagonal and diagonal-snake. The route starts at the start corner; with backwards it is read the other way round (a spiral then goes outwards). With pad empty a short last row has fewer cells, which the route skips; with a pad letter the last row is filled with it first, and decryption does not remove it. Every byte takes part; nothing is dropped." doc
   "Classical ciphers" category
-  data columns pad _filled :> text
-  text text len columns route start sense backwards _order _gather ;
+  data columns pad machutil:pad-to-multiple :> text
+  text text len columns route start sense backwards _order machutil:gather ;
 
 META: encrypt
   use-when "You have a message and a grid width and want a route cipher, the text written in a grid and read out by a spiral or another path, for a puzzle or a lesson." ;
@@ -139,7 +123,7 @@ META: encrypt
 : decrypt ( data:bytes columns:int[1..4096] route:choice<route-kind>=spiral start:choice<corner>=top-left sense:choice<turn>=clockwise backwards:bool=false -- bytes )
   "Undo the route cipher with the same grid width and route: the bytes are laid back along the route and read off row by row. A cipher text made with a pad letter decrypts to the padded text; the pad is not removed." doc
   "Classical ciphers" category
-  data data len columns route start sense backwards _order _inverse _gather ;
+  data data len columns route start sense backwards _order machutil:perm-invert-list machutil:gather ;
 
 META: decrypt
   use-when "You have route cipher ciphertext, the grid width and the route, and want the text back in its original order." ;

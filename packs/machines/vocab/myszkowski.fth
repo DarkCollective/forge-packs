@@ -12,22 +12,6 @@
 \ it does not reach, and those cells are simply skipped.
 IN: myszkowski
 
-\ util-candidate: gather ( data:bytes perm:list -- bytes ): the bytes of data at the positions of perm, in order.
-: _gather ( data:bytes perm:list -- bytes )
-  perm [ data swap nth ] map list>bytes ;
-
-\ util-candidate: perm-invert-list ( perm:list -- list ): the inverse of a permutation of 0 to len-1 held as a list
-\ of any length (util:perm-invert takes bytes, so it stops at 256).
-: _invert ( perm:list -- list )
-  0 perm len range [ perm swap nth ] sort-by ;
-
-\ data filled to a whole number of rows of width w with the pad letter; empty pad leaves it as it is.
-: _padded ( data:bytes w:int pad:str -- bytes )
-  data len w mod :> short
-  pad len 0 = short 0 = or
-  [ data ]
-  [ data pad w short - repeat-str str>bytes cat ] if ;
-
 \ How many key letters (codes) are strictly smaller than c.
 : _below ( codes:list c:int -- int )
   codes [ c < ] filter len ;
@@ -42,8 +26,8 @@ IN: myszkowski
 : encrypt ( data:bytes key:str[1..256,/[A-Za-z]+/] pad:str[0..1,/[A-Za-z]?/]="" -- bytes )
   "Myszkowski transposition: the bytes are written in rows under the key, one column per key letter, and read out by the alphabetical order of the key letters. Columns with the same letter are read together, row by row, left to right (with all letters different this is the ordinary columnar transposition). With pad empty the last row may be short and is not padded; with a pad letter the last row is filled with it first, and decryption does not remove it. Every byte takes part; nothing is dropped." doc
   "Classical ciphers" category
-  data key len pad _padded :> text
-  text text len key _order _gather ;
+  data key len pad machutil:pad-to-multiple :> text
+  text text len key _order machutil:gather ;
 
 META: encrypt
   use-when "You have a message and a keyword with repeated letters, such as TOMATO, and want the Myszkowski transposition, for a puzzle or a lesson." ;
@@ -57,7 +41,7 @@ META: encrypt
 : decrypt ( data:bytes key:str[1..256,/[A-Za-z]+/] -- bytes )
   "Undo the Myszkowski transposition with the same key. No pad is removed: a padded cipher text decrypts to the padded text." doc
   "Classical ciphers" category
-  data data len key _order _invert _gather ;
+  data data len key _order machutil:perm-invert-list machutil:gather ;
 
 META: decrypt
   use-when "You have Myszkowski transposition ciphertext and its keyword, and want the letters back in their original order." ;

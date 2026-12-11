@@ -17,22 +17,6 @@
 \ positions 0 to m-1 by the cell they go to (cells that are not reached are skipped). Decrypting uses the inverse.
 IN: grille
 
-\ util-candidate: gather ( data:bytes perm:list -- bytes ): the bytes of data at the positions of perm, in order.
-: _lift ( data:bytes perm:list -- bytes )
-  perm [ data swap nth ] map list>bytes ;
-
-\ util-candidate: perm-invert-list ( perm:list -- list ): the inverse of a permutation of 0 to len-1 held as a list
-\ of any length (util:perm-invert takes bytes, so it stops at 256).
-: _reverse-perm ( perm:list -- list )
-  0 perm len range [ perm swap nth ] sort-by ;
-
-\ data filled to a multiple of a with the fill letter; an empty fill leaves it as it is.
-: _top-up ( data:bytes a:int fill:str -- bytes )
-  data len a mod :> short
-  fill len 0 = short 0 = or
-  [ data ]
-  [ data fill a short - repeat-str str>bytes cat ] if ;
-
 \ The numbers in the text of the holes: spaces and commas separate them, and they must be whole numbers.
 : _numbers ( holes:str -- list )
   holes util:number-tokens :> tokens
@@ -89,8 +73,8 @@ IN: grille
 : encrypt ( data:bytes size:int[2..64] holes:str[1..4096] direction:choice{clockwise|anticlockwise}=clockwise fill:str[0..1,/[A-Za-z]?/]="" -- bytes )
   "Turning grille (Fleissner): a square card of even size, size x size, has holes at the given cells (row,column pairs counted from 1) for its first position; turned a quarter at a time in the given direction, its holes must cover every cell of the grid exactly once, else E_RANGE. The letters are written through the holes of each position in reading order, and the cipher text is the grid read row by row. Text longer than size x size goes by blocks. With fill empty the last block may be short (the cells not reached are skipped); with a fill letter the text is filled to whole blocks first, and decryption does not remove it. Every byte takes part; nothing is dropped." doc
   "Classical ciphers" category
-  data size size * fill _top-up :> text
-  text text len holes size direction _writing _order _lift ;
+  data size size * fill machutil:pad-to-multiple :> text
+  text text len holes size direction _writing _order machutil:gather ;
 
 META: encrypt
   use-when "You have a message and a card with holes cut in it (a Fleissner turning grille), and want the letters scattered through the grid, for a puzzle or a lesson." ;
@@ -106,7 +90,7 @@ META: encrypt
 : decrypt ( data:bytes size:int[2..64] holes:str[1..4096] direction:choice{clockwise|anticlockwise}=clockwise -- bytes )
   "Undo the turning grille with the same card, size and direction: the cipher text is laid in the grid row by row and read through the holes in each position. A cipher text made with a fill letter decrypts to the filled text; the fill is not removed." doc
   "Classical ciphers" category
-  data data len holes size direction _writing _order _reverse-perm _lift ;
+  data data len holes size direction _writing _order machutil:perm-invert-list machutil:gather ;
 
 META: decrypt
   use-when "You have turning grille ciphertext and the card (its size and holes), and want the message read back through it." ;

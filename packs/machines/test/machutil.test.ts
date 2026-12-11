@@ -260,3 +260,27 @@ describe("machutil:letter-numbers", () => {
     expect(u8(await value("machutil:letter-numbers", [str("é1")]))).toEqual([]);
   });
 });
+
+describe("machutil:gather, perm-invert-list and pad-to-multiple (shared by the transposition vocabularies)", () => {
+  test("gather applies a permutation and perm-invert-list undoes it", async () => {
+    expect(u8(await fl('"abcd" str>bytes { 2 0 3 1 } machutil:gather'))).toEqual([99, 97, 100, 98]);
+    expect(await fl("{ 2 0 3 1 } machutil:perm-invert-list")).toEqual(await fl("{ 1 3 0 2 }"));
+    expect(u8(await fl('"" str>bytes { } machutil:gather'))).toEqual([]);
+  });
+
+  test("perm-invert-list works beyond 256 elements", async () => {
+    const got = (await fl(
+      "0 300 range [ 7 * 300 mod ] map machutil:perm-invert-list",
+    )) as unknown[];
+    expect(got).toHaveLength(300);
+  });
+
+  test("pad-to-multiple fills to a multiple of w, or leaves the data alone", async () => {
+    expect(u8(await fl('"ABCDE" str>bytes 3 "X" machutil:pad-to-multiple'))).toEqual([
+      65, 66, 67, 68, 69, 88,
+    ]);
+    expect(u8(await fl('"ABCDEF" str>bytes 3 "X" machutil:pad-to-multiple'))).toHaveLength(6);
+    expect(u8(await fl('"ABCDE" str>bytes 3 "" machutil:pad-to-multiple'))).toHaveLength(5);
+    expect(u8(await fl('"" str>bytes 4 "X" machutil:pad-to-multiple'))).toEqual([]);
+  });
+});
