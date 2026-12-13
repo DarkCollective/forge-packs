@@ -1,0 +1,4731 @@
+[
+  {
+    "name": "gray, bit 0, msb first (the default order)",
+    "ref": "hand computation: the low bits 1 0 1 1 0 0 1 0, the first as the high bit, are 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray"
+    },
+    "input": {
+      "value": "0100010100000100",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "Read the low bit of every byte",
+      "note": "Eight bytes with the low bits 1 0 1 1 0 0 1 0 make the byte b2 when the first bit is the high bit."
+    }
+  },
+  {
+    "name": "gray, bit 0, lsb first",
+    "ref": "hand computation: the same bits with the first as the low bit are 0x4d (1+4+8+64)",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "0100010100000100",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "4d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, only the low bit counts",
+    "ref": "hand computation: ff 02 03 80 fe 7f 01 10 have the low bits 1 0 1 0 0 1 1 0, 0xa6",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray"
+    },
+    "input": {
+      "value": "ff020380fe7f0110",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "a6",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, bit 7",
+    "ref": "hand computation: the high bits of 80 7f ff 00 c0 3f 81 01 are 1 0 1 0 1 0 1 0, 0xaa",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "7"
+    },
+    "input": {
+      "value": "807fff00c03f8101",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "aa",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, bit 3, lsb first",
+    "ref": "hand computation: bit 3 of 08 00 08 08 00 08 00 00 is 1 0 1 1 0 1 0 0; lsb first that is 1+4+8+32 = 0x2d",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "3",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "0800080800080000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "2d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, two bits 1,0 (zsteg b2)",
+    "ref": "hand computation: 02 01 03 00 read bit 1 then bit 0 give 10 01 11 00, 0x9c",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "1,0"
+    },
+    "input": {
+      "value": "02010300",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, two bits 0,1 (low bit first)",
+    "ref": "hand computation: 02 01 03 00 read bit 0 then bit 1 give 01 10 11 00, 0x6c",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "0,1"
+    },
+    "input": {
+      "value": "02010300",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "6c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, bits as a range 3-1",
+    "ref": "hand computation: 0e 02 06 00 read bits 3,2,1 give 111 001 011 000; the first 8 of the 12 bits are 11100101, 0xe5",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "3-1"
+    },
+    "input": {
+      "value": "0e020600",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "e5",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, a range written upwards 1-3",
+    "ref": "hand computation: 0e 02 06 00 read bits 1,2,3 give 111 100 110 000; the first 8 bits are 11110011, 0xf3",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "1-3"
+    },
+    "input": {
+      "value": "0e020600",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "f3",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, three bits a byte: the bits that do not make a byte are dropped",
+    "ref": "hand computation: 07 00 07 00 read bits 2,1,0 give 111 000 111 000; 12 bits, one byte 11100011 = 0xe3",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "2,1,0"
+    },
+    "input": {
+      "value": "07000700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "e3",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, five bits a byte",
+    "ref": "hand computation: 1f 00 1f 00 1f 00 1f 00 read bits 4-0 give 11111 00000 four times; 40 bits are f8 3e 0f 83 e0",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "4-0"
+    },
+    "input": {
+      "value": "1f001f001f001f00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "f83e0f83e0",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, bits 7,0 in the order named",
+    "ref": "hand computation: 81 01 80 00 read bit 7 then bit 0 give 11 01 10 00, 0xd8",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "7,0"
+    },
+    "input": {
+      "value": "81018000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "d8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, spaces in the bits are ignored",
+    "ref": "hand computation: ' 1 , 0 ' is 1,0",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": " 1 , 0 "
+    },
+    "input": {
+      "value": "02010300",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, every channel, the ninth bit is dropped",
+    "ref": "hand computation: the low bits of 01 00 01 | 01 00 00 | 01 00 00 are 1 0 1 1 0 0 1 0 0; the first 8 are 0xb2",
+    "op": "bitplane:extract",
+    "params": {},
+    "input": {
+      "value": "010001010000010000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, the green channel",
+    "ref": "hand computation: the middle bytes of eight pixels are 01 00 01 01 00 00 01 00, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "g"
+    },
+    "input": {
+      "value": "000100000000000100000100000000000000000100000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, blue then red (not the order of the bytes)",
+    "ref": "hand computation: pixels 01 00 00 | 00 00 01 | 01 00 01 | 00 00 00 read b then r give 01 10 11 00, 0x6c",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "br"
+    },
+    "input": {
+      "value": "010000000001010001000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "6c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, green and blue (a part of each pixel)",
+    "ref": "hand computation: pixels 00 01 00 | 00 00 01 | 00 01 01 | 00 00 00 read g then b give 10 01 11 00, 0x9c",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "gb"
+    },
+    "input": {
+      "value": "000100000001000101000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, every channel",
+    "ref": "hand computation: the low bits of 01 00 00 01 | 01 01 00 00 are 1 0 0 1 1 1 0 0, 0x9c",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba"
+    },
+    "input": {
+      "value": "0100000101010000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, the alpha channel",
+    "ref": "hand computation: the alpha bytes of eight pixels are 01 00 01 01 00 00 01 00, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "a"
+    },
+    "input": {
+      "value": "0000000100000000000000010000000100000000000000000000000100000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, red and alpha",
+    "ref": "hand computation: pixels 01 00 00 00 | 00 00 00 01 | 01 00 00 01 | 00 00 00 00 read r then a give 10 01 11 00, 0x9c",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "ra"
+    },
+    "input": {
+      "value": "01000000000000010100000100000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgr, the channels read as r,g,b",
+    "ref": "hand computation: pixels (b,g,r) 00 00 01 | 00 01 00 | 01 00 00 | 00 00 00 read r,g,b give 100 010 001 000; the first byte is 10001000, 0x88",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "rgb"
+    },
+    "input": {
+      "value": "000001000100010000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "88",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgr, every channel in the order of the bytes",
+    "ref": "hand computation: the low bits of 00 00 01 | 00 01 00 | 01 00 00 | 00 00 00 are 0 0 1 0 1 0 1 0 0 0 0 0; the first byte is 0x2a",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr"
+    },
+    "input": {
+      "value": "000001000100010000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "2a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgra, the alpha channel",
+    "ref": "hand computation: the fourth byte of eight pixels is 01 00 01 01 00 00 01 00, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgra",
+      "channels": "a"
+    },
+    "input": {
+      "value": "0000000100000000000000010000000100000000000000000000000100000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgra, b,g,r read as r,g,b",
+    "ref": "hand computation: pixels (b,g,r,a) 00 00 01 00 | 00 01 00 00 | 01 00 00 00 | 00 00 00 00 read r,g,b give 100 010 001 000; the first byte is 0x88",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgra",
+      "channels": "rgb"
+    },
+    "input": {
+      "value": "00000100000100000100000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "88",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "argb, the red channel",
+    "ref": "hand computation: the second byte of eight pixels is 01 00 01 01 00 00 01 00, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "argb",
+      "channels": "r"
+    },
+    "input": {
+      "value": "0001000000000000000100000001000000000000000000000001000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "abgr, the blue channel",
+    "ref": "hand computation: the second byte of eight pixels is 01 00 01 01 00 00 01 00, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "abgr",
+      "channels": "b"
+    },
+    "input": {
+      "value": "0001000000000000000100000001000000000000000000000001000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "ga, the alpha channel",
+    "ref": "hand computation: the second byte of eight pairs is 01 00 01 01 00 00 01 00, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "ga",
+      "channels": "a"
+    },
+    "input": {
+      "value": "00010000000100010000000000010000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "gray, the channel is called y",
+    "ref": "hand computation: as gray with every channel",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "channels": "y"
+    },
+    "input": {
+      "value": "0100010100000100",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "channel letters may be capitals",
+    "ref": "hand computation: RGB is rgb",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "RGB"
+    },
+    "input": {
+      "value": "010001010000010000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "offset skips the header",
+    "ref": "hand computation: after the 3 bytes 01 01 01 the 8 gray bytes have the low bits 1 0 1 1 0 0 1 0, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "offset": 3
+    },
+    "input": {
+      "value": "0101010100010100000100",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "offset at the end of the buffer gives nothing",
+    "ref": "hand computation: no byte is left",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "offset": 2
+    },
+    "input": {
+      "value": "0101",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "a last incomplete pixel is not read",
+    "ref": "hand computation: 10 bytes of rgb are 3 pixels and a spare byte; the 9 low bits of the pixels give one byte, 0xb2",
+    "op": "bitplane:extract",
+    "params": {},
+    "input": {
+      "value": "01000101000001000001",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "length limits the result",
+    "ref": "hand computation: 16 low bits ff00 with a length of 1 are ff",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "length": 1
+    },
+    "input": {
+      "value": "01010101010101010000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "length zero gives no bytes",
+    "ref": "hand computation: nothing is asked for",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "length": 0
+    },
+    "input": {
+      "value": "0101010101010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "length longer than the data gives all there is",
+    "ref": "hand computation: 8 low bits make one byte",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "length": 100
+    },
+    "input": {
+      "value": "0101010101010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "length with two bits a byte",
+    "ref": "hand computation: 02 01 03 00 twice are 9c9c; a length of 1 gives 9c",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "bits": "1,0",
+      "length": 1
+    },
+    "input": {
+      "value": "0201030002010300",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "hand computation: no carriers, no bytes",
+    "op": "bitplane:extract",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "input shorter than a pixel",
+    "ref": "hand computation: a pixel of rgb is 3 bytes, so none is read",
+    "op": "bitplane:extract",
+    "params": {},
+    "input": {
+      "value": "0101",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "fewer than eight bits",
+    "ref": "hand computation: 7 low bits are not a whole byte",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray"
+    },
+    "input": {
+      "value": "01010101010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "stride 5, the bytes 0 and 3 of every 5",
+    "ref": "hand computation: bytes 0 and 3 of each group of 5 (the others are ff and ignored) are 1 0 | 1 1 | 0 0 | 1 0, 0xb2",
+    "op": "bitplane:extract",
+    "params": {
+      "stride": 5,
+      "channels": "0,3"
+    },
+    "input": {
+      "value": "01ffff00ff01ffff01ff00ffff00ff01ffff00ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "stride 2 without channels reads every byte",
+    "ref": "hand computation: stride 2 and every position are every byte",
+    "op": "bitplane:extract",
+    "params": {
+      "stride": 2
+    },
+    "input": {
+      "value": "0100010100000100",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "stride 3 is a pixel of three bytes",
+    "ref": "hand computation: bytes 2 then 0 of 00 00 01 | 01 00 00 | 00 00 00 | 01 00 01 are 1 0 | 0 1 | 0 0 | 1 1, 10 01 00 11, 0x93",
+    "op": "bitplane:extract",
+    "params": {
+      "stride": 3,
+      "channels": "2,0"
+    },
+    "input": {
+      "value": "000001010000000000010001",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "93",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b1 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "cc95ae7d6c58d1",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b1 rgb, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "33a975be361a8b",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b2 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "5858e913eed495db9c50916051a3a9",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b2 rgb, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgb,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "1a1a97c8772ba9db390a89068ac595",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b3 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b3,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "2,1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "350b5069196369a76cc6de734783604652a4265d8349",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b3 rgb, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b3,rgb,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "2,1,0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "acd00a9698c696e536637bcee2c106624a2564bac192",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b4 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b4,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "3,2,1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "1520dda0b2a94d4b32b23554e95d716ba9f81d40214d12cc9945e60b2a25",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b5 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b5,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "4,3,2,1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "91b592f0ed3d0ab06ba23a19041d346bb3128b224305d524ae39753d0761d66b3a091fc891ad8450023104fd21a22ccc29d96445de1680ebd27ad2c5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "8d6506f55058b592768b9c962196a4766bd386cbd27e88b4901449d0898c4e485f580b96a4",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b1 rgba, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgba,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "ba87f3bcfdb5262d36e85eec762f2893284a5f64ad332435e6dc2e01c03fd6782c5b447532dfe50499db3fd630bade783dae081caa4e6894feb8680916a0dd3fbf678ebb83672b25fdc43e3856bd86aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "6d052d1456e08013df84",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b1 rgba, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgba,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "ba87f3bcfdb5262d36e85eec762f2893284a5f64ad332435e6dc2e01c03fd6782c5b447532dfe50499db3fd630bade783dae081caa4e6894feb8680916a0dd3fbf678ebb83672b25fdc43e3856bd86aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b6a0b4286a0701c8fb21",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b2 rgba, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgba,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "ba87f3bcfdb5262d36e85eec762f2893284a5f64ad332435e6dc2e01c03fd6782c5b447532dfe50499db3fd630bade783dae081caa4e6894feb8680916a0dd3fbf678ebb83672b25fdc43e3856bd86aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "bc5988b32c71893831b47e2860a08187fbfd489a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b2 rgba, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgba,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "1,0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "ba87f3bcfdb5262d36e85eec762f2893284a5f64ad332435e6dc2e01c03fd6782c5b447532dfe50499db3fd630bade783dae081caa4e6894feb8680916a0dd3fbf678ebb83672b25fdc43e3856bd86aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "3d9a11cd348e911c8c2d7e14060581e1dfbf1259",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b3 rgba, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b3,rgba,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "2,1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "ba87f3bcfdb5262d36e85eec762f2893284a5f64ad332435e6dc2e01c03fd6782c5b447532dfe50499db3fd630bade783dae081caa4e6894feb8680916a0dd3fbf678ebb83672b25fdc43e3856bd86aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "5dcb75c34dc30bcae5d311f08e55ec2fe0b0b84584c01c2fff37ddb30d72",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b3 rgba, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b3,rgba,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "2,1,0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "ba87f3bcfdb5262d36e85eec762f2893284a5f64ad332435e6dc2e01c03fd6782c5b447532dfe50499db3fd630bade783dae081caa4e6894feb8680916a0dd3fbf678ebb83672b25fdc43e3856bd86aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "bad3aec3b2c3d053a7cb880f71aa37f4070d1da2210338f4ffecbbcdb04e",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgr, b1 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "40772ca6de305105f06133ec2e8cd0b76ef516024ef97dca04e228b2905a287c4493262f2740358061ee14bc043b35719a4c5efe22d16687482c4d1c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "41b143005a8711",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgr, b1 rgb, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "40772ca6de305105f06133ec2e8cd0b76ef516024ef97dca04e228b2905a287c4493262f2740358061ee14bc043b35719a4c5efe22d16687482c4d1c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "828dc2005ae188",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgr, b2 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "40772ca6de305105f06133ec2e8cd0b76ef516024ef97dca04e228b2905a287c4493262f2740358061ee14bc043b35719a4c5efe22d16687482c4d1c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "30a14d09baa522203b4e401789a384",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgra, b1 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgra",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "f724de75367e2fc34ace45a7145703589fafdf18923a4e539556c1addcf9165981333785cad75fc23835318d328641fb",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "326e2afb",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgra, b1 rgb, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgra",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "f724de75367e2fc34ace45a7145703589fafdf18923a4e539556c1addcf9165981333785cad75fc23835318d328641fb",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "4c7654df",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgra, b2 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgra",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "f724de75367e2fc34ace45a7145703589fafdf18923a4e539556c1addcf9165981333785cad75fc23835318d328641fb",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "8fa6bcfea664f7e51a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "argb, b1 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "argb",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "9fecc3e408c071738a0db167c0144fde522415fe6b410e65b1ec6270fe080e4d0a4b3d63b604e167e58edbc2cedb5642",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "4fa541ed",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "argb, b1 rgb, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "argb",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "9fecc3e408c071738a0db167c0144fde522415fe6b410e65b1ec6270fe080e4d0a4b3d63b604e167e58edbc2cedb5642",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "f2a582b7",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "argb, b2 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "argb",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "9fecc3e408c071738a0db167c0144fde522415fe6b410e65b1ec6270fe080e4d0a4b3d63b604e167e58edbc2cedb5642",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "3075ce199209dc7bba",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "abgr, b1 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "abgr",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "c06b741fbb03e56123d492d165c891f40ac1e4716f8f67cd1fd1c569c50b07e9621f55261d17da9c9fb17bbccb3ceff8",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "be2bff65",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "abgr, b1 rgb, lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "abgr",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "c06b741fbb03e56123d492d165c891f40ac1e4716f8f67cd1fd1c569c50b07e9621f55261d17da9c9fb17bbccb3ceff8",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "7dd4ffa6",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "abgr, b2 rgb, msb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "abgr",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "msb"
+    },
+    "input": {
+      "value": "c06b741fbb03e56123d492d165c891f40ac1e4716f8f67cd1fd1c569c50b07e9621f55261d17da9c9fb17bbccb3ceff8",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "cd760445f55f9cb34c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b1,r (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,r,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "r"
+    },
+    "input": {
+      "value": "be4bfd35898434a2debd350e1aba68ae178b5b30b71d23be8c8abfa324aee4c8818f84bc978fd24eca2491b2bc93910e73b7b0a78b38988813ec13f024c8653f1d14e41589ddcd07",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "535bc5",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b1,g (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,g,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "g"
+    },
+    "input": {
+      "value": "be4bfd35898434a2debd350e1aba68ae178b5b30b71d23be8c8abfa324aee4c8818f84bc978fd24eca2491b2bc93910e73b7b0a78b38988813ec13f024c8653f1d14e41589ddcd07",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "d509d7",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b1,b (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,b,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "b"
+    },
+    "input": {
+      "value": "be4bfd35898434a2debd350e1aba68ae178b5b30b71d23be8c8abfa324aee4c8818f84bc978fd24eca2491b2bc93910e73b7b0a78b38988813ec13f024c8653f1d14e41589ddcd07",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "86a02b",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b1,rgb (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgb,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "rgb"
+    },
+    "input": {
+      "value": "be4bfd35898434a2debd350e1aba68ae178b5b30b71d23be8c8abfa324aee4c8818f84bc978fd24eca2491b2bc93910e73b7b0a78b38988813ec13f024c8653f1d14e41589ddcd07",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "7860ee30cc26d8a39f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b1,bgr (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,bgr,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "bgr"
+    },
+    "input": {
+      "value": "be4bfd35898434a2debd350e1aba68ae178b5b30b71d23be8c8abfa324aee4c8818f84bc978fd24eca2491b2bc93910e73b7b0a78b38988813ec13f024c8653f1d14e41589ddcd07",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "cc31ab86160b6e28f7",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgb, b2,bgr lsb first (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b2,bgr,msb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "bgr",
+      "bits": "1,0",
+      "order": "lsb"
+    },
+    "input": {
+      "value": "be4bfd35898434a2debd350e1aba68ae178b5b30b71d23be8c8abfa324aee4c8818f84bc978fd24eca2491b2bc93910e73b7b0a78b38988813ec13f024c8653f1d14e41589ddcd07",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "1e5aa4d437b7472cc03d45e63c3f3002aeac",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b1,a (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,a,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "a"
+    },
+    "input": {
+      "value": "fe3836f69c26d082e6b518765375f9c8807f93ee7623ceee06ebe6a47c029b928cb9ca96d43313aabac293e2e6d79543ab4183747969b5e944957d410593806a44ddc942e037e837202b3a2ef66421aa09882a2140da220d4c6e57ef4579b610",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "00164e",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b1,rgba (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,rgba,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba"
+    },
+    "input": {
+      "value": "fe3836f69c26d082e6b518765375f9c8807f93ee7623ceee06ebe6a47c029b928cb9ca96d43313aabac293e2e6d79543ab4183747969b5e944957d410593806a44ddc942e037e837202b3a2ef66421aa09882a2140da220d4c6e57ef4579b610",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "004e64424627ef7c6542913c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b1,abgr (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b1,abgr,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "abgr"
+    },
+    "input": {
+      "value": "fe3836f69c26d082e6b518765375f9c8807f93ee7623ceee06ebe6a47c029b928cb9ca96d43313aabac293e2e6d79543ab4183747969b5e944957d410593806a44ddc942e037e837202b3a2ef66421aa09882a2140da220d4c6e57ef4579b610",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "00276224264e7fe36a2498c3",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "rgba, b3,a (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213); verified against zsteg 0.2.14 (b3,a,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "a",
+      "bits": "2,1,0"
+    },
+    "input": {
+      "value": "fe3836f69c26d082e6b518765375f9c8807f93ee7623ceee06ebe6a47c029b928cb9ca96d43313aabac293e2e6d79543ab4183747969b5e944957d410593806a44ddc942e037e837202b3a2ef66421aa09882a2140da220d4c6e57ef4579b610",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "cb0da2c9384a5f2378",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "bgr buffer, b1,bgr (random pixels)",
+    "ref": "random pixels (Python random, seed 20261213), the buffer in blue, green, red order; verified against zsteg 0.2.14 (b1,bgr,lsb,xy) on the same pixels as a PNG",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "bgr"
+    },
+    "input": {
+      "value": "eb8f073527495afead927fdf640530330d39d480c353a0c1e95c7636c4cf13835f115276cab07e1280ecf4029179e8cbd24afb06734d052e67f083ad",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fcb5cd87c00d2e",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "a BMP of 8 by 1 pixels with Hi! in the low bits of red, green, blue",
+    "ref": "Python Pillow wrote the BMP (54-byte header, then the pixels as blue, green, red); zsteg 0.2.14 on a PNG of the same pixels, b1,rgb,lsb,xy, prints Hi!; the first bit of every byte is the high bit, as StegSolve reads the low bit planes of red, green and blue",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "rgb",
+      "offset": 54
+    },
+    "input": {
+      "value": "424d4e0000000000000036000000280000000800000001000000010018000000000018000000c40e0000c40e000000000000000000004497d8da2740c2da8088d54964d2d9ea6605c6f003bf6a3a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "486921",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "Find a message in the low bits of a BMP",
+      "note": "Skip the 54-byte BMP header, read the pixels as blue, green, red in the order red, green, blue, and take bit 0 of each channel: this is zsteg's b1,rgb,lsb,xy."
+    }
+  },
+  {
+    "name": "embed in gray bytes",
+    "ref": "hand computation: A is 01000001; the low bits of ff ff ff ff ff ff ff ff become 0 1 0 0 0 0 0 1",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fefffefefefefeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in gray bytes: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: A is 01000001; the low bits of ff ff ff ff ff ff ff ff become 0 1 0 0 0 0 0 1)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed, lsb first",
+    "ref": "hand computation: A is written from its low bit: 1 0 0 0 0 0 1 0",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "order": "lsb",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fffefefefefefffe",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed, lsb first: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: A is written from its low bit: 1 0 0 0 0 0 1 0)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "order": "lsb",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "order": "lsb",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed leaves the other bits as they were",
+    "ref": "hand computation: ff written into aa 55 aa 55 ... sets only the low bits: ab 55 ab 55",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "ff",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "aa55aa55aa55aa55",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ab55ab55ab55ab55",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed leaves the other bits as they were: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: ff written into aa 55 aa 55 ... sets only the low bits: ab 55 ab 55)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "ff",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "aa55aa55aa55aa55",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed zeros clear only the low bits",
+    "ref": "hand computation: 00 written into aa 55 ... clears only the low bits: aa 54 aa 54",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "00",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "aa55aa55aa55aa55",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "aa54aa54aa54aa54",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed zeros clear only the low bits: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 00 written into aa 55 ... clears only the low bits: aa 54 aa 54)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "00",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "aa55aa55aa55aa55",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "00",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in bit 7",
+    "ref": "hand computation: a5 is 10100101; the high bits of eight zero bytes become 1 0 1 0 0 1 0 1",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "7",
+      "message": {
+        "value": "a5",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "8000800000800080",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in bit 7: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: a5 is 10100101; the high bits of eight zero bytes become 1 0 1 0 0 1 0 1)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "7",
+      "message": {
+        "value": "a5",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000000000000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "bits": "7",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "a5",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed two bits 1,0",
+    "ref": "hand computation: 1b is 00 01 10 11; bits 1,0 of ff ff ff ff become fc fd fe ff",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "1,0",
+      "message": {
+        "value": "1b",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fcfdfeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed two bits 1,0: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 1b is 00 01 10 11; bits 1,0 of ff ff ff ff become fc fd fe ff)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "1,0",
+      "message": {
+        "value": "1b",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "bits": "1,0",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "1b",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed two bits 0,1",
+    "ref": "hand computation: 1b is 00 01 10 11; the first bit of a pair is bit 0: 00 gives fc, 01 gives fe, 10 gives fd, 11 gives ff",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "0,1",
+      "message": {
+        "value": "1b",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fcfefdff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed two bits 0,1: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 1b is 00 01 10 11; the first bit of a pair is bit 0: 00 gives fc, 01 gives fe, 10 gives fd, 11 gives ff)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "0,1",
+      "message": {
+        "value": "1b",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "bits": "0,1",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "1b",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed three bits: the last carrier is not all written",
+    "ref": "hand computation: b2 is 101 100 10; the third carrier takes only bits 2 and 1 (10) and keeps its bit 0: fd fc fd, the fourth is untouched",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "2,1,0",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fdfcfdff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed three bits: the last carrier is not all written: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: b2 is 101 100 10; the third carrier takes only bits 2 and 1 (10) and keeps its bit 0: fd fc fd, the fourth is untouched)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "2,1,0",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "bits": "2,1,0",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed three bits into zeros",
+    "ref": "hand computation: b2 is 101 100 10; into 00 00 00 00 the carriers become 05 04 04 00",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "2,1,0",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "00000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "05040400",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed three bits into zeros: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: b2 is 101 100 10; into 00 00 00 00 the carriers become 05 04 04 00)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "bits": "2,1,0",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "00000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "bits": "2,1,0",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in rgb, every channel",
+    "ref": "hand computation: H is 01001000 over the bytes of 3 pixels; the ninth byte is untouched",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "48",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fefffefefffefefeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in rgb, every channel: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: H is 01001000 over the bytes of 3 pixels; the ninth byte is untouched)",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "48",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "48",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in the green channel",
+    "ref": "hand computation: b2 is 10110010, written into the middle byte of eight pixels of zeros",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "g",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "000100000000000100000100000000000000000100000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in the green channel: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: b2 is 10110010, written into the middle byte of eight pixels of zeros)",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "g",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "channels": "g",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in blue then red",
+    "ref": "hand computation: 6c is 01101100; b,r of the first pixel are 0 1, then 1 0, 1 1, 0 0",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "br",
+      "message": {
+        "value": "6c",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "010000000001010001000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in blue then red: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 6c is 01101100; b,r of the first pixel are 0 1, then 1 0, 1 1, 0 0)",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "br",
+      "message": {
+        "value": "6c",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "channels": "br",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "6c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in the alpha channel of rgba",
+    "ref": "hand computation: b2 is 10110010, written into the fourth byte of eight pixels of zeros",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "a",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "0000000100000000000000010000000100000000000000000000000100000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in the alpha channel of rgba: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: b2 is 10110010, written into the fourth byte of eight pixels of zeros)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "a",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgba",
+          "channels": "a",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed after an offset",
+    "ref": "hand computation: the 3 bytes before the offset stay; A is written into the 8 gray bytes after it",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "offset": 3,
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "aabbccffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "aabbccfefffefefefefeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed after an offset: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: the 3 bytes before the offset stay; A is written into the 8 gray bytes after it)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "offset": 3,
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "aabbccffffffffffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "offset": 3,
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed with a stride",
+    "ref": "hand computation: b2 is 1 0 1 1 0 0 1 0, written into bytes 0 and 3 of groups of 5 bytes of ff",
+    "op": "bitplane:embed",
+    "params": {
+      "stride": 5,
+      "channels": "0,3",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fffffffefffffffffffffefffffefffffffffeff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed with a stride: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: b2 is 1 0 1 1 0 0 1 0, written into bytes 0 and 3 of groups of 5 bytes of ff)",
+    "op": "bitplane:embed",
+    "params": {
+      "stride": 5,
+      "channels": "0,3",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffffffffffffffffffffffffffffffffffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "stride": 5,
+          "channels": "0,3",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed an empty message changes nothing",
+    "ref": "hand computation: nothing is written",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "010203",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "010203",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed into empty data of an empty message",
+    "ref": "hand computation: nothing to write, nowhere to write",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed fills the buffer exactly",
+    "ref": "hand computation: 8 bits in 8 gray bytes",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "ff",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "0101010101010101",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed fills the buffer exactly: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 8 bits in 8 gray bytes)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "ff",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000000000000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed leaves a trailing incomplete pixel alone",
+    "ref": "hand computation: 9 rgb carriers take 8 bits; the tenth byte is not a carrier",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "ff",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "010101010101010100ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed leaves a trailing incomplete pixel alone: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 9 rgb carriers take 8 bits; the tenth byte is not a carrier)",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "ff",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000ff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b1,rgb",
+    "ref": "Python random pixels (seed 20261213), the message Forge; zsteg 0.2.14 (b1,rgb,lsb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "msb",
+      "message": {
+        "value": "466f726765",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "e5c2594f5eac602e9a306c6115014882498595bafa26f33cbbf5979bc847f37691de6a9ff43868f7b204773d660f43fad385f74e2b751ecbde275bdcca171b938e67dd8e47ad8258e5191dc6a6ad1b3423d5166ceef33b836ac5332e7fb9518f09961a52d69e4b0f3d080b391fbb9d4bc1d1bf6ed4f64f82",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "e4c3584e5ead612e9a316d6015014983488595bbfa26f33cbaf5979ac847f37790df6b9ef43968f7b204773d660f43fad385f74e2b751ecbde275bdcca171b938e67dd8e47ad8258e5191dc6a6ad1b3423d5166ceef33b836ac5332e7fb9518f09961a52d69e4b0f3d080b391fbb9d4bc1d1bf6ed4f64f82",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b1,rgb: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213), the message Forge; zsteg 0.2.14 (b1,rgb,lsb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "0",
+      "order": "msb",
+      "message": {
+        "value": "466f726765",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "e5c2594f5eac602e9a306c6115014882498595bafa26f33cbbf5979bc847f37691de6a9ff43868f7b204773d660f43fad385f74e2b751ecbde275bdcca171b938e67dd8e47ad8258e5191dc6a6ad1b3423d5166ceef33b836ac5332e7fb9518f09961a52d69e4b0f3d080b391fbb9d4bc1d1bf6ed4f64f82",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgb",
+          "channels": "rgb",
+          "bits": "0",
+          "order": "msb",
+          "length": 5
+        }
+      }
+    ],
+    "expect": {
+      "value": "466f726765",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b2,rgb, lsb first",
+    "ref": "Python random pixels (seed 20261213); zsteg 0.2.14 (b2,rgb,msb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "lsb",
+      "message": {
+        "value": "666c61677b787d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "07961ba18e3991e8b6579c2407ef39d923d48adf8a05cc18744adf6206a796be00ef70d93b6e7ccc765128e112cfa6c9a1bf8fabdaa4340125d64904f6058186b85729a95e58951dc358a3869a2e29cafe74cc8801e5d8ecee0b003c5daee762745a1984e1bce57eeae430fae330d9932f3a0f3ad9fd54c4",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "059619a28c3b91eab6549d2607ee39da23d58bde8805cf1a764bdf6206a796be00ef70d93b6e7ccc765128e112cfa6c9a1bf8fabdaa4340125d64904f6058186b85729a95e58951dc358a3869a2e29cafe74cc8801e5d8ecee0b003c5daee762745a1984e1bce57eeae430fae330d9932f3a0f3ad9fd54c4",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b2,rgb, lsb first: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213); zsteg 0.2.14 (b2,rgb,msb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "lsb",
+      "message": {
+        "value": "666c61677b787d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "07961ba18e3991e8b6579c2407ef39d923d48adf8a05cc18744adf6206a796be00ef70d93b6e7ccc765128e112cfa6c9a1bf8fabdaa4340125d64904f6058186b85729a95e58951dc358a3869a2e29cafe74cc8801e5d8ecee0b003c5daee762745a1984e1bce57eeae430fae330d9932f3a0f3ad9fd54c4",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgb",
+          "channels": "rgb",
+          "bits": "1,0",
+          "order": "lsb",
+          "length": 7
+        }
+      }
+    ],
+    "expect": {
+      "value": "666c61677b787d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgba pixels, b1,a",
+    "ref": "Python random pixels (seed 20261213); zsteg 0.2.14 (b1,a,lsb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "a",
+      "bits": "0",
+      "order": "msb",
+      "message": {
+        "value": "486921",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "c616a30c113d9f2279f9673b55aae966c54d16bf421804c0e622e534b2af31b3b86d7a0b59b6f43d667fd030b73184ca784e2b2ef67c6356b252fef44e05a6569aca711af1c16f7ec78091ad0ad8b7a3b82fcc52d4576d0bca4fb0ee48b0ecdc52ac3c314ec199d0a2c1c384e03fc74160bf3cc457f680ca8433777fc1029a98c65183361d10736bf50dc07fa77f765925312ffcb2ce63d0e6feeffb3fdc6b1122797d98588d244200655c1c584fcfabdff8fa37c73866c795efe00b5fe1ec141b94eb303540be41912598fa4e606898a39b510857fb74c69c749dbe1eb5adfb99422c6b65184e7b1c7125a79e94dc3c4b461c703405ed66683532b5f3f7356f",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "c616a30c113d9f2379f9673a55aae966c54d16bf421804c0e622e534b2af31b2b86d7a0a59b6f43d667fd031b73184ca784e2b2ff67c6356b252fef44e05a6579aca711af1c16f7ec78091ad0ad8b7a2b82fcc52d4576d0aca4fb0ee48b0ecdd52ac3c314ec199d0a2c1c384e03fc74160bf3cc457f680ca8433777fc1029a98c65183361d10736bf50dc07fa77f765925312ffcb2ce63d0e6feeffb3fdc6b1122797d98588d244200655c1c584fcfabdff8fa37c73866c795efe00b5fe1ec141b94eb303540be41912598fa4e606898a39b510857fb74c69c749dbe1eb5adfb99422c6b65184e7b1c7125a79e94dc3c4b461c703405ed66683532b5f3f7356f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgba pixels, b1,a: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213); zsteg 0.2.14 (b1,a,lsb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "a",
+      "bits": "0",
+      "order": "msb",
+      "message": {
+        "value": "486921",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "c616a30c113d9f2279f9673b55aae966c54d16bf421804c0e622e534b2af31b3b86d7a0b59b6f43d667fd030b73184ca784e2b2ef67c6356b252fef44e05a6569aca711af1c16f7ec78091ad0ad8b7a3b82fcc52d4576d0bca4fb0ee48b0ecdc52ac3c314ec199d0a2c1c384e03fc74160bf3cc457f680ca8433777fc1029a98c65183361d10736bf50dc07fa77f765925312ffcb2ce63d0e6feeffb3fdc6b1122797d98588d244200655c1c584fcfabdff8fa37c73866c795efe00b5fe1ec141b94eb303540be41912598fa4e606898a39b510857fb74c69c749dbe1eb5adfb99422c6b65184e7b1c7125a79e94dc3c4b461c703405ed66683532b5f3f7356f",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgba",
+          "channels": "a",
+          "bits": "0",
+          "order": "msb",
+          "length": 3
+        }
+      }
+    ],
+    "expect": {
+      "value": "486921",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgba pixels, b3,rgba",
+    "ref": "Python random pixels (seed 20261213); zsteg 0.2.14 (b3,rgba,lsb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "2,1,0",
+      "order": "msb",
+      "message": {
+        "value": "48656c6c6f",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "b87168e4fb50a786479d090988b0cadec0b21cd897336298cfa63458318b947512d0dd466a83bd0c62e07d7f00fb761a59b7bdc595e71cc098eaf951828704191a845deaee158620b169c92301716fd8f5e85bc2e7c802f71d2bfc99240cd461",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ba7268e6fa55a584439b080e8fb4cadec0b21cd897336298cfa63458318b947512d0dd466a83bd0c62e07d7f00fb761a59b7bdc595e71cc098eaf951828704191a845deaee158620b169c92301716fd8f5e85bc2e7c802f71d2bfc99240cd461",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgba pixels, b3,rgba: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213); zsteg 0.2.14 (b3,rgba,lsb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "rgba",
+      "bits": "2,1,0",
+      "order": "msb",
+      "message": {
+        "value": "48656c6c6f",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "b87168e4fb50a786479d090988b0cadec0b21cd897336298cfa63458318b947512d0dd466a83bd0c62e07d7f00fb761a59b7bdc595e71cc098eaf951828704191a845deaee158620b169c92301716fd8f5e85bc2e7c802f71d2bfc99240cd461",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgba",
+          "channels": "rgba",
+          "bits": "2,1,0",
+          "order": "msb",
+          "length": 5
+        }
+      }
+    ],
+    "expect": {
+      "value": "48656c6c6f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b1,bgr",
+    "ref": "Python random pixels (seed 20261213); zsteg 0.2.14 (b1,bgr,lsb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "bgr",
+      "bits": "0",
+      "order": "msb",
+      "message": {
+        "value": "616263",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "b92bcf8be2169d149bc9336fc92ee5544dafaaf9c48d22d02588db387a779874636f0c2d9656df92e96771279c26fcbbd3eb6d3df097f99d803296c08a304d3e2769ed9fe8e46ea3a233ed1dd2b7552faa489bd019c5de8c88db7ed50ccf5ae488bd5d94eb54ace266503957581ae45f8b46dfbb74562bc8",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b92bce8ae2169c159ac8336fc92ee4554caeaaf8c58d23d02588db387a779874636f0c2d9656df92e96771279c26fcbbd3eb6d3df097f99d803296c08a304d3e2769ed9fe8e46ea3a233ed1dd2b7552faa489bd019c5de8c88db7ed50ccf5ae488bd5d94eb54ace266503957581ae45f8b46dfbb74562bc8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b1,bgr: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213); zsteg 0.2.14 (b1,bgr,lsb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "bgr",
+      "bits": "0",
+      "order": "msb",
+      "message": {
+        "value": "616263",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "b92bcf8be2169d149bc9336fc92ee5544dafaaf9c48d22d02588db387a779874636f0c2d9656df92e96771279c26fcbbd3eb6d3df097f99d803296c08a304d3e2769ed9fe8e46ea3a233ed1dd2b7552faa489bd019c5de8c88db7ed50ccf5ae488bd5d94eb54ace266503957581ae45f8b46dfbb74562bc8",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgb",
+          "channels": "bgr",
+          "bits": "0",
+          "order": "msb",
+          "length": 3
+        }
+      }
+    ],
+    "expect": {
+      "value": "616263",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random bgr pixels, b2,rgb",
+    "ref": "Python random pixels (seed 20261213), the buffer in blue, green, red order; zsteg 0.2.14 (b2,rgb,lsb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgr",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "msb",
+      "message": {
+        "value": "62677221",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "096e6ef36f7c6d62457ca8ef646eb579dbae6547460cb0cc500b3219dbfe14e1f702a14c1f4c0a96815b7038e1abe47c128c30af8fc65f9aecd5c29c45a161d5b3eb0de285e2c95ba885009e70d0cca850aa91d4a96c555e815c0de1061ecd45ad743564a32acd1b323517bea8dffbca11b5df6afc250848",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "086e6df26d7e6d63457ea8ef646eb479dbad6547460cb0cc500b3219dbfe14e1f702a14c1f4c0a96815b7038e1abe47c128c30af8fc65f9aecd5c29c45a161d5b3eb0de285e2c95ba885009e70d0cca850aa91d4a96c555e815c0de1061ecd45ad743564a32acd1b323517bea8dffbca11b5df6afc250848",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random bgr pixels, b2,rgb: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213), the buffer in blue, green, red order; zsteg 0.2.14 (b2,rgb,lsb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgr",
+      "channels": "rgb",
+      "bits": "1,0",
+      "order": "msb",
+      "message": {
+        "value": "62677221",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "096e6ef36f7c6d62457ca8ef646eb579dbae6547460cb0cc500b3219dbfe14e1f702a14c1f4c0a96815b7038e1abe47c128c30af8fc65f9aecd5c29c45a161d5b3eb0de285e2c95ba885009e70d0cca850aa91d4a96c555e815c0de1061ecd45ad743564a32acd1b323517bea8dffbca11b5df6afc250848",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "bgr",
+          "channels": "rgb",
+          "bits": "1,0",
+          "order": "msb",
+          "length": 4
+        }
+      }
+    ],
+    "expect": {
+      "value": "62677221",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b4,bgr",
+    "ref": "Python random pixels (seed 20261213); zsteg 0.2.14 (b4,bgr,lsb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "bgr",
+      "bits": "3,2,1,0",
+      "order": "msb",
+      "message": {
+        "value": "61626364",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "af10a2f68a21ace2b2a14bce41cdc1c5a9ce9159d9d8106d9373f668ac369f5ea895d4f9ec73738f5a0f17fc0e1daf5b5ae3829cbf2d826c23a787c3fdd0760c869996e9ec7e7df801da209cef7ae19bace868e75b3664d856729c3a27723ef4c87a513add41f2aa2fb612ae8084d0d07aa532b0bd1fa460",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "a611a6f38622ace4b6a14bce41cdc1c5a9ce9159d9d8106d9373f668ac369f5ea895d4f9ec73738f5a0f17fc0e1daf5b5ae3829cbf2d826c23a787c3fdd0760c869996e9ec7e7df801da209cef7ae19bace868e75b3664d856729c3a27723ef4c87a513add41f2aa2fb612ae8084d0d07aa532b0bd1fa460",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b4,bgr: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213); zsteg 0.2.14 (b4,bgr,lsb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "bgr",
+      "bits": "3,2,1,0",
+      "order": "msb",
+      "message": {
+        "value": "61626364",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "af10a2f68a21ace2b2a14bce41cdc1c5a9ce9159d9d8106d9373f668ac369f5ea895d4f9ec73738f5a0f17fc0e1daf5b5ae3829cbf2d826c23a787c3fdd0760c869996e9ec7e7df801da209cef7ae19bace868e75b3664d856729c3a27723ef4c87a513add41f2aa2fb612ae8084d0d07aa532b0bd1fa460",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgb",
+          "channels": "bgr",
+          "bits": "3,2,1,0",
+          "order": "msb",
+          "length": 4
+        }
+      }
+    ],
+    "expect": {
+      "value": "61626364",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b5,rgb",
+    "ref": "Python random pixels (seed 20261213); zsteg 0.2.14 (b5,rgb,lsb,xy) reads the message back from the result as a PNG",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "4,3,2,1,0",
+      "order": "msb",
+      "message": {
+        "value": "5a73746567",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "e40f25ef4e6a4e0244f0158726319cc4344b94b99c9ba0dc80b784417219ee8875a5483abd4daaa260abca996ef672786939cd03f0bbb94309ab9a7861733811606dafed912fdd9ecb90e7060269e0788592f3305e4d90499ccebc4cba3bccb4953c2d0baa858ae4ce8d5d9f825059307d1fc8595eef4955",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "eb0939f748794b0744f0158726319cc4344b94b99c9ba0dc80b784417219ee8875a5483abd4daaa260abca996ef672786939cd03f0bbb94309ab9a7861733811606dafed912fdd9ecb90e7060269e0788592f3305e4d90499ccebc4cba3bccb4953c2d0baa858ae4ce8d5d9f825059307d1fc8595eef4955",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed random rgb pixels, b5,rgb: extract gives the message back",
+    "ref": "round trip of the previous vector (Python random pixels (seed 20261213); zsteg 0.2.14 (b5,rgb,lsb,xy) reads the message back from the result as a PNG)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "rgb",
+      "bits": "4,3,2,1,0",
+      "order": "msb",
+      "message": {
+        "value": "5a73746567",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "e40f25ef4e6a4e0244f0158726319cc4344b94b99c9ba0dc80b784417219ee8875a5483abd4daaa260abca996ef672786939cd03f0bbb94309ab9a7861733811606dafed912fdd9ecb90e7060269e0788592f3305e4d90499ccebc4cba3bccb4953c2d0baa858ae4ce8d5d9f825059307d1fc8595eef4955",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgb",
+          "channels": "rgb",
+          "bits": "4,3,2,1,0",
+          "order": "msb",
+          "length": 5
+        }
+      }
+    ],
+    "expect": {
+      "value": "5a73746567",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed a message of 64 bytes into 3 bits of rgb: round trip",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "bits": "2,1,0",
+      "channels": "rgb",
+      "message": {
+        "value": "853355b4e2e5fa53d24d6b6aa1e49ffc9a7a75753bd9a1f6209cc1bc7318c8c3474ce45795de1dac95dcaa3ccaf2e7f8e78c28f977a680101b0b03f16e1ccf49",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "d0c920e26bc111186e555a9512fb3279fe35e11842330e9081e0b9b165faf438f203fbe9d804e5f48ab13377c92d02480605d54b5552032e344058398c48588e8cb5f7634c854e57aee896ed3a6e71457ffdb0b0d774d0a28edd52568ba53df245344c1a807ecc19082aa905b021abb6c0466c350692a7c6421efe98ccd042d39f783046f178b976ddd83cfbb6efc4de9a4aa8dc569ec794a571a03508ddfea6ee68161a1635ed937c2711e9ba177bcb3582f14ed6fe9802c4111bd6f088efdc",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "d4c922e369c5121d6d55599611fb347dff36e41d41370a9282e3bab665fdf53af500fbeeda02e3f78fb73171cd29074a0305d24f5254072b36465b3a884f5e8e89b0f1614e834851adef90ef396c73407efab1b4d175d0a78adb51568aa13af744354b1d8778cb1d0d2ba901b227abb4c5426c330693a1c2471cfd9ecbd747d09f793740f678bd70dfde3affb3eec4de9c48a8d95098c393a072a63009dffea1eb6b14191633e9977a2213e9ba177bcb3582f14ed6fe9802c4111bd6f088efdc",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed a message of 64 bytes into 3 bits of rgb: round trip: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "bits": "2,1,0",
+      "channels": "rgb",
+      "message": {
+        "value": "853355b4e2e5fa53d24d6b6aa1e49ffc9a7a75753bd9a1f6209cc1bc7318c8c3474ce45795de1dac95dcaa3ccaf2e7f8e78c28f977a680101b0b03f16e1ccf49",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "d0c920e26bc111186e555a9512fb3279fe35e11842330e9081e0b9b165faf438f203fbe9d804e5f48ab13377c92d02480605d54b5552032e344058398c48588e8cb5f7634c854e57aee896ed3a6e71457ffdb0b0d774d0a28edd52568ba53df245344c1a807ecc19082aa905b021abb6c0466c350692a7c6421efe98ccd042d39f783046f178b976ddd83cfbb6efc4de9a4aa8dc569ec794a571a03508ddfea6ee68161a1635ed937c2711e9ba177bcb3582f14ed6fe9802c4111bd6f088efdc",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "bits": "2,1,0",
+          "channels": "rgb",
+          "length": 64
+        }
+      }
+    ],
+    "expect": {
+      "value": "853355b4e2e5fa53d24d6b6aa1e49ffc9a7a75753bd9a1f6209cc1bc7318c8c3474ce45795de1dac95dcaa3ccaf2e7f8e78c28f977a680101b0b03f16e1ccf49",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed into rb of rgba (a part of each pixel, not the order of bytes in the other direction)",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "br",
+      "bits": "0,1",
+      "order": "lsb",
+      "message": {
+        "value": "9da7d0c69745b9b943edca2a66e6ee3ac4f93b4ae5b0149e",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "2e093da3210bfbc7ff6f4b92d10c478dd4bb857b356824e73a1258094b2adbe55b2cf66a24a2dfa0278fdede4524b9679e8a76d66b20d7c9c7443be112a9172c4475c231cfd00621de0f6a54658f4ed9c7bdf1f831068b07073f1ac1deed4d42b512f66ee72e72ffdaef9313e8ab1617c6d93dec698490596a7b7ce59a9dfee732209704df9c0e42321e64fadfeb53650a16912659723891a523ec66851df8626acfee1b30c50f3df710be93ff614d52e4af840841f75cecbb14d1643717847cd726ea14a5521d453324b4bc6b0aa80be659b16dc96bbb7b844f90589eadf857fa86717d6798f78d6e01fca30137bc6e2bc2b5eb074aa746f404473f937b9342ce1f31c2a2ac838888eb0f500ed5cc33b1038fd72d86f6763b43a6d998df603e422184e8ad060cc7adee63142c170b2b38a0012108af36a1b10a4316fb182b0288563e2dff381020bb8169b0761db8d03c1ab4bc6d1ee102edc57cefcdeaa0c2f1029b8a8550ffb069c2f5ff282d0d768d232e22d6c6b45293462f71539715b60223ca9edc1ab098b4682a8e18df004a",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "2f093da3220bf9c7fd6f4b92d20c468dd4bb847b376825e739125a094b2ad8e5592cf76a26a2dda0258fddde4524b8679e8a75d66a20d7c9c64439e112a9172c4475c331cdd00421df0f6954678f4ed9c6bdf2f833068807063f1ac1dced4e42b512f66ee52e72ffd9ef9213ebab1617c7d93eec6b8492596a7b7ee5989dffe731209404df9c0c42321e65fadfeb53650a16932658723b91a623ee66851df86269cfed1b33c50e3df410bc93fe614f52e5af840840f75decbb14d2643617857cd726ea14a5521d453324b4bc6b0aa80be659b16dc96bbb7b844f90589eadf857fa86717d6798f78d6e01fca30137bc6e2bc2b5eb074aa746f404473f937b9342ce1f31c2a2ac838888eb0f500ed5cc33b1038fd72d86f6763b43a6d998df603e422184e8ad060cc7adee63142c170b2b38a0012108af36a1b10a4316fb182b0288563e2dff381020bb8169b0761db8d03c1ab4bc6d1ee102edc57cefcdeaa0c2f1029b8a8550ffb069c2f5ff282d0d768d232e22d6c6b45293462f71539715b60223ca9edc1ab098b4682a8e18df004a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed into rb of rgba (a part of each pixel, not the order of bytes in the other direction): extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "br",
+      "bits": "0,1",
+      "order": "lsb",
+      "message": {
+        "value": "9da7d0c69745b9b943edca2a66e6ee3ac4f93b4ae5b0149e",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "2e093da3210bfbc7ff6f4b92d10c478dd4bb857b356824e73a1258094b2adbe55b2cf66a24a2dfa0278fdede4524b9679e8a76d66b20d7c9c7443be112a9172c4475c231cfd00621de0f6a54658f4ed9c7bdf1f831068b07073f1ac1deed4d42b512f66ee72e72ffdaef9313e8ab1617c6d93dec698490596a7b7ce59a9dfee732209704df9c0e42321e64fadfeb53650a16912659723891a523ec66851df8626acfee1b30c50f3df710be93ff614d52e4af840841f75cecbb14d1643717847cd726ea14a5521d453324b4bc6b0aa80be659b16dc96bbb7b844f90589eadf857fa86717d6798f78d6e01fca30137bc6e2bc2b5eb074aa746f404473f937b9342ce1f31c2a2ac838888eb0f500ed5cc33b1038fd72d86f6763b43a6d998df603e422184e8ad060cc7adee63142c170b2b38a0012108af36a1b10a4316fb182b0288563e2dff381020bb8169b0761db8d03c1ab4bc6d1ee102edc57cefcdeaa0c2f1029b8a8550ffb069c2f5ff282d0d768d232e22d6c6b45293462f71539715b60223ca9edc1ab098b4682a8e18df004a",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgba",
+          "channels": "br",
+          "bits": "0,1",
+          "order": "lsb",
+          "length": 24
+        }
+      }
+    ],
+    "expect": {
+      "value": "9da7d0c69745b9b943edca2a66e6ee3ac4f93b4ae5b0149e",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed with an offset, a stride and two bits",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "stride": 7,
+      "channels": "1,5,2",
+      "offset": 9,
+      "bits": "1,0",
+      "message": {
+        "value": "4ce4472fe3828eb659761d62bdfeec7864e75cdd",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "2945a3da8c2764e2589962fb239f81df7381ee47d9d60790278fe4b18ac1abcf2ae75de3b2db14dd12a17b62d15909fa2ba19b2172e3111bcbcee3ef3ec15719d0e03caecac202952eb4b2c3d6f4d3fcc30301685eaca36bb09b004d490721ea79dcd5d5c62a126bcc45c38f9f86585e74c28ee893661d5b5d764414ff634a0e4d3e82ff73b8420df0180b6932bea2f9c866cb5381a03477f6bcfdd385f4a8b13c25b099ba4cff3e59b5b10afc52452c65bdae9859b787fdac840f249a638ef713dcf3eeef905dae528a8c07a754786130f3a0c0f4b0778363d6b0fb1cded7c1ccd14faed48f52334bf098834703e3c031bd5744713f47af2e97fbe0719d4a1506dca7abafdbb714e5380b531e5986e7a787655627cd2dd851d6d9b132b248d2bdfcb4137a5ec5b33a118e4f",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "2945a3da8c2764e2589961fb239f80df7380ee47d9d70790258de4b188c1abcc2be75de1b2db14df12a17a62d15b0afa2ba39b2170e2111bcbcee3ec3ec15718d0e03eafcac200952eb6b3c3d6f6d3fcc10101685eaca369b19b004e490721e979dcd7d5c62a116bcc44c38f9f85585e75c28eea92661d585d764617ff634b0e4d3d83ff73bb420df31b0b6932bea2fac866cb5381a03576f6bcffd385f4aab13c25b099b94fff3e58b5b10aff52452d65bdad9b59b785fdac840d249a638ef713dcf3eeed905dae528a8c07a754786130f3a0c0f4b0778363d6b0fb1cded7c1ccd14faed48f52334bf098834703e3c031bd5744713f47af2e97fbe0719d4a1506dca7abafdbb714e5380b531e5986e7a787655627cd2dd851d6d9b132b248d2bdfcb4137a5ec5b33a118e4f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed with an offset, a stride and two bits: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "stride": 7,
+      "channels": "1,5,2",
+      "offset": 9,
+      "bits": "1,0",
+      "message": {
+        "value": "4ce4472fe3828eb659761d62bdfeec7864e75cdd",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "2945a3da8c2764e2589962fb239f81df7381ee47d9d60790278fe4b18ac1abcf2ae75de3b2db14dd12a17b62d15909fa2ba19b2172e3111bcbcee3ef3ec15719d0e03caecac202952eb4b2c3d6f4d3fcc30301685eaca36bb09b004d490721ea79dcd5d5c62a126bcc45c38f9f86585e74c28ee893661d5b5d764414ff634a0e4d3e82ff73b8420df0180b6932bea2f9c866cb5381a03477f6bcfdd385f4a8b13c25b099ba4cff3e59b5b10afc52452c65bdae9859b787fdac840f249a638ef713dcf3eeef905dae528a8c07a754786130f3a0c0f4b0778363d6b0fb1cded7c1ccd14faed48f52334bf098834703e3c031bd5744713f47af2e97fbe0719d4a1506dca7abafdbb714e5380b531e5986e7a787655627cd2dd851d6d9b132b248d2bdfcb4137a5ec5b33a118e4f",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "stride": 7,
+          "channels": "1,5,2",
+          "offset": 9,
+          "bits": "1,0",
+          "length": 20
+        }
+      }
+    ],
+    "expect": {
+      "value": "4ce4472fe3828eb659761d62bdfeec7864e75cdd",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "extract: offset past the end of the buffer",
+    "ref": "offset is 0 to the length of the data",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "offset": 4
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: negative offset",
+    "ref": "offset is 0 to the length of the data",
+    "op": "bitplane:extract",
+    "params": {
+      "offset": -1
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: bit 8",
+    "ref": "a bit number is 0 to 7",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "8"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a bit named twice",
+    "ref": "a bit can be named only once",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "0,0"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a range that names a bit twice",
+    "ref": "a bit can be named only once",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "0,1-3,2"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: six bits",
+    "ref": "at most 5 bits",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "0-5"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: no bits",
+    "ref": "at least one bit",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": ""
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a bit that is not a number",
+    "ref": "a bit number is digits",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "a"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a range with no end",
+    "ref": "a range is two numbers",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "3-"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a range of three",
+    "ref": "a range is two numbers",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "1-2-3"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a negative bit",
+    "ref": "a bit number is 0 to 7",
+    "op": "bitplane:extract",
+    "params": {
+      "bits": "-1"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a channel that the layout has not",
+    "ref": "rgb has no x",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "x"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: alpha of rgb",
+    "ref": "rgb has no alpha",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "a"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: red of gray",
+    "ref": "gray has only y",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "channels": "r"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a channel named twice",
+    "ref": "each channel at most once",
+    "op": "bitplane:extract",
+    "params": {
+      "channels": "rr"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a length below -1",
+    "ref": "length is -1 or more",
+    "op": "bitplane:extract",
+    "params": {
+      "length": -2
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a negative stride",
+    "ref": "stride is 0 to 4096",
+    "op": "bitplane:extract",
+    "params": {
+      "stride": -1
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a stride over 4096",
+    "ref": "stride is 0 to 4096",
+    "op": "bitplane:extract",
+    "params": {
+      "stride": 5000
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a byte position outside the stride",
+    "ref": "a byte position is 0 to the stride minus 1",
+    "op": "bitplane:extract",
+    "params": {
+      "stride": 3,
+      "channels": "0,3"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "extract: a byte position that is not a number",
+    "ref": "a byte position is digits",
+    "op": "bitplane:extract",
+    "params": {
+      "stride": 3,
+      "channels": "0,x"
+    },
+    "input": {
+      "value": "010101",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: the message does not fit",
+    "ref": "8 bits need 8 carrier bytes, a buffer of 7 gray bytes has 7",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "00000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: the message does not fit in the whole pixels",
+    "ref": "an rgb buffer of 8 bytes has 6 carriers, 8 are needed",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: the message does not fit after the offset",
+    "ref": "after 4 bytes, 6 gray bytes are left",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "offset": 4,
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "00000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: the message does not fit in the planes chosen",
+    "ref": "a green channel of 7 pixels has 7 carriers",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "g",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: a message into empty data",
+    "ref": "no carrier at all",
+    "op": "bitplane:embed",
+    "params": {
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: offset past the end",
+    "ref": "offset is 0 to the length of the data",
+    "op": "bitplane:embed",
+    "params": {
+      "offset": 3,
+      "message": {
+        "value": "",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: bit 9",
+    "ref": "a bit number is 0 to 7",
+    "op": "bitplane:embed",
+    "params": {
+      "bits": "9",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: a bit named twice",
+    "ref": "a bit can be named only once",
+    "op": "bitplane:embed",
+    "params": {
+      "bits": "1,1",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed: a channel that the layout has not",
+    "ref": "gray has only y",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "channels": "g",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "embed one byte in b,g,r order: the last pixel gets two bits",
+    "ref": "hand computation: 41 is 0 1 0 0 0 0 0 1 written blue, green, red: pixel 1 gets 0 1 0, pixel 2 gets 0 0 0, pixel 3 gets 0 1 in blue and green and keeps its red",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "bgr",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "000100000000000100",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed one byte in b,g,r order: the last pixel gets two bits: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 41 is 0 1 0 0 0 0 0 1 written blue, green, red: pixel 1 gets 0 1 0, pixel 2 gets 0 0 0, pixel 3 gets 0 1 in blue and green and keeps its red)",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "bgr",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "channels": "bgr",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed one byte, three bits a byte, in b,g,r order: a partial symbol in the tail pixel",
+    "ref": "hand computation: 41 is 010 000 01 written as 3-bit symbols into blue, green, red of ff pixels (bits 2,1,0): blue gets 010 (fa), green 000 (f8), red gets 01 in bits 2 and 1 and keeps its bit 0 (fb); the pixel is r,g,b = fb f8 fa",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "bgr",
+      "bits": "2,1,0",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fbf8fa",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed one byte, three bits a byte, in b,g,r order: a partial symbol in the tail pixel: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: 41 is 010 000 01 written as 3-bit symbols into blue, green, red of ff pixels (bits 2,1,0): blue gets 010 (fa), green 000 (f8), red gets 01 in bits 2 and 1 and keeps its bit 0 (fb); the pixel is r,g,b = fb f8 fa)",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "bgr",
+      "bits": "2,1,0",
+      "message": {
+        "value": "41",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "ffffff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "channels": "bgr",
+          "bits": "2,1,0",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in g,b of rgb with two bits a byte, tail pixel",
+    "ref": "hand computation: b2 is 10 11 00 10 as symbols into g,b of pixels of 00 (bits 1,0): pixel 1 g=2 b=3, pixel 2 g=0 b=2",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "gb",
+      "bits": "1,0",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "000203000002000000",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "embed in g,b of rgb with two bits a byte, tail pixel: extract gives the message back",
+    "ref": "round trip of the previous vector (hand computation: b2 is 10 11 00 10 as symbols into g,b of pixels of 00 (bits 1,0): pixel 1 g=2 b=3, pixel 2 g=0 b=2)",
+    "op": "bitplane:embed",
+    "params": {
+      "channels": "gb",
+      "bits": "1,0",
+      "message": {
+        "value": "b2",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "000000000000000000",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "channels": "gb",
+          "bits": "1,0",
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "b2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 1: {\"layout\":\"bgr\",\"channels\":\"all\",\"bits\":\"4\",\"offset\":7,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "all",
+      "bits": "4",
+      "offset": 7,
+      "order": "msb"
+    },
+    "input": {
+      "value": "7a97539760ba595757b29b8315632885eed20a87b0ce6ed2548e1dd2b2f00e6027e879a2dcdd505101b4bb60ac51a4dc6182b573af4ced79a2ea6ab01e7dcdfe59624bf5ca772a23316439ae45ab9bee82f30085b78d97f202fe072a693c1caa",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "f424de17b2988eca5125",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 2: {\"layout\":\"gray\",\"channels\":\"y\",\"bits\":\"2,6,1,4\",\"offset\":6,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "gray",
+      "channels": "y",
+      "bits": "2,6,1,4",
+      "offset": 6,
+      "order": "msb"
+    },
+    "input": {
+      "value": "3bf0fc1796aa27a57d83af9961656fa4ec8505952223368c48fc91fbd9d6f67756a37f5dc27c6933addfa113106ddd",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "a8d2a14ce8c88922b84d175ffff2fd6d438f031c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 3: {\"layout\":\"ga\",\"channels\":\"a\",\"bits\":\"3,1\",\"offset\":1,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "ga",
+      "channels": "a",
+      "bits": "3,1",
+      "offset": 1,
+      "order": "msb"
+    },
+    "input": {
+      "value": "093d646053f453bb86df31aeba666b40ae62a2388ec552a7443a43c7bf73e52aa1855c3bf6d02876a1ceeaecc8c4f1b1a6ea04f54223c885b41f8258553e2eb58766",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "153f747098e1184d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 4: {\"layout\":\"ga\",\"channels\":\"y\",\"bits\":\"1\",\"offset\":9,\"order\":\"lsb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "ga",
+      "channels": "y",
+      "bits": "1",
+      "offset": 9,
+      "order": "lsb"
+    },
+    "input": {
+      "value": "95d542a12b2f8682f38bc61ebe8c60eb3a740a6d1263b17c559578d1a7b56ccb9e35cdee0a3b0ef3c787b14a10d8a8c554efb80fa62df4357fdfc3",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "4be833",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 5: {\"layout\":\"bgr\",\"channels\":\"rb\",\"bits\":\"0,6,3,4,1\",\"offset\":3,\"order\":\"lsb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "rb",
+      "bits": "0,6,3,4,1",
+      "offset": 3,
+      "order": "lsb"
+    },
+    "input": {
+      "value": "4a947453a95d0de5843f6d51e5268eb16cb648d21f906239ffdde81647ff56b60dbbc16e7bfd09f2b89ba90945c2142eb48666a5dee4dacf55daa1d6779a0e24a5c55b27f6a61c1552b72459921a297e891fc7a4ae76db10b6c4e427943e17c6d6cea87f0d62dca8a0cf13b5f206c21cc789c227cb37a0404f2aad55d1e96c87ce40c96586a972efcacdb359",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "6f83b23a1d3875d390f91f176d7bf95d8f42a544222caf3ddd03e89f20d0fc9502faa702212139d1f20397aed4855d2972b96759338486e7",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 6: {\"layout\":\"rgb\",\"channels\":\"all\",\"bits\":\"5\",\"offset\":6,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "all",
+      "bits": "5",
+      "offset": 6,
+      "order": "msb"
+    },
+    "input": {
+      "value": "2ff8c5a8985c57883de16c5cd33e3cd3c4390681b12381c2e6d11fc08115833257603f3c3c9ce332f8686eee4c5fdf969aebb008675fa192d997659b11fe630a03b0614d2379f5d36ba63d206dd3f33f91efd693d1f815b14bdbc375c3e2db9c0cdfc5f5b6002d83941177a35a10010db634844c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "3993205efc1a899bbed145068c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 7: {\"layout\":\"abgr\",\"channels\":\"r\",\"bits\":\"2\",\"offset\":4,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "abgr",
+      "channels": "r",
+      "bits": "2",
+      "offset": 4,
+      "order": "msb"
+    },
+    "input": {
+      "value": "0bb7505c9dd2bd37a99a73e10cf672a9d71bc0942b0115bbb16156ca4369c295a618cb6c0d3014f495c063eca56df3e171a5554f39901ab5eb4afe5254444396bd99ef7019d3932621cfb0e96465cc8b4279d6f78448f1a917e76c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "93da",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 8: {\"layout\":\"bgra\",\"channels\":\"bagr\",\"bits\":\"0\",\"offset\":3,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgra",
+      "channels": "bagr",
+      "bits": "0",
+      "offset": 3,
+      "order": "msb"
+    },
+    "input": {
+      "value": "7038a8fd5026f85392e71a29ad6decbd5c4d4a475638e5b65e2322eb42cad0f8e91f535951ac16269b66caa97c8a946d5d7d13dd2518b08438fb685afe99ae98f6e24c38a878cff9551718347319536997554913eb18140be8fa9b640c323374bc88c9986d4488f410e42beaa18619ac3efea21757b948378c4e89caf1e2146908986ec1d81794812a21480a671ee32fd0cfdc2d9645e86ba99255ab4aed56926c7bf3675d09e5e496aeaea7d7f7aba953f7a4fc2ebe23ce858e8435d94acadd642e2359bd8646",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "89b9c187a28fa1104b7fac442460bc2899699e95f0fb42ac",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 9: {\"layout\":\"argb\",\"channels\":\"all\",\"bits\":\"2\",\"offset\":2,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "argb",
+      "channels": "all",
+      "bits": "2",
+      "offset": 2,
+      "order": "msb"
+    },
+    "input": {
+      "value": "2c18593d3e645b189f6c1c97bafb7df1e8a6bed3239577bd0c76388bf157b30dcb4181fff3b5c5ff12f27184c7997d17ed763b43a0daee8477bf73c534f4d6681494e02a7cb7c7808897191091ae83713100e0b0a437",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "73c99f145c6f0f7b3910",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 10: {\"layout\":\"rgba\",\"channels\":\"agbr\",\"bits\":\"4,7,2,5\",\"offset\":7,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgba",
+      "channels": "agbr",
+      "bits": "4,7,2,5",
+      "offset": 7,
+      "order": "msb"
+    },
+    "input": {
+      "value": "92e64c8f4ada31503bbba3245635d20f8fc32253987166d0ea687bd9d2d7a43454e9619fa7c2807396448860c654d25ba98514497d30e7b70a168bc69c695a55e26baf4e542f3a6e428d8bf17a7530d005712fd4e90e001202d7b2d71b71",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "59d8cab316423c98951c7cec1a5b474e4e29c6a1a5687b9040af8e16751a9a32406399bd329c052ed0e8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 11: {\"layout\":\"ga\",\"channels\":\"y\",\"bits\":\"1\",\"offset\":1,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "ga",
+      "channels": "y",
+      "bits": "1",
+      "offset": 1,
+      "order": "msb"
+    },
+    "input": {
+      "value": "d2e39d1c4c5b28ef66aa1d3233dc26121fc40588c71427497c5fd8d21be6c20771ffb37aedfd444f1c566baaa0dca8d9d08c673b",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "bd0fdc",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 12: {\"layout\":\"rgb\",\"channels\":\"b\",\"bits\":\"7,4,5,3\",\"offset\":3,\"order\":\"lsb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "rgb",
+      "channels": "b",
+      "bits": "7,4,5,3",
+      "offset": 3,
+      "order": "lsb"
+    },
+    "input": {
+      "value": "c6f0d423af06295446212b348beb3f66a61818eee2553c6ff30c41373e0ed6c2b0fd568898254c71b09d0bfd027c958023f6466a884c01737ae49a2f2c94d994ce9125d6d07a980043092062b9e188209517b08f443292d8fe8330bd8d7be862a64f170bafc7f3c30cbbd14e4b31eab6",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "00e65a0c78890b01e8bc33403539912481d8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 13: {\"layout\":\"ga\",\"channels\":\"ay\",\"bits\":\"7,5,6\",\"offset\":8,\"order\":\"lsb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "ga",
+      "channels": "ay",
+      "bits": "7,5,6",
+      "offset": 8,
+      "order": "lsb"
+    },
+    "input": {
+      "value": "703cf048c5d465ee2e2725fe20a8e084f36f52b588771cc17c924ea3af0806add27089ae7c62520a686803bf9b4fe12e25855c50b153f2ea1554e5ee9382467d416078f358adc749b5b2c0b9dca30ecb02ec58e0a3c6c38cfbf6d9b276c4b4fa7cc780e9c47f079919d15b8189f8f0b9ae",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "d235e5fee814f1880dee6283f6c0e811c9fdc49f98e63db2dbba16c7d9a5ff5a7ff5e30645f8ec",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 14: {\"layout\":\"bgr\",\"channels\":\"rg\",\"bits\":\"1,7,6\",\"offset\":5,\"order\":\"msb\"}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:extract",
+    "params": {
+      "layout": "bgr",
+      "channels": "rg",
+      "bits": "1,7,6",
+      "offset": 5,
+      "order": "msb"
+    },
+    "input": {
+      "value": "6efd4fc6f76676e95ac4826c147dc34d3fa16ff364bb8f2781822c0e59ae30a34b5e6e6e9a9bb6b0e013154edc54fdec4a87c0686f9296fe54e0db7d514e07073b454b75e031cd943a2084a77cf5782465a7fd5c3fbc32605a34626c2c5b7319574c4b3686344400ce8b",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "773221f76c8cc2dd9aa19d69fbba6435810e05e52936d374",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 1: {\"layout\":\"gray\",\"channels\":\"y\",\"bits\":\"4,6\",\"order\":\"lsb\",\"offset\":0}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "channels": "y",
+      "bits": "4,6",
+      "order": "lsb",
+      "offset": 0,
+      "message": {
+        "value": "1941",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "17d8ef9df009c97d9a1b4d87569eb7a9e59b7099ece2d1b87605ef5f1f0d08a1c672a1c5f08ee3de853995e0db2d3af185228276a2",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "17c8bf8db009893d9a1b4d87569eb7a9e59b7099ece2d1b87605ef5f1f0d08a1c672a1c5f08ee3de853995e0db2d3af185228276a2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 1: {\"layout\":\"gray\",\"channels\":\"y\",\"bits\":\"4,6\",\"order\":\"lsb\",\"offset\":0}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "gray",
+      "channels": "y",
+      "bits": "4,6",
+      "order": "lsb",
+      "offset": 0,
+      "message": {
+        "value": "1941",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "17d8ef9df009c97d9a1b4d87569eb7a9e59b7099ece2d1b87605ef5f1f0d08a1c672a1c5f08ee3de853995e0db2d3af185228276a2",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "gray",
+          "channels": "y",
+          "bits": "4,6",
+          "order": "lsb",
+          "offset": 0,
+          "length": 2
+        }
+      }
+    ],
+    "expect": {
+      "value": "1941",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 2: {\"layout\":\"bgr\",\"channels\":\"g\",\"bits\":\"0,7,3,1,5\",\"order\":\"msb\",\"offset\":6}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgr",
+      "channels": "g",
+      "bits": "0,7,3,1,5",
+      "order": "msb",
+      "offset": 6,
+      "message": {
+        "value": "5d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0993e7bfa45e6b78062213ed116a954038ad9d7a46aae659c506c0227edac464749bbd0fd44a21b30c18e8f7ba14d306da167a05c177919d5d467b44b749f084c275",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "0993e7bfa45e6bf206221bed116a954038ad9d7a46aae659c506c0227edac464749bbd0fd44a21b30c18e8f7ba14d306da167a05c177919d5d467b44b749f084c275",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 2: {\"layout\":\"bgr\",\"channels\":\"g\",\"bits\":\"0,7,3,1,5\",\"order\":\"msb\",\"offset\":6}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgr",
+      "channels": "g",
+      "bits": "0,7,3,1,5",
+      "order": "msb",
+      "offset": 6,
+      "message": {
+        "value": "5d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "0993e7bfa45e6b78062213ed116a954038ad9d7a46aae659c506c0227edac464749bbd0fd44a21b30c18e8f7ba14d306da167a05c177919d5d467b44b749f084c275",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "bgr",
+          "channels": "g",
+          "bits": "0,7,3,1,5",
+          "order": "msb",
+          "offset": 6,
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "5d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 3: {\"layout\":\"argb\",\"channels\":\"ag\",\"bits\":\"4,5,1,7,0\",\"order\":\"msb\",\"offset\":8}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "argb",
+      "channels": "ag",
+      "bits": "4,5,1,7,0",
+      "order": "msb",
+      "offset": 8,
+      "message": {
+        "value": "8f8852",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "b0b99102f9016f211210d0c8ab3d36f6b6931c1b9a6f7555084feeec7d7572e45275c36bd1ac3c5409ea2aba2c46fc37558c2f5e18de2b1601db3e48834a0c6f3cda5ca597ff4a01465d6c7d06a31b3fe7d6e82bb7351a89af1c9281f848abf111de96c2e7a297ddbd13b9da2b9ff5181a4318825be517e7bef200b89c6e60a3e7a9220e64a6d571c423f2edcdd42dc73a90f14f5b278d5e48aa3d23f8a6820a5d6a8caddce9570551775ccad7ea6f4a962713a671db6e03",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "b0b99102f9016f211110f2c80a3d07f606931c1b9a6f7555084feeec7d7572e45275c36bd1ac3c5409ea2aba2c46fc37558c2f5e18de2b1601db3e48834a0c6f3cda5ca597ff4a01465d6c7d06a31b3fe7d6e82bb7351a89af1c9281f848abf111de96c2e7a297ddbd13b9da2b9ff5181a4318825be517e7bef200b89c6e60a3e7a9220e64a6d571c423f2edcdd42dc73a90f14f5b278d5e48aa3d23f8a6820a5d6a8caddce9570551775ccad7ea6f4a962713a671db6e03",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 3: {\"layout\":\"argb\",\"channels\":\"ag\",\"bits\":\"4,5,1,7,0\",\"order\":\"msb\",\"offset\":8}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "argb",
+      "channels": "ag",
+      "bits": "4,5,1,7,0",
+      "order": "msb",
+      "offset": 8,
+      "message": {
+        "value": "8f8852",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "b0b99102f9016f211210d0c8ab3d36f6b6931c1b9a6f7555084feeec7d7572e45275c36bd1ac3c5409ea2aba2c46fc37558c2f5e18de2b1601db3e48834a0c6f3cda5ca597ff4a01465d6c7d06a31b3fe7d6e82bb7351a89af1c9281f848abf111de96c2e7a297ddbd13b9da2b9ff5181a4318825be517e7bef200b89c6e60a3e7a9220e64a6d571c423f2edcdd42dc73a90f14f5b278d5e48aa3d23f8a6820a5d6a8caddce9570551775ccad7ea6f4a962713a671db6e03",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "argb",
+          "channels": "ag",
+          "bits": "4,5,1,7,0",
+          "order": "msb",
+          "offset": 8,
+          "length": 3
+        }
+      }
+    ],
+    "expect": {
+      "value": "8f8852",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 4: {\"layout\":\"abgr\",\"channels\":\"gb\",\"bits\":\"7,4\",\"order\":\"lsb\",\"offset\":8}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "abgr",
+      "channels": "gb",
+      "bits": "7,4",
+      "order": "lsb",
+      "offset": 8,
+      "message": {
+        "value": "9fe33f409a75e7394f382254",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "21bf1c3753da1d509f92f99712312a4950c875b17413aa93c0ad51fb1e85097c4892ccd0ca81167a39653e2973b6c9143b44feefeae332a655477256ab129ed1001afdc1e56e48f60c2bbc0e830348d6880dcb49619e15600d99b46ea634057726a34d1d582eae7cd0b9242b626d1fbd77d8e5a3d098570b37220fabaf7c25b9501c595c4e4986bea9b62c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "21bf1c3753da1d509f92f9971231aa495048f5b174933a93c0bdd1fb1e05997c48024cd0ca81067a39753e297336c9143bc4eeefeae3b2a655c7f256ab921ed1001aedc1e56ed8f60cbbbc0e838348d6881d4b49610e95600d09346ea624157726a34d1d58aeae7cd0b9242b626d1fbd77d8e5a3d098570b37220fabaf7c25b9501c595c4e4986bea9b62c",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 4: {\"layout\":\"abgr\",\"channels\":\"gb\",\"bits\":\"7,4\",\"order\":\"lsb\",\"offset\":8}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "abgr",
+      "channels": "gb",
+      "bits": "7,4",
+      "order": "lsb",
+      "offset": 8,
+      "message": {
+        "value": "9fe33f409a75e7394f382254",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "21bf1c3753da1d509f92f99712312a4950c875b17413aa93c0ad51fb1e85097c4892ccd0ca81167a39653e2973b6c9143b44feefeae332a655477256ab129ed1001afdc1e56e48f60c2bbc0e830348d6880dcb49619e15600d99b46ea634057726a34d1d582eae7cd0b9242b626d1fbd77d8e5a3d098570b37220fabaf7c25b9501c595c4e4986bea9b62c",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "abgr",
+          "channels": "gb",
+          "bits": "7,4",
+          "order": "lsb",
+          "offset": 8,
+          "length": 12
+        }
+      }
+    ],
+    "expect": {
+      "value": "9fe33f409a75e7394f382254",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 5: {\"layout\":\"ga\",\"channels\":\"a\",\"bits\":\"5,7,3\",\"order\":\"lsb\",\"offset\":3}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "ga",
+      "channels": "a",
+      "bits": "5,7,3",
+      "order": "lsb",
+      "offset": 3,
+      "message": {
+        "value": "ecca810d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "220c060c570d1e48b73be20caa0e86b8c3e78e2d5c40fc050dc4b073e3b4a781eccdc36e73c88c6101f0bc1f58da83005214f2f2e008468cf36aea1fa5d8e4ee2c4347891ce2cefa7d4efb74",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "220c060c5f0d3e48b73b6a0c0a0ea6b843e70e2d7c4074050dc4b073e3b4a781eccdc36e73c88c6101f0bc1f58da83005214f2f2e008468cf36aea1fa5d8e4ee2c4347891ce2cefa7d4efb74",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 5: {\"layout\":\"ga\",\"channels\":\"a\",\"bits\":\"5,7,3\",\"order\":\"lsb\",\"offset\":3}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "ga",
+      "channels": "a",
+      "bits": "5,7,3",
+      "order": "lsb",
+      "offset": 3,
+      "message": {
+        "value": "ecca810d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "220c060c570d1e48b73be20caa0e86b8c3e78e2d5c40fc050dc4b073e3b4a781eccdc36e73c88c6101f0bc1f58da83005214f2f2e008468cf36aea1fa5d8e4ee2c4347891ce2cefa7d4efb74",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "ga",
+          "channels": "a",
+          "bits": "5,7,3",
+          "order": "lsb",
+          "offset": 3,
+          "length": 4
+        }
+      }
+    ],
+    "expect": {
+      "value": "ecca810d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 6: {\"layout\":\"rgb\",\"channels\":\"br\",\"bits\":\"7,2,6,3,1\",\"order\":\"lsb\",\"offset\":9}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "br",
+      "bits": "7,2,6,3,1",
+      "order": "lsb",
+      "offset": 9,
+      "message": {
+        "value": "aa4bf7fb3d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "5599f64d2787c788293b34e846f07efdb8d560e35305a7d20e5f0a84701ee7ece6af5630d215a8de26a6431d395ba7103d84e2bfe5e8955980caa12d92feddaea98a728e7beb6d8a96b96a590c04d013db95",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "5599f64d2787c78829fb342c4cf036fbb8dfe4e3d705a7d20e5f0a84701ee7ece6af5630d215a8de26a6431d395ba7103d84e2bfe5e8955980caa12d92feddaea98a728e7beb6d8a96b96a590c04d013db95",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 6: {\"layout\":\"rgb\",\"channels\":\"br\",\"bits\":\"7,2,6,3,1\",\"order\":\"lsb\",\"offset\":9}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "br",
+      "bits": "7,2,6,3,1",
+      "order": "lsb",
+      "offset": 9,
+      "message": {
+        "value": "aa4bf7fb3d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "5599f64d2787c788293b34e846f07efdb8d560e35305a7d20e5f0a84701ee7ece6af5630d215a8de26a6431d395ba7103d84e2bfe5e8955980caa12d92feddaea98a728e7beb6d8a96b96a590c04d013db95",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgb",
+          "channels": "br",
+          "bits": "7,2,6,3,1",
+          "order": "lsb",
+          "offset": 9,
+          "length": 5
+        }
+      }
+    ],
+    "expect": {
+      "value": "aa4bf7fb3d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 7: {\"layout\":\"rgb\",\"channels\":\"g\",\"bits\":\"6,5,3,0\",\"order\":\"lsb\",\"offset\":7}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "g",
+      "bits": "6,5,3,0",
+      "order": "lsb",
+      "offset": 7,
+      "message": {
+        "value": "eb8fab",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "9eed324ae11d391728c110b68c90ad9ba4c93c96361e691731fadf4d3ee7dd891d750d81176e88d33b9cbd129d8892b7bd039f604a6187349a0a3f5124d5f042c2d05b45acc0088926cf0c85a4712bc5b7affc71de4caf7358a4d5f70274a84c71f2d5de9bfd03ea64821525d4b57649c1b88b84b32ce851aafbb8f2d6f01e59a7d2b42cbd882404705a3cb97af945cfe7c3a456bf33d7089e39b22f44c4f38624",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9eed324ae11d391761c110bf8c90ed9ba4813c96771e693731fadf4d3ee7dd891d750d81176e88d33b9cbd129d8892b7bd039f604a6187349a0a3f5124d5f042c2d05b45acc0088926cf0c85a4712bc5b7affc71de4caf7358a4d5f70274a84c71f2d5de9bfd03ea64821525d4b57649c1b88b84b32ce851aafbb8f2d6f01e59a7d2b42cbd882404705a3cb97af945cfe7c3a456bf33d7089e39b22f44c4f38624",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 7: {\"layout\":\"rgb\",\"channels\":\"g\",\"bits\":\"6,5,3,0\",\"order\":\"lsb\",\"offset\":7}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgb",
+      "channels": "g",
+      "bits": "6,5,3,0",
+      "order": "lsb",
+      "offset": 7,
+      "message": {
+        "value": "eb8fab",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "9eed324ae11d391728c110b68c90ad9ba4c93c96361e691731fadf4d3ee7dd891d750d81176e88d33b9cbd129d8892b7bd039f604a6187349a0a3f5124d5f042c2d05b45acc0088926cf0c85a4712bc5b7affc71de4caf7358a4d5f70274a84c71f2d5de9bfd03ea64821525d4b57649c1b88b84b32ce851aafbb8f2d6f01e59a7d2b42cbd882404705a3cb97af945cfe7c3a456bf33d7089e39b22f44c4f38624",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgb",
+          "channels": "g",
+          "bits": "6,5,3,0",
+          "order": "lsb",
+          "offset": 7,
+          "length": 3
+        }
+      }
+    ],
+    "expect": {
+      "value": "eb8fab",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 8: {\"layout\":\"argb\",\"channels\":\"bgra\",\"bits\":\"4,3,7\",\"order\":\"msb\",\"offset\":9}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "argb",
+      "channels": "bgra",
+      "bits": "4,3,7",
+      "order": "msb",
+      "offset": 9,
+      "message": {
+        "value": "d68e5cc07b21",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "4bfda8e0174b081eb03fe5f141a1ac3b8d00fd49bf65b8c832e7f7140efdf5e22e8b7da92815dd45a88efe15d59fe319da5a0454bc0fc612a01565b04aa79ff3483abb6e9e553a4f7a3463e60f7f25be011388dfcedc0c93d4037fec958e6f272420411e561867a8c6254a6d",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "4bfda8e0174b081eb027f5f15931aca39d9865413fe53050b2e7f7140efdf5e22e8b7da92815dd45a88efe15d59fe319da5a0454bc0fc612a01565b04aa79ff3483abb6e9e553a4f7a3463e60f7f25be011388dfcedc0c93d4037fec958e6f272420411e561867a8c6254a6d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 8: {\"layout\":\"argb\",\"channels\":\"bgra\",\"bits\":\"4,3,7\",\"order\":\"msb\",\"offset\":9}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "argb",
+      "channels": "bgra",
+      "bits": "4,3,7",
+      "order": "msb",
+      "offset": 9,
+      "message": {
+        "value": "d68e5cc07b21",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "4bfda8e0174b081eb03fe5f141a1ac3b8d00fd49bf65b8c832e7f7140efdf5e22e8b7da92815dd45a88efe15d59fe319da5a0454bc0fc612a01565b04aa79ff3483abb6e9e553a4f7a3463e60f7f25be011388dfcedc0c93d4037fec958e6f272420411e561867a8c6254a6d",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "argb",
+          "channels": "bgra",
+          "bits": "4,3,7",
+          "order": "msb",
+          "offset": 9,
+          "length": 6
+        }
+      }
+    ],
+    "expect": {
+      "value": "d68e5cc07b21",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 9: {\"layout\":\"bgra\",\"channels\":\"all\",\"bits\":\"2,1,0,3\",\"order\":\"lsb\",\"offset\":5}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgra",
+      "channels": "all",
+      "bits": "2,1,0,3",
+      "order": "lsb",
+      "offset": 5,
+      "message": {
+        "value": "c38aa1d9bdce1e9c57d8fd",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "38f0cab8b1e205bc48b14f21d64ad57c49693a071f1dcd686ca7cc928b810d46e59fcdbd8bf6c59582174b2da143abc6bd4a1c8865210522e45d6eefd3d28d75b63113dacc74062cc69ee5501c4b231635fd3eb938da4251080967894b443a3fc1dea75692e7d4c53ff382c04191c128ab9eefcc874f7dcf036c8d6761a89640ee2ad341d3a4760b5a3df995f42232bb8c88a3f9a5afb735f4d377a7d91a86addc5632584a2c7bdb02d33905c6",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "38f0cab8b1e609ba48b44a2cdd4dde7b496b34091c17c5686dadcf928b810d46e59fcdbd8bf6c59582174b2da143abc6bd4a1c8865210522e45d6eefd3d28d75b63113dacc74062cc69ee5501c4b231635fd3eb938da4251080967894b443a3fc1dea75692e7d4c53ff382c04191c128ab9eefcc874f7dcf036c8d6761a89640ee2ad341d3a4760b5a3df995f42232bb8c88a3f9a5afb735f4d377a7d91a86addc5632584a2c7bdb02d33905c6",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 9: {\"layout\":\"bgra\",\"channels\":\"all\",\"bits\":\"2,1,0,3\",\"order\":\"lsb\",\"offset\":5}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgra",
+      "channels": "all",
+      "bits": "2,1,0,3",
+      "order": "lsb",
+      "offset": 5,
+      "message": {
+        "value": "c38aa1d9bdce1e9c57d8fd",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "38f0cab8b1e205bc48b14f21d64ad57c49693a071f1dcd686ca7cc928b810d46e59fcdbd8bf6c59582174b2da143abc6bd4a1c8865210522e45d6eefd3d28d75b63113dacc74062cc69ee5501c4b231635fd3eb938da4251080967894b443a3fc1dea75692e7d4c53ff382c04191c128ab9eefcc874f7dcf036c8d6761a89640ee2ad341d3a4760b5a3df995f42232bb8c88a3f9a5afb735f4d377a7d91a86addc5632584a2c7bdb02d33905c6",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "bgra",
+          "channels": "all",
+          "bits": "2,1,0,3",
+          "order": "lsb",
+          "offset": 5,
+          "length": 11
+        }
+      }
+    ],
+    "expect": {
+      "value": "c38aa1d9bdce1e9c57d8fd",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 10: {\"layout\":\"bgr\",\"channels\":\"b\",\"bits\":\"7\",\"order\":\"msb\",\"offset\":8}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgr",
+      "channels": "b",
+      "bits": "7",
+      "order": "msb",
+      "offset": 8,
+      "message": {
+        "value": "5289",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "76cb142589fe7661981755ec1a6239c159de14afa926bcd5cc04bb9fafcbc471f7fc7cf6c06551edebd9f3d86d0c25936ba4fb59838fdaad599d4a883bc514ab5f2f73d71a0a5a2c941ee01ba910ff170888266179782d96f2eb82a6f1d8a8e5decb083e1669ed2d4285fdac449b22200feb652572b50295d9b28816833c856ac43fd6098251a2c3ae63a2f010c7384570f13d042ac8d59203482cb040da0e3ff25f597d45b7c04f5c90aeb1d63123772e8fe1e9e2ce3ef79e476539f1",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "76cb142589fe7661181755ec1a6239c159de14af2926bc55cc04bb9faf4bc471f7fc7c76c06551edeb59f3d8ed0c25136ba47b59838fdaad599d4a883bc514ab5f2f73d71a0a5a2c941ee01ba910ff170888266179782d96f2eb82a6f1d8a8e5decb083e1669ed2d4285fdac449b22200feb652572b50295d9b28816833c856ac43fd6098251a2c3ae63a2f010c7384570f13d042ac8d59203482cb040da0e3ff25f597d45b7c04f5c90aeb1d63123772e8fe1e9e2ce3ef79e476539f1",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 10: {\"layout\":\"bgr\",\"channels\":\"b\",\"bits\":\"7\",\"order\":\"msb\",\"offset\":8}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgr",
+      "channels": "b",
+      "bits": "7",
+      "order": "msb",
+      "offset": 8,
+      "message": {
+        "value": "5289",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "76cb142589fe7661981755ec1a6239c159de14afa926bcd5cc04bb9fafcbc471f7fc7cf6c06551edebd9f3d86d0c25936ba4fb59838fdaad599d4a883bc514ab5f2f73d71a0a5a2c941ee01ba910ff170888266179782d96f2eb82a6f1d8a8e5decb083e1669ed2d4285fdac449b22200feb652572b50295d9b28816833c856ac43fd6098251a2c3ae63a2f010c7384570f13d042ac8d59203482cb040da0e3ff25f597d45b7c04f5c90aeb1d63123772e8fe1e9e2ce3ef79e476539f1",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "bgr",
+          "channels": "b",
+          "bits": "7",
+          "order": "msb",
+          "offset": 8,
+          "length": 2
+        }
+      }
+    ],
+    "expect": {
+      "value": "5289",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 11: {\"layout\":\"rgba\",\"channels\":\"all\",\"bits\":\"0,7,6,5\",\"order\":\"lsb\",\"offset\":7}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "all",
+      "bits": "0,7,6,5",
+      "order": "lsb",
+      "offset": 7,
+      "message": {
+        "value": "980126b83c408d931d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "bdc997cc8366622d8e93e8fd312cfd206fc8a90608cda9574f28129cc1a6224424916e972091f94f6b770fcf459b14891239b60430e8903b02521ffa13c73fe68af0ae38512d18993df791ec355d7b12f944fc70c808fd632e7df2ea94011fa0564ac3c647584fab1c3245d7c1f3ec866319f90021106f9c51b5d1d5cb68d4f2df463867518e428228562983cccec86cb5ef64e36213e71293d57a8928ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "bdc997cc8366622c2f1308dc902cbd608f084867288d29770f28129cc1a6224424916e972091f94f6b770fcf459b14891239b60430e8903b02521ffa13c73fe68af0ae38512d18993df791ec355d7b12f944fc70c808fd632e7df2ea94011fa0564ac3c647584fab1c3245d7c1f3ec866319f90021106f9c51b5d1d5cb68d4f2df463867518e428228562983cccec86cb5ef64e36213e71293d57a8928ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 11: {\"layout\":\"rgba\",\"channels\":\"all\",\"bits\":\"0,7,6,5\",\"order\":\"lsb\",\"offset\":7}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "rgba",
+      "channels": "all",
+      "bits": "0,7,6,5",
+      "order": "lsb",
+      "offset": 7,
+      "message": {
+        "value": "980126b83c408d931d",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "bdc997cc8366622d8e93e8fd312cfd206fc8a90608cda9574f28129cc1a6224424916e972091f94f6b770fcf459b14891239b60430e8903b02521ffa13c73fe68af0ae38512d18993df791ec355d7b12f944fc70c808fd632e7df2ea94011fa0564ac3c647584fab1c3245d7c1f3ec866319f90021106f9c51b5d1d5cb68d4f2df463867518e428228562983cccec86cb5ef64e36213e71293d57a8928ff",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "rgba",
+          "channels": "all",
+          "bits": "0,7,6,5",
+          "order": "lsb",
+          "offset": 7,
+          "length": 9
+        }
+      }
+    ],
+    "expect": {
+      "value": "980126b83c408d931d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 12: {\"layout\":\"ga\",\"channels\":\"a\",\"bits\":\"0,5,6,4,1\",\"order\":\"msb\",\"offset\":4}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "ga",
+      "channels": "a",
+      "bits": "0,5,6,4,1",
+      "order": "msb",
+      "offset": 4,
+      "message": {
+        "value": "8a",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "3d998937c5465728425f42aaeb0096b1023ebc5f1073b8c3438d4d40d506db1f25521d98c0ed1b26088dbc23bd7563c42e09ffe8a773ead871bf8bb94a47413ca56611bec30d4224c061a91a9ea4d42dd516721b0b7c7787fc",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "3d998937c5075728425f42aaeb0096b1023ebc5f1073b8c3438d4d40d506db1f25521d98c0ed1b26088dbc23bd7563c42e09ffe8a773ead871bf8bb94a47413ca56611bec30d4224c061a91a9ea4d42dd516721b0b7c7787fc",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 12: {\"layout\":\"ga\",\"channels\":\"a\",\"bits\":\"0,5,6,4,1\",\"order\":\"msb\",\"offset\":4}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "ga",
+      "channels": "a",
+      "bits": "0,5,6,4,1",
+      "order": "msb",
+      "offset": 4,
+      "message": {
+        "value": "8a",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "3d998937c5465728425f42aaeb0096b1023ebc5f1073b8c3438d4d40d506db1f25521d98c0ed1b26088dbc23bd7563c42e09ffe8a773ead871bf8bb94a47413ca56611bec30d4224c061a91a9ea4d42dd516721b0b7c7787fc",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "ga",
+          "channels": "a",
+          "bits": "0,5,6,4,1",
+          "order": "msb",
+          "offset": 4,
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "8a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 13: {\"layout\":\"ga\",\"channels\":\"a\",\"bits\":\"3,0,4,7\",\"order\":\"lsb\",\"offset\":6}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "ga",
+      "channels": "a",
+      "bits": "3,0,4,7",
+      "order": "lsb",
+      "offset": 6,
+      "message": {
+        "value": "aa67",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "fc905a19f841524779c075167056ecfd77e5202f2094835421b124b1e91bf1ea3309e7bcf4ae6acaf807bcdc670dd6d00a24198ec9fd5cead49ca4fdfac8587141b96f2a91b4163ae8dc4834d041dc6cb6f16af2fc8d6d6be430491f5a7747457876d37c24359ee59cb8a452b9dd20cd984d26766428f3ab61",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "fc905a19f84152c779c1751f7057ecfd77e5202f2094835421b124b1e91bf1ea3309e7bcf4ae6acaf807bcdc670dd6d00a24198ec9fd5cead49ca4fdfac8587141b96f2a91b4163ae8dc4834d041dc6cb6f16af2fc8d6d6be430491f5a7747457876d37c24359ee59cb8a452b9dd20cd984d26766428f3ab61",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 13: {\"layout\":\"ga\",\"channels\":\"a\",\"bits\":\"3,0,4,7\",\"order\":\"lsb\",\"offset\":6}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "ga",
+      "channels": "a",
+      "bits": "3,0,4,7",
+      "order": "lsb",
+      "offset": 6,
+      "message": {
+        "value": "aa67",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "fc905a19f841524779c075167056ecfd77e5202f2094835421b124b1e91bf1ea3309e7bcf4ae6acaf807bcdc670dd6d00a24198ec9fd5cead49ca4fdfac8587141b96f2a91b4163ae8dc4834d041dc6cb6f16af2fc8d6d6be430491f5a7747457876d37c24359ee59cb8a452b9dd20cd984d26766428f3ab61",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "ga",
+          "channels": "a",
+          "bits": "3,0,4,7",
+          "order": "lsb",
+          "offset": 6,
+          "length": 2
+        }
+      }
+    ],
+    "expect": {
+      "value": "aa67",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 14: {\"layout\":\"bgra\",\"channels\":\"br\",\"bits\":\"5,7,2\",\"order\":\"lsb\",\"offset\":5}",
+    "ref": "Python reference (a bit by bit loop), seed 20261213",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgra",
+      "channels": "br",
+      "bits": "5,7,2",
+      "order": "lsb",
+      "offset": 5,
+      "message": {
+        "value": "d8",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "5e44c67333767bf48deac7dcc1b278725f696f6c036ea4f14a2341eaf8371794db4639fabc98aa6dbaed6c10b1634f1820e55dab76bcdabd80fd654a8c3dda90dee19162e82e332a50ca7328af5e1a82c1c9ee3c7f79b71d01bb5687afe23d44bb37b2fba01a2d5bd11e6fa6f7b6719caa563b7867eced512145b35e98feb4ace6f2f93de870e0f1e95f68e8aa59a5b212846ff5691850a8c142cbaec2c3892fbf69c5574856",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "5e44c67333527bf08deac7dcc1b278725f696f6c036ea4f14a2341eaf8371794db4639fabc98aa6dbaed6c10b1634f1820e55dab76bcdabd80fd654a8c3dda90dee19162e82e332a50ca7328af5e1a82c1c9ee3c7f79b71d01bb5687afe23d44bb37b2fba01a2d5bd11e6fa6f7b6719caa563b7867eced512145b35e98feb4ace6f2f93de870e0f1e95f68e8aa59a5b212846ff5691850a8c142cbaec2c3892fbf69c5574856",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "random configuration 14: {\"layout\":\"bgra\",\"channels\":\"br\",\"bits\":\"5,7,2\",\"order\":\"lsb\",\"offset\":5}: extract gives the message back",
+    "ref": "round trip of the previous vector (Python reference (a bit by bit loop), seed 20261213)",
+    "op": "bitplane:embed",
+    "params": {
+      "layout": "bgra",
+      "channels": "br",
+      "bits": "5,7,2",
+      "order": "lsb",
+      "offset": 5,
+      "message": {
+        "value": "d8",
+        "enc": "hex"
+      }
+    },
+    "input": {
+      "value": "5e44c67333767bf48deac7dcc1b278725f696f6c036ea4f14a2341eaf8371794db4639fabc98aa6dbaed6c10b1634f1820e55dab76bcdabd80fd654a8c3dda90dee19162e82e332a50ca7328af5e1a82c1c9ee3c7f79b71d01bb5687afe23d44bb37b2fba01a2d5bd11e6fa6f7b6719caa563b7867eced512145b35e98feb4ace6f2f93de870e0f1e95f68e8aa59a5b212846ff5691850a8c142cbaec2c3892fbf69c5574856",
+      "enc": "hex"
+    },
+    "finish": [
+      {
+        "kind": "op",
+        "op": "bitplane:extract",
+        "params": {
+          "layout": "bgra",
+          "channels": "br",
+          "bits": "5,7,2",
+          "order": "lsb",
+          "offset": 5,
+          "length": 1
+        }
+      }
+    ],
+    "expect": {
+      "value": "d8",
+      "enc": "hex"
+    }
+  }
+]
