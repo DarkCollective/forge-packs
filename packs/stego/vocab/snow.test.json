@@ -1,0 +1,774 @@
+[
+  {
+    "name": "encode A into a one-line cover",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary): 0x41 is 01000001, padded to 010 000 010, the groups are 2, 0 and 2 spaces; the start tab, then 2 spaces and a tab, a tab, 2 spaces",
+    "op": "snow:encode",
+    "params": {
+      "cover": "x\n"
+    },
+    "input": {
+      "value": "41",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "x\t  \t\t  \n",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Hide a byte in the white space of a line",
+      "note": "The letter A is the groups 010 000 010, which are 2, 0 and 2 spaces; the line x gets a tab, two spaces and a tab, a tab and two spaces."
+    }
+  },
+  {
+    "name": "encode Hi into a three-line cover",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "The quick brown fox\njumps over\nthe lazy dog\n"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "The quick brown fox\t  \t  \t\t   \t \t \njumps over\nthe lazy dog\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode Hi with no cover adds a line",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); SNOW adds an empty line when the cover has none",
+    "op": "snow:encode",
+    "params": {},
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\t  \t  \t\t   \t \t \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a message with line-length 16 spreads over added lines",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "short\n",
+      "line-length": 16
+    },
+    "input": {
+      "value": "Hello, world!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "short\t  \n  \n\t   \n  \t     \n     \t \n      \t      \n\t   \n       \t \n     \t \n    \n\t\n\t       \n      \t     \n     \t       \n      \t \n \t   \n   \t    \n \t \n    \n\t  \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode into a cover that is too short adds lines",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "one\ntwo\n",
+      "line-length": 24
+    },
+    "input": {
+      "value": "The message is longer than the cover can hold.",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "one\t  \t     \ntwo\t   \t \n    \t \t     \n    \t\t\n\t   \t   \n     \t \t     \n      \t \t   \n       \t    \t     \n \t    \t      \n    \t   \t   \n  \t \t \n\t      \t  \n  \t       \t    \n \t \n\t      \t      \n\t   \t       \n     \t     \t   \n      \t    \t   \n   \t  \t     \n   \t  \t    \n\t\t       \n  \t    \t     \n\t      \n\t  \t   \n       \t\t \n\t      \t     \n\t   \t \n    \t \t     \n    \t\t\n\t   \t    \n     \t     \t       \n      \t     \t \n   \t  \t     \n   \t  \t    \n\t\t   \n    \t     \t \n    \t      \t      \n \t  \n\t    \t     \n\t      \t      \n   \t   \t   \n    \t \t \n    \t      \t \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with the default line length fills a line to column 80",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "A cover line.\n"
+    },
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "A cover line.\t\t\t\t\t\t \t\t  \n\t\t   \t\t  \t\t\t     \t\t    \n \t\t      \t \t    \t\t\t  \t  \n\t     \t\t    \t      \t\t      \t\t\t   \n \t    \t   \t\t      \t   \t    \t\t\t  \n    \t\t \t \t    \t    \t \t  \t \n\t     \t  \t    \t      \t\t  \t       \t\t   \n\t    \t \t \t      \t  \t\t   \t   \t    \n   \t\t      \t     \t\t       \t \t    \t       \t \n \t\t    \t\t  \t  \t    \t\t \t      \n    \t    \t\t  \t  \t \t \t   \t    \t    \n   \t  \t \t\t     \t    \t    \t  \t \t  \n     \t \t     \t \t    \t      \t  \t  \t       \n\t     \t       \t    \t \t\t      \t\t \t   \n  \t    \t \t   \t      \t  \t\t   \t     \t    \n     \t \t      \t      \t \t       \t\t    \t   \t  \n      \t     \t\t       \t      \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode strips the white space at the ends of the cover lines",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "ab  \t \ncd\t\n  \n"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ab\t  \t  \t\t   \t \t \ncd\n\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a CRLF cover writes line feeds, as SNOW does",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "first\r\nsecond\r\nthird\r\n"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "first\t  \t  \t\t   \t \t \nsecond\nthird\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a CRLF cover with newline crlf",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); the line feeds then written as carriage return and line feed (an option of this op: SNOW writes only line feeds)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "first\r\nsecond\r\nthird\r\n",
+      "newline": "crlf"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "first\t  \t  \t\t   \t \t \r\nsecond\r\nthird\r\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a cover without a last line feed",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "first\nsecond"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "first\t  \t  \t\t   \t \t \nsecond\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode skips lines that are too long to take white space",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nshort\n"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nshort\t  \t  \t\t   \t \t \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode takes a tab after 71 bytes of text but not after 72",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); a tab at column 71 goes to 72, below 80, at column 72 it goes to 80",
+    "op": "snow:encode",
+    "params": {
+      "cover": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\nwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\nshort\n"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\t  \nwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww  \nshort\t   \t \t \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode counts the bytes of UTF-8, not the characters",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); SNOW counts the bytes of the file: 37 e-acute are 74 bytes, 36 are 72",
+    "op": "snow:encode",
+    "params": {
+      "cover": "ééééééééééééééééééééééééééééééééééééé\néééééééééééééééééééééééééééééééééééé\nend\n"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ééééééééééééééééééééééééééééééééééééé\néééééééééééééééééééééééééééééééééééé\nend\t  \t  \t\t   \t \t \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode counts a tab in the cover as up to the next multiple of 8",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "\tab\n\t\t\tabc\n\t\t\t\t\t\t\t\t\t\tx\nlast\n"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\tab\t  \t  \t\t   \t \t \n\t\t\tabc\n\t\t\t\t\t\t\t\t\t\tx\nlast\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode an empty message cleans the cover and adds no data",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); no bit is encoded, so SNOW only copies the lines, stripped, each with a line feed",
+    "op": "snow:encode",
+    "params": {
+      "cover": "a  \nb\t\r\nc\n"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a\nb\nc\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode an empty message of an empty cover",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode an empty message adds the missing last line feed",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "no line feed"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no line feed\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a zero byte",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "abc\n"
+    },
+    "input": {
+      "value": "00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "abc\t\t\t\t\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode bytes of 0xff and 0x00 with line-length 9",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); at line-length 9 a line takes one run after its first",
+    "op": "snow:encode",
+    "params": {
+      "cover": "a\nb\n",
+      "line-length": 9
+    },
+    "input": {
+      "value": "ff00ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "a\t\nb       \n       \n   \n\t\n\t\n      \n       \n       \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with line-length 10",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "cover": "abcdefg\nhij\n",
+      "line-length": 10
+    },
+    "input": {
+      "value": "ok",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "abcdefg\t\nhij      \n      \n   \n   \n     \t \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode a long message in a short line length",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:encode",
+    "params": {
+      "line-length": 12
+    },
+    "input": {
+      "value": "6465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\t\n      \n    \n\t   \n  \n     \t \n   \n      \n    \t   \n   \t \n    \n     \n    \n      \t  \n \t   \n     \n     \n     \t \n      \n      \t  \n   \n       \n    \n     \n       \n      \t \n\t\n       \n\t\n     \t   \n  \n      \t \n   \n       \t  \n    \t   \n     \n      \n     \t \n       \n      \n     \n       \n\t\n      \t   \n  \n       \n     \n    \n       \n      \n      \n       \n\t\n       \t   \n     \n       \t   \n      \n       \n       \n\t\n\t  \n\t\n    \t \n\t\n     \n\t\n    \t   \n\t \n \n    \n      \n\t\n      \t  \n\t\n       \t \n  \n    \n\t \n   \n    \t  \n \t  \n   \n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with line-length 8 is refused",
+    "ref": "owner decision: SNOW accepts 8 (-l 8) but then writes empty lines for ever (a tab at column 0 reaches column 8, which is not below 8); the minimum here is 9",
+    "op": "snow:encode",
+    "params": {
+      "line-length": 8
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode with line-length 65537 is refused",
+    "ref": "owner decision: line-length is 9 to 65536",
+    "op": "snow:encode",
+    "params": {
+      "line-length": 65537
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode the A of the one-line cover",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "x\t  \t\t  \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "Read a message back",
+      "note": "The first tab marks the start of the data; the runs 2, 0, 2 give the groups 010 000 010, and 8 bits make the byte 41."
+    }
+  },
+  {
+    "name": "decode Hi in a three-line cover",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "The quick brown fox\t  \t  \t\t   \t \t \njumps over\nthe lazy dog\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode Hi with no cover",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "\t  \t  \t\t   \t \t \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a message over added lines",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "short\t  \n  \n\t   \n  \t     \n     \t \n      \t      \n\t   \n       \t \n     \t \n    \n\t\n\t       \n      \t     \n     \t       \n      \t \n \t   \n   \t    \n \t \n    \n\t  \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "48656c6c6f2c20776f726c6421",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a message of 60 bytes",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "A cover line.\t\t\t\t\t\t \t\t  \n\t\t   \t\t  \t\t\t     \t\t    \n \t\t      \t \t    \t\t\t  \t  \n\t     \t\t    \t      \t\t      \t\t\t   \n \t    \t   \t\t      \t   \t    \t\t\t  \n    \t\t \t \t    \t    \t \t  \t \n\t     \t  \t    \t      \t\t  \t       \t\t   \n\t    \t \t \t      \t  \t\t   \t   \t    \n   \t\t      \t     \t\t       \t \t    \t       \t \n \t\t    \t\t  \t  \t    \t\t \t      \n    \t    \t\t  \t  \t \t \t   \t    \t    \n   \t  \t \t\t     \t    \t    \t  \t \t  \n     \t \t     \t \t    \t      \t  \t  \t       \n\t     \t       \t    \t \t\t      \t\t \t   \n  \t    \t \t   \t      \t  \t\t   \t     \t    \n     \t \t      \t      \t \t       \t\t    \t   \t  \n      \t     \t\t       \t      \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a message with a CRLF cover",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "first\t  \t  \t\t   \t \t \nsecond\nthird\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a zero byte",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "abc\t\t\t\t\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "00",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode bytes at line-length 9",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "a\t\nb       \n       \n   \n\t\n\t\n      \n       \n       \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ff00ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a text with CRLF line ends",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); the same text with carriage return and line feed at the ends of the lines (the reader of SNOW stops a line at the carriage return)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "first\t  \t  \t\t   \t \t \r\nsecond\r\nthird\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode skips the lines before the start tab, which may end in spaces",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); the reader skips a line whose white space begins with a space until it finds one that begins with a tab",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "Subject: x  \n\nbody   \nx\t  \t\t  \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a text with ordinary trailing spaces and no tab",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); no line has white space that begins with a tab, so there is no data",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "one \ntwo   \nthree\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode plain text",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); no line ends in white space",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "Hello world\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode the empty text",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); no line",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a start tab alone",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); the start tab and no run",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "x\t\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode three bits is no whole byte",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); one run is 3 bits, and SNOW writes only whole bytes",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "x\t \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode drops the bits that do not make a byte",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); 4 runs are 12 bits, 8 make the byte 41 and 4 are dropped (SNOW warns about a residual of more than 2 bits)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "x\t  \t\t  \t \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode reads the white space of every line after the start",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "a\t   \nb\t \t\nc\n   \t\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "c2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a run of 7 spaces",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); 7 spaces are the group 111, only 3 bits",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "x\t       \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a run of 8 spaces is illegal",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); decode_bits fails with 'Illegal encoding of 8 spaces'",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "x\t        \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode a run of 9 spaces before a tab is illegal",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); the second run has 9 spaces: 'Illegal encoding'",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "x\t   \t         \t\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode a text with a start tab after a line of spaces only",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); the first line's white space begins with a space, so it is skipped",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "   \nx\t  \t\t  \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode ignores the white space in the middle of a line",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:decode",
+    "params": {},
+    "input": {
+      "value": "a b\tc \td\n x\t  \t\t  \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "41",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "detect counts the bytes of a message",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run); 16 bits of data and 2 bits of padding are 6 groups, 6 groups of 3 bits make 18 bits, 2 whole bytes",
+    "op": "snow:detect",
+    "params": {},
+    "input": {
+      "value": "abc\t  \t  \t\t   \t \t \ndef\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 2
+    }
+  },
+  {
+    "name": "detect counts nothing in plain text",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); no white space at the end of a line",
+    "op": "snow:detect",
+    "params": {},
+    "input": {
+      "value": "Hello world\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  },
+  {
+    "name": "detect counts nothing in the empty text",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); no line",
+    "op": "snow:detect",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  },
+  {
+    "name": "detect counts nothing in text with ordinary trailing spaces",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); the white space begins with a space",
+    "op": "snow:detect",
+    "params": {},
+    "input": {
+      "value": "one \ntwo   \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  },
+  {
+    "name": "detect counts nothing after a start tab alone",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); the start tab and no run",
+    "op": "snow:detect",
+    "params": {},
+    "input": {
+      "value": "x\t\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  },
+  {
+    "name": "detect finds data after lines of an ordinary header",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); hand computed from encode.c, and equal to the output of a Python port of it (not the real binary); three runs of the byte 41 are 9 bits, one whole byte",
+    "op": "snow:detect",
+    "params": {},
+    "input": {
+      "value": "Subject: x  \n\nx\t  \t\t  \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 1
+    }
+  },
+  {
+    "name": "detect on a CRLF text",
+    "ref": "SNOW 20130616, the sources as copied in github.com/607011/snow (main.c, encode.c, compress.c, encrypt.c), plain mode (no -C, no -p); derived from the source text by a Python port of its encode and extract routines (not produced by the real binary, which was not built or run)",
+    "op": "snow:detect",
+    "params": {},
+    "input": {
+      "value": "abc\t  \t  \t\t   \t \t \r\ndef\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 2
+    }
+  }
+]
