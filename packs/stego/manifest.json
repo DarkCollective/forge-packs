@@ -12,5 +12,5 @@
   "vocabularies": [{ "name": "bitplane" }, { "name": "snow" }, { "name": "zerowidth" }],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
-  "budget": { "total": 20000, "worker": 18000, "page": 2000 }
+  "budget": { "total": 32000, "worker": 31000, "page": 2000 }
 }

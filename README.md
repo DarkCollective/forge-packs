@@ -15,8 +15,9 @@ Licensed under the Apache License 2.0 (see LICENSE.txt and NOTICE).
 | `identifiers`     | check digits and identifier encodings: `luhn`, `verhoeff`, `damm`, `isbn`, `ean`, `iban`, `iso7064`, `vin`, `bip39`, `bubblebabble`, `proquint` (FL only, no kinds, no primitives)                                      | stable |
 | `national-crypto` | national cryptography: `gost28147`, `gost-mac`, `gost3410` (GOST) and `sm2`, `sm4` (SM); FL over a few private TypeScript primitives, and `@noble/curves`                                                               | stable |
 | `machines`        | historical cipher machines: `enigma`, `typex`, `sigaba`, `lorenz`, `hagelin` (M-209, C-38) and `fialka` (M-125), and the `bombe` and `colossus` counting machines; classical systems: `myszkowski`, `double-columnar`, `route`, `scytale`, `grille`, `checkerboard`, `chaocipher`, `solitaire`, `homophonic`, `running-key`, `book-cipher`, `tap-code`, `keyboard-shift`, `multitap`; FL over two private TypeScript primitives (`bombe`, `sigaba`) and an internal `machutil` vocabulary | stable |
+| `stego`           | steganography: `zerowidth` (zero-width characters and variation selectors, compatible with 330k's tool), `snow` (SNOW plain-mode trailing whitespace) and `bitplane` (bit-plane extract and embed on raw buffers, zsteg-style options); FL only, no kinds, no primitives | stable |
 
-The other packs planned for this repository are binfmt, cryptanalysis, stego and
+The other packs planned for this repository are binfmt, cryptanalysis and
 unicode-data.
 
 ## Layout
