@@ -1,0 +1,1013 @@
+[
+  {
+    "name": "encode Hi at the end",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "Hello world",
+      "place": "end"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello world\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode Hi at the start",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 1 (hidden first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "Hello world",
+      "place": "start"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200dHello world",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode an empty secret leaves the cover",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "Hello world",
+      "place": "end"
+    },
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Hello world",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode into an empty cover",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "",
+      "place": "end"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode into an empty cover, start",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 1 (hidden first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "",
+      "place": "start"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode the extreme bytes",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "x",
+      "place": "end"
+    },
+    "input": {
+      "value": "00017f80feff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "x\u200c\u200c\u200c\u200c\u200c\u200c\u200c\u200d\u200d\ufeff\ufeff\ufeff\u202c\u200c\u200c\u200c\ufeff\ufeff\ufeff\u202c\ufeff\ufeff\ufeff\ufeff",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode into a cover with other scripts",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "h\u00e9llo \u4e16\u754c \ud83d\ude00",
+      "place": "end"
+    },
+    "input": {
+      "value": "c3a9",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "h\u00e9llo \u4e16\u754c \ud83d\ude00\ufeff\u200c\u200c\ufeff\u202c\u202c\u202c\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with two characters (8 per byte)",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "ab",
+      "place": "end",
+      "chars": "\u200b\u200c"
+    },
+    "input": {
+      "value": "a5",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ab\u200c\u200b\u200c\u200b\u200b\u200c\u200b\u200c",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with five characters",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 1 (hidden first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "ab",
+      "place": "start",
+      "chars": "\u200b\u200c\u200d\u2060\ufeff"
+    },
+    "input": {
+      "value": "ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\u200d\u200b\u200c\u200bab",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with three characters (6 per byte)",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "ab",
+      "place": "end",
+      "chars": "\u200b\u200c\u200d"
+    },
+    "input": {
+      "value": "ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ab\u200c\u200b\u200b\u200c\u200c\u200b",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode spread one byte into the middle of the cover",
+    "ref": "hand computation: byte 0x41 is 01 00 00 01 in base 4, so U+200D U+200C U+200C U+200D, placed after 3 of the 6 code points",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "abcdef",
+      "place": "spread"
+    },
+    "input": {
+      "value": "41",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "abc\u200d\u200c\u200c\u200ddef",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode spread two bytes",
+    "ref": "hand computation: 0x48 is 01 00 10 00 and 0x69 is 01 10 10 01 in base 4; groups placed after 2 and 4 of the 6 code points",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "abcdef",
+      "place": "spread"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ab\u200d\u200c\u202c\u200ccd\u200d\u202c\u202c\u200def",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode spread into an empty cover",
+    "ref": "hand computation: with no cover the groups follow each other",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "",
+      "place": "spread"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode spread, nothing to hide",
+    "ref": "hand computation: no groups, the cover is unchanged",
+    "op": "zerowidth:encode",
+    "params": {
+      "cover": "abc",
+      "place": "spread"
+    },
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "abc",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode with a one-character alphabet",
+    "ref": "owner decision: the alphabet needs two characters (the tool ignores a shorter one and keeps the old)",
+    "op": "zerowidth:encode",
+    "params": {
+      "chars": "\u200b"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode with a repeated character in the alphabet",
+    "ref": "owner decision: the characters must differ",
+    "op": "zerowidth:encode",
+    "params": {
+      "chars": "\u200b\u200c\u200b"
+    },
+    "input": {
+      "value": "4869",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode a scattered Hi",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random replaced by a seeded generator (seed 1), so the characters are scattered; decodeBinary of it gives the same bytes",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "Hello world, this is a cover\u200d\u200c\u202c\u200c \u200d\u202c\u202c\u200dtext.",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode scattered bytes in a long cover",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random replaced by a seeded generator (seed 7), so the characters are scattered; decodeBinary of it gives the same bytes",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "The\u200c\u200c\u200c\u200c \u200c\u200c\u200c\u200dquick brown\u200c\u200c\u200c\u202c \u200c\u200c\u200c\ufeff\u200c\u200c\u200d\u200cfox\u200c\u200c\u200d\u200d \u200c\u200c\u200d\u202cjumps\u200c\u200c\u200d\ufeff over the lazy \u200c\u200c\u202c\u200cdog\u200c\u200c\u202c\u200d.\u200c\u200c\u202c\u202c Pack\u200c\u200c\u202c\ufeff my\u200c\u200c\ufeff\u200c \u200c\u200c\ufeff\u200dbox \u200c\u200c\ufeff\u202cwith five \u200c\u200c\ufeff\ufeffdozen\u200d\ufeff\ufeff\ufeff\ufeff\ufeff\u200c\u200c liquor\ufeff\ufeff\ufeff\ufeff jugs.",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000102030405060708090a0b0c0d0e0f7ff0ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode scattered bytes in a cover of several scripts",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random replaced by a seeded generator (seed 99), so the characters are scattered; decodeBinary of it gives the same bytes",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "h\u00e9llo \ufeff\u200c\u200c\ufeff\u4e16\u754c \u043f\u0440\u0438\u0432\u0435\u0442\u202c\u202c\u202c\u200d \ud83d\ude00\ufeff\u202c\u200d\u200c\u202c\ufeff\u202c\u200c\u202c\u200d\u200d\u202c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "c3a9e4b896",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a scattered secret with two characters",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random replaced by a seeded generator (seed 3), so the characters are scattered; decodeBinary of it gives the same bytes",
+    "op": "zerowidth:decode",
+    "params": {
+      "chars": "\u200b\u200c"
+    },
+    "input": {
+      "value": "some\u200c\u200b\u200c\u200b\u200b\u200c\u200b\u200c \u200c\u200c\u200c\u200c\u200c\u200c\u200c\u200ccover text",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a5ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a scattered secret with three characters",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random replaced by a seeded generator (seed 5), so the characters are scattered; decodeBinary of it gives the same bytes",
+    "op": "zerowidth:decode",
+    "params": {
+      "chars": "\u200b\u200c\u200d"
+    },
+    "input": {
+      "value": "some \u200b\u200b\u200b\u200b\u200b\u200bcover\u200c\u200b\u200b\u200c\u200c\u200b text\u200b\u200c\u200c\u200d\u200b\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "00ff80",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a secret hidden alone",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary run in node with Math.random replaced by a seeded generator (seed 11), so the characters are scattered; decodeBinary of it gives the same bytes",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a secret at the end",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary with Math.random() = 0, decodeBinary of it",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "Hello world\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a secret at the start",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary with Math.random() = 1, decodeBinary of it",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "\u200d\u200c\u202c\u200c\u200d\u202c\u202c\u200dHello world",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4869",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode text without hidden characters",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), decodeBinary of a text with no hidden character gives no data",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "Hello world",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode the empty text",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), decodeBinary of the empty text gives no data",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode a number of characters that is not a whole number of groups",
+    "ref": "owner decision: malformed input is an error (the tool pads the last byte)",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "\u200c\u200d\u202c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode five characters",
+    "ref": "owner decision: malformed input is an error",
+    "op": "zerowidth:decode",
+    "params": {},
+    "input": {
+      "value": "ab\u200d\u200c\u200c\u200d\u200c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode a group above 255 with three characters",
+    "ref": "hand computation: six digits of base 3, 222222 is 728",
+    "op": "zerowidth:decode",
+    "params": {
+      "chars": "\u200b\u200c\u200d"
+    },
+    "input": {
+      "value": "\u200d\u200d\u200d\u200d\u200d\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode with a one-character alphabet",
+    "ref": "owner decision: the alphabet needs two characters",
+    "op": "zerowidth:decode",
+    "params": {
+      "chars": "\u200b"
+    },
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode-text Hi at the end",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode-text",
+    "params": {
+      "cover": "Hello world",
+      "place": "end"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Hello world\u200c\u200c\u200c\u200c\u200d\u200c\u202c\u200c\u200c\u200c\u200c\u200c\u200d\u202c\u202c\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-text Hi at the start",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random() = 1 (hidden first)",
+    "op": "zerowidth:encode-text",
+    "params": {
+      "cover": "Hello world",
+      "place": "start"
+    },
+    "input": {
+      "value": "Hi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u200c\u200c\u200c\u200c\u200d\u200c\u202c\u200c\u200c\u200c\u200c\u200c\u200d\u202c\u202c\u200dHello world",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-text a character above U+FFFF (two code units)",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode-text",
+    "params": {
+      "cover": "x",
+      "place": "end"
+    },
+    "input": {
+      "value": "\ud83d\ude00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x\ufeff\u200d\u202c\u200c\u200c\ufeff\ufeff\u200d\ufeff\u200d\ufeff\u202c\u200c\u200c\u200c\u200c",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-text accented and CJK text",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode-text",
+    "params": {
+      "cover": "cover",
+      "place": "end"
+    },
+    "input": {
+      "value": "h\u00e9llo \u4e16\u754c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "cover\u200c\u200c\u200c\u200c\u200d\u202c\u202c\u200c\u200c\u200c\u200c\u200c\ufeff\u202c\u202c\u200d\u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u200c\u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u200c\u200c\u200c\u200c\u200c\u200d\u202c\ufeff\ufeff\u200c\u200c\u200c\u200c\u200c\u202c\u200c\u200c\u200d\u200c\ufeff\u202c\u200c\u200d\u200d\u202c\u200d\ufeff\u200d\u200d\u200d\u200c\ufeff\u200c",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-text an empty secret",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode-text",
+    "params": {
+      "cover": "Hello",
+      "place": "end"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-text into an empty cover",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode-text",
+    "params": {
+      "cover": "",
+      "place": "end"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u200c\u200c\u200c\u200c\u200d\u200c\u200c\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-text with two characters (16 per unit)",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random() = 0 (cover first)",
+    "op": "zerowidth:encode-text",
+    "params": {
+      "cover": "ab",
+      "place": "end",
+      "chars": "\u200b\u200c"
+    },
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ab\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200c\u200b\u200b\u200b\u200b\u200b\u200c",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode-text a scattered text",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random replaced by a seeded generator (seed 21); decodeText of it gives the same text",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "An ordinary\u200c\u200c\u200c\u200c\u200d\u200c\u202c\u200c\u200c\u200c\u200c\u200c\u200d\u202c\u200d\u200d \u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u200clooking \u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u200c\u200c\u200c\u200c\u200c\u200d\u202c\ufeff\ufeff\u200c\u200c\u200c\u200c\u200c\u202c\ufeff\u200csentence \u200c\u200c\u200c\u200c\u200c\u202c\u200c\u200c\u200c\u200c\u200c\u200c\u200d\u202c\u202c\u200c\u200c\u200c\u200c\u200c\u200d\u202c\u202c\u200d\u200c\u200c\u200c\u200c\u200d\u202c\u200d\u200cabout\u200c\u200c\u200c\u200c\u200d\u202c\u200d\u200c nothing\u200c\u200c\u200c\u200c\u200d\u202c\u200d\u200d \u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u202c\u200c\u200c\u200c\u200c\u200c\u202c\u200c\u200c\u200c\u200c\u200c\u200c\u200d\ufeff\u200d\ufeff\u200c\u200c\u200c\u200c\u200d\u202c\ufeff\ufeffin\u200c\u200c\u200c\u200c\u200d\ufeff\u200c\u202c \u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u200cparticular.\u200c\u200c\u200c\u200c\u200d\u202c\u200d\u200c\u200c\u200c\u200c\u200c\u200c\u202c\u200c\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Hello, hidden world!",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode-text accented, CJK and emoji text",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText run in node with Math.random replaced by a seeded generator (seed 8); decodeText of it gives the same text",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "cover \u200c\u200c\u200c\u200c\u200d\u202c\u202c\u200c\u200c\u200c\u200c\u200c\ufeff\u202c\u202c\u200d\u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u200ctext\u200c\u200c\u200c\u200c\u200d\u202c\ufeff\u200c \u200c\u200c\u200c\u200c\u200d\u202c\ufeff\ufefffor\u200c\u200c\u200c\u200c\u200c\u202c\u200c\u200c\u200d\u200c\ufeff\u202c\u200c\u200d\u200d\u202c the\u200d\ufeff\u200d\u200d\u200d\u200c\ufeff\u200c\u200c\u200c\u200c\u200c\u200c\u202c\u200c\u200c\ufeff\u200d\u202c\u200c\u200c\ufeff\ufeff\u200d\ufeff\u200d\ufeff\u202c\u200c\u200c\u200c\u200c message",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "h\u00e9llo \u4e16\u754c \ud83d\ude00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode-text without hidden characters",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), decodeText of a text with no hidden character gives the empty text",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode-text of the empty text",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), decodeText of the empty text gives the empty text",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode-text an unpaired high surrogate",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText of the single code unit U+D800 (a lone surrogate is not text: E_COERCE here)",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "x\ufeff\u200d\u202c\u200c\u200c\u200c\u200c\u200c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode-text an unpaired low surrogate",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText of the single code unit U+DC00 (a lone surrogate is not text: E_COERCE here)",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "x\ufeff\u200d\ufeff\u200c\u200c\u200c\u200c\u200c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode-text a swapped surrogate pair",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeText of the code units U+DE00 U+D83D (low before high)",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "x\ufeff\u200d\ufeff\u202c\u200c\u200c\u200c\u200c\ufeff\u200d\u202c\u200c\u200c\ufeff\ufeff\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode-text a group above 65535 with three characters",
+    "ref": "hand computation: eleven digits of base 3 (3^10 = 59049 is below 65536, so the width is 11), and 22222222222 is 177146",
+    "op": "zerowidth:decode-text",
+    "params": {
+      "chars": "\u200b\u200c\u200d"
+    },
+    "input": {
+      "value": "\u200d\u200d\u200d\u200d\u200d\u200d\u200d\u200d\u200d\u200d\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decode-text seven characters",
+    "ref": "owner decision: malformed input is an error",
+    "op": "zerowidth:decode-text",
+    "params": {},
+    "input": {
+      "value": "\u200c\u200c\u200c\u200c\u200c\u200c\u200c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "encode-vs the bytes 00 0f 10 ff after the default emoji",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: U+FE00, U+FE0F, U+E0100, U+E01EF",
+    "op": "zerowidth:encode-vs",
+    "params": {},
+    "input": {
+      "value": "000f10ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\ud83d\ude00\ufe00\ufe0f\udb40\udd00\udb40\uddef",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-vs Hello after a letter",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: H is 0x48, 72 - 16 = 56, U+E0138",
+    "op": "zerowidth:encode-vs",
+    "params": {
+      "cover": "x"
+    },
+    "input": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x\udb40\udd38\udb40\udd55\udb40\udd5c\udb40\udd5c\udb40\udd5f",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-vs an empty secret leaves the cover",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: no byte, no selector",
+    "op": "zerowidth:encode-vs",
+    "params": {
+      "cover": "x"
+    },
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "x",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-vs into an empty cover",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: the selectors alone",
+    "op": "zerowidth:encode-vs",
+    "params": {
+      "cover": ""
+    },
+    "input": {
+      "value": "0f10",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "\ufe0f\udb40\udd00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "encode-vs all 256 bytes",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: the value of every byte, the cover being one letter",
+    "op": "zerowidth:encode-vs",
+    "params": {
+      "cover": "x"
+    },
+    "input": {
+      "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "x\ufe00\ufe01\ufe02\ufe03\ufe04\ufe05\ufe06\ufe07\ufe08\ufe09\ufe0a\ufe0b\ufe0c\ufe0d\ufe0e\ufe0f\udb40\udd00\udb40\udd01\udb40\udd02\udb40\udd03\udb40\udd04\udb40\udd05\udb40\udd06\udb40\udd07\udb40\udd08\udb40\udd09\udb40\udd0a\udb40\udd0b\udb40\udd0c\udb40\udd0d\udb40\udd0e\udb40\udd0f\udb40\udd10\udb40\udd11\udb40\udd12\udb40\udd13\udb40\udd14\udb40\udd15\udb40\udd16\udb40\udd17\udb40\udd18\udb40\udd19\udb40\udd1a\udb40\udd1b\udb40\udd1c\udb40\udd1d\udb40\udd1e\udb40\udd1f\udb40\udd20\udb40\udd21\udb40\udd22\udb40\udd23\udb40\udd24\udb40\udd25\udb40\udd26\udb40\udd27\udb40\udd28\udb40\udd29\udb40\udd2a\udb40\udd2b\udb40\udd2c\udb40\udd2d\udb40\udd2e\udb40\udd2f\udb40\udd30\udb40\udd31\udb40\udd32\udb40\udd33\udb40\udd34\udb40\udd35\udb40\udd36\udb40\udd37\udb40\udd38\udb40\udd39\udb40\udd3a\udb40\udd3b\udb40\udd3c\udb40\udd3d\udb40\udd3e\udb40\udd3f\udb40\udd40\udb40\udd41\udb40\udd42\udb40\udd43\udb40\udd44\udb40\udd45\udb40\udd46\udb40\udd47\udb40\udd48\udb40\udd49\udb40\udd4a\udb40\udd4b\udb40\udd4c\udb40\udd4d\udb40\udd4e\udb40\udd4f\udb40\udd50\udb40\udd51\udb40\udd52\udb40\udd53\udb40\udd54\udb40\udd55\udb40\udd56\udb40\udd57\udb40\udd58\udb40\udd59\udb40\udd5a\udb40\udd5b\udb40\udd5c\udb40\udd5d\udb40\udd5e\udb40\udd5f\udb40\udd60\udb40\udd61\udb40\udd62\udb40\udd63\udb40\udd64\udb40\udd65\udb40\udd66\udb40\udd67\udb40\udd68\udb40\udd69\udb40\udd6a\udb40\udd6b\udb40\udd6c\udb40\udd6d\udb40\udd6e\udb40\udd6f\udb40\udd70\udb40\udd71\udb40\udd72\udb40\udd73\udb40\udd74\udb40\udd75\udb40\udd76\udb40\udd77\udb40\udd78\udb40\udd79\udb40\udd7a\udb40\udd7b\udb40\udd7c\udb40\udd7d\udb40\udd7e\udb40\udd7f\udb40\udd80\udb40\udd81\udb40\udd82\udb40\udd83\udb40\udd84\udb40\udd85\udb40\udd86\udb40\udd87\udb40\udd88\udb40\udd89\udb40\udd8a\udb40\udd8b\udb40\udd8c\udb40\udd8d\udb40\udd8e\udb40\udd8f\udb40\udd90\udb40\udd91\udb40\udd92\udb40\udd93\udb40\udd94\udb40\udd95\udb40\udd96\udb40\udd97\udb40\udd98\udb40\udd99\udb40\udd9a\udb40\udd9b\udb40\udd9c\udb40\udd9d\udb40\udd9e\udb40\udd9f\udb40\udda0\udb40\udda1\udb40\udda2\udb40\udda3\udb40\udda4\udb40\udda5\udb40\udda6\udb40\udda7\udb40\udda8\udb40\udda9\udb40\uddaa\udb40\uddab\udb40\uddac\udb40\uddad\udb40\uddae\udb40\uddaf\udb40\uddb0\udb40\uddb1\udb40\uddb2\udb40\uddb3\udb40\uddb4\udb40\uddb5\udb40\uddb6\udb40\uddb7\udb40\uddb8\udb40\uddb9\udb40\uddba\udb40\uddbb\udb40\uddbc\udb40\uddbd\udb40\uddbe\udb40\uddbf\udb40\uddc0\udb40\uddc1\udb40\uddc2\udb40\uddc3\udb40\uddc4\udb40\uddc5\udb40\uddc6\udb40\uddc7\udb40\uddc8\udb40\uddc9\udb40\uddca\udb40\uddcb\udb40\uddcc\udb40\uddcd\udb40\uddce\udb40\uddcf\udb40\uddd0\udb40\uddd1\udb40\uddd2\udb40\uddd3\udb40\uddd4\udb40\uddd5\udb40\uddd6\udb40\uddd7\udb40\uddd8\udb40\uddd9\udb40\uddda\udb40\udddb\udb40\udddc\udb40\udddd\udb40\uddde\udb40\udddf\udb40\udde0\udb40\udde1\udb40\udde2\udb40\udde3\udb40\udde4\udb40\udde5\udb40\udde6\udb40\udde7\udb40\udde8\udb40\udde9\udb40\uddea\udb40\uddeb\udb40\uddec\udb40\udded\udb40\uddee\udb40\uddef",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode-vs the bytes 00 0f 10 ff",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed",
+    "op": "zerowidth:decode-vs",
+    "params": {},
+    "input": {
+      "value": "\ud83d\ude00\ufe00\ufe0f\udb40\udd00\udb40\uddef",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "000f10ff",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode-vs Hello",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed",
+    "op": "zerowidth:decode-vs",
+    "params": {},
+    "input": {
+      "value": "x\udb40\udd38\udb40\udd55\udb40\udd5c\udb40\udd5c\udb40\udd5f",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Hello",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decode-vs ignores the visible characters between selectors",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: the letters between the selectors are dropped",
+    "op": "zerowidth:decode-vs",
+    "params": {},
+    "input": {
+      "value": "a\ufe01b\udb40\uddb8c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "01c8",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode-vs a text without selectors",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: nothing to read",
+    "op": "zerowidth:decode-vs",
+    "params": {},
+    "input": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode-vs the empty text",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: nothing to read",
+    "op": "zerowidth:decode-vs",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode-vs reads the emoji selector U+FE0F as the byte 0f",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: U+FE0F is byte 15 (why detect-vs is advised first)",
+    "op": "zerowidth:decode-vs",
+    "params": {},
+    "input": {
+      "value": "\u2764\ufe0f",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0f",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode-vs does not read the neighbours of the ranges",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: U+FDFF, U+FE10, U+E00FF and U+E01F0 are not selectors",
+    "op": "zerowidth:decode-vs",
+    "params": {},
+    "input": {
+      "value": "\ufdff\ufe10\udb40\udcff\udb40\uddf0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "detect counts the characters of a tool message",
+    "ref": "330k Unicode Steganography with Zero-Width Characters (unicode_steganography.js, MIT), encodeBinary of two bytes, 4 characters each: 8",
+    "op": "zerowidth:detect",
+    "params": {},
+    "input": {
+      "value": "Hello\u200d\u200c\u202c\u200c \u200d\u202c\u202c\u200dworld",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 8
+    }
+  },
+  {
+    "name": "detect counts nothing in plain text",
+    "ref": "hand computation: no hidden character, 0",
+    "op": "zerowidth:detect",
+    "params": {},
+    "input": {
+      "value": "Hello world",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  },
+  {
+    "name": "detect counts nothing in the empty text",
+    "ref": "hand computation: 0",
+    "op": "zerowidth:detect",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  },
+  {
+    "name": "detect does not count U+200B, which is not in the default alphabet",
+    "ref": "the default alphabet of the tool is U+200C, U+200D, U+202C, U+FEFF",
+    "op": "zerowidth:detect",
+    "params": {},
+    "input": {
+      "value": "a\u200bb\u200c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 1
+    }
+  },
+  {
+    "name": "detect with another alphabet",
+    "ref": "hand computation: the alphabet U+200B U+200C counts both",
+    "op": "zerowidth:detect",
+    "params": {
+      "chars": "\u200b\u200c"
+    },
+    "input": {
+      "value": "a\u200bb\u200c\u200d",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 2
+    }
+  },
+  {
+    "name": "detect with a repeated character in the alphabet",
+    "ref": "owner decision: the characters must differ",
+    "op": "zerowidth:detect",
+    "params": {
+      "chars": "\u200b\u200b"
+    },
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "detect-vs counts the selectors",
+    "ref": "the emoji smuggling scheme (byte b below 16 is U+FE00 + b, any other byte is U+E0100 + b - 16, appended to a base character), hand computed: four selectors",
+    "op": "zerowidth:detect-vs",
+    "params": {},
+    "input": {
+      "value": "\ud83d\ude00\ufe00\ufe0f\udb40\udd00\udb40\uddef",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 4
+    }
+  },
+  {
+    "name": "detect-vs counts nothing in plain text",
+    "ref": "hand computation: 0",
+    "op": "zerowidth:detect-vs",
+    "params": {},
+    "input": {
+      "value": "Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  },
+  {
+    "name": "detect-vs of the empty text",
+    "ref": "hand computation: 0",
+    "op": "zerowidth:detect-vs",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": 0
+    }
+  }
+]

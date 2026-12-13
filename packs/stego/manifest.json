@@ -1,0 +1,16 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "stego",
+  "name": "Steganography",
+  "summary": "Hide data in text and bytes: zero-width characters, variation selectors, trailing whitespace and bit planes.",
+  "description": "Hide a secret inside a cover text or file and find it again: zero-width Unicode characters (compatible with the Unicode Steganography tool of 330k), variation selectors, whitespace and bit-plane embedding. Written in FL only: no kinds, no viewers, no primitives, no libraries.",
+  "version": "0.1.0",
+  "channel": "stable",
+  "licence": "Apache-2.0",
+  "requires": { "packApi": 1 },
+  "vocabularies": [{ "name": "zerowidth" }],
+  "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
+  "capabilities": { "effects": [] },
+  "budget": { "total": 20000, "worker": 18000, "page": 2000 }
+}
