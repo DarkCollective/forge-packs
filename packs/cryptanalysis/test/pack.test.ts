@@ -133,7 +133,9 @@ describe("the manifest (PACKS.md section 2.4)", () => {
     ).toEqual(manifestJson.vocabularies.map((v) => `${v.name}.fth`).sort());
     // The pack's primitive modules (the CRC search): one `.ts` file per vocabulary that has a primitive.
     const prims = readdirSync(`${root}/src/prims`).filter((f) => !f.endsWith(".test.ts"));
-    expect(prims.every((f) => f.endsWith(".ts") && VOCAB_NAMES.includes(f.slice(0, -3)))).toBe(true);
+    expect(prims.every((f) => f.endsWith(".ts") && VOCAB_NAMES.includes(f.slice(0, -3)))).toBe(
+      true,
+    );
   });
 });
 
