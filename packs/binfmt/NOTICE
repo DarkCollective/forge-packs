@@ -1,0 +1,13 @@
+Binary formats pack
+Copyright 2026 Darkcollective, LLC
+
+The binary formats pack for Forge is licensed under the Apache License, Version 2.0.
+
+The test vectors of the ion vocabulary (vocab/ion.test.json) use data files from the
+amazon-ion/ion-tests repository (https://github.com/amazon-ion/ion-tests), the files
+iontestdata/bad/*.10n that every Ion reader must reject. They are Copyright Amazon.com, Inc.
+or its affiliates, licensed under the Apache License, Version 2.0.
+
+The same vectors use byte examples from the Amazon Ion specification documents
+(https://github.com/amazon-ion/ion-docs, binary.md and the symbols page). They are
+Copyright Amazon.com, Inc. or its affiliates, licensed under the Apache License, Version 2.0.

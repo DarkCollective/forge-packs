@@ -3,14 +3,24 @@
   "format": 1,
   "id": "binfmt",
   "name": "Binary formats",
-  "summary": "Binary file and data formats: ELF, PE and Mach-O info, ar and cpio archives, BSON, Thrift and Ion decoding.",
-  "description": "Readers for binary executable, archive and serialisation formats, written in FL: header and table reports for executables (ELF, PE and Mach-O), listing and extraction of archives (ar and cpio), and decoding of binary data formats (BSON, Thrift and Amazon Ion). Each format is its own vocabulary and its ops keep the names of their vocabulary, such as elf:info.",
+  "summary": "ELF, PE and Mach-O info; ar and cpio archives; BSON, Thrift and Ion decoded to JSON.",
+  "description": "Readers and writers for binary executable, archive and serialisation formats, written in FL only. ELF, PE and Mach-O give info reports in the layouts of readelf, objdump -x and llvm-objdump --macho --private-headers. ar (GNU and BSD) and cpio (newc, crc, odc and binary) list, extract and create archives. BSON (Extended JSON v2), Thrift (Binary and Compact protocols, in the TJSONProtocol layout, without an IDL) and Amazon Ion binary decode to JSON. Each format is its own vocabulary and its ops keep the names of their vocabulary, such as elf:info.",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",
+  "notice": "NOTICE",
   "requires": { "packApi": 1 },
-  "vocabularies": [{ "name": "elf" }],
+  "vocabularies": [
+    { "name": "ar" },
+    { "name": "bson" },
+    { "name": "cpio" },
+    { "name": "elf" },
+    { "name": "ion" },
+    { "name": "macho" },
+    { "name": "pe" },
+    { "name": "thrift" }
+  ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
-  "budget": { "total": 21000, "worker": 19500, "page": 2000 }
+  "budget": { "total": 104000, "worker": 103000, "page": 2000 }
 }
