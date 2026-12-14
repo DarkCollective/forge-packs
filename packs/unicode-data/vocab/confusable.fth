@@ -9,8 +9,9 @@
 \ \p{...} is never used. Normalisation uses the core word unicode:normalize. Written in FL on the core words and the
 \ table words; no primitives. The bidirectional-override ("Trojan Source") attack is not detected here.
 \ Reference: UTS #39 revision 30 (Unicode 16.0.0, 2024-09-03), https://www.unicode.org/reports/tr39/tr39-30.html: section 4
-\ (skeleton) and section 5.1 (mixed-script detection, augmented script sets). Known gap: step 2 of internalSkeleton in section 4
-\ (remove the Default_Ignorable_Code_Point characters) is not applied yet, as the pinned tables do not hold that property.
+\ (skeleton) and section 5.1 (mixed-script detection, augmented script sets).
+\ The skeleton follows the four steps of internalSkeleton in section 4: NFD, removal of the Default_Ignorable_Code_Point
+\ characters, the prototypes, NFD; the bidi reordering of skeleton() is not done.
 IN: confusable
 
 \ ---- the prototype of a character ----
@@ -36,10 +37,17 @@ MEMO: _conf-len ( -- int )
 
 \ ---- skeleton ----
 
+\ Whether a code point has the property Default_Ignorable_Code_Point (DerivedCoreProperties.txt, in the ucdconf tables). The
+\ first such code point is U+00AD, so the smaller ones are answered without the tables.
+: _ignorable? ( cp:int -- bool )
+  cp 173 < [ false exit ] when
+  ucdconf:dicp-starts cp ucdlib:last-le :> i
+  i 0 >= [ cp ucdconf:dicp-ends i nth <= ] [ false ] if ;
+
 : skeleton ( text:str -- str )
-  "The UTS #39 skeleton of a text (section 4): the text in NFD, each character replaced by the prototype that the MA table of confusables.txt (Unicode 16.0.0) gives it, and the result in NFD again. Texts that look alike have the same skeleton: the Cyrillic and the Latin a, a capital I and a lower-case l, the digit 0 and the letter O. The skeleton is meant for comparing, not for showing, and it is not case folded. Each character costs about 50 interpreter steps, so about 60000 characters are the most that fit the step limit and the time limit of a run of untrusted pipelines; a longer text is E_LIMIT_STEPS." doc
+  "The UTS #39 skeleton of a text (section 4): the text in NFD, the characters that have the property Default_Ignorable_Code_Point removed (zero width space and joiners, soft hyphen, variation selectors, tag characters and similar), each remaining character replaced by the prototype that the MA table of confusables.txt (Unicode 16.0.0) gives it, and the result in NFD again. Texts that look alike have the same skeleton: the Cyrillic and the Latin a, a capital I and a lower-case l, the digit 0 and the letter O. The skeleton is meant for comparing, not for showing, and it is not case folded. A character costs about 60 interpreter steps in ASCII text and up to 200 in other text, so 20000 characters always fit the step limit and the time limit of a run of untrusted pipelines (ASCII text up to about 60000); a longer text may be E_LIMIT_STEPS." doc
   "Unicode data" category
-  text "nfd" unicode:normalize str>codes [ _map-cp ] map "" join "nfd" unicode:normalize ;
+  text "nfd" unicode:normalize str>codes [ _ignorable? not ] filter [ _map-cp ] map "" join "nfd" unicode:normalize ;
 
 META: skeleton
   use-when "You have a name, domain or word that may use look-alike characters, and want a form in which look-alikes are equal, to compare it with another." ;
@@ -50,7 +58,7 @@ META: skeleton
 ;
 
 : confusable? ( text:str other:str="" -- bool )
-  "True when the two texts have the same skeleton (UTS #39 section 4), that is when they can look the same: the text and an other that differs in look-alike characters such as the Cyrillic and the Latin a. A text is always confusable with itself. Each character of both texts costs about 50 interpreter steps, so about 30000 characters of each are the most that fit the step limit and the time limit of a run of untrusted pipelines." doc
+  "True when the two texts have the same skeleton (UTS #39 section 4), that is when they can look the same: the text and an other that differs in look-alike characters such as the Cyrillic and the Latin a. A text is always confusable with itself. A character of either text costs about 60 interpreter steps in ASCII text and up to 200 in other text, so 10000 characters of each always fit the step limit and the time limit of a run of untrusted pipelines." doc
   "Unicode data" category
   text skeleton other skeleton = ;
 

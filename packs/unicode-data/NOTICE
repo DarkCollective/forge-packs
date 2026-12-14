@@ -5,7 +5,7 @@ The code of this pack (the .fth vocabularies, the generator script scripts/gen-t
 is licensed under the Apache License, Version 2.0.
 
 The data in vocab/ucd.fth is generated from the Unicode Character Database, version 16.0.0 (released 2024-09-10), and the
-data in vocab/ucdconf.fth from the UTS #39 data file confusables.txt of the same version:
+data in vocab/ucdconf.fth from DerivedCoreProperties.txt and the UTS #39 data file confusables.txt of the same version:
 
   https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt
   https://www.unicode.org/Public/16.0.0/ucd/Scripts.txt
@@ -13,6 +13,7 @@ data in vocab/ucdconf.fth from the UTS #39 data file confusables.txt of the same
   https://www.unicode.org/Public/16.0.0/ucd/PropertyValueAliases.txt
   https://www.unicode.org/Public/16.0.0/ucd/Jamo.txt
   https://www.unicode.org/Public/16.0.0/ucd/NameAliases.txt
+  https://www.unicode.org/Public/16.0.0/ucd/DerivedCoreProperties.txt
   https://www.unicode.org/Public/security/16.0.0/confusables.txt
 
 Those files, and the data of vocab/ucd.fth and vocab/ucdconf.fth that is derived from them, are subject to the Unicode License v3

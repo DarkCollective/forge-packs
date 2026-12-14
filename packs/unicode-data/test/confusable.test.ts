@@ -94,6 +94,31 @@ describe("vocab/ucdconf.fth: the confusables of UTS #39 16.0.0", () => {
     expect(table.has(0x61)).toBe(false); // the Latin a is only a prototype
     expect(table.has(0x301)).toBe(false);
   });
+
+  test("the Default_Ignorable_Code_Point ranges are ascending and are those of DerivedCoreProperties.txt 16.0.0 (a sample)", () => {
+    const list = (name: string): number[] => {
+      const at = source.indexOf(`MEMO: ${name} (`);
+      const start = source.indexOf('"', source.indexOf('" doc\n', at) + 6) + 1;
+      return source
+        .slice(start, source.indexOf('"', start))
+        .split(" ")
+        .map((x) => parseInt(x, 16));
+    };
+    const starts = list("dicp-starts");
+    const ends = list("dicp-ends");
+    expect(Number(/^\\ count defaultIgnorableRanges (\d+)$/m.exec(source)?.[1])).toBe(
+      starts.length,
+    );
+    expect(ends).toHaveLength(starts.length);
+    for (let i = 0; i < starts.length; i++) {
+      expect(starts[i]!).toBeLessThanOrEqual(ends[i]!);
+      if (i > 0) expect(starts[i]!).toBeGreaterThan(ends[i - 1]!);
+    }
+    const has = (cp: number): boolean => starts.some((a, i) => a <= cp && cp <= ends[i]!);
+    // lines 10583 (00AD), 10591 (200B..200F) and 10597 (FE00..FE0F) of DerivedCoreProperties.txt
+    for (const cp of [0xad, 0x200b, 0x200f, 0xfe00, 0xfe0f, 0xe0001]) expect(has(cp)).toBe(true);
+    for (const cp of [0x20, 0x61, 0xac, 0x2010, 0xfe10]) expect(has(cp)).toBe(false);
+  });
 });
 
 const entry: WorkerPackEntry = {
@@ -129,13 +154,15 @@ describe("the limits of an untrusted run, as the documentation of the ops states
   ): Promise<BakeResult> =>
     baker.bake({ forge: 1, steps: [{ kind: "op", op, params }] }, bytes(text), {});
 
-  test("skeleton fits 60000 characters", async () => {
-    const r = await run("confusable:skeleton", rep("раypal hello 0Il1 ", 60000));
+  test("skeleton fits 20000 characters of non-ASCII text and 60000 of ASCII text", async () => {
+    const r = await run("confusable:skeleton", rep("hello world 0Il1 ", 60000));
     expect(r).toMatchObject({ ok: true });
+    const r2 = await run("confusable:skeleton", rep("привет мир ", 20000));
+    expect(r2).toMatchObject({ ok: true });
   }, 120_000);
 
-  test("confusable? fits 30000 characters of each text", async () => {
-    const t = rep("раypal hello 0Il1 ", 30000);
+  test("confusable? fits 10000 characters of each text", async () => {
+    const t = rep("раypal hello 0Il1 ", 10000);
     const r = await run("confusable:confusable?", t, {
       other: t.replace("ра", "pa"),
     });

@@ -144,6 +144,24 @@
     }
   },
   {
+    "name": "default ignorable characters are removed",
+    "ref": "DerivedCoreProperties.txt (16.0.0) lines 10583 (00AD ; Default_Ignorable_Code_Point), 10591 (200B..200F) and 10597 (FE00..FE0F); UTS #39 revision 30 section 4, internalSkeleton step 2; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "a\u200bb\u00adc\ufe0f",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "abc",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Hidden characters do not count",
+      "note": "A zero width space, a soft hyphen and a variation selector are default ignorable: the skeleton leaves them out."
+    }
+  },
+  {
     "name": "a text with no look-alikes is unchanged",
     "ref": "computed: none of the letters of the text has a line in confusables.txt; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
     "op": "confusable:skeleton",
@@ -246,6 +264,21 @@
     },
     "expect": {
       "json": false
+    }
+  },
+  {
+    "name": "a zero width space does not make a difference",
+    "ref": "DerivedCoreProperties.txt (16.0.0) line 10591 (200B..200F ; Default_Ignorable_Code_Point); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "paypal"
+    },
+    "input": {
+      "value": "pay\u200bpal",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
     }
   },
   {
