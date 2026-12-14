@@ -4,7 +4,8 @@ Copyright 2026 Darkcollective, LLC
 The code of this pack (the .fth vocabularies, the generator script scripts/gen-tables.mjs, the entries and the tests)
 is licensed under the Apache License, Version 2.0.
 
-The data in vocab/ucd.fth is generated from the Unicode Character Database, version 16.0.0 (released 2024-09-10):
+The data in vocab/ucd.fth is generated from the Unicode Character Database, version 16.0.0 (released 2024-09-10), and the
+data in vocab/ucdconf.fth from the UTS #39 data file confusables.txt of the same version:
 
   https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt
   https://www.unicode.org/Public/16.0.0/ucd/Scripts.txt
@@ -12,8 +13,9 @@ The data in vocab/ucd.fth is generated from the Unicode Character Database, vers
   https://www.unicode.org/Public/16.0.0/ucd/PropertyValueAliases.txt
   https://www.unicode.org/Public/16.0.0/ucd/Jamo.txt
   https://www.unicode.org/Public/16.0.0/ucd/NameAliases.txt
+  https://www.unicode.org/Public/security/16.0.0/confusables.txt
 
-Those files, and the data of vocab/ucd.fth that is derived from them, are subject to the Unicode License v3
+Those files, and the data of vocab/ucd.fth and vocab/ucdconf.fth that is derived from them, are subject to the Unicode License v3
 (https://www.unicode.org/license.txt), reproduced here:
 
 UNICODE LICENSE V3

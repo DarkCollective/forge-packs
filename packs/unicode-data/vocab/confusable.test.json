@@ -1,0 +1,756 @@
+[
+  {
+    "name": "Cyrillic a is Latin a",
+    "ref": "confusables.txt (16.0.0) line 1721 (0430 ; 0061 ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "\u0430",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Look-alike characters have one skeleton",
+      "note": "The Cyrillic a (U+0430) and the Latin a look the same, and have the same skeleton: a."
+    }
+  },
+  {
+    "name": "paypal with a Cyrillic er and a",
+    "ref": "confusables.txt (16.0.0) line 3201 (0440 ; 0070 ; MA); confusables.txt (16.0.0) line 1721 (0430 ; 0061 ; MA); UTS #39 section 4 (skeleton); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "\u0440\u0430ypal",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "paypal",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "Greek omicron is Latin o",
+    "ref": "confusables.txt (16.0.0) line 2947 (03BF ; 006F ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "f\u03bfo",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "foo",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "capital I, digit one and l are all l",
+    "ref": "confusables.txt (16.0.0) line 2571 (0049 ; 006C ; MA); confusables.txt (16.0.0) line 2559 (0031 ; 006C ; MA); l (U+006C) has no line, so it maps to itself; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "Il1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "lll",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "digit zero is capital O",
+    "ref": "confusables.txt (16.0.0) line 2990 (0030 ; 004F ; MA); O (U+004F) has no line; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "0O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "OO",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "m is two characters, rn",
+    "ref": "confusables.txt (16.0.0) line 3372 (006D ; 0072 006E ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "m",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "rn",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a parenthesised digit is three characters",
+    "ref": "confusables.txt (16.0.0) line 715 (2474 ; 0028 006C 0029 ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "\u2474",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(l)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a mathematical bold a, outside the BMP, is a",
+    "ref": "confusables.txt (16.0.0) line 1701 (1D41A ; 0061 ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "\ud835\udc1a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the text is put in NFD first and last: e acute",
+    "ref": "computed: NFD of U+00E9 is U+0065 U+0301 (UnicodeData.txt line 234, decomposition 0065 0301); U+0065 and U+0301 have no line in confusables.txt, so they map to themselves; UAX #15; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "\u00e9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "e\u0301",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the Angstrom sign decomposes before the table is used",
+    "ref": "computed: NFD of U+212B is U+0041 U+030A (UnicodeData.txt line 7624, decomposition 00C5, then U+00C5 is 0041 030A); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "\u212b",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "A\u030a",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a text with no look-alikes is unchanged",
+    "ref": "computed: none of the letters of the text has a line in confusables.txt; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "hello world",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "hello world",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the empty text",
+    "ref": "an empty text has an empty skeleton; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "invalid UTF-8",
+    "ref": "RFC 3629 section 3: the byte FF never occurs in UTF-8",
+    "op": "confusable:skeleton",
+    "params": {},
+    "input": {
+      "value": "ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "paypal with Cyrillic letters against paypal",
+    "ref": "confusables.txt (16.0.0) line 3201 (0440 ; 0070 ; MA); confusables.txt (16.0.0) line 1721 (0430 ; 0061 ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "paypal"
+    },
+    "input": {
+      "value": "\u0440\u0430ypal",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    },
+    "example": {
+      "title": "Compare two names",
+      "note": "The first name has a Cyrillic p and a, which look the same as the Latin ones, so the two names are confusable: true."
+    }
+  },
+  {
+    "name": "paypa1 with the digit one against paypal",
+    "ref": "confusables.txt (16.0.0) line 2559 (0031 ; 006C ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "paypal"
+    },
+    "input": {
+      "value": "paypa1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "Greek omicron against Latin o",
+    "ref": "confusables.txt (16.0.0) line 2947 (03BF ; 006F ; MA); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "o"
+    },
+    "input": {
+      "value": "\u03bf",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "two different words",
+    "ref": "no look-alike pair: the skeletons apple and pear differ; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "pear"
+    },
+    "input": {
+      "value": "apple",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "case is not folded",
+    "ref": "UTS #39 section 4: the skeleton is not case folded; U+0050 has no line in confusables.txt, so the skeletons Paypal and paypal differ; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "paypal"
+    },
+    "input": {
+      "value": "Paypal",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "canonically equivalent texts",
+    "ref": "computed: both are U+0065 U+0301 in NFD (UnicodeData.txt line 234); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "e\u0301"
+    },
+    "input": {
+      "value": "\u00e9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "the empty text and the default other",
+    "ref": "the empty skeleton equals the empty skeleton; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": true
+    }
+  },
+  {
+    "name": "a text against the empty default other",
+    "ref": "the skeleton a differs from the empty skeleton; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:confusable?",
+    "params": {},
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": false
+    }
+  },
+  {
+    "name": "invalid UTF-8",
+    "ref": "RFC 3629 section 3: the byte FF never occurs in UTF-8",
+    "op": "confusable:confusable?",
+    "params": {
+      "other": "x"
+    },
+    "input": {
+      "value": "ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a Cyrillic er and a in a Latin word",
+    "ref": "confusables.txt (16.0.0) line 3201 (0440 ; 0070 ; MA); confusables.txt (16.0.0) line 1721 (0430 ; 0061 ; MA); Scripts.txt (16.0.0) line 769 (Cyrillic); Scripts.txt (16.0.0) line 641 (Latin); UnicodeData.txt (16.0.0) lines 1080 and 1064 (the names); the dominant script of the first word is Latin (4 Latin letters, 2 Cyrillic), the second word has none; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "\u0440\u0430ypal and paypal",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[[0,\"\u0440\",\"U+0440\",\"CYRILLIC SMALL LETTER ER\",\"Cyrillic\",\"Latin\",\"p\"],[1,\"\u0430\",\"U+0430\",\"CYRILLIC SMALL LETTER A\",\"Cyrillic\",\"Latin\",\"a\"]]}"
+      }
+    },
+    "example": {
+      "title": "Find look-alike letters",
+      "note": "Each row is a character that looks like another one and is of another script than its word: here the Cyrillic er and a in a Latin word. The prototype is what it looks like."
+    }
+  },
+  {
+    "name": "Greek omicron in a Latin word",
+    "ref": "confusables.txt (16.0.0) line 2947 (03BF ; 006F ; MA); Scripts.txt (16.0.0) line 720 (Greek); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "g\u03bfogle",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[[1,\"\u03bf\",\"U+03BF\",\"GREEK SMALL LETTER OMICRON\",\"Greek\",\"Latin\",\"o\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a word that is all Cyrillic has no row",
+    "ref": "confusables.txt (16.0.0) line 3422 (0455 ; 0073 ; MA); confusables.txt (16.0.0) line 1900 (0441 ; 0063 ; MA); Scripts.txt (16.0.0) line 769 (Cyrillic); all five letters are Cyrillic, so the word has one script and no row (a spoof of the Latin scope that needs mixed-script or skeleton); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "\u0455\u0441\u043e\u0440\u0435",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[]}"
+      }
+    }
+  },
+  {
+    "name": "digits and punctuation do not make a word mixed",
+    "ref": "confusables.txt (16.0.0) line 2559 (0031 ; 006C ; MA): the digit 1 is Common (Scripts.txt line 39, 0031 Common) and has a line in confusables.txt, but is no row; the punctuation separates the words; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "\u043f\u0430\u0440\u043e\u043b\u044c1, \u043c\u0438\u0440!",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[]}"
+      }
+    }
+  },
+  {
+    "name": "the words are cut at hyphens and white space",
+    "ref": "confusables.txt (16.0.0) line 3201 (0440 ; 0070 ; MA); confusables.txt (16.0.0) line 1721 (0430 ; 0061 ; MA); the hyphen (Pd) and the space (Zs) end a word (UnicodeData.txt lines 46 and 33), so the word of the Cyrillic letters starts at 4; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "pay-\u0440\u0430ypal 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[[4,\"\u0440\",\"U+0440\",\"CYRILLIC SMALL LETTER ER\",\"Cyrillic\",\"Latin\",\"p\"],[5,\"\u0430\",\"U+0430\",\"CYRILLIC SMALL LETTER A\",\"Cyrillic\",\"Latin\",\"a\"]]}"
+      }
+    }
+  },
+  {
+    "name": "Japanese text with Han, Hiragana and Katakana has no row",
+    "ref": "confusables.txt (16.0.0) line 7345 (30AB ; 529B ; MA): the Katakana ka looks like the Han li; the word is Han, Hiragana and Katakana, whose resolved script set is Jpan (UTS #39 section 5.1), so it is not mixed and has no row; Scripts.txt (16.0.0) line 1554 (Katakana); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "\u6771\u4eac\u3068\u30ab\u30ca",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[]}"
+      }
+    }
+  },
+  {
+    "name": "a Han character in a Latin word",
+    "ref": "confusables.txt (16.0.0) line 2994 (3007 ; 004F ; MA); Scripts.txt (16.0.0) line 1586 (Han); U+3007 IDEOGRAPHIC NUMBER ZERO looks like O; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "ab\u3007",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[[2,\"\u3007\",\"U+3007\",\"IDEOGRAPHIC NUMBER ZERO\",\"Han\",\"Latin\",\"O\"]]}"
+      }
+    }
+  },
+  {
+    "name": "positions are in code points",
+    "ref": "confusables.txt (16.0.0) line 3201 (0440 ; 0070 ; MA); confusables.txt (16.0.0) line 1721 (0430 ; 0061 ; MA); the emoji U+1F600 is one position (Common, and not a separator: UnicodeData.txt line 37866, So); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "\ud83d\ude00\u0440\u0430ypal",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[[1,\"\u0440\",\"U+0440\",\"CYRILLIC SMALL LETTER ER\",\"Cyrillic\",\"Latin\",\"p\"],[2,\"\u0430\",\"U+0430\",\"CYRILLIC SMALL LETTER A\",\"Cyrillic\",\"Latin\",\"a\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a tie is won by the first script",
+    "ref": "confusables.txt (16.0.0) line 2960 (043E ; 006F ; MA): one Latin and one Cyrillic letter, so the first, Latin, is the dominant script; the Latin a has no line in confusables.txt; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "a\u043e",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[[1,\"\u043e\",\"U+043E\",\"CYRILLIC SMALL LETTER O\",\"Cyrillic\",\"Latin\",\"o\"]]}"
+      }
+    }
+  },
+  {
+    "name": "the empty text",
+    "ref": "an empty text has no word; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"dominant\",\"type\":\"str\"},{\"name\":\"prototype\",\"type\":\"str\"}],\"rows\":[]}"
+      }
+    }
+  },
+  {
+    "name": "invalid UTF-8",
+    "ref": "RFC 3629 section 3: the byte FF never occurs in UTF-8",
+    "op": "confusable:detect",
+    "params": {},
+    "input": {
+      "value": "ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a Latin word with Cyrillic letters is mixed",
+    "ref": "Scripts.txt (16.0.0) line 769 (Cyrillic); Scripts.txt (16.0.0) line 769 (Cyrillic); Scripts.txt (16.0.0) line 641 (Latin); the word has Cyrillic and Latin letters and no script in common; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "\u0440\u0430ypal Hello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"\u0440\u0430ypal\",\"Cyrillic, Latin\",\"\",true],[7,\"Hello\",\"Latin\",\"Latn\",false]]}"
+      }
+    },
+    "example": {
+      "title": "Find words that mix scripts",
+      "note": "A row per word. The first word has Cyrillic and Latin letters, so no script is common to all of them: resolved is empty and mixed is true."
+    }
+  },
+  {
+    "name": "a word in one script is not mixed",
+    "ref": "Scripts.txt (16.0.0) line 769 (Cyrillic); all letters of each word are Cyrillic; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "\u041f\u0440\u0438\u0432\u0435\u0442 \u043c\u0438\u0440",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"\u041f\u0440\u0438\u0432\u0435\u0442\",\"Cyrillic\",\"Cyrl\",false],[7,\"\u043c\u0438\u0440\",\"Cyrillic\",\"Cyrl\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "digits and punctuation",
+    "ref": "UnicodeData.txt: the hyphen (Pd, line 46) and the low line (Pc, line 96) end a word; the word 123 has only Common characters, which go with every script, so its resolved set is ALL; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "hello-123_world",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"hello\",\"Latin\",\"Latn\",false],[6,\"123\",\"\",\"ALL\",false],[10,\"world\",\"Latin\",\"Latn\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "a digit inside a word does not change its script",
+    "ref": "Scripts.txt (16.0.0) line 769 (Cyrillic); Scripts.txt (16.0.0) line 39 (Common): the digits are Common (UTS #39 section 5.1); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "\u043f\u0430\u0440\u043e\u043b\u044c123 abc123",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"\u043f\u0430\u0440\u043e\u043b\u044c123\",\"Cyrillic\",\"Cyrl\",false],[10,\"abc123\",\"Latin\",\"Latn\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "a symbol inside a word goes with every script",
+    "ref": "UnicodeData.txt line 44: U+002B is Sm, a symbol and not a separator; Scripts.txt (16.0.0) line 641 (Latin); Scripts.txt (16.0.0) line 769 (Cyrillic): the + is Common but the word has Latin and Cyrillic letters; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "a+\u0431",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"a+\u0431\",\"Latin, Cyrillic\",\"\",true]]}"
+      }
+    }
+  },
+  {
+    "name": "Han, Hiragana and Katakana are the Japanese script",
+    "ref": "Scripts.txt (16.0.0) line 1591 (Han); Scripts.txt (16.0.0) line 1542 (Hiragana); Scripts.txt (16.0.0) line 1554 (Katakana); UTS #39 section 5.1: Han counts also as Jpan, Hiragana and Katakana as Jpan, so their set is Jpan; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "\u6771\u4eac\u3068\u30ab\u30ca \u3072\u3089\u304c\u306a\u30ab\u30bf\u30ab\u30ca",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"\u6771\u4eac\u3068\u30ab\u30ca\",\"Han, Hiragana, Katakana\",\"Jpan\",false],[6,\"\u3072\u3089\u304c\u306a\u30ab\u30bf\u30ab\u30ca\",\"Hiragana, Katakana\",\"Jpan\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "Hangul with Han is Korean",
+    "ref": "Scripts.txt (16.0.0) line 1404 (Hangul); Scripts.txt (16.0.0) line 1591 (Han); UTS #39 section 5.1: Han counts also as Kore and Hangul as Kore; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "\ud55c\uad6d\uc5b4\u6f22\u5b57",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"\ud55c\uad6d\uc5b4\u6f22\u5b57\",\"Hangul, Han\",\"Kore\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "Bopomofo with Han",
+    "ref": "Scripts.txt (16.0.0) line 1575 (Bopomofo); Scripts.txt (16.0.0) line 1591 (Han); UTS #39 section 5.1: Bopomofo counts also as Hanb and Han as Hanb; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "\u3105\u3106\u6f22",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"\u3105\u3106\u6f22\",\"Bopomofo, Han\",\"Hanb\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "Latin with Han is mixed",
+    "ref": "Scripts.txt (16.0.0) line 641 (Latin); Scripts.txt (16.0.0) line 1591 (Han); UTS #39 section 5.1: the sets Latn and Hani, Hanb, Jpan, Kore have nothing in common; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "abc\u6f22\u5b57",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"abc\u6f22\u5b57\",\"Latin, Han\",\"\",true]]}"
+      }
+    }
+  },
+  {
+    "name": "the Greek omicron in a Latin word",
+    "ref": "Scripts.txt (16.0.0) line 720 (Greek); Scripts.txt (16.0.0) line 641 (Latin); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "g\u03bfogle",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"g\u03bfogle\",\"Latin, Greek\",\"\",true]]}"
+      }
+    }
+  },
+  {
+    "name": "the prolonged sound mark has a Script_Extensions list",
+    "ref": "ScriptExtensions.txt (16.0.0) line 180 (Hira Kana): the mark is Common by Script but is Hira and Kana by Script_Extensions, so it does not go with Latin; with the Katakana ka the set is Jpan and Kana; Scripts.txt (16.0.0) line 1554 (Katakana); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "a\u30fc \u30ab\u30fc",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"a\u30fc\",\"Latin\",\"\",true],[3,\"\u30ab\u30fc\",\"Katakana\",\"Jpan Kana\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "a combining mark goes with the script of its base",
+    "ref": "Scripts.txt (16.0.0) line 1643 (Inherited); ScriptExtensions.txt (16.0.0) line 36 (Cher Cyrl Grek Latn Osge Sunu Tale Todr); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "e\u0301 \u0430\u0301",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"e\u0301\",\"Latin\",\"Latn\",false],[3,\"\u0430\u0301\",\"Cyrillic\",\"Cyrl\",false]]}"
+      }
+    }
+  },
+  {
+    "name": "an unassigned code point is the script Unknown",
+    "ref": "U+0378 is not in UnicodeData.txt, so its Script is Unknown (Scripts.txt, default value Unknown); no other script is shared with Unknown; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "a\u0378",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"a\u0378\",\"Latin, Unknown\",\"\",true]]}"
+      }
+    }
+  },
+  {
+    "name": "positions are in code points",
+    "ref": "the emoji U+1F600 is one position and its space another (UnicodeData.txt line 37866, So); the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "\ud83d\ude00 \u0440\u0430ypal",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"int\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"bool\"}],\"rows\":[[0,\"\ud83d\ude00\",\"\",\"ALL\",false],[2,\"\u0440\u0430ypal\",\"Cyrillic, Latin\",\"\",true]]}"
+      }
+    }
+  },
+  {
+    "name": "the empty text",
+    "ref": "an empty text has no word; the expected value is computed by an independent Python implementation reading the same files (confusables.txt, Scripts.txt, ScriptExtensions.txt, UnicodeData.txt, PropertyValueAliases.txt of Unicode 16.0.0)",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"pos\",\"type\":\"str\"},{\"name\":\"word\",\"type\":\"str\"},{\"name\":\"scripts\",\"type\":\"str\"},{\"name\":\"resolved\",\"type\":\"str\"},{\"name\":\"mixed\",\"type\":\"str\"}],\"rows\":[]}"
+      }
+    }
+  },
+  {
+    "name": "invalid UTF-8",
+    "ref": "RFC 3629 section 3: the byte FF never occurs in UTF-8",
+    "op": "confusable:mixed-script",
+    "params": {},
+    "input": {
+      "value": "ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]
