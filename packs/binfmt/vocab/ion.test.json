@@ -1,0 +1,1604 @@
+[
+  {
+    "name": "empty stream: only the version marker",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea", "enc": "hex" },
+    "expect": { "value": "[]", "enc": "utf8" }
+  },
+  {
+    "name": "null.null",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea0f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.bool",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea1f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.int",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea2f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.float",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea4f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.decimal",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea5f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.timestamp",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.symbol",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea7f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.string",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea8f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.clob",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea9f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.blob",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaaf", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.list",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eabf", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.sexp",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eacf", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "null.struct",
+    "ref": "Ion binary spec, section Typed Value Formats: L=15 is the null of the type",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eadf", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "bool true and false",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea1110", "enc": "hex" },
+    "expect": { "value": "[true,false]", "enc": "utf8" }
+  },
+  {
+    "name": "int zero",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea20", "enc": "hex" },
+    "expect": { "value": "[0]", "enc": "utf8" }
+  },
+  {
+    "name": "ints positive and negative",
+    "ref": "Ion binary spec, int section (the 123456 example: sign and magnitude)",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea2101310121ff220100330100002301e2403301e240", "enc": "hex" },
+    "expect": { "value": "[1,-1,255,256,-65536,123456,-123456]", "enc": "utf8" }
+  },
+  {
+    "name": "ints beyond 64 bits",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100ea29010000000000000000390100000000000000002e9a01000000000000000000000000000000000000000000000000013e911d6329f1c35ca4bfabb9f5610000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[18446744073709551616,-18446744073709551616,1606938044258990275541962092341162602522202993782792835301377,-10000000000000000000000000000000000000000]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "int of 20 bytes (length in a VarUInt)",
+    "ref": "Ion binary spec: L=14 means a VarUInt length follows",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea2e948000000000000000000000000000000000000000", "enc": "hex" },
+    "expect": { "value": "[730750818665451459101842416358141509827966271488]", "enc": "utf8" }
+  },
+  {
+    "name": "int with leading zero magnitude bytes",
+    "ref": "Ion binary spec, UInt field: leading zeros are not forbidden; hand computed",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea220005", "enc": "hex" },
+    "expect": { "value": "[5]", "enc": "utf8" }
+  },
+  {
+    "name": "float zero (L=0)",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea40", "enc": "hex" },
+    "expect": { "value": "[0.0]", "enc": "utf8" }
+  },
+  {
+    "name": "float 64-bit",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100ea483ff800000000000048c00200000000000048400921fb54442d18487e37e43c8800759c480000000000000001488000000000000000",
+      "enc": "hex"
+    },
+    "expect": { "value": "[1.5,-2.25,3.141592653589793,1e+300,5e-324,-0.0]", "enc": "utf8" }
+  },
+  {
+    "name": "float 32-bit widened to a double",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea443fc00000443dcccccd44cb800000", "enc": "hex" },
+    "expect": { "value": "[1.5,0.10000000149011612,-16777216.0]", "enc": "utf8" }
+  },
+  {
+    "name": "float NaN and infinities",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100ea487ff8000000000000487ff000000000000048fff0000000000000447f800000",
+      "enc": "hex"
+    },
+    "expect": { "value": "[\"NaN\",\"Infinity\",\"-Infinity\",\"Infinity\"]", "enc": "utf8" }
+  },
+  {
+    "name": "decimal zero (L=0)",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea50", "enc": "hex" },
+    "expect": { "value": "[0]", "enc": "utf8" }
+  },
+  {
+    "name": "decimals as numbers",
+    "ref": "Ion binary spec, decimal section: value = coefficient * 10^exponent",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea52800153c2303953c2b03952830552c10a52c301528287", "enc": "hex" },
+    "expect": { "value": "[1,123.45,-123.45,5000,1.0,0.001,-700]", "enc": "utf8" }
+  },
+  {
+    "name": "decimal with a positive exponent is an integer",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea52820f528a83", "enc": "hex" },
+    "expect": { "value": "[1500,-30000000000]", "enc": "utf8" }
+  },
+  {
+    "name": "decimals as text",
+    "ref": "the notation of the General Decimal Arithmetic specification (to-scientific-string), computed with Python decimal.Decimal",
+    "op": "ion:decode",
+    "params": { "decimals": "text", "indent": 0 },
+    "input": {
+      "value": "e00100ea53c2303953c2b03952830552c10a52c30151c25052c80152877b52808052c180",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[\"123.45\",\"-123.45\",\"5E+3\",\"1.0\",\"0.001\",\"0.00\",\"0\",\"1E-8\",\"1.23E+9\",\"-0\",\"-0.0\"]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decimal with negative zero coefficient as a number",
+    "ref": "Ion binary spec, decimal section: -0d-1 keeps its sign",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea52c180", "enc": "hex" },
+    "expect": { "value": "[-0.0]", "enc": "utf8" }
+  },
+  {
+    "name": "decimal huge coefficient as a number",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea5e8ede0c9f2c9cd04674edea40000007", "enc": "hex" },
+    "expect": { "value": "[1.0]", "enc": "utf8" }
+  },
+  {
+    "name": "decimal with a positive exponent as text",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "decimals": "text", "indent": 0 },
+    "input": { "value": "e00100ea528501528299", "enc": "hex" },
+    "expect": { "value": "[\"1E+5\",\"-2.5E+3\"]", "enc": "utf8" }
+  },
+  {
+    "name": "symbol zero",
+    "ref": "Ion symbols: symbol zero has unknown text, written $0",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea70", "enc": "hex" },
+    "expect": { "value": "[\"$0\"]", "enc": "utf8" }
+  },
+  {
+    "name": "system symbols",
+    "ref": "Ion symbols, System Symbols table (symbol ids 1 to 9)",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea710171027103710471057106710771087109", "enc": "hex" },
+    "expect": {
+      "value": "[\"$ion\",\"$ion_1_0\",\"$ion_symbol_table\",\"name\",\"version\",\"imports\",\"symbols\",\"max_id\",\"$ion_shared_symbol_table\"]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "strings",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100ea808568656c6c6f8e9268c3a96c6c6f20e4b896e7958c20f09f98808e8e61616161616161616161616161618e01c862626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262628ea471756f74652022206261636b736c617368205c206e6c200a2074616220092063746c2001",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[\"\",\"hello\",\"héllo 世界 😀\",\"aaaaaaaaaaaaaa\",\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"quote \\\" backslash \\\\ nl \\n tab \\t ctl \\u0001\"]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "blob and clob as base64",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaa0a40001feff9093616263aea8000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[\"\",\"AAH+/w==\",\"\",\"YWJj\",\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJw==\"]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list and sexp",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eab0b621018161b111c0c421017104", "enc": "hex" },
+    "expect": { "value": "[[],[1,\"a\",[true]],[],[1,\"name\"]]", "enc": "utf8" }
+  },
+  {
+    "name": "struct with system symbol names",
+    "ref": "Ion symbols: symbols 4 (name) and 5 (version) of the system table",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead684816e852102", "enc": "hex" },
+    "expect": { "value": "[{\"name\":\"n\",\"version\":2}]", "enc": "utf8" }
+  },
+  {
+    "name": "empty struct",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead0", "enc": "hex" },
+    "expect": { "value": "[{}]", "enc": "utf8" }
+  },
+  {
+    "name": "nested containers",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eab9d784b52101c22102d0", "enc": "hex" },
+    "expect": { "value": "[[{\"name\":[1,[2]]},{}]]", "enc": "utf8" }
+  },
+  {
+    "name": "struct with sorted-fields flag (L=1)",
+    "ref": "Ion binary spec, struct section: L=1 means sorted field ids and a VarUInt length",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead183842107", "enc": "hex" },
+    "expect": { "value": "[{\"name\":7}]", "enc": "utf8" }
+  },
+  {
+    "name": "struct of 14 bytes or more (L=14)",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eade9a848e947878787878787878787878787878787878787878852101",
+      "enc": "hex"
+    },
+    "expect": { "value": "[{\"name\":\"xxxxxxxxxxxxxxxxxxxx\",\"version\":1}]", "enc": "utf8" }
+  },
+  {
+    "name": "several top-level values",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea21018374776f102f", "enc": "hex" },
+    "expect": { "value": "[1,\"two\",false,null]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp year precision",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea63c00fd7", "enc": "hex" },
+    "expect": { "value": "[\"2007T\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp month precision",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea64c00fd782", "enc": "hex" },
+    "expect": { "value": "[\"2007-02T\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp day precision",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea65c00fd78297", "enc": "hex" },
+    "expect": { "value": "[\"2007-02-23\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp minute precision, UTC",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea67800fd782978c8e", "enc": "hex" },
+    "expect": { "value": "[\"2007-02-23T12:14Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp second precision, UTC",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea68800fd08181808080", "enc": "hex" },
+    "expect": { "value": "[\"2000-01-01T00:00:00Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp with a fraction of 3 digits and offset -08:00",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6b43e00fd78297948ea1c34f", "enc": "hex" },
+    "expect": { "value": "[\"2007-02-23T12:14:33.079-08:00\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp with offset +05:30 crossing midnight",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6902ca0fe48c9f948081", "enc": "hex" },
+    "expect": { "value": "[\"2021-01-01T01:30:01+05:30\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp with offset -00:00 (unknown)",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea67c00fd781818080", "enc": "hex" },
+    "expect": { "value": "[\"2007-01-01T00:00-00:00\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp local time crosses back over the year",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6940f80fe58181819e80", "enc": "hex" },
+    "expect": { "value": "[\"2020-12-31T23:30:00-02:00\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp leap day",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea68800fe4829d8c8080", "enc": "hex" },
+    "expect": { "value": "[\"2020-02-29T12:00:00Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp year 1 and year 9999",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea64c081818168804e8f8c9f97bbbb", "enc": "hex" },
+    "expect": { "value": "[\"0001-01-01\",\"9999-12-31T23:59:59Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp fraction of 1 digit with leading zero coefficient",
+    "ref": "Ion binary spec, timestamp section (components in UTC) and Ion text timestamps (ion-docs spec.md); expected text computed with Python datetime",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6a800fd78297818283c605", "enc": "hex" },
+    "expect": { "value": "[\"2007-02-23T01:02:03.000005Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp fraction 0d0 is ignored",
+    "ref": "Ion binary spec, timestamp section: \"69 80 0F D0 81 81 80 80 80 80\" is 2000-01-01T00:00:00Z with 0d0 fractional seconds, ignored",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea69800fd0818180808080", "enc": "hex" },
+    "expect": { "value": "[\"2000-01-01T00:00:00Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp spec example without fraction",
+    "ref": "Ion binary spec, timestamp section: 68 80 0F D0 81 81 80 80 80",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea68800fd08181808080", "enc": "hex" },
+    "expect": { "value": "[\"2000-01-01T00:00:00Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp spec example with 0d-1 fraction",
+    "ref": "Ion binary spec, timestamp section: 69 80 0F D0 81 81 80 80 80 C1 is 2000-01-01T00:00:00.0Z",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea69800fd08181808080c1", "enc": "hex" },
+    "expect": { "value": "[\"2000-01-01T00:00:00.0Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp spec example with 0d-2 fraction",
+    "ref": "Ion binary spec, timestamp section: ... C2 is 2000-01-01T00:00:00.00Z",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea69800fd08181808080c2", "enc": "hex" },
+    "expect": { "value": "[\"2000-01-01T00:00:00.00Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "timestamp spec example with explicit zero coefficient",
+    "ref": "Ion binary spec, timestamp section: 6A 80 0F D0 81 81 80 80 80 80 00",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6a800fd081818080808000", "enc": "hex" },
+    "expect": { "value": "[\"2000-01-01T00:00:00Z\"]", "enc": "utf8" }
+  },
+  {
+    "name": "annotation dropped",
+    "ref": "Ion binary spec, annotations section; default drops them",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae481842105e58284858178", "enc": "hex" },
+    "expect": { "value": "[5,\"x\"]", "enc": "utf8" }
+  },
+  {
+    "name": "annotation wrapped",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "annotations": "wrap", "indent": 0 },
+    "input": { "value": "e00100eae481842105e58284858178e78184b4e381852f", "enc": "hex" },
+    "expect": {
+      "value": "[{\"annotations\":[\"name\"],\"value\":5},{\"annotations\":[\"name\",\"version\"],\"value\":\"x\"},{\"annotations\":[\"name\"],\"value\":[{\"annotations\":[\"version\"],\"value\":null}]}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "annotated container holds annotated values",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "annotations": "wrap", "indent": 0 },
+    "input": { "value": "e00100eae88184d585e3818611", "enc": "hex" },
+    "expect": {
+      "value": "[{\"annotations\":[\"name\"],\"value\":{\"version\":{\"annotations\":[\"imports\"],\"value\":true}}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "annotation on a null",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae381878f", "enc": "hex" },
+    "expect": { "value": "[null]", "enc": "utf8" }
+  },
+  {
+    "name": "annotation with a long body (L=14)",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaeea281848e9e797979797979797979797979797979797979797979797979797979797979",
+      "enc": "hex"
+    },
+    "expect": { "value": "[\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"]", "enc": "utf8" }
+  },
+  {
+    "name": "NOP pad of 1, 2 and 16 bytes between values",
+    "ref": "Ion binary spec, NOP Padding section: 0x00; 0x01 0xFE; 0x0E 0x8E followed by 14 more bytes",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea00210101fe0e8e00000000000000000000000000002102", "enc": "hex" },
+    "expect": { "value": "[1,2]", "enc": "utf8" }
+  },
+  {
+    "name": "NOP pad inside a list",
+    "ref": "Ion binary spec, NOP Padding: valid anywhere a value can be encoded; hand built: list of 6 bytes holding 1, a 2-byte pad and 2",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eab6210101ff2102", "enc": "hex" },
+    "expect": { "value": "[[1,2]]", "enc": "utf8" }
+  },
+  {
+    "name": "NOP pad as a struct field value ignores the field name",
+    "ref": "Ion binary spec, NOP Padding in struct: 0xD3 0x80 0x01 0xAC is an empty struct with three bytes of padding",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead38001ac", "enc": "hex" },
+    "expect": { "value": "[{}]", "enc": "utf8" }
+  },
+  {
+    "name": "NOP pad with a name before a real field",
+    "ref": "Ion binary spec, NOP Padding in struct: the name of a pad is ignored (here $8, then a one-byte pad); hand built",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead58800842107", "enc": "hex" },
+    "expect": { "value": "[{\"name\":7}]", "enc": "utf8" }
+  },
+  {
+    "name": "NOP pad with an unmapped field name is ignored",
+    "ref": "Ion binary spec, NOP Padding in struct: 0xD2 0x8F 0x00 is an empty struct with a two byte pad (the name is ignored even if invalid)",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead28f00", "enc": "hex" },
+    "expect": { "value": "[{}]", "enc": "utf8" }
+  },
+  {
+    "name": "local symbol table adds symbols",
+    "ref": "Ion symbols: local symbol ids start after the 9 system symbols",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaee908183dd87bb85616c7068618462657461710a710bd38a710b",
+      "enc": "hex"
+    },
+    "expect": { "value": "[\"alpha\",\"beta\",{\"alpha\":\"beta\"}]", "enc": "utf8" }
+  },
+  {
+    "name": "local symbol table with a gap (null) and a non-string",
+    "ref": "Ion symbols, local symbol tables: a null or non-string element of symbols is a symbol of unknown text",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaea8183d787b58f21058163710a710b710c", "enc": "hex" },
+    "expect": { "value": "[\"$10\",\"$11\",\"c\"]", "enc": "utf8" }
+  },
+  {
+    "name": "local symbol table imports the current table",
+    "ref": "Ion symbols, Imports: imports $ion_symbol_table extends the current table",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae78183d487b28161ea8183d786710387b28162710a710b", "enc": "hex" },
+    "expect": { "value": "[\"a\",\"b\"]", "enc": "utf8" }
+  },
+  {
+    "name": "local symbol table without imports resets to the system table",
+    "ref": "Ion symbols: a new local table without imports replaces the previous one",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae78183d487b28161e78183d487b28162710a", "enc": "hex" },
+    "expect": { "value": "[\"b\"]", "enc": "utf8" }
+  },
+  {
+    "name": "version marker in the middle resets the symbol table",
+    "ref": "Ion symbols, Top-Level Semantics: each version marker resets the table to the system table",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae78183d487b28161710ae00100ea7104", "enc": "hex" },
+    "expect": { "value": "[\"a\",\"name\"]", "enc": "utf8" }
+  },
+  {
+    "name": "import of a shared table with a max_id allocates unknown symbols",
+    "ref": "Ion symbols, Imports: an unavailable import allocates max_id symbols; symbols after it start after them",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaeeac8183dea886be9dde9b848e92636f6d2e6578616d706c652e73686172656485210188210387b6856c6f63616c710a710d",
+      "enc": "hex"
+    },
+    "expect": { "value": "[\"$10\",\"local\"]", "enc": "utf8" }
+  },
+  {
+    "name": "imports that are ignored: $ion, no name, max_id 0",
+    "ref": "Ion symbols, Imports: clauses named $ion, without a name, or with max_id 0 are ignored, as are elements that are not structs",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaeea28183de9e86be97d9848424696f6e882105d3852101d584817888202107df87b28173710a",
+      "enc": "hex"
+    },
+    "expect": { "value": "[\"s\"]", "enc": "utf8" }
+  },
+  {
+    "name": "null local symbol table is empty",
+    "ref": "Ion symbols: a null.struct local symbol table is treated as an empty struct",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae38183df7104", "enc": "hex" },
+    "expect": { "value": "[\"name\"]", "enc": "utf8" }
+  },
+  {
+    "name": "annotated struct that is not a symbol table",
+    "ref": "Ion symbols: only $ion_symbol_table (id 3) marks a local symbol table",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae68184d3852101", "enc": "hex" },
+    "expect": { "value": "[{\"version\":1}]", "enc": "utf8" }
+  },
+  {
+    "name": "shared symbol table struct is an ordinary value",
+    "ref": "Ion symbols, Shared Symbol Tables: just an annotated struct to a plain reader",
+    "op": "ion:decode",
+    "params": { "annotations": "wrap", "indent": 0 },
+    "input": { "value": "e00100eaed8189da84817485210187b28178", "enc": "hex" },
+    "expect": {
+      "value": "[{\"annotations\":[\"$ion_shared_symbol_table\"],\"value\":{\"name\":\"t\",\"version\":1,\"symbols\":[\"x\"]}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "field names from a local table",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaeb8183d887b6826b31826b32d68a21018b2102", "enc": "hex" },
+    "expect": { "value": "[{\"k1\":1,\"k2\":2}]", "enc": "utf8" }
+  },
+  {
+    "name": "annotations from a local table in wrap mode",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "annotations": "wrap", "indent": 0 },
+    "input": { "value": "e00100eae98183d687b483746167e4818a2101", "enc": "hex" },
+    "expect": { "value": "[{\"annotations\":[\"tag\"],\"value\":1}]", "enc": "utf8" }
+  },
+  {
+    "name": "unknown field name ($N) from a gap in the table",
+    "ref": "Ion symbols: a symbol with unknown text is written $N",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae68183d387b18fd38a2101", "enc": "hex" },
+    "expect": { "value": "[{\"$10\":1}]", "enc": "utf8" }
+  },
+  {
+    "name": "64 nested lists",
+    "ref": "limit chosen for this decoder: 64 levels",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eabef0beeebeecbeeabee8bee6bee4bee2bee0bedebedcbedabed8bed6bed4bed2bed0becebeccbecabec8bec6bec4bec2bec0bebebebcbebabeb8beb6beb4beb2beb0beaebeacbeaabea8bea6bea4bea2bea0be9ebe9cbe9abe98be96be94be92be90be8ebdbcbbbab9b8b7b6b5b4b3b2b1b0",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "65 nested lists are refused",
+    "ref": "limit chosen for this decoder: 64 levels",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eabef2bef0beeebeecbeeabee8bee6bee4bee2bee0bedebedcbedabed8bed6bed4bed2bed0becebeccbecabec8bec6bec4bec2bec0bebebebcbebabeb8beb6beb4beb2beb0beaebeacbeaabea8bea6bea4bea2bea0be9ebe9cbe9abe98be96be94be92be90be8ebdbcbbbab9b8b7b6b5b4b3b2b1b0",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "64 nested structs",
+    "ref": "Amazon Ion binary specification (ion-docs binary.md), the section of the type; the bytes built by a Python encoder written from the spec for this vector; the expected JSON written by hand",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eade01c884de01c484de01c084de01bc84de01b884de01b484de01b084de01ac84de01a884de01a484de01a084de019c84de019884de019484de019084de018c84de018884de018484de018084defd84defa84def784def484def184deee84deeb84dee884dee584dee284dedf84dedc84ded984ded684ded384ded084decd84deca84dec784dec484dec184debe84debb84deb884deb584deb284deaf84deac84dea984dea684dea384dea084de9d84de9a84de9784de9484de9184de8e84dc84da84d884d684d484d284d0",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{\"name\":{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "65 nested structs are refused",
+    "ref": "limit chosen for this decoder: 64 levels",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eade01cc84de01c884de01c484de01c084de01bc84de01b884de01b484de01b084de01ac84de01a884de01a484de01a084de019c84de019884de019484de019084de018c84de018884de018484de018084defd84defa84def784def484def184deee84deeb84dee884dee584dee284dedf84dedc84ded984ded684ded384ded084decd84deca84dec784dec484dec184debe84debb84deb884deb584deb284deaf84deac84dea984dea684dea384dea084de9d84de9a84de9784de9484de9184de8e84dc84da84d884d684d484d284d0",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "empty input",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "no version marker (starts with a value)",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "2101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "version marker cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "Ion 1.1 version marker is not supported",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00101ea", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "wrong major version",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00200ea", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "version marker with a wrong last byte",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eb", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "version marker inside a list",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eab4e00100ea", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "E0 without the rest of the marker in the stream",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae00100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "bool with length nibble 2",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea12", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "negative zero int",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea3100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "negative int with length 0",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea30", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "float with length 1",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea4100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "float with length 3",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea43000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "float with length 9",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea49000000000000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "float 8 bytes cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea4800000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp with length 0",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea60", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp with length 1",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6180", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp month 13",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea64800fd08d", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp month 0",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea64800fd080", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp day 30 in February",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea65800fd1829e", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp Feb 29 of a common year",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea65800fd1829d", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp hour without minute",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea66800fd1828384", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp hour 24",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea67800fd182839880", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp minute 60",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea67800fd1828381bc", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp second 60",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea68800fd182838181bc", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp year 0",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea628080", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp year 10000",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea63804e90", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp offset of 24 hours",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea640ba00fd0", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp fraction of one second",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6a800fd08181808080c10a", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp fraction with a positive exponent and a coefficient",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6a800fd081818080808001", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp fraction negative",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6a800fd08181808080c181", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp offset VarInt cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "timestamp year VarUInt cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea62800f", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "type code 15 is reserved",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaf0", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "type code 15 with length 15",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaff", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation wrapper with length 0 that is not a marker",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation wrapper with length 1",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae181", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation wrapper with length 2",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae28184", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "null annotation wrapper (length 15)",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaef", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation without annotations (annot_length 0)",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae3802101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation without a value",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae3828485", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation wrapping a NOP pad",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae3818400", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation wrapping an annotation",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae58184e28185", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation holding two values",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae58184210121", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation with a symbol id VarUInt cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae482040421", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "string longer than the data",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea8561", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "string with a VarUInt length longer than the data",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea8eff61", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "string length VarUInt cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea8e01", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "string with invalid UTF-8",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea82c328", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "string with a lone surrogate in UTF-8",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea83eda080", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "blob longer than the data",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaa501", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "clob longer than the data",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea9561", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "list element longer than the list",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eab12101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "list whose last element is cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eab22201", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct field name without a value",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead184", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct sorted flag with length 0",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead180", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct field name VarUInt cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead20404", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct with a repeated field name",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead6842101842102", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct with a field name beyond the table",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead38a2101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "symbol id beyond the table",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea710a", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "symbol id beyond a local table",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae78183d487b28161710b", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "symbol with a 9-byte id",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea79000000000000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "annotation id beyond the table in wrap mode",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "annotations": "wrap", "indent": 0 },
+    "input": { "value": "e00100eae481a82101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "decimal exponent VarInt cut short",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea5101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "decimal exponent too large for a number",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea543d04c001", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "local symbol table with a repeated imports field",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae98183d6867103867103", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "import without a max_id and no catalog",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaee928183de8e86bcdb8486736861726564852101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "imports declare too many symbols",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaee9a8183de9686be93de91848673686172656485210188243b9aca00",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "local symbol table that is not the whole wrapper",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae68183d0210101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "value cut short at the end of the data",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea21012201", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "a lone type descriptor byte of a long value",
+    "ref": "malformed input: the fault is named in the message",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea8e", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/annotationLengthTooLongContainer",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/annotationLengthTooLongContainer.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae68184b1207104", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/annotationLengthTooLongScalar",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/annotationLengthTooLongScalar.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae6818471047104", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/annotationLengthTooShortContainer",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/annotationLengthTooShortContainer.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae48184b22101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/annotationLengthTooShortScalar",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/annotationLengthTooShortScalar.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae381842101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/annotationNested",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/annotationNested.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaeb8184e88185854b756d6f21", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/annotationWithNoValue",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/annotationWithNoValue.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae3828485", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/blobLenTooLarge",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/blobLenTooLarge.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaae8f5665727920496e636f6d706c6574", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/boolWithInvalidLength_1",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/boolWithInvalidLength_1.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea13", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/boolWithInvalidLength_2",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/boolWithInvalidLength_2.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea1e", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/clobLenTooLarge",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/clobLenTooLarge.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea9e2a9854686520517569636b2042726f776e20", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/decimalExpTooLarge",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/decimalExpTooLarge.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100ea58fc595959ea590059595959595959593a443a3059595960595959595959590080593a443a3030",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/emptyAnnotatedInt",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/emptyAnnotatedInt.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae3802101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/fieldNameSymbolIDUnmapped",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/fieldNameSymbolIDUnmapped.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead28a20", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/floatLenTooLarge",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/floatLenTooLarge.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea4840100000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/listWithValueLargerThanSize",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/listWithValueLargerThanSize.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eab12101", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/localSymbolTableWithMultipleImportsFields",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/localSymbolTableWithMultipleImportsFields.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaeea18183de9d86bcdb8484726f636b852101882086bddc848570617065728521018820",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/localSymbolTableWithMultipleSymbolsAndImportsFields",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/localSymbolTableWithMultipleSymbolsAndImportsFields.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100eaeeca8183dec686bcdb8484726f636b852101882087be948864796e616d697465857761746572847461636f86bddc84857061706572852101882087be8f846e756b6584666972658477696e6f",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/negativeIntZero",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/negativeIntZero.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea3100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/negativeIntZeroLn",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/negativeIntZeroLn.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea30", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/stringLenTooLarge",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/stringLenTooLarge.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": {
+      "value": "e00100ea8eac54686520517569636b2042726f776e20466f78204a756d7073204f76657220546865204c617a",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/structOrderedEmpty",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/structOrderedEmpty.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ead180", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/symbolIDUnmapped",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/symbolIDUnmapped.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea710a", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/timestamp_timestampFraction10d-1",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/timestamp_timestampFraction10d-1.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6980818181808080c10a", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/timestamp_timestampNegativeFraction",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/timestamp_timestampNegativeFraction.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6980818181808080c181", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/timestamp_timestampSept31",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/timestamp_timestampSept31.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea65c00fdf899f", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/typecodes_type_14_length_1",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/typecodes_type_14_length_1.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/typecodes_type_14_length_2",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/typecodes_type_14_length_2.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eae20000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/typecodes_type_15_length_0",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/typecodes_type_15_length_0.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100eaf0", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/typecodes_type_1_length_2",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/typecodes_type_1_length_2.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea120000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/typecodes_type_3_length_0",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/typecodes_type_3_length_0.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea30", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/typecodes_type_6_length_0",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/typecodes_type_6_length_0.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea60", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "ion-tests bad/typecodes_type_6_length_1",
+    "ref": "amazon-ion/ion-tests (Apache-2.0), file iontestdata/bad/typecodes_type_6_length_1.10n: a file that every Ion reader must reject",
+    "op": "ion:decode",
+    "params": { "indent": 0 },
+    "input": { "value": "e00100ea6100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  }
+]
