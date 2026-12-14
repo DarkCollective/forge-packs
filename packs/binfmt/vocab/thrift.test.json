@@ -1,0 +1,1609 @@
+[
+  {
+    "name": "empty struct (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "00", "enc": "hex" },
+    "expect": { "value": "{}", "enc": "utf8" }
+  },
+  {
+    "name": "empty struct (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "00", "enc": "hex" },
+    "expect": { "value": "{}", "enc": "utf8" }
+  },
+  {
+    "name": "bool true and false fields (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "020001010200020000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"tf\":1},\"2\":{\"tf\":0}}", "enc": "utf8" }
+  },
+  {
+    "name": "bool true and false fields (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "111200", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"tf\":1},\"2\":{\"tf\":0}}", "enc": "utf8" }
+  },
+  {
+    "name": "byte fields 0, 127, -1, -128 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "030001000300027f030003ff0300048000", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"i8\":0},\"2\":{\"i8\":127},\"3\":{\"i8\":-1},\"4\":{\"i8\":-128}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "byte fields 0, 127, -1, -128 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1300137f13ff138000", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"i8\":0},\"2\":{\"i8\":127},\"3\":{\"i8\":-1},\"4\":{\"i8\":-128}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "i16 fields (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "06000100000600020001060003ffff0600047fff060005800000", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"i16\":0},\"2\":{\"i16\":1},\"3\":{\"i16\":-1},\"4\":{\"i16\":32767},\"5\":{\"i16\":-32768}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "i16 fields (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "14001402140114feff0314ffff0300", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"i16\":0},\"2\":{\"i16\":1},\"3\":{\"i16\":-1},\"4\":{\"i16\":32767},\"5\":{\"i16\":-32768}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "i32 fields (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0800010000000008000200000001080003ffffffff0800047fffffff080005800000000800060000012c00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"i32\":0},\"2\":{\"i32\":1},\"3\":{\"i32\":-1},\"4\":{\"i32\":2147483647},\"5\":{\"i32\":-2147483648},\"6\":{\"i32\":300}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "i32 fields (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "15001502150115feffffff0f15ffffffff0f15d80400", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"i32\":0},\"2\":{\"i32\":1},\"3\":{\"i32\":-1},\"4\":{\"i32\":2147483647},\"5\":{\"i32\":-2147483648},\"6\":{\"i32\":300}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "i64 fields (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0a000100000000000000000a0002ffffffffffffffff0a00037fffffffffffffff0a000480000000000000000a0005000000010000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"i64\":0},\"2\":{\"i64\":-1},\"3\":{\"i64\":9223372036854775807},\"4\":{\"i64\":-9223372036854775808},\"5\":{\"i64\":4294967296}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "i64 fields (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "1600160116feffffffffffffffff0116ffffffffffffffffff0116808080802000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"i64\":0},\"2\":{\"i64\":-1},\"3\":{\"i64\":9223372036854775807},\"4\":{\"i64\":-9223372036854775808},\"5\":{\"i64\":4294967296}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "double fields (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "04000100000000000000000400023ff0000000000000040003c004000000000000040004400921fb54442d180400057e37e43c8800759c040006000000000000000100",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"dbl\":0.0},\"2\":{\"dbl\":1.0},\"3\":{\"dbl\":-2.5},\"4\":{\"dbl\":3.141592653589793},\"5\":{\"dbl\":1e+300},\"6\":{\"dbl\":5e-324}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "double fields (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "17000000000000000017000000000000f03f1700000000000004c017182d4454fb210940179c7500883ce4377e17010000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"dbl\":0.0},\"2\":{\"dbl\":1.0},\"3\":{\"dbl\":-2.5},\"4\":{\"dbl\":3.141592653589793},\"5\":{\"dbl\":1e+300},\"6\":{\"dbl\":5e-324}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "double negative zero (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "040001800000000000000000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"dbl\":-0.0}}", "enc": "utf8" }
+  },
+  {
+    "name": "double negative zero (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "17000000000000008000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"dbl\":-0.0}}", "enc": "utf8" }
+  },
+  {
+    "name": "double NaN and infinities (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0400017ff80000000000000400027ff0000000000000040003fff000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"dbl\":\"NaN\"},\"2\":{\"dbl\":\"Infinity\"},\"3\":{\"dbl\":\"-Infinity\"}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "double NaN and infinities (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "17000000000000f87f17000000000000f07f17000000000000f0ff00", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"dbl\":\"NaN\"},\"2\":{\"dbl\":\"Infinity\"},\"3\":{\"dbl\":\"-Infinity\"}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "string fields: empty, ASCII, UTF-8 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0b0001000000000b00020000000568656c6c6f0b00030000001468c3a96c6c6f2c20e4b896e7958c2c20f09f98800b00040000001e71756f74652022206261636b736c617368205c207461622009206e6c200a00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"str\":\"\"},\"2\":{\"str\":\"hello\"},\"3\":{\"str\":\"héllo, 世界, 😀\"},\"4\":{\"str\":\"quote \\\" backslash \\\\ tab \\t nl \\n\"}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "string fields: empty, ASCII, UTF-8 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "1800180568656c6c6f181468c3a96c6c6f2c20e4b896e7958c2c20f09f9880181e71756f74652022206261636b736c617368205c207461622009206e6c200a00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"str\":\"\"},\"2\":{\"str\":\"hello\"},\"3\":{\"str\":\"héllo, 世界, 😀\"},\"4\":{\"str\":\"quote \\\" backslash \\\\ tab \\t nl \\n\"}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "binary field that is not UTF-8 (auto: base64) (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0b000100000004fffe000100", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"str\":\"//4AAQ==\"}}", "enc": "utf8" }
+  },
+  {
+    "name": "binary field that is not UTF-8 (auto: base64) (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1804fffe000100", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"str\":\"//4AAQ==\"}}", "enc": "utf8" }
+  },
+  {
+    "name": "binary field that is not UTF-8 (strings base64) (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "strings": "base64", "indent": 0 },
+    "input": { "value": "0b000100000004fffe00010b00020000000361626300", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"str\":\"//4AAQ==\"},\"2\":{\"str\":\"YWJj\"}}", "enc": "utf8" }
+  },
+  {
+    "name": "binary field that is not UTF-8 (strings base64) (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "strings": "base64", "indent": 0 },
+    "input": { "value": "1804fffe0001180361626300", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"str\":\"//4AAQ==\"},\"2\":{\"str\":\"YWJj\"}}", "enc": "utf8" }
+  },
+  {
+    "name": "uuid field (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "10000100112233445566778899aabbccddeeff00", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"uid\":\"00112233-4455-6677-8899-aabbccddeeff\"}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "uuid field (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1d00112233445566778899aabbccddeeff00", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"uid\":\"00112233-4455-6677-8899-aabbccddeeff\"}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "field ids out of order and with gaps (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0800050000000108000200000002080014000000030803e8000000040803e70000000500",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"5\":{\"i32\":1},\"2\":{\"i32\":2},\"20\":{\"i32\":3},\"1000\":{\"i32\":4},\"999\":{\"i32\":5}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "field ids out of order and with gaps (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "550205040405280605d00f0805ce0f0a00", "enc": "hex" },
+    "expect": {
+      "value": "{\"5\":{\"i32\":1},\"2\":{\"i32\":2},\"20\":{\"i32\":3},\"1000\":{\"i32\":4},\"999\":{\"i32\":5}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "field id delta exactly 15 and 16 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "08000100000001080010000000020800200000000300", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"i32\":1},\"16\":{\"i32\":2},\"32\":{\"i32\":3}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "field id delta exactly 15 and 16 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1502f50405400600", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"i32\":1},\"16\":{\"i32\":2},\"32\":{\"i32\":3}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "binary: negative field id",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "08ffff0000000700", "enc": "hex" },
+    "expect": { "value": "{\"-1\":{\"i32\":7}}", "enc": "utf8" }
+  },
+  {
+    "name": "large field id 32767 and 1 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "037fff010300010200", "enc": "hex" },
+    "expect": { "value": "{\"32767\":{\"i8\":1},\"1\":{\"i8\":2}}", "enc": "utf8" }
+  },
+  {
+    "name": "large field id 32767 and 1 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "03feff030103020200", "enc": "hex" },
+    "expect": { "value": "{\"32767\":{\"i8\":1},\"1\":{\"i8\":2}}", "enc": "utf8" }
+  },
+  {
+    "name": "nested struct (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0c0001080001000000010c00020b0001000000046465657000000200020100",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"rec\":{\"1\":{\"i32\":1},\"2\":{\"rec\":{\"1\":{\"str\":\"deep\"}}}}},\"2\":{\"tf\":1}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "nested struct (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1c15021c18046465657000001100", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"rec\":{\"1\":{\"i32\":1},\"2\":{\"rec\":{\"1\":{\"str\":\"deep\"}}}}},\"2\":{\"tf\":1}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty nested struct (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0c00010000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"rec\":{}}}", "enc": "utf8" }
+  },
+  {
+    "name": "empty nested struct (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1c0000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"rec\":{}}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of i32 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f0001080000000300000001fffffffe0000000300", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"i32\",3,1,-2,3]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of i32 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "193502030600", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"i32\",3,1,-2,3]}}", "enc": "utf8" }
+  },
+  {
+    "name": "empty list (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f0001080000000000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"i32\",0]}}", "enc": "utf8" }
+  },
+  {
+    "name": "empty list (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "190500", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"i32\",0]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of 14 and 15 and 16 i8 (short and long header) (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0f0001030000000e000102030405060708090a0b0c0d0f0002030000000f000102030405060708090a0b0c0d0e0f00030300000010000102030405060708090a0b0c0d0e0f00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"i8\",14,0,1,2,3,4,5,6,7,8,9,10,11,12,13]},\"2\":{\"lst\":[\"i8\",15,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]},\"3\":{\"lst\":[\"i8\",16,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of 14 and 15 and 16 i8 (short and long header) (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "19e3000102030405060708090a0b0c0d19f30f000102030405060708090a0b0c0d0e19f310000102030405060708090a0b0c0d0e0f00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"i8\",14,0,1,2,3,4,5,6,7,8,9,10,11,12,13]},\"2\":{\"lst\":[\"i8\",15,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]},\"3\":{\"lst\":[\"i8\",16,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of 300 i16 (varint size) (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0f0001060000012cff6aff6bff6cff6dff6eff6fff70ff71ff72ff73ff74ff75ff76ff77ff78ff79ff7aff7bff7cff7dff7eff7fff80ff81ff82ff83ff84ff85ff86ff87ff88ff89ff8aff8bff8cff8dff8eff8fff90ff91ff92ff93ff94ff95ff96ff97ff98ff99ff9aff9bff9cff9dff9eff9fffa0ffa1ffa2ffa3ffa4ffa5ffa6ffa7ffa8ffa9ffaaffabffacffadffaeffafffb0ffb1ffb2ffb3ffb4ffb5ffb6ffb7ffb8ffb9ffbaffbbffbcffbdffbeffbfffc0ffc1ffc2ffc3ffc4ffc5ffc6ffc7ffc8ffc9ffcaffcbffccffcdffceffcfffd0ffd1ffd2ffd3ffd4ffd5ffd6ffd7ffd8ffd9ffdaffdbffdcffddffdeffdfffe0ffe1ffe2ffe3ffe4ffe5ffe6ffe7ffe8ffe9ffeaffebffecffedffeeffeffff0fff1fff2fff3fff4fff5fff6fff7fff8fff9fffafffbfffcfffdfffeffff0000000100020003000400050006000700080009000a000b000c000d000e000f0010001100120013001400150016001700180019001a001b001c001d001e001f0020002100220023002400250026002700280029002a002b002c002d002e002f0030003100320033003400350036003700380039003a003b003c003d003e003f0040004100420043004400450046004700480049004a004b004c004d004e004f0050005100520053005400550056005700580059005a005b005c005d005e005f0060006100620063006400650066006700680069006a006b006c006d006e006f0070007100720073007400750076007700780079007a007b007c007d007e007f0080008100820083008400850086008700880089008a008b008c008d008e008f00900091009200930094009500",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"i16\",300,-150,-149,-148,-147,-146,-145,-144,-143,-142,-141,-140,-139,-138,-137,-136,-135,-134,-133,-132,-131,-130,-129,-128,-127,-126,-125,-124,-123,-122,-121,-120,-119,-118,-117,-116,-115,-114,-113,-112,-111,-110,-109,-108,-107,-106,-105,-104,-103,-102,-101,-100,-99,-98,-97,-96,-95,-94,-93,-92,-91,-90,-89,-88,-87,-86,-85,-84,-83,-82,-81,-80,-79,-78,-77,-76,-75,-74,-73,-72,-71,-70,-69,-68,-67,-66,-65,-64,-63,-62,-61,-60,-59,-58,-57,-56,-55,-54,-53,-52,-51,-50,-49,-48,-47,-46,-45,-44,-43,-42,-41,-40,-39,-38,-37,-36,-35,-34,-33,-32,-31,-30,-29,-28,-27,-26,-25,-24,-23,-22,-21,-20,-19,-18,-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of 300 i16 (varint size) (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "19f4ac02ab02a902a702a502a302a1029f029d029b02990297029502930291028f028d028b0289028702850283028102ff01fd01fb01f901f701f501f301f101ef01ed01eb01e901e701e501e301e101df01dd01db01d901d701d501d301d101cf01cd01cb01c901c701c501c301c101bf01bd01bb01b901b701b501b301b101af01ad01ab01a901a701a501a301a1019f019d019b01990197019501930191018f018d018b01890187018501830181017f7d7b79777573716f6d6b69676563615f5d5b59575553514f4d4b49474543413f3d3b39373533312f2d2b29272523211f1d1b19171513110f0d0b090705030100020406080a0c0e10121416181a1c1e20222426282a2c2e30323436383a3c3e40424446484a4c4e50525456585a5c5e60626466686a6c6e70727476787a7c7e800182018401860188018a018c018e01900192019401960198019a019c019e01a001a201a401a601a801aa01ac01ae01b001b201b401b601b801ba01bc01be01c001c201c401c601c801ca01cc01ce01d001d201d401d601d801da01dc01de01e001e201e401e601e801ea01ec01ee01f001f201f401f601f801fa01fc01fe01800282028402860288028a028c028e02900292029402960298029a029c029e02a002a202a402a602a802aa0200",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"i16\",300,-150,-149,-148,-147,-146,-145,-144,-143,-142,-141,-140,-139,-138,-137,-136,-135,-134,-133,-132,-131,-130,-129,-128,-127,-126,-125,-124,-123,-122,-121,-120,-119,-118,-117,-116,-115,-114,-113,-112,-111,-110,-109,-108,-107,-106,-105,-104,-103,-102,-101,-100,-99,-98,-97,-96,-95,-94,-93,-92,-91,-90,-89,-88,-87,-86,-85,-84,-83,-82,-81,-80,-79,-78,-77,-76,-75,-74,-73,-72,-71,-70,-69,-68,-67,-66,-65,-64,-63,-62,-61,-60,-59,-58,-57,-56,-55,-54,-53,-52,-51,-50,-49,-48,-47,-46,-45,-44,-43,-42,-41,-40,-39,-38,-37,-36,-35,-34,-33,-32,-31,-30,-29,-28,-27,-26,-25,-24,-23,-22,-21,-20,-19,-18,-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of bool (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f0001020000000301000100", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"tf\",3,1,0,1]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of bool (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "193101020100", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"tf\",3,1,0,1]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of string (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f00010b000000030000000161000000000000000362c3a900", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"str\",3,\"a\",\"\",\"bé\"]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of string (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "19380161000362c3a900", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"str\",3,\"a\",\"\",\"bé\"]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of double (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f000104000000023ff8000000000000bfd000000000000000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"dbl\",2,1.5,-0.25]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of double (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1927000000000000f83f000000000000d0bf00", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"dbl\",2,1.5,-0.25]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of i64 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0f00010a000000030000000000000001ffffffffffffffff7fffffffffffffff00",
+      "enc": "hex"
+    },
+    "expect": { "value": "{\"1\":{\"lst\":[\"i64\",3,1,-1,9223372036854775807]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of i64 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "19360201feffffffffffffffff0100", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"lst\":[\"i64\",3,1,-1,9223372036854775807]}}", "enc": "utf8" }
+  },
+  {
+    "name": "list of struct (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f00010c000000030800010000000100000b000200000001780000", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"rec\",3,{\"1\":{\"i32\":1}},{},{\"2\":{\"str\":\"x\"}}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of struct (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "193c150200002801780000", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"rec\",3,{\"1\":{\"i32\":1}},{},{\"2\":{\"str\":\"x\"}}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of list (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0f00010f000000030800000002000000010000000208000000000b00000001000000017a00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"lst\",3,[\"i32\",2,1,2],[\"i32\",0],[\"str\",1,\"z\"]]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of list (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "19392502040518017a00", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"lst\",3,[\"i32\",2,1,2],[\"i32\",0],[\"str\",1,\"z\"]]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of uuid (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0f0001100000000200000000000000000000000000000000000102030405060708090a0b0c0d0e0f00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"uid\",2,\"00000000-0000-0000-0000-000000000000\",\"00010203-0405-0607-0809-0a0b0c0d0e0f\"]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "list of uuid (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "192d00000000000000000000000000000000000102030405060708090a0b0c0d0e0f00",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"uid\",2,\"00000000-0000-0000-0000-000000000000\",\"00010203-0405-0607-0809-0a0b0c0d0e0f\"]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "set of i32 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0e0001080000000300000005000000060000000700", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"set\":[\"i32\",3,5,6,7]}}", "enc": "utf8" }
+  },
+  {
+    "name": "set of i32 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1a350a0c0e00", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"set\":[\"i32\",3,5,6,7]}}", "enc": "utf8" }
+  },
+  {
+    "name": "set of string (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0e00010b000000020000000178000000017900", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"set\":[\"str\",2,\"x\",\"y\"]}}", "enc": "utf8" }
+  },
+  {
+    "name": "set of string (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1a280178017900", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"set\":[\"str\",2,\"x\",\"y\"]}}", "enc": "utf8" }
+  },
+  {
+    "name": "map string to i32 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010b080000000200000001610000000100000001620000000200", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"map\":[\"str\",\"i32\",2,{\"a\":1,\"b\":2}]}}", "enc": "utf8" }
+  },
+  {
+    "name": "map string to i32 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b028501610201620400", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"map\":[\"str\",\"i32\",2,{\"a\":1,\"b\":2}]}}", "enc": "utf8" }
+  },
+  {
+    "name": "map i32 to string (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0d0001080b0000000300000001000000036f6e65fffffffe000000096d696e75732074776f0000012c0000000d74687265652068756e6472656400",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"i32\",\"str\",3,{\"1\":\"one\",\"-2\":\"minus two\",\"300\":\"three hundred\"}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map i32 to string (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "1b035802036f6e6503096d696e75732074776fd8040d74687265652068756e6472656400",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"i32\",\"str\",3,{\"1\":\"one\",\"-2\":\"minus two\",\"300\":\"three hundred\"}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map string to list (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0d00010b0f0000000200000002787308000000020000000100000002000000027973080000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"str\",\"lst\",2,{\"xs\":[\"i32\",2,1,2],\"ys\":[\"i32\",0]}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map string to list (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b02890278732502040279730500", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"str\",\"lst\",2,{\"xs\":[\"i32\",2,1,2],\"ys\":[\"i32\",0]}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map i64 to struct (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0d00010a0c00000002000000000000000a030001010000000100000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"i64\",\"rec\",2,{\"10\":{\"1\":{\"i8\":1}},\"1099511627776\":{}}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map i64 to struct (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b026c141301008080808080400000", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"i64\",\"rec\",2,{\"10\":{\"1\":{\"i8\":1}},\"1099511627776\":{}}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map bool to i8 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010203000000020101000000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"map\":[\"tf\",\"i8\",2,{\"1\":1,\"0\":0}]}}", "enc": "utf8" }
+  },
+  {
+    "name": "map bool to i8 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b02130101020000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"map\":[\"tf\",\"i8\",2,{\"1\":1,\"0\":0}]}}", "enc": "utf8" }
+  },
+  {
+    "name": "map double to i8 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010403000000023ff80000000000000140000000000000000200", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"dbl\",\"i8\",2,{\"1.5\":1,\"2.0\":2}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map double to i8 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b0273000000000000f83f0100000000000000400200", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"dbl\",\"i8\",2,{\"1.5\":1,\"2.0\":2}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map uuid to i8 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d0001100300000001000000000000000000000000000000000100", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"uid\",\"i8\",1,{\"00000000-0000-0000-0000-000000000000\":1}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map uuid to i8 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b01d3000000000000000000000000000000000100", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"uid\",\"i8\",1,{\"00000000-0000-0000-0000-000000000000\":1}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map of map (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010b0d00000001000000016f030300000001010200", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"str\",\"map\",1,{\"o\":[\"i8\",\"i8\",1,{\"1\":2}]}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map of map (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b018b016f0133010200", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"str\",\"map\",1,{\"o\":[\"i8\",\"i8\",1,{\"1\":2}]}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map with binary keys (auto: base64 for non-UTF-8) (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010b030000000200000001ff01000000026f6b0200", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"str\",\"i8\",2,{\"/w==\":1,\"ok\":2}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "map with binary keys (auto: base64 for non-UTF-8) (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b028301ff01026f6b0200", "enc": "hex" },
+    "expect": {
+      "value": "{\"1\":{\"map\":[\"str\",\"i8\",2,{\"/w==\":1,\"ok\":2}]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty map (binary keeps its types)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010b030000000000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"map\":[\"str\",\"i8\",0,{}]}}", "enc": "utf8" }
+  },
+  {
+    "name": "empty map (compact has no types: null)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b0000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"map\":[null,null,0,{}]}}", "enc": "utf8" }
+  },
+  {
+    "name": "struct nesting of 64 levels (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "struct nesting of 64 levels (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{\"1\":{\"rec\":{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "struct nesting of 65 levels is refused (binary)",
+    "ref": "limit chosen for this decoder: 64 levels, documented in the word",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010c00010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct nesting of 65 levels is refused (compact)",
+    "ref": "limit chosen for this decoder: 64 levels, documented in the word",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "lists nested so that the depth is 64 (binary)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0f00010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f00000001030000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"i8\",0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lists nested so that the depth is 64 (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "1919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919190300",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "{\"1\":{\"lst\":[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"lst\",1,[\"i8\",0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lists nested so that the depth is 65 are refused (binary)",
+    "ref": "limit chosen for this decoder: 64 levels",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": {
+      "value": "0f00010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f000000010f00000001030000000000",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "lists nested so that the depth is 65 are refused (compact)",
+    "ref": "limit chosen for this decoder: 64 levels",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": {
+      "value": "191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919190300",
+      "enc": "hex"
+    },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "strings text of UTF-8 data",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "strings": "text", "indent": 0 },
+    "input": { "value": "0b000100000005706c61696e00", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"str\":\"plain\"}}", "enc": "utf8" }
+  },
+  {
+    "name": "strings text of bytes that are not UTF-8 is refused",
+    "ref": "owner decision: text refuses invalid UTF-8",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "strings": "text", "indent": 0 },
+    "input": { "value": "0b000100000001ff00", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "strings base64 of an empty string",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "strings": "base64", "indent": 0 },
+    "input": { "value": "0b00010000000000", "enc": "hex" },
+    "expect": { "value": "{\"1\":{\"str\":\"\"}}", "enc": "utf8" }
+  },
+  {
+    "name": "message call, strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "800100010000000767657455736572000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",1,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message reply, strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "800100020000000767657455736572000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",2,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message exception, strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "800100030000000767657455736572000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",3,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message oneway, strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "800100040000000767657455736572000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",4,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message call, non-strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "000000076765745573657201000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",1,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message reply, non-strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "000000076765745573657202000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",2,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message exception, non-strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "000000076765745573657203000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",3,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message oneway, non-strict binary",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": {
+      "value": "000000076765745573657204000000070800010000002a0b00020000000361726700",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "[1,\"getUser\",4,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message call, compact",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82210707676574557365721554180361726700", "enc": "hex" },
+    "expect": {
+      "value": "[1,\"getUser\",1,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message reply, compact",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82410707676574557365721554180361726700", "enc": "hex" },
+    "expect": {
+      "value": "[1,\"getUser\",2,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message exception, compact",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82610707676574557365721554180361726700", "enc": "hex" },
+    "expect": {
+      "value": "[1,\"getUser\",3,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "message oneway, compact",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout (Message section)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82810707676574557365721554180361726700", "enc": "hex" },
+    "expect": {
+      "value": "[1,\"getUser\",4,7,{\"1\":{\"i32\":42},\"2\":{\"str\":\"arg\"}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "compact message with a two-byte sequence id and an empty name",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "8221ac020000", "enc": "hex" },
+    "expect": { "value": "[1,\"\",1,300,{}]", "enc": "utf8" }
+  },
+  {
+    "name": "compact message with sequence id -1 (varint of 2^32-1)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "8241ffffffff0f017800", "enc": "hex" },
+    "expect": { "value": "[1,\"x\",2,-1,{}]", "enc": "utf8" }
+  },
+  {
+    "name": "binary strict message with a negative sequence id and a UTF-8 name",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "8001000100000005636166c3a9fffffffb00", "enc": "hex" },
+    "expect": { "value": "[1,\"café\",1,-5,{}]", "enc": "utf8" }
+  },
+  {
+    "name": "binary message with an empty name (non-strict)",
+    "ref": "Apache Thrift binary protocol specification (thrift-binary-protocol.md), struct and type sections; the bytes built by hand with a Python struct-based encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "00000000040000000000", "enc": "hex" },
+    "expect": { "value": "[1,\"\",4,0,{}]", "enc": "utf8" }
+  },
+  {
+    "name": "TApplicationException reply (compact)",
+    "ref": "Apache Thrift compact protocol specification (thrift-compact-protocol.md), struct, list, map and base type sections; the bytes built by hand with a Python varint/zigzag encoder written for this vector; expected JSON written by hand in the TJSONProtocol layout",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82610103666f6f180e556e6b6e6f776e206d6574686f64150200", "enc": "hex" },
+    "expect": {
+      "value": "[1,\"foo\",3,1,{\"1\":{\"str\":\"Unknown method\"},\"2\":{\"i32\":1}}]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "empty input (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct without STOP (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "08000100000005", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct without STOP (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1550", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "i32 value missing after the header (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "080001", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "i32 cut short (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0800010000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "double cut short (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "04000140090000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "double cut short (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "171234", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "unknown field type 1 (void) (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "01000100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "unknown field type 5 (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "05000100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "unknown field type 17 (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "11000100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "unknown field type 14 (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1e00", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "compact field type 0 with a delta",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "negative string length (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0b0001ffffffff00", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "string length past the data (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0b00010000000a6100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "string length past the data (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "180a6100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "list size negative (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f000108ffffffff00", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "list claims more elements than bytes (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f000108000fffff00", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "list claims more elements than bytes (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "19f8ffffff0700", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "list element type 0 (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0f0001000000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "list element type 14 (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "190e00", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "map size negative (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010b08ffffffff00", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "map key type unknown (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010008000000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "map header cut short (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b02", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "map with a struct key (not a JSON key)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1b01cc000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "map with a repeated key (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0d00010303000000020101010200", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct with a repeated field id (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "030001010300010200", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "struct with a repeated field id (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "130103020200", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "bool byte 2 (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0200010200", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "bool list element 0 (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "19110000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "varint of 11 bytes (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "18ffffffffffffffffffff0100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "varint cut short (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "18ff", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "i32 out of range in compact (zigzag of 2^32)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "15808080802000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "i16 out of range in compact",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "1480f10400", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "field id out of range in compact",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "0380f1040100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "trailing bytes after the struct (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "0000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "trailing bytes after the struct (compact)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "indent": 0 },
+    "input": { "value": "0000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "invalid UTF-8 string with strings text is E_COERCE",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "strings": "text", "indent": 0 },
+    "input": { "value": "18018000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Compact protocol id wrong",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "8321000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Compact version 2",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "8222000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Compact type 0",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "8201000100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Compact type 5",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82a1000100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Compact header cut short",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Binary version word wrong",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "80020001000000000000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Binary type 0",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "80010000000000000000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Binary type 5",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "80010005000000000000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Binary name length past the data",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "80010001000000ff6100", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Binary name that is not UTF-8",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "8001000100000001ff0000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: Binary old form cut short",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "kind": "message", "indent": 0 },
+    "input": { "value": "000000036162", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: struct missing",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "82210000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "message: trailing byte",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "compact", "kind": "message", "indent": 0 },
+    "input": { "value": "822100000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  },
+  {
+    "name": "a message read as a struct (binary)",
+    "ref": "malformed input: the fault is named in the message (offset)",
+    "op": "thrift:decode",
+    "params": { "protocol": "binary", "indent": 0 },
+    "input": { "value": "8001000100000001780000000000", "enc": "hex" },
+    "expect": { "error": "E_COERCE" }
+  }
+]
