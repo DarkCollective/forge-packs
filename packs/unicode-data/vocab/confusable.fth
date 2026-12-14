@@ -8,6 +8,9 @@
 \ Script_Extensions tables of the UCD 16.0.0 (ucd and ucdlib), so the answer is the same in every browser; the host's
 \ \p{...} is never used. Normalisation uses the core word unicode:normalize. Written in FL on the core words and the
 \ table words; no primitives. The bidirectional-override ("Trojan Source") attack is not detected here.
+\ Reference: UTS #39 revision 30 (Unicode 16.0.0, 2024-09-03), https://www.unicode.org/reports/tr39/tr39-30.html: section 4
+\ (skeleton) and section 5.1 (mixed-script detection, augmented script sets). Known gap: step 2 of internalSkeleton in section 4
+\ (remove the Default_Ignorable_Code_Point characters) is not applied yet, as the pinned tables do not hold that property.
 IN: confusable
 
 \ ---- the prototype of a character ----
