@@ -1,0 +1,747 @@
+[
+  {
+    "name": "ASCII letter",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 66 (0041;LATIN CAPITAL LETTER A;Lu); Scripts.txt (16.0.0) line 640 (0041..005A ; Latin); UTF-8 and UTF-16 by RFC 3629 and RFC 2781, checked with node Buffer",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+0041\",\"A\",\"LATIN CAPITAL LETTER A\",\"Lu\",\"Latin\",\"41\",\"0041\"]]}"
+      }
+    },
+    "example": {
+      "title": "Look up a character",
+      "note": "One row for each code point: its code, the character, its Unicode name, general category, script and its encodings."
+    }
+  },
+  {
+    "name": "space",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 33 (0020;SPACE;Zs); Scripts.txt (16.0.0) line 28 (0020 ; Common)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": " ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+0020\",\" \",\"SPACE\",\"Zs\",\"Common\",\"20\",\"0020\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a letter and a combining mark (two rows)",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 102 (0065;LATIN SMALL LETTER E;Ll) and line 770 (0301;COMBINING ACUTE ACCENT;Mn); Scripts.txt (16.0.0) lines 641 (Latin) and 1643 (0300..036F ; Inherited)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "e\u0301",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+0065\",\"e\",\"LATIN SMALL LETTER E\",\"Ll\",\"Latin\",\"65\",\"0065\"],[\"U+0301\",\"\u25cc\u0301\",\"COMBINING ACUTE ACCENT\",\"Mn\",\"Inherited\",\"CC 81\",\"0301\"]]}"
+      }
+    },
+    "example": {
+      "title": "Find a combining mark",
+      "note": "The accent is its own code point, shown after a dotted circle; the text looks like one character."
+    }
+  },
+  {
+    "name": "a CJK ideograph named by a rule",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 12317-12318 (4E00;<CJK Ideograph, First> .. 9FFF;<CJK Ideograph, Last>; the name rule is in Unicode 16.0 section 4.8, table 4-8); Scripts.txt (16.0.0) line 1591 (4E00..9FFF ; Han)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\u4e00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+4E00\",\"\u4e00\",\"CJK UNIFIED IDEOGRAPH-4E00\",\"Lo\",\"Han\",\"E4 B8 80\",\"4E00\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a CJK compatibility ideograph",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 15283 (F900;CJK COMPATIBILITY IDEOGRAPH-F900;Lo); Scripts.txt (16.0.0) line 1592 (F900..FA6D ; Han)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\uf900",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+F900\",\"\uf900\",\"CJK COMPATIBILITY IDEOGRAPH-F900\",\"Lo\",\"Han\",\"EF A4 80\",\"F900\"]]}"
+      }
+    }
+  },
+  {
+    "name": "Hangul syllables built from jamo",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 15201-15202 (AC00;<Hangul Syllable, First> .. D7A3;<Hangul Syllable, Last>); Jamo.txt (16.0.0) lines 26 (1100; G), 45 (1161; A), 44 (1112; H), 69 (11AB; N) and Unicode 16.0 section 3.12 (the syllable formula: GA at AC00, HAN at D55C); Scripts.txt (16.0.0) line 1404 (AC00..D7A3 ; Hangul)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\uac00\ud55c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+AC00\",\"\uac00\",\"HANGUL SYLLABLE GA\",\"Lo\",\"Hangul\",\"EA B0 80\",\"AC00\"],[\"U+D55C\",\"\ud55c\",\"HANGUL SYLLABLE HAN\",\"Lo\",\"Hangul\",\"ED 95 9C\",\"D55C\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a Tangut ideograph",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 30283-30284 (17000;<Tangut Ideograph, First> .. 187F7;<Tangut Ideograph, Last>); Scripts.txt (16.0.0) line 2759 (17000..187F7 ; Tangut)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\ud81c\udc00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+17000\",\"\ud81c\udc00\",\"TANGUT IDEOGRAPH-17000\",\"Lo\",\"Tangut\",\"F0 97 80 80\",\"D81C DC00\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a Nushu character named by a rule",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 31839 (1B170;NUSHU CHARACTER-1B170;Lo); Scripts.txt (16.0.0) line 2783 (1B170..1B2FB ; Nushu)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\ud82c\udd70",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+1B170\",\"\ud82c\udd70\",\"NUSHU CHARACTER-1B170\",\"Lo\",\"Nushu\",\"F0 9B 85 B0\",\"D82C DD70\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a name with hyphens",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 7376 (200E;LEFT-TO-RIGHT MARK;Cf); Scripts.txt (16.0.0) line 116 (200E..200F ; Common)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\u200e",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+200E\",\"\u200e\",\"LEFT-TO-RIGHT MARK\",\"Cf\",\"Common\",\"E2 80 8E\",\"200E\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a name with a hyphen after a space",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 3361 (0F02;TIBETAN MARK GTER YIG MGO -UM RNAM BCAD MA;So); Scripts.txt (16.0.0) line 1285 (0F01..0F03 ; Tibetan)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\u0f02",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+0F02\",\"\u0f02\",\"TIBETAN MARK GTER YIG MGO -UM RNAM BCAD MA\",\"So\",\"Tibetan\",\"E0 BC 82\",\"0F02\"]]}"
+      }
+    }
+  },
+  {
+    "name": "an astral emoji",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 37866 (1F600;GRINNING FACE;So); Scripts.txt (16.0.0) line 608 (1F400..1F6D7 ; Common); UTF-8 F0 9F 98 80 and the surrogate pair D83D DE00 by RFC 3629 and RFC 2781, checked with node Buffer",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\ud83d\ude00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+1F600\",\"\ud83d\ude00\",\"GRINNING FACE\",\"So\",\"Common\",\"F0 9F 98 80\",\"D83D DE00\"]]}"
+      }
+    }
+  },
+  {
+    "name": "controls with names from NameAliases.txt",
+    "ref": "NameAliases.txt (16.0.0) lines 72 (0000;NULL;control), 100 (000A;LINE FEED;control) and 157 (007F;DELETE;control); UnicodeData.txt (Unicode 16.0.0) lines 1, 11 and 128 (<control>;Cc); Scripts.txt (16.0.0) line 27 and 53 (Common); the symbols are U+2400, U+240A and U+2421 of the Control Pictures block",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\u0000\n\u007f",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+0000\",\"\u2400\",\"NULL\",\"Cc\",\"Common\",\"00\",\"0000\"],[\"U+000A\",\"\u240a\",\"LINE FEED\",\"Cc\",\"Common\",\"0A\",\"000A\"],[\"U+007F\",\"\u2421\",\"DELETE\",\"Cc\",\"Common\",\"7F\",\"007F\"]]}"
+      }
+    },
+    "example": {
+      "title": "See a control character",
+      "note": "A control character is shown as its Control Pictures symbol and takes its name from NameAliases.txt."
+    }
+  },
+  {
+    "name": "a control without a control alias",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 129 (0080;<control>;Cc); NameAliases.txt (16.0.0) line 171 (0080;PADDING CHARACTER;figment: not a control alias); Scripts.txt (16.0.0) line 53 (007F..009F ; Common)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\u0080",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+0080\",\"\ufffd\",\"<control>\",\"Cc\",\"Common\",\"C2 80\",\"0080\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a noncharacter",
+    "ref": "U+FFFF has no row in UnicodeData.txt (16.0.0), so it is Cn; Scripts.txt (16.0.0) line 23 (@missing: 0000..10FFFF; Unknown); it is a noncharacter by the Unicode Standard 16.0 section 23.7 (U+FFFE and U+FFFF); UTF-8 EF BF BF",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\uffff",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+FFFF\",\"\ufffd\",\"<noncharacter>\",\"Cn\",\"Unknown\",\"EF BF BF\",\"FFFF\"]]}"
+      }
+    }
+  },
+  {
+    "name": "an unassigned code point",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 888-889 (0377 is followed by 037A, so U+0378 has no row and is Cn); Scripts.txt (16.0.0) lines 711 (0376..0377 ; Greek) and 23 (@missing: Unknown)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\u0378",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+0378\",\"\ufffd\",\"<unassigned>\",\"Cn\",\"Unknown\",\"CD B8\",\"0378\"]]}"
+      }
+    }
+  },
+  {
+    "name": "a private use code point",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 15281 (E000;<Private Use, First>;Co); Scripts.txt (16.0.0): U+E000 is not listed, so Unknown (line 23)",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "\ue000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[[\"U+E000\",\"\ufffd\",\"<private-use>\",\"Co\",\"Unknown\",\"EE 80 80\",\"E000\"]]}"
+      }
+    }
+  },
+  {
+    "name": "empty input gives a table without rows",
+    "ref": "no code points, so no rows: the table of codepoint:inspect has the seven columns of its header",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "$ext": "table",
+        "text": "{\"columns\":[{\"name\":\"cp\",\"type\":\"str\"},{\"name\":\"char\",\"type\":\"str\"},{\"name\":\"name\",\"type\":\"str\"},{\"name\":\"gc\",\"type\":\"str\"},{\"name\":\"script\",\"type\":\"str\"},{\"name\":\"utf8\",\"type\":\"str\"},{\"name\":\"utf16\",\"type\":\"str\"}],\"rows\":[]}"
+      }
+    }
+  },
+  {
+    "name": "a lone surrogate cannot be given: its UTF-8 form is rejected",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 15275 (D800;<Non Private Use High Surrogate, First>;Cs); RFC 3629 section 3: UTF-8 cannot encode U+D800 to U+DFFF, so ED A0 80 is not text",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "eda080",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "invalid UTF-8 is rejected",
+    "ref": "RFC 3629 section 3: the byte FF never occurs in UTF-8",
+    "op": "codepoint:inspect",
+    "params": {},
+    "input": {
+      "value": "ff",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "name of a letter with an accent",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 234 (00E9;LATIN SMALL LETTER E WITH ACUTE;Ll)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\u00e9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LATIN SMALL LETTER E WITH ACUTE",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The name of a character",
+      "note": "The Unicode name, as UnicodeData.txt lists it."
+    }
+  },
+  {
+    "name": "name of an astral character",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 8817 (2603;SNOWMAN;So) and line 37866 (1F600;GRINNING FACE;So)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\ud83d\ude00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "GRINNING FACE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "name of a character with hyphens",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 7376 (200E;LEFT-TO-RIGHT MARK;Cf)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\u200e",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LEFT-TO-RIGHT MARK",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "name of a control is its control alias",
+    "ref": "NameAliases.txt (16.0.0) line 72 (0000;NULL;control)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\u0000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "NULL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a control with several control aliases gives the first",
+    "ref": "NameAliases.txt (16.0.0) lines 100-102 (000A;LINE FEED;control, NEW LINE, END OF LINE)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LINE FEED",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "name of a Hangul syllable is computed",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 15201-15202 (the range AC00..D7A3); Jamo.txt (16.0.0) lines 44, 45 and 69 (H, A, N); Unicode 16.0 section 3.12",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\ud55c",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HANGUL SYLLABLE HAN",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "name of a CJK ideograph is computed",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 12317-12318 (the range 4E00..9FFF), Unicode 16.0 section 4.8 table 4-8",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\u4e00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "CJK UNIFIED IDEOGRAPH-4E00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "name of a Tangut ideograph is computed",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 30283-30284 (17000..187F7)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\ud81c\udc00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "TANGUT IDEOGRAPH-17000",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two characters are an error",
+    "ref": "the op names one character: a base letter and its combining mark are two code points (UnicodeData.txt lines 102 and 770)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "e\u0301",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "empty text is an error",
+    "ref": "no character, no name",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "an unassigned code point has no name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 888-889: U+0378 has no row",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\u0378",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a control without a control alias has no name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 129 (0080;<control>); NameAliases.txt (16.0.0) line 171 (0080;PADDING CHARACTER;figment)",
+    "op": "codepoint:name",
+    "params": {},
+    "input": {
+      "value": "\u0080",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the character of a name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 8817 (2603;SNOWMAN;So)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "SNOWMAN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u2603",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Find a character by name",
+      "note": "The match ignores case and the spacing between words."
+    }
+  },
+  {
+    "name": "case and spacing are ignored",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 234 (00E9;LATIN SMALL LETTER E WITH ACUTE;Ll); UAX #44 rule UAX44-LM2 (ignore case, white space, underscores, medial hyphens)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "  latin_small   Letter e with acute ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u00e9",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hyphens are ignored unless written",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 7376 (200E;LEFT-TO-RIGHT MARK;Cf); UAX #44 rule UAX44-LM2",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "left to right mark",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u200e",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a name with its hyphens",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 7376 (200E;LEFT-TO-RIGHT MARK;Cf)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "LEFT-TO-RIGHT MARK",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u200e",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a name with a hyphen after a space",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 3361 (0F02;TIBETAN MARK GTER YIG MGO -UM RNAM BCAD MA;So)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "TIBETAN MARK GTER YIG MGO -UM RNAM BCAD MA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u0f02",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the hyphen that LM2 keeps tells two names apart",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 3926 (116C;HANGUL JUNGSEONG OE) and 3946 (1180;HANGUL JUNGSEONG O-E); UAX #44 rule UAX44-LM2 (the hyphen of U+1180 is not ignored)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "HANGUL JUNGSEONG O-E",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u1180",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the same name without the hyphen",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 3926 (116C;HANGUL JUNGSEONG OE;Lo)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "HANGUL JUNGSEONG OE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u116c",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a name from NameAliases.txt (abbreviation)",
+    "ref": "NameAliases.txt (16.0.0) line 280 (200D;ZWJ;abbreviation)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "ZWJ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u200d",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a control alias",
+    "ref": "NameAliases.txt (16.0.0) line 72 (0000;NULL;control)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "null",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u0000",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a correction alias",
+    "ref": "NameAliases.txt (16.0.0) line 256 (01A2;LATIN CAPITAL LETTER GHA;correction)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "LATIN CAPITAL LETTER GHA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u01a2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a Hangul syllable name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 15201-15202; Jamo.txt (16.0.0) lines 26 and 45 (G, A); Unicode 16.0 section 3.12: GA is U+AC00",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "HANGUL SYLLABLE GA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\uac00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a Hangul syllable name with a final consonant",
+    "ref": "Jamo.txt (16.0.0) lines 44, 45 and 69 (H, A, N); Unicode 16.0 section 3.12: HAN is U+D55C",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "hangul syllable han",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\ud55c",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a Hangul syllable with the silent initial",
+    "ref": "Jamo.txt (16.0.0) line 37 (110B; no short name); Unicode 16.0 section 3.12: the syllable A is U+C544",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "HANGUL SYLLABLE A",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\uc544",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a CJK ideograph name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 12317-12318 (4E00..9FFF), Unicode 16.0 section 4.8 table 4-8",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "CJK UNIFIED IDEOGRAPH-4E00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u4e00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a CJK compatibility ideograph name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 15283 (F900;CJK COMPATIBILITY IDEOGRAPH-F900;Lo)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "cjk compatibility ideograph f900",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\uf900",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a Tangut ideograph name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 30283-30284 (17000..187F7)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "TANGUT IDEOGRAPH-17000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\ud81c\udc00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a name that no character has is an error",
+    "ref": "no row of UnicodeData.txt or NameAliases.txt (16.0.0) has this name",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "NOT A REAL CHARACTER NAME",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a name with a code point outside its range is an error",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 12317-12318: 4E00..9FFF; U+A000 is YI SYLLABLE IT (not a CJK ideograph)",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "CJK UNIFIED IDEOGRAPH-A000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "empty text is an error",
+    "ref": "no name",
+    "op": "codepoint:lookup",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]
