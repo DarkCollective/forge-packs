@@ -743,5 +743,540 @@
     "expect": {
       "error": "E_COERCE"
     }
+  },
+  {
+    "name": "two accented letters",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 234 (00E9;LATIN SMALL LETTER E WITH ACUTE;Ll) and 467 (01D2;LATIN SMALL LETTER O WITH CARON;Ll)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "éǒ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LATIN SMALL LETTER E WITH ACUTE\nLATIN SMALL LETTER O WITH CARON",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The names of a text",
+      "note": "One line for each code point of the text, as name gives it; a character with no name gives its U+ code."
+    }
+  },
+  {
+    "name": "empty text gives empty text",
+    "ref": "no character, no line",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one character has no trailing newline",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 8817 (2603;SNOWMAN;So)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "☃",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "SNOWMAN",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a control with an alias",
+    "ref": "NameAliases.txt (16.0.0) line 72 (0000;NULL;control)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "\u0000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "NULL",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a control with several aliases gives the first",
+    "ref": "NameAliases.txt (16.0.0) lines 100-102 (000A;LINE FEED;control, NEW LINE, END OF LINE)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "A\nB",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LATIN CAPITAL LETTER A\nLINE FEED\nLATIN CAPITAL LETTER B",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an unassigned code point gives its U+ code",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 888-889: U+0378 has no row",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "͸",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "U+0378",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a private-use code point gives its U+ code",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 15281 (E000;<Private Use, First>;Co)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "AB",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LATIN CAPITAL LETTER A\nU+E000\nLATIN CAPITAL LETTER B",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a control without an alias gives its U+ code",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 129 (0080;<control>); NameAliases.txt (16.0.0) line 171 (0080;PADDING CHARACTER;figment)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "U+0080",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a noncharacter gives its U+ code",
+    "ref": "hand computation: U+FDD0 is a noncharacter (Unicode 16.0 section 23.7), no row in UnicodeData.txt",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "﷐",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "U+FDD0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a supplementary-plane character is one line",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 37866 (1F600;GRINNING FACE;So)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "😀",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "GRINNING FACE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a 5-digit U+ code",
+    "ref": "hand computation: U+1FFFE is a noncharacter (last two code points of a plane), no row in UnicodeData.txt",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "🿾",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "U+1FFFE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a 6-digit U+ code",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 40116 (10FFFD;<Plane 16 Private Use, Last>;Co)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "􏿽",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "U+10FFFD",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a Hangul syllable is computed",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 15201-15202 (AC00..D7A3); Jamo.txt (16.0.0) lines 44, 45 and 69 (H, A, N); Unicode 16.0 section 3.12",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "한",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "HANGUL SYLLABLE HAN",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a CJK ideograph is computed",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 12317-12318 (4E00..9FFF), Unicode 16.0 section 4.8 table 4-8",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "一",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "CJK UNIFIED IDEOGRAPH-4E00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a base letter and a combining mark are two lines",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 102 (0065;LATIN SMALL LETTER E;Ll) and line 770 (0301;COMBINING ACUTE ACCENT;Mn)",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "é",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LATIN SMALL LETTER E\nCOMBINING ACUTE ACCENT",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two names",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 234 (00E9;LATIN SMALL LETTER E WITH ACUTE;Ll) and 467 (01D2;LATIN SMALL LETTER O WITH CARON;Ll)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "LATIN SMALL LETTER E WITH ACUTE\nLATIN SMALL LETTER O WITH CARON",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "éǒ",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The text of some names",
+      "note": "One character for each line: a name, an alias, or a U+ code."
+    }
+  },
+  {
+    "name": "empty text gives empty text",
+    "ref": "no line, no character",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "blank lines only gives empty text",
+    "ref": "hand computation: empty and white-space lines are skipped",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": " \n\n\t\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one name without a newline",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 8817 (2603;SNOWMAN;So)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "SNOWMAN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "☃",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a control alias",
+    "ref": "NameAliases.txt (16.0.0) line 72 (0000;NULL;control)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "NULL",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "\u0000",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a U+ line",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 888-889: U+0378 has no row; the line is that code point",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "U+0378",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "͸",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a lower-case u+ line",
+    "ref": "hand computation: u+ and hex digits in either case",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "u+e000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a 5-digit U+ line",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 37866 (1F600;GRINNING FACE;So)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "U+1F600",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "😀",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a 4-digit-padded 5-digit U+ line",
+    "ref": "hand computation: U+00041 is U+0041, LATIN CAPITAL LETTER A (line 66)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "U+00041",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "A",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the last code point",
+    "ref": "hand computation: U+10FFFF is the largest code point (noncharacter)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "U+10FFFF",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "􏿿",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "loose matching of case, underscores and spacing",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 234 (00E9;LATIN SMALL LETTER E WITH ACUTE;Ll); UAX #44 rule UAX44-LM2",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "latin_small  Letter e with   acute",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "é",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an alias",
+    "ref": "NameAliases.txt (16.0.0) line 280 (200D;ZWJ;abbreviation)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "ZWJ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "‍",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "CRLF line ends and blank lines",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 8817 (SNOWMAN) and 37866 (GRINNING FACE); hand computation for the line ends",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "SNOWMAN\r\n\r\n  \r\nGRINNING FACE\r\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "☃😀",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a Hangul syllable name",
+    "ref": "Jamo.txt (16.0.0) lines 44, 45 and 69 (H, A, N); Unicode 16.0 section 3.12: HAN is U+D55C",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "HANGUL SYLLABLE HAN",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "한",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a CJK ideograph name",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) lines 12317-12318 (4E00..9FFF), Unicode 16.0 section 4.8 table 4-8",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "CJK UNIFIED IDEOGRAPH-4E00",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "一",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a combining mark sequence",
+    "ref": "UnicodeData.txt (Unicode 16.0.0) line 102 (0065) and line 770 (0301;COMBINING ACUTE ACCENT;Mn)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "LATIN SMALL LETTER E\nCOMBINING ACUTE ACCENT",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "é",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "round trip of names with U+ lines",
+    "ref": "hand computation: the output of names for A, U+E000, U+0378, U+1FFFE, GRINNING FACE gives the text back",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "LATIN CAPITAL LETTER A\nU+E000\nU+0378\nU+1FFFE\nGRINNING FACE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "A͸🿾😀",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "round trip of text with unnamed characters",
+    "ref": "hand computation: names of the text of the from-names round trip above",
+    "op": "codepoint:names",
+    "params": {},
+    "input": {
+      "value": "A͸🿾😀",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "LATIN CAPITAL LETTER A\nU+E000\nU+0378\nU+1FFFE\nGRINNING FACE",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a name that no character has is an error",
+    "ref": "no row of UnicodeData.txt or NameAliases.txt (16.0.0) has this name",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "LATIN SMALL LETTER E\nNOT A REAL CHARACTER NAME",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "U+110000 is above the last code point",
+    "ref": "hand computation: the last code point is U+10FFFF (Unicode 16.0 section 2.4)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "U+110000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "U+D800 is a surrogate",
+    "ref": "hand computation: U+D800..U+DFFF are surrogates (Unicode 16.0 section 3.8)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "U+D800",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "U+DFFF is a surrogate",
+    "ref": "hand computation: U+D800..U+DFFF are surrogates (Unicode 16.0 section 3.8)",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "a\nU+DFFF",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a U+ line of 3 digits is not a code point",
+    "ref": "hand computation: only 4 to 6 digits form a U+ line; the rest is looked up as a name, and no character has it",
+    "op": "codepoint:from-names",
+    "params": {},
+    "input": {
+      "value": "U+41",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
   }
 ]
