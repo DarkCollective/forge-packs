@@ -5,7 +5,7 @@
 \
 \ Source: the Unicode Character Database, version 16.0.0 (https://www.unicode.org/Public/16.0.0/ucd/):
 \   UnicodeData.txt  Scripts.txt  ScriptExtensions.txt  PropertyValueAliases.txt  Jamo.txt  NameAliases.txt
-\ Licence: the Unicode License v3 (https://www.unicode.org/license.txt), Copyright (c) 1991-2024 Unicode, Inc.
+\ Licence: the Unicode License v3 (https://www.unicode.org/license.txt), Copyright (c) 1991-2026 Unicode, Inc.
 \ The full notice is in the NOTICE file of the pack and must stay with any copy of this file.
 \
 \ Encoding. Everything is text in string literals, split when a word is first used (the cache of a MEMO: word keeps
