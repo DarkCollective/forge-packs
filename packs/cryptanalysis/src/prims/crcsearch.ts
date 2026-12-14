@@ -87,11 +87,13 @@ class Clock {
   /** Throws when the run was aborted or its time is used up; cheap enough to call in a loop. */
   tick(every = 1): void {
     if (++this.n % every !== 0) return;
-    if (this.ctx?.signal?.aborted === true) throw new ForgeError({ code: "E_ABORTED", message: "aborted" });
+    if (this.ctx?.signal?.aborted === true)
+      throw new ForgeError({ code: "E_ABORTED", message: "aborted" });
     if (Date.now() > this.end)
       throw new ForgeError({
         code: "E_LIMIT_TIME",
-        message: "crcsearch: the search ran out of time: give more message pairs, the width, the polynomial or the reflections",
+        message:
+          "crcsearch: the search ran out of time: give more message pairs, the width, the polynomial or the reflections",
       });
   }
 }
@@ -137,7 +139,13 @@ function parsePresets(text: string, w: number): Preset[] {
  * coefficient of I's bit k in bit j of I * D (k < w) and, at bit w, bit j of delta. Inserted into `basis` (indexed by the
  * leading bit of the row); false when the system is inconsistent.
  */
-function addEquation(basis: (bigint | undefined)[], w: number, P: bigint, d: bigint, delta: bigint): boolean {
+function addEquation(
+  basis: (bigint | undefined)[],
+  w: number,
+  P: bigint,
+  d: bigint,
+  delta: bigint,
+): boolean {
   const cols: bigint[] = [];
   let c = pmod(d, P, w);
   for (let k = 0; k < w; k++) {
@@ -197,7 +205,13 @@ function solve(
     for (let i = xk === undefined ? 1 : 0; i < msgs.length; i++) {
       const ok =
         xk === undefined
-          ? addEquation(basis, w, P, (es[0] as bigint) ^ (es[i] as bigint), (rs[0] as bigint) ^ (rs[i] as bigint))
+          ? addEquation(
+              basis,
+              w,
+              P,
+              (es[0] as bigint) ^ (es[i] as bigint),
+              (rs[0] as bigint) ^ (rs[i] as bigint),
+            )
           : addEquation(basis, w, P, es[i] as bigint, (rs[i] as bigint) ^ xk);
       if (!ok) return undefined;
     }
@@ -217,9 +231,10 @@ function solve(
       if (v === 1n) init |= 1n << BigInt(p);
     }
   }
-  const x = xk ?? ((rs[0] as bigint) ^ pmulmod(init, es[0] as bigint, P, w));
+  const x = xk ?? (rs[0] as bigint) ^ pmulmod(init, es[0] as bigint, P, w);
   const xorout = fix(x);
-  for (const m of msgs) if (crcOf(m.data, w, poly, init, refin, refout, xorout) !== m.crc) return undefined;
+  for (const m of msgs)
+    if (crcOf(m.data, w, poly, init, refin, refout, xorout) !== m.crc) return undefined;
   return { poly, init, refin, refout, xorout, ambiguous, names: [] };
 }
 
@@ -353,7 +368,9 @@ function brute(
   const outs = known.refout === undefined ? [false, true] : [known.refout];
   const bytes = ins.map((refin) => msgs.map((m) => (refin ? m.data.map(reflectByte) : m.data)));
   const zeros = msgs.map((m) => new Uint8Array(m.data.length));
-  const cs = outs.map((refout) => msgs.map((m) => (refout ? reflectN(Number(m.crc), w) : Number(m.crc))));
+  const cs = outs.map((refout) =>
+    msgs.map((m) => (refout ? reflectN(Number(m.crc), w) : Number(m.crc))),
+  );
   const e = new Array<number>(n);
   const r = new Array<number>(n);
   const cols = new Array<number>((n - 1) * w);
@@ -425,11 +442,14 @@ function search(
         `crcsearch: no two messages have the same length, and a ${String(w)}-bit CRC is too wide to search without that (the polynomials are tried one by one only up to ${String(BRUTE_MAX)} bits): add a message of an equal length, or give the polynomial`,
       );
     if (msgs.length < 3)
-      throw rangeFailure("crcsearch: with no two messages of one length, at least 3 messages are needed");
+      throw rangeFailure(
+        "crcsearch: with no two messages of one length, at least 3 messages are needed",
+      );
   }
   const combos: [boolean, boolean][] = [];
   for (const ri of known.refin === undefined ? [false, true] : [known.refin])
-    for (const ro of known.refout === undefined ? [false, true] : [known.refout]) combos.push([ri, ro]);
+    for (const ro of known.refout === undefined ? [false, true] : [known.refout])
+      combos.push([ri, ro]);
 
   const found = new Map<string, Cand>();
   const add = (c: Cand): void => {
@@ -472,7 +492,11 @@ function search(
     names: presets
       .filter(
         (p) =>
-          p.poly === c.poly && p.init === c.init && p.refin === c.refin && p.refout === c.refout && p.xorout === c.xorout,
+          p.poly === c.poly &&
+          p.init === c.init &&
+          p.refin === c.refin &&
+          p.refout === c.refout &&
+          p.xorout === c.xorout,
       )
       .map((p) => p.name),
   });
@@ -489,7 +513,8 @@ function search(
         if (known.init !== undefined && p.init !== known.init) continue;
         if (known.xorout !== undefined && p.xorout !== known.xorout) continue;
         let ok = true;
-        for (const m of msgs) ok = ok && crcOf(m.data, w, p.poly, p.init, p.refin, p.refout, p.xorout) === m.crc;
+        for (const m of msgs)
+          ok = ok && crcOf(m.data, w, p.poly, p.init, p.refin, p.refout, p.xorout) === m.crc;
         if (ok) put(named({ ...c, init: p.init, xorout: p.xorout }, true));
       }
     }
@@ -531,27 +556,36 @@ function run(
   ctx?: PrimitiveContext,
 ): unknown {
   const w = Number(width);
-  if (!Number.isInteger(w) || w < 1 || w > 64) throw rangeFailure("crcsearch: the width must be 1 to 64");
-  if (msgsIn.length !== crcsIn.length) throw rangeFailure("crcsearch: messages and CRCs differ in number");
-  if (msgsIn.length < 2) throw rangeFailure("crcsearch: at least 2 pairs of message and CRC are needed");
-  if (msgsIn.length > MAX_MESSAGES) throw rangeFailure(`crcsearch: at most ${String(MAX_MESSAGES)} pairs`);
+  if (!Number.isInteger(w) || w < 1 || w > 64)
+    throw rangeFailure("crcsearch: the width must be 1 to 64");
+  if (msgsIn.length !== crcsIn.length)
+    throw rangeFailure("crcsearch: messages and CRCs differ in number");
+  if (msgsIn.length < 2)
+    throw rangeFailure("crcsearch: at least 2 pairs of message and CRC are needed");
+  if (msgsIn.length > MAX_MESSAGES)
+    throw rangeFailure(`crcsearch: at most ${String(MAX_MESSAGES)} pairs`);
   const limitW = 1n << BigInt(w);
   const msgs: Msg[] = msgsIn.map((m, i) => {
     const data = payload(m);
     const crc = BigInt(payload(crcsIn[i]) as bigint | number);
     if (!(data instanceof Uint8Array)) throw rangeFailure("crcsearch: a message is not bytes");
-    if (data.length > MAX_BYTES) throw rangeFailure(`crcsearch: a message is longer than ${String(MAX_BYTES)} bytes`);
+    if (data.length > MAX_BYTES)
+      throw rangeFailure(`crcsearch: a message is longer than ${String(MAX_BYTES)} bytes`);
     if (crc < 0n || crc >= limitW)
-      throw rangeFailure(`crcsearch: the CRC of pair ${String(i + 1)} does not fit in ${String(w)} bits`);
+      throw rangeFailure(
+        `crcsearch: the CRC of pair ${String(i + 1)} does not fit in ${String(w)} bits`,
+      );
     return { data, crc };
   });
   const opt = (v: number | bigint, name: string): bigint | undefined => {
     const b = BigInt(v);
     if (b < 0n) return undefined;
-    if (b >= limitW) throw rangeFailure(`crcsearch: the known ${name} does not fit in ${String(w)} bits`);
+    if (b >= limitW)
+      throw rangeFailure(`crcsearch: the known ${name} does not fit in ${String(w)} bits`);
     return b;
   };
-  const flag = (v: number | bigint): boolean | undefined => (BigInt(v) < 0n ? undefined : BigInt(v) === 1n);
+  const flag = (v: number | bigint): boolean | undefined =>
+    BigInt(v) < 0n ? undefined : BigInt(v) === 1n;
   const known: Known = {
     poly: opt(poly, "polynomial"),
     init: opt(init, "init"),

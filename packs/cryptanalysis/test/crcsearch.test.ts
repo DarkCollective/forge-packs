@@ -41,14 +41,32 @@ const bigRandom = (w: number): bigint => {
   return r;
 };
 
-function run(w: number, lens: number[], poly: bigint, init: bigint, ri: boolean, ro: boolean, xo: bigint) {
+function run(
+  w: number,
+  lens: number[],
+  poly: bigint,
+  init: bigint,
+  ri: boolean,
+  ro: boolean,
+  xo: bigint,
+) {
   const ms = lens.map(message);
   const crcs = ms.map((m) => crcOf(m, w, poly, init, ri, ro, xo));
   const rows = search(ms.map(bytes), crcs.map(int), w, -1, -1, -1, -1, -1, "", 100);
   const cands = rows.map((r) => r.v.map((x) => x.v));
   for (const c of cands) {
     for (let i = 0; i < ms.length; i++)
-      expect(crcOf(ms[i] as Uint8Array, w, c[1] as bigint, c[2] as bigint, c[3] === 1n, c[4] === 1n, c[5] as bigint)).toBe(crcs[i]);
+      expect(
+        crcOf(
+          ms[i] as Uint8Array,
+          w,
+          c[1] as bigint,
+          c[2] as bigint,
+          c[3] === 1n,
+          c[4] === 1n,
+          c[5] as bigint,
+        ),
+      ).toBe(crcs[i]);
   }
   return cands;
 }
@@ -60,7 +78,9 @@ describe("crcsearch:_search", () => {
       const ri = rnd(2) === 1;
       const ro = rnd(2) === 1;
       const cands = run(w, [9, 9, 9, 14], poly, bigRandom(w), ri, ro, bigRandom(w));
-      expect(cands.some((c) => c[1] === poly && (c[3] === 1n) === ri && (c[4] === 1n) === ro)).toBe(true);
+      expect(cands.some((c) => c[1] === poly && (c[3] === 1n) === ri && (c[4] === 1n) === ro)).toBe(
+        true,
+      );
     }
   });
 
@@ -70,7 +90,9 @@ describe("crcsearch:_search", () => {
       const ri = rnd(2) === 1;
       const ro = rnd(2) === 1;
       const cands = run(w, [3, 7, 11, 16], poly, bigRandom(w), ri, ro, bigRandom(w));
-      expect(cands.some((c) => c[1] === poly && (c[3] === 1n) === ri && (c[4] === 1n) === ro)).toBe(true);
+      expect(cands.some((c) => c[1] === poly && (c[3] === 1n) === ri && (c[4] === 1n) === ro)).toBe(
+        true,
+      );
     }
   });
 
@@ -84,10 +106,25 @@ describe("crcsearch:_search", () => {
 
   test("errors: a lone pair, a CRC wider than the width, a width too large without a pair", () => {
     const m = message(4);
-    expect(() => search([bytes(m)], [int(1n)], 8, -1, -1, -1, -1, -1, "", 5)).toThrow(/at least 2 pairs/);
-    expect(() => search([bytes(m), bytes(m)], [int(1n), int(256n)], 8, -1, -1, -1, -1, -1, "", 5)).toThrow(/does not fit/);
+    expect(() => search([bytes(m)], [int(1n)], 8, -1, -1, -1, -1, -1, "", 5)).toThrow(
+      /at least 2 pairs/,
+    );
     expect(() =>
-      search([bytes(message(4)), bytes(message(5)), bytes(message(6))], [int(1n), int(2n), int(3n)], 32, -1, -1, -1, -1, -1, "", 5),
+      search([bytes(m), bytes(m)], [int(1n), int(256n)], 8, -1, -1, -1, -1, -1, "", 5),
+    ).toThrow(/does not fit/);
+    expect(() =>
+      search(
+        [bytes(message(4)), bytes(message(5)), bytes(message(6))],
+        [int(1n), int(2n), int(3n)],
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        "",
+        5,
+      ),
     ).toThrow(/too wide/);
   });
 });

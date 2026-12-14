@@ -16,10 +16,7 @@
       "json": [
         {
           "name": "CRC-8/SMBUS",
-          "names": [
-            "CRC-8",
-            "CRC-8/SMBUS"
-          ],
+          "names": ["CRC-8", "CRC-8/SMBUS"],
           "width": 8,
           "poly": "07",
           "init": "00",
@@ -48,12 +45,7 @@
       "json": [
         {
           "name": "CRC-16/ARC",
-          "names": [
-            "CRC-16",
-            "CRC-16/ARC",
-            "CRC-16/IBM",
-            "CRC-16/LHA"
-          ],
+          "names": ["CRC-16", "CRC-16/ARC", "CRC-16/IBM", "CRC-16/LHA"],
           "width": 16,
           "poly": "8005",
           "init": "0000",
@@ -194,10 +186,7 @@
       "json": [
         {
           "name": "CRC-64/XZ",
-          "names": [
-            "CRC-64/GO-ECMA",
-            "CRC-64/XZ"
-          ],
+          "names": ["CRC-64/GO-ECMA", "CRC-64/XZ"],
           "width": 64,
           "poly": "42F0E1EBA9EA3693",
           "init": "FFFFFFFFFFFFFFFF",
@@ -226,9 +215,7 @@
       "json": [
         {
           "name": "CRC-40/GSM",
-          "names": [
-            "CRC-40/GSM"
-          ],
+          "names": ["CRC-40/GSM"],
           "width": 40,
           "poly": "0004820009",
           "init": "0000000000",
@@ -293,12 +280,7 @@
       "json": [
         {
           "name": "CRC-16/ARC",
-          "names": [
-            "CRC-16",
-            "CRC-16/ARC",
-            "CRC-16/IBM",
-            "CRC-16/LHA"
-          ],
+          "names": ["CRC-16", "CRC-16/ARC", "CRC-16/IBM", "CRC-16/LHA"],
           "width": 16,
           "poly": "8005",
           "init": "0000",
@@ -363,10 +345,7 @@
       "json": [
         {
           "name": "CRC-8/SMBUS",
-          "names": [
-            "CRC-8",
-            "CRC-8/SMBUS"
-          ],
+          "names": ["CRC-8", "CRC-8/SMBUS"],
           "width": 8,
           "poly": "07",
           "init": "00",
@@ -549,10 +528,7 @@
       "json": [
         {
           "name": "CRC-8/SMBUS",
-          "names": [
-            "CRC-8",
-            "CRC-8/SMBUS"
-          ],
+          "names": ["CRC-8", "CRC-8/SMBUS"],
           "width": 8,
           "poly": "07",
           "init": "00",
