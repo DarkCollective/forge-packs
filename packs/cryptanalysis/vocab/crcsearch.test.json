@@ -1,0 +1,567 @@
+[
+  {
+    "name": "CRC-8/SMBUS from four messages of three lengths",
+    "ref": "computed: the CRCs of the four texts under the parameters of the CRC-8/SMBUS entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm, whose check value of 123456789 the first message reproduces), by an independent Python bit-by-bit CRC; the answer is that entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 f4\nhello world a8\nThe quick brown fox 29\njello world 96",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-8/SMBUS",
+          "names": [
+            "CRC-8",
+            "CRC-8/SMBUS"
+          ],
+          "width": 8,
+          "poly": "07",
+          "init": "00",
+          "refin": false,
+          "refout": false,
+          "xorout": "00",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-16/ARC from four messages of three lengths",
+    "ref": "computed: the CRCs of the four texts under the parameters of the CRC-16/ARC entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm, whose check value of 123456789 the first message reproduces), by an independent Python bit-by-bit CRC; the answer is that entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 16,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 bb3d\nhello world 39c1\nThe quick brown fox 3e14\njello world 81ca",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-16/ARC",
+          "names": [
+            "CRC-16",
+            "CRC-16/ARC",
+            "CRC-16/IBM",
+            "CRC-16/LHA"
+          ],
+          "width": 16,
+          "poly": "8005",
+          "init": "0000",
+          "refin": true,
+          "refout": true,
+          "xorout": "0000",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-16/XMODEM from four messages of three lengths",
+    "ref": "computed: the CRCs of the four texts under the parameters of the CRC-16/XMODEM entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm, whose check value of 123456789 the first message reproduces), by an independent Python bit-by-bit CRC; the answer is that entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 16,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 31c3\nhello world 3be4\nThe quick brown fox addd\njello world 9b57",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-16/XMODEM",
+          "names": [
+            "CRC-16/ACORN",
+            "CRC-16/CCITT-ZERO",
+            "CRC-16/LTE",
+            "CRC-16/V-41-MSB",
+            "CRC-16/XMODEM",
+            "CRC-16/ZMODEM"
+          ],
+          "width": 16,
+          "poly": "1021",
+          "init": "0000",
+          "refin": false,
+          "refout": false,
+          "xorout": "0000",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-32/ISO-HDLC from four messages of three lengths",
+    "ref": "computed: the CRCs of the four texts under the parameters of the CRC-32/ISO-HDLC entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm, whose check value of 123456789 the first message reproduces), by an independent Python bit-by-bit CRC; the answer is that entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 32,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 cbf43926\nhello world 0d4a1185\nThe quick brown fox b74574de\njello world 5526a844",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-32/ISO-HDLC",
+          "names": [
+            "CRC-32",
+            "CRC-32/ADCCP",
+            "CRC-32/ISO-HDLC",
+            "CRC-32/PKZIP",
+            "CRC-32/V-42",
+            "CRC-32/XZ"
+          ],
+          "width": 32,
+          "poly": "04C11DB7",
+          "init": "FFFFFFFF",
+          "refin": true,
+          "refout": true,
+          "xorout": "FFFFFFFF",
+          "ambiguous": false
+        }
+      ]
+    },
+    "example": {
+      "title": "Find the CRC of three messages and their checksums",
+      "note": "Texts of different lengths settle init and xorout; the catalogue names the result CRC-32/ISO-HDLC (the CRC of zip, PNG and Ethernet)."
+    }
+  },
+  {
+    "name": "CRC-32/ISCSI from four messages of three lengths",
+    "ref": "computed: the CRCs of the four texts under the parameters of the CRC-32/ISCSI entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm, whose check value of 123456789 the first message reproduces), by an independent Python bit-by-bit CRC; the answer is that entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 32,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 e3069283\nhello world c99465aa\nThe quick brown fox 537e5cf4\njello world e29bfcd9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-32/ISCSI",
+          "names": [
+            "CRC-32/BASE91-C",
+            "CRC-32/C",
+            "CRC-32/CASTAGNOLI",
+            "CRC-32/INTERLAKEN",
+            "CRC-32/ISCSI",
+            "CRC-32/NVME"
+          ],
+          "width": 32,
+          "poly": "1EDC6F41",
+          "init": "FFFFFFFF",
+          "refin": true,
+          "refout": true,
+          "xorout": "FFFFFFFF",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-64/XZ from four messages of three lengths",
+    "ref": "computed: the CRCs of the four texts under the parameters of the CRC-64/XZ entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm, whose check value of 123456789 the first message reproduces), by an independent Python bit-by-bit CRC; the answer is that entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 64,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 995dc9bbdf1939fa\nhello world 53037ecdef2352da\nThe quick brown fox a05567379e892c48\njello world 40549cf81666f374",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-64/XZ",
+          "names": [
+            "CRC-64/GO-ECMA",
+            "CRC-64/XZ"
+          ],
+          "width": 64,
+          "poly": "42F0E1EBA9EA3693",
+          "init": "FFFFFFFFFFFFFFFF",
+          "refin": true,
+          "refout": true,
+          "xorout": "FFFFFFFFFFFFFFFF",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-40/GSM from four messages of three lengths",
+    "ref": "computed: the CRCs of the four texts under the parameters of the CRC-40/GSM entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm, whose check value of 123456789 the first message reproduces), by an independent Python bit-by-bit CRC; the answer is that entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 40,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 d4164fc646\nhello world a79c254ef8\nThe quick brown fox 72bef6e26d\njello world 5d2724bbce",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-40/GSM",
+          "names": [
+            "CRC-40/GSM"
+          ],
+          "width": 40,
+          "poly": "0004820009",
+          "init": "0000000000",
+          "refin": false,
+          "refout": false,
+          "xorout": "FFFFFFFFFF",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-32/ISO-HDLC from four messages of one length is ambiguous in init and xorout",
+    "ref": "computed: the CRCs of four 8-character texts under the CRC-32/ISO-HDLC entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm), by an independent Python CRC; equal lengths cannot tell init and xorout apart, so the entry is found among the catalogue algorithms of its polynomial that fit, flagged ambiguous",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 32,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "abcdefgh aeef2a50\nABCDEFGH 68dcb61c\n12345678 9ae0daaf\nzyxwvuts 13f0bd35",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-32/ISO-HDLC",
+          "names": [
+            "CRC-32",
+            "CRC-32/ADCCP",
+            "CRC-32/ISO-HDLC",
+            "CRC-32/PKZIP",
+            "CRC-32/V-42",
+            "CRC-32/XZ"
+          ],
+          "width": 32,
+          "poly": "04C11DB7",
+          "init": "FFFFFFFF",
+          "refin": true,
+          "refout": true,
+          "xorout": "FFFFFFFF",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-16/ARC from four messages of one length is ambiguous in init and xorout",
+    "ref": "computed: the CRCs of four 8-character texts under the CRC-16/ARC entry of the CRC RevEng catalogue (https://reveng.sourceforge.io/crc-catalogue/all.htm), by an independent Python CRC; equal lengths cannot tell init and xorout apart, so the entry is found among the catalogue algorithms of its polynomial that fit, flagged ambiguous",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 16,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "abcdefgh 7429\nABCDEFGH 1b9e\n12345678 3c9d\nzyxwvuts 98fc",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-16/ARC",
+          "names": [
+            "CRC-16",
+            "CRC-16/ARC",
+            "CRC-16/IBM",
+            "CRC-16/LHA"
+          ],
+          "width": 16,
+          "poly": "8005",
+          "init": "0000",
+          "refin": true,
+          "refout": true,
+          "xorout": "0000",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-16/XMODEM with the polynomial given",
+    "ref": "computed: as the XMODEM vector above, the polynomial 1021 given",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 16,
+      "format": "text",
+      "poly": "1021",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 31c3\nhello world 3be4\nThe quick brown fox addd\njello world 9b57",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-16/XMODEM",
+          "names": [
+            "CRC-16/ACORN",
+            "CRC-16/CCITT-ZERO",
+            "CRC-16/LTE",
+            "CRC-16/V-41-MSB",
+            "CRC-16/XMODEM",
+            "CRC-16/ZMODEM"
+          ],
+          "width": 16,
+          "poly": "1021",
+          "init": "0000",
+          "refin": false,
+          "refout": false,
+          "xorout": "0000",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "CRC-8/SMBUS from hex messages",
+    "ref": "computed: the four texts of the SMBUS vector above, written in hex; CRC-8/SMBUS, check value f4 (https://reveng.sourceforge.io/crc-catalogue/all.htm)",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "limit": 1
+    },
+    "input": {
+      "value": "313233343536373839 f4\n68656c6c6f20776f726c64 a8\n54686520717569636b2062726f776e20666f78 29\n6a656c6c6f20776f726c64 96",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-8/SMBUS",
+          "names": [
+            "CRC-8",
+            "CRC-8/SMBUS"
+          ],
+          "width": 8,
+          "poly": "07",
+          "init": "00",
+          "refin": false,
+          "refout": false,
+          "xorout": "00",
+          "ambiguous": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "Custom parameters: a custom 16-bit CRC (poly 1A2F, init 1234, refin, no refout, xorout 00FF)",
+    "ref": "computed: the CRCs of the four texts under the parameters named, by an independent Python bit-by-bit CRC (checked against the published check values of the catalogue entries in the same script); not a catalogue entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 16,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 12ba\nhello world 4c5e\nThe quick brown fox 5053\njello world 97a5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "",
+          "names": [],
+          "width": 16,
+          "poly": "1A2F",
+          "init": "1234",
+          "refin": true,
+          "refout": false,
+          "xorout": "00FF",
+          "ambiguous": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "Custom parameters: a custom 24-bit CRC (poly 5A3C93, init 0F0F0F, no refin, refout, xorout 123456)",
+    "ref": "computed: the CRCs of the four texts under the parameters named, by an independent Python bit-by-bit CRC (checked against the published check values of the catalogue entries in the same script); not a catalogue entry",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 24,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 92a5d1\nhello world c6252a\nThe quick brown fox 9a3dff\njello world 6b2c0e",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "",
+          "names": [],
+          "width": 24,
+          "poly": "5A3C93",
+          "init": "0F0F0F",
+          "refin": false,
+          "refout": true,
+          "xorout": "123456",
+          "ambiguous": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "One pair only",
+    "ref": "computed: one pair cannot fix a CRC; the first pair of the SMBUS vector",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "format": "text"
+    },
+    "input": {
+      "value": "123456789 f4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "A CRC wider than the width",
+    "ref": "computed: the CRC-16/ARC values of the ARC vector read as 8-bit CRCs",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "format": "text"
+    },
+    "input": {
+      "value": "123456789 bb3d\nhello world 39c1\nThe quick brown fox 3e14\njello world 81ca",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "No CRC of the width fits",
+    "ref": "computed: the first two values of the CRC-8/SMBUS vector with the second changed by one bit (a8 -> a9) and a third text; no 8-bit CRC fits (checked by trying every polynomial and setting in Python)",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "format": "text"
+    },
+    "input": {
+      "value": "abcdefgh cb\nABCDEFGH 99\n12345678 c7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "No pair of one length and a width too large",
+    "ref": "computed: three CRC-32 values of texts of three lengths; 32 bits are too wide to search without an equal-length pair",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 32,
+      "format": "text"
+    },
+    "input": {
+      "value": "123456789 cbf43926\nhello world 0d4a1185\nThe quick brown fox b74574de",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "No pair of one length and fewer than three messages",
+    "ref": "computed: two CRC-8 values of texts of two lengths",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "format": "text"
+    },
+    "input": {
+      "value": "123456789 f4\nhello world a8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "A line without a CRC",
+    "ref": "computed: a line holding one word",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "format": "text"
+    },
+    "input": {
+      "value": "123456789 f4\nhello",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "CRC-8/SMBUS with no pair of one length (every polynomial tried)",
+    "ref": "computed: the first three texts of the SMBUS vector (three lengths, so no pair); CRC-8/SMBUS, check value f4 (https://reveng.sourceforge.io/crc-catalogue/all.htm); the answer is found among the 8-bit polynomials, cross-checked by an exhaustive search in Python",
+    "op": "crcsearch:search",
+    "params": {
+      "width": 8,
+      "format": "text",
+      "limit": 1
+    },
+    "input": {
+      "value": "123456789 f4\nhello world a8\nThe quick brown fox 29",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "name": "CRC-8/SMBUS",
+          "names": [
+            "CRC-8",
+            "CRC-8/SMBUS"
+          ],
+          "width": 8,
+          "poly": "07",
+          "init": "00",
+          "refin": false,
+          "refout": false,
+          "xorout": "00",
+          "ambiguous": true
+        }
+      ]
+    }
+  }
+]
