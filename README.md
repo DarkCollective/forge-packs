@@ -17,9 +17,10 @@ Licensed under the Apache License 2.0 (see LICENSE.txt and NOTICE).
 | `binfmt`          | binary formats: `elf`, `pe` and `macho` (info reports in the layouts of readelf, objdump -x and llvm-objdump), `ar` (GNU and BSD) and `cpio` (newc, crc, odc, binary) list, extract and create, `bson` (Extended JSON v2), `thrift` (Binary and Compact, no IDL) and `ion` (Amazon Ion binary) decoding to JSON; FL only, no kinds, no primitives | stable |
 | `machines`        | historical cipher machines: `enigma`, `typex`, `sigaba`, `lorenz`, `hagelin` (M-209, C-38) and `fialka` (M-125), and the `bombe` and `colossus` counting machines; classical systems: `myszkowski`, `double-columnar`, `route`, `scytale`, `grille`, `checkerboard`, `chaocipher`, `solitaire`, `homophonic`, `running-key`, `book-cipher`, `tap-code`, `keyboard-shift`, `multitap`; FL over two private TypeScript primitives (`bombe`, `sigaba`) and an internal `machutil` vocabulary | stable |
 | `stego`           | steganography: `zerowidth` (zero-width characters and variation selectors, compatible with 330k's tool), `snow` (SNOW plain-mode trailing whitespace) and `bitplane` (bit-plane extract and embed on raw buffers, zsteg-style options); FL only, no kinds, no primitives | stable |
+| `unicode-data`    | a code-point inspector with the names, general categories and scripts of Unicode 16.0.0: `codepoint:inspect` (a table), `codepoint:name` and `codepoint:lookup`; the data are generated from the Unicode Character Database (FL only, no kinds, no primitives)           | stable |
 
-The other packs planned for this repository are cryptanalysis and
-unicode-data.
+The other pack planned for this repository is cryptanalysis (and the confusable and
+mixed-script words of unicode-data).
 
 ## Layout
 

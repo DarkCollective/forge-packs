@@ -12,5 +12,11 @@ produced with the binascii module of Python (uuencode) and with the CRC-32 of
 Python's zlib module; the yEnc output is that of an independent implementation
 of the yEnc 1.3 specification (http://www.yenc.org/yenc-draft.1.3.txt).
 
+The unicode-data pack contains data generated from the Unicode Character Database
+version 16.0.0 (https://www.unicode.org/Public/16.0.0/ucd/), which is licensed under
+the Unicode License v3 (https://www.unicode.org/license.txt). The notice that the
+licence requires is in packs/unicode-data/NOTICE and must stay with any copy of the
+data (packs/unicode-data/vocab/ucd.fth).
+
 A pack that uses third-party code lists it here, with its licence, as the
 manifest of the pack (externalCode and notice) says.
