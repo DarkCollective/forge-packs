@@ -1,0 +1,1302 @@
+[
+  {
+    "name": "base64 JSON, a crib of 100 bytes leaves symbols unresolved",
+    "ref": "computed: 148-byte JSON text as Base64 under random.Random(6406).shuffle of the alphabet, crib = first 100 bytes; result re-derived and checked against the true alphabet with Python",
+    "op": "basen:infer",
+    "params": {
+      "family": "base64",
+      "prefix": "none",
+      "crib": {
+        "value": "{\"id\":4821,\"name\":\"Alice Example\",\"email\":\"alice@example.org\",\"roles\":[\"admin\",\"editor\"],\"active\":tr",
+        "enc": "utf8"
+      },
+      "offset": 0,
+      "text": true
+    },
+    "input": {
+      "value": "8i9Ee1s4uxwiS+nJMblKe+s4sGldAhuts0rf2hWnMmUJV19tMhlEM1s4sbldAhutomrf2hWnMmUgMP95sJnJqbDdeXSJ/tdJ2h7KAhfJV19temtLMPsJX+nJ2huLAXetsFELq5rtV19gMP7tsFQJebtiqPowMmD5Ahfwe59pM+NLAmUwMaebAhutsmctZyZpqbdJOo==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "alphabet": "??1x0lm?s9?VSu/?o7+?UrhX2eAMq?8?w?JFGtb5?E??dKg?n?i?LW?Pf?4??D??",
+        "mapping": [
+          {
+            "symbol": "1",
+            "value": 2,
+            "by": "crib"
+          },
+          {
+            "symbol": "x",
+            "value": 3,
+            "by": "crib"
+          },
+          {
+            "symbol": "0",
+            "value": 4,
+            "by": "crib"
+          },
+          {
+            "symbol": "l",
+            "value": 5,
+            "by": "crib"
+          },
+          {
+            "symbol": "m",
+            "value": 6,
+            "by": "crib"
+          },
+          {
+            "symbol": "s",
+            "value": 8,
+            "by": "crib"
+          },
+          {
+            "symbol": "9",
+            "value": 9,
+            "by": "crib"
+          },
+          {
+            "symbol": "V",
+            "value": 11,
+            "by": "crib"
+          },
+          {
+            "symbol": "S",
+            "value": 12,
+            "by": "crib"
+          },
+          {
+            "symbol": "u",
+            "value": 13,
+            "by": "crib"
+          },
+          {
+            "symbol": "/",
+            "value": 14,
+            "by": "crib"
+          },
+          {
+            "symbol": "o",
+            "value": 16,
+            "by": "crib"
+          },
+          {
+            "symbol": "7",
+            "value": 17,
+            "by": "crib"
+          },
+          {
+            "symbol": "+",
+            "value": 18,
+            "by": "crib"
+          },
+          {
+            "symbol": "U",
+            "value": 20,
+            "by": "crib"
+          },
+          {
+            "symbol": "r",
+            "value": 21,
+            "by": "crib"
+          },
+          {
+            "symbol": "h",
+            "value": 22,
+            "by": "crib"
+          },
+          {
+            "symbol": "X",
+            "value": 23,
+            "by": "crib"
+          },
+          {
+            "symbol": "2",
+            "value": 24,
+            "by": "crib"
+          },
+          {
+            "symbol": "e",
+            "value": 25,
+            "by": "crib"
+          },
+          {
+            "symbol": "A",
+            "value": 26,
+            "by": "crib"
+          },
+          {
+            "symbol": "M",
+            "value": 27,
+            "by": "crib"
+          },
+          {
+            "symbol": "q",
+            "value": 28,
+            "by": "crib"
+          },
+          {
+            "symbol": "8",
+            "value": 30,
+            "by": "crib"
+          },
+          {
+            "symbol": "w",
+            "value": 32,
+            "by": "crib"
+          },
+          {
+            "symbol": "J",
+            "value": 34,
+            "by": "crib"
+          },
+          {
+            "symbol": "F",
+            "value": 35,
+            "by": "crib"
+          },
+          {
+            "symbol": "G",
+            "value": 36,
+            "by": "crib"
+          },
+          {
+            "symbol": "t",
+            "value": 37,
+            "by": "crib"
+          },
+          {
+            "symbol": "b",
+            "value": 38,
+            "by": "crib"
+          },
+          {
+            "symbol": "5",
+            "value": 39,
+            "by": "crib"
+          },
+          {
+            "symbol": "E",
+            "value": 41,
+            "by": "crib"
+          },
+          {
+            "symbol": "d",
+            "value": 44,
+            "by": "crib"
+          },
+          {
+            "symbol": "K",
+            "value": 45,
+            "by": "crib"
+          },
+          {
+            "symbol": "g",
+            "value": 46,
+            "by": "crib"
+          },
+          {
+            "symbol": "n",
+            "value": 48,
+            "by": "crib"
+          },
+          {
+            "symbol": "i",
+            "value": 50,
+            "by": "crib"
+          },
+          {
+            "symbol": "L",
+            "value": 52,
+            "by": "crib"
+          },
+          {
+            "symbol": "W",
+            "value": 53,
+            "by": "crib"
+          },
+          {
+            "symbol": "P",
+            "value": 55,
+            "by": "crib"
+          },
+          {
+            "symbol": "f",
+            "value": 56,
+            "by": "crib"
+          },
+          {
+            "symbol": "4",
+            "value": 58,
+            "by": "crib"
+          },
+          {
+            "symbol": "D",
+            "value": 61,
+            "by": "crib"
+          }
+        ],
+        "crib": "1x0lms9VSu/o7+UrhX2eAMq8wJFGtb5EdKgniLWPf4D",
+        "inferred": "",
+        "unresolved": "NOQZacpy",
+        "decoded": {
+          "$bytes": "7b226964223a343832312c226e616d65223a22416c696365204578616d706c65222c22656d61696c223a22616c696365406578616d706c652e6f7267222c22726f6c6573223a5b2261646d696e222c22656469746f72225d2c22616374697665223a747275652c226e6f74652230226669727374206c6f67696e206672406d20346865206c0666696365206025000000726b2201"
+        },
+        "affected": [
+          [109, 111],
+          [125, 126],
+          [127, 129],
+          [132, 134],
+          [139, 144],
+          [147, 148]
+        ],
+        "confidence": 188,
+        "printable": 143,
+        "symbols": 198,
+        "prefix": "none",
+        "candidates": ["none"]
+      }
+    }
+  },
+  {
+    "name": "base64 JSON, the json prefix and the rest of the text known: complete",
+    "ref": "computed: 76-byte JSON text as Base64 under random.Random(6407).shuffle, prefix json + crib of the rest; result re-derived and checked against the true alphabet with Python",
+    "op": "basen:infer",
+    "params": {
+      "family": "base64",
+      "prefix": "json",
+      "crib": {
+        "value": "user\":\"mira\",\"token\":\"x9Kq\",\"scope\":[\"read\",\"write\"],\"ttl\":3600,\"ok\":true}",
+        "enc": "utf8"
+      },
+      "offset": 2,
+      "text": true
+    },
+    "input": {
+      "value": "D3hxvso3SdVlaqL361SCSepHYsowSdVlD8L0v1SCSeJdatQLSdGaSehL6qAl07htvWLP21hX07hPXFMlTdzsz8jCSWfuSdGPveoLRA==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "alphabet": "jQ78??F?Sh?0zJT?Ap1??oq?62YavXDR??ld?LWeVG?uC?wHM?3?Pxst?????f??",
+        "mapping": [
+          {
+            "symbol": "j",
+            "value": 0,
+            "by": "crib"
+          },
+          {
+            "symbol": "Q",
+            "value": 1,
+            "by": "crib"
+          },
+          {
+            "symbol": "7",
+            "value": 2,
+            "by": "crib"
+          },
+          {
+            "symbol": "8",
+            "value": 3,
+            "by": "crib"
+          },
+          {
+            "symbol": "F",
+            "value": 6,
+            "by": "crib"
+          },
+          {
+            "symbol": "S",
+            "value": 8,
+            "by": "crib"
+          },
+          {
+            "symbol": "h",
+            "value": 9,
+            "by": "crib"
+          },
+          {
+            "symbol": "0",
+            "value": 11,
+            "by": "crib"
+          },
+          {
+            "symbol": "z",
+            "value": 12,
+            "by": "crib"
+          },
+          {
+            "symbol": "J",
+            "value": 13,
+            "by": "crib"
+          },
+          {
+            "symbol": "T",
+            "value": 14,
+            "by": "crib"
+          },
+          {
+            "symbol": "A",
+            "value": 16,
+            "by": "crib"
+          },
+          {
+            "symbol": "p",
+            "value": 17,
+            "by": "crib"
+          },
+          {
+            "symbol": "1",
+            "value": 18,
+            "by": "crib"
+          },
+          {
+            "symbol": "o",
+            "value": 21,
+            "by": "crib"
+          },
+          {
+            "symbol": "q",
+            "value": 22,
+            "by": "crib"
+          },
+          {
+            "symbol": "6",
+            "value": 24,
+            "by": "crib"
+          },
+          {
+            "symbol": "2",
+            "value": 25,
+            "by": "crib"
+          },
+          {
+            "symbol": "Y",
+            "value": 26,
+            "by": "crib"
+          },
+          {
+            "symbol": "a",
+            "value": 27,
+            "by": "crib"
+          },
+          {
+            "symbol": "v",
+            "value": 28,
+            "by": "crib"
+          },
+          {
+            "symbol": "X",
+            "value": 29,
+            "by": "crib"
+          },
+          {
+            "symbol": "D",
+            "value": 30,
+            "by": "crib"
+          },
+          {
+            "symbol": "R",
+            "value": 31,
+            "by": "crib"
+          },
+          {
+            "symbol": "l",
+            "value": 34,
+            "by": "crib"
+          },
+          {
+            "symbol": "d",
+            "value": 35,
+            "by": "crib"
+          },
+          {
+            "symbol": "L",
+            "value": 37,
+            "by": "crib"
+          },
+          {
+            "symbol": "W",
+            "value": 38,
+            "by": "crib"
+          },
+          {
+            "symbol": "e",
+            "value": 39,
+            "by": "crib"
+          },
+          {
+            "symbol": "V",
+            "value": 40,
+            "by": "crib"
+          },
+          {
+            "symbol": "G",
+            "value": 41,
+            "by": "crib"
+          },
+          {
+            "symbol": "u",
+            "value": 43,
+            "by": "crib"
+          },
+          {
+            "symbol": "C",
+            "value": 44,
+            "by": "crib"
+          },
+          {
+            "symbol": "w",
+            "value": 46,
+            "by": "crib"
+          },
+          {
+            "symbol": "H",
+            "value": 47,
+            "by": "crib"
+          },
+          {
+            "symbol": "M",
+            "value": 48,
+            "by": "crib"
+          },
+          {
+            "symbol": "3",
+            "value": 50,
+            "by": "crib"
+          },
+          {
+            "symbol": "P",
+            "value": 52,
+            "by": "crib"
+          },
+          {
+            "symbol": "x",
+            "value": 53,
+            "by": "crib"
+          },
+          {
+            "symbol": "s",
+            "value": 54,
+            "by": "crib"
+          },
+          {
+            "symbol": "t",
+            "value": 55,
+            "by": "crib"
+          },
+          {
+            "symbol": "f",
+            "value": 61,
+            "by": "crib"
+          }
+        ],
+        "crib": "jQ78FSh0zJTAp1oq62YavXDRldLWeVGuCwHM3Pxstf",
+        "inferred": "",
+        "unresolved": "",
+        "decoded": {
+          "$bytes": "7b2275736572223a226d697261222c22746f6b656e223a2278394b71222c2273636f7065223a5b2272656164222c227772697465225d2c2274746c223a333630302c226f6b223a747275657d"
+        },
+        "affected": [],
+        "confidence": 102,
+        "printable": 76,
+        "symbols": 102,
+        "prefix": "json",
+        "candidates": ["json"]
+      }
+    },
+    "example": {
+      "title": "Recover a shuffled Base64 alphabet from a known start",
+      "note": "The prefix json fixes the symbols of the first bytes and the crib the rest; ? marks a value that no symbol of the text has."
+    }
+  },
+  {
+    "name": "base32 JSON, a 3-byte crib and the ASCII rule fix a fifth symbol",
+    "ref": "computed: first 60 bytes of the JSON text as Base32 under random.Random(7).shuffle, 3-byte crib; result re-derived and checked against the true alphabet with Python",
+    "op": "basen:infer",
+    "params": {
+      "family": "base32",
+      "prefix": "none",
+      "crib": {
+        "value": "{\"i",
+        "enc": "utf8"
+      },
+      "offset": 0,
+      "text": true
+    },
+    "input": {
+      "value": "NX3HGCJTWABKZX33FZ3HMRPYX23K2AGJY32LHCO4ASMHT7PZY3GG5PJTXSLLTBPX5AET5RPXYF3LIZKFNJZLBMKXX2DH6MQW",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "alphabet": "??????H?????X??N?3G?????????????",
+        "mapping": [
+          {
+            "symbol": "H",
+            "value": 6,
+            "by": "crib"
+          },
+          {
+            "symbol": "X",
+            "value": 12,
+            "by": "crib"
+          },
+          {
+            "symbol": "N",
+            "value": 15,
+            "by": "crib"
+          },
+          {
+            "symbol": "3",
+            "value": 17,
+            "by": "crib"
+          },
+          {
+            "symbol": "G",
+            "value": 18,
+            "by": "inferred"
+          }
+        ],
+        "crib": "HXN3",
+        "inferred": "G",
+        "unresolved": "24567ABCDEFIJKLMOPQRSTWYZ",
+        "decoded": {
+          "$bytes": "7b22690000000000323100226000006022000240044003000000006000000465200000600000000c000000000c0022000000780000000c6000600000"
+        },
+        "affected": [
+          [3, 9],
+          [10, 31],
+          [32, 60]
+        ],
+        "confidence": 27,
+        "printable": 19,
+        "symbols": 96,
+        "prefix": "none",
+        "candidates": ["none"]
+      }
+    }
+  },
+  {
+    "name": "base64 gzip, the header as a crib fixes the first symbols only",
+    "ref": "computed: Python gzip.compress(mtime=0) of the JSON text as Base64 under random.Random(6408).shuffle, prefix gzip + 7 header bytes; result re-derived with Python",
+    "op": "basen:infer",
+    "params": {
+      "family": "base64",
+      "prefix": "gzip",
+      "crib": {
+        "value": "000000000002ff",
+        "enc": "hex"
+      },
+      "offset": 3,
+      "text": false
+    },
+    "input": {
+      "value": "xL62FFFFFFFZ/tSQJJvZdnFXOjg5xFPb8eAB0RKmx6Hr68Lr71ryDlxK+4c9fVkfzs8mMFeMkl9gcn04iutnNMpuUnAZ0po2GUdLeHxeUZd5y5yAYX7L2iEiEW4Prth+xTXtUOY95lfpgPEYroljDwPrVkHiyoWuHsr3jCEwXkque43QxznKcFFFFF==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "alphabet": "F?Z????x2???????????????????????????????????6???????????L??????/",
+        "mapping": [
+          {
+            "symbol": "F",
+            "value": 0,
+            "by": "crib"
+          },
+          {
+            "symbol": "Z",
+            "value": 2,
+            "by": "crib"
+          },
+          {
+            "symbol": "x",
+            "value": 7,
+            "by": "crib"
+          },
+          {
+            "symbol": "2",
+            "value": 8,
+            "by": "crib"
+          },
+          {
+            "symbol": "6",
+            "value": 44,
+            "by": "crib"
+          },
+          {
+            "symbol": "L",
+            "value": 56,
+            "by": "crib"
+          },
+          {
+            "symbol": "/",
+            "value": 63,
+            "by": "crib"
+          }
+        ],
+        "crib": "FZx26L/",
+        "inferred": "",
+        "unresolved": "+01345789ABCDEGHJKMNOPQRSTUVWXYbcdefghijklmnopqrstuvwyz",
+        "decoded": {
+          "$bytes": "1f8b08000000000002fc00000000020000000000001c00000000000000001ec000b00e000000000001c00000000000000000000000000000000000000000000000000000020000080000380001c00020000000000000382000000000000000001c00000000000000000000000000000000000000000000000000000000000000000000001c000000000000"
+        },
+        "affected": [
+          [9, 21],
+          [22, 30],
+          [31, 136]
+        ],
+        "confidence": 37,
+        "printable": 4,
+        "symbols": 186,
+        "prefix": "gzip",
+        "candidates": ["gzip"]
+      }
+    }
+  },
+  {
+    "name": "auto: only the json prefix agrees with a crib at offset 2",
+    "ref": "computed: 148-byte JSON text as Base64 under random.Random(6406).shuffle, crib of bytes 2 to 59 at offset 2; result re-derived and checked against the true alphabet with Python",
+    "op": "basen:infer",
+    "params": {
+      "family": "base64",
+      "prefix": "auto",
+      "crib": {
+        "value": "id\":4821,\"name\":\"Alice Example\",\"email\":\"alice@example.org",
+        "enc": "utf8"
+      },
+      "offset": 2,
+      "text": true
+    },
+    "input": {
+      "value": "8i9Ee1s4uxwiS+nJMblKe+s4sGldAhuts0rf2hWnMmUJV19tMhlEM1s4sbldAhutomrf2hWnMmUgMP95sJnJqbDdeXSJ/tdJ2h7KAhfJV19temtLMPsJX+nJ2huLAXetsFELq5rtV19gMP7tsFQJebtiqPowMmD5Ahfwe59pM+NLAmUwMaebAhutsmctZyZpqbdJOo==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "alphabet": "??1x0lm?s9?VSu??o?+?Urh?2eAM??8?w?J?Gtb5?E??dKg?n?i??W?Pf?4?????",
+        "mapping": [
+          {
+            "symbol": "1",
+            "value": 2,
+            "by": "crib"
+          },
+          {
+            "symbol": "x",
+            "value": 3,
+            "by": "crib"
+          },
+          {
+            "symbol": "0",
+            "value": 4,
+            "by": "crib"
+          },
+          {
+            "symbol": "l",
+            "value": 5,
+            "by": "crib"
+          },
+          {
+            "symbol": "m",
+            "value": 6,
+            "by": "crib"
+          },
+          {
+            "symbol": "s",
+            "value": 8,
+            "by": "crib"
+          },
+          {
+            "symbol": "9",
+            "value": 9,
+            "by": "crib"
+          },
+          {
+            "symbol": "V",
+            "value": 11,
+            "by": "crib"
+          },
+          {
+            "symbol": "S",
+            "value": 12,
+            "by": "crib"
+          },
+          {
+            "symbol": "u",
+            "value": 13,
+            "by": "crib"
+          },
+          {
+            "symbol": "o",
+            "value": 16,
+            "by": "crib"
+          },
+          {
+            "symbol": "+",
+            "value": 18,
+            "by": "crib"
+          },
+          {
+            "symbol": "U",
+            "value": 20,
+            "by": "crib"
+          },
+          {
+            "symbol": "r",
+            "value": 21,
+            "by": "crib"
+          },
+          {
+            "symbol": "h",
+            "value": 22,
+            "by": "crib"
+          },
+          {
+            "symbol": "2",
+            "value": 24,
+            "by": "crib"
+          },
+          {
+            "symbol": "e",
+            "value": 25,
+            "by": "crib"
+          },
+          {
+            "symbol": "A",
+            "value": 26,
+            "by": "crib"
+          },
+          {
+            "symbol": "M",
+            "value": 27,
+            "by": "crib"
+          },
+          {
+            "symbol": "8",
+            "value": 30,
+            "by": "crib"
+          },
+          {
+            "symbol": "w",
+            "value": 32,
+            "by": "crib"
+          },
+          {
+            "symbol": "J",
+            "value": 34,
+            "by": "crib"
+          },
+          {
+            "symbol": "G",
+            "value": 36,
+            "by": "crib"
+          },
+          {
+            "symbol": "t",
+            "value": 37,
+            "by": "crib"
+          },
+          {
+            "symbol": "b",
+            "value": 38,
+            "by": "crib"
+          },
+          {
+            "symbol": "5",
+            "value": 39,
+            "by": "crib"
+          },
+          {
+            "symbol": "E",
+            "value": 41,
+            "by": "crib"
+          },
+          {
+            "symbol": "d",
+            "value": 44,
+            "by": "crib"
+          },
+          {
+            "symbol": "K",
+            "value": 45,
+            "by": "crib"
+          },
+          {
+            "symbol": "g",
+            "value": 46,
+            "by": "crib"
+          },
+          {
+            "symbol": "n",
+            "value": 48,
+            "by": "crib"
+          },
+          {
+            "symbol": "i",
+            "value": 50,
+            "by": "crib"
+          },
+          {
+            "symbol": "W",
+            "value": 53,
+            "by": "crib"
+          },
+          {
+            "symbol": "P",
+            "value": 55,
+            "by": "crib"
+          },
+          {
+            "symbol": "f",
+            "value": 56,
+            "by": "crib"
+          },
+          {
+            "symbol": "4",
+            "value": 58,
+            "by": "crib"
+          }
+        ],
+        "crib": "1x0lms9VSuo+Urh2eAM8wJGtb5EdKgniWPf4",
+        "inferred": "",
+        "unresolved": "/7DFLNOQXZacpqy",
+        "decoded": {
+          "$bytes": "7b226964223a343832312c226e616d65223a22416c696365204578616d706c65222c22656d61696c223a22616c696365406578616d706c652e6f7267222c2202602c640322025b2261602d696e222c22656469406f7222012c22616340680665200a400275652c226e6f70252000226669720374206c6027696e206672406d20006865206c0666696365206025000000026b2201"
+        },
+        "affected": [
+          [63, 68],
+          [69, 70],
+          [73, 75],
+          [83, 84],
+          [87, 88],
+          [92, 95],
+          [96, 100],
+          [106, 111],
+          [114, 115],
+          [118, 120],
+          [125, 126],
+          [127, 129],
+          [132, 134],
+          [139, 145],
+          [147, 148]
+        ],
+        "confidence": 170,
+        "printable": 133,
+        "symbols": 198,
+        "prefix": "json",
+        "candidates": ["json"]
+      }
+    }
+  },
+  {
+    "name": "base85 JSON, the groups that the crib starts fix their leading digits",
+    "ref": "computed: JSON text via Python base64.a85encode, symbols permuted by random.Random(85).shuffle, prefix json + crib at 2; leading digits re-derived with Python",
+    "op": "basen:infer",
+    "params": {
+      "family": "base85",
+      "prefix": "json",
+      "crib": {
+        "value": "id\":4821,",
+        "enc": "utf8"
+      },
+      "offset": 2,
+      "text": false
+    },
+    "input": {
+      "value": ">dkSG3C<q@O3O2H1##VM3C\"\\B'l/VeK,ncZ1m]P-KoE=^1884=3C\"\\;'l/VeWLWOD1m]P-m\\q*'KoE=b10.CK3C-=q,T[%l1Vg;nF+\\^.1X+<4mSLA%_1W\\S3CUt!_RIIY1Y.)83C\"\\/VpLuTK1fomVpW-I$*W0&_13W810P(9,9@!5F()4G$f*Q#",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "alphabet": "C???<??????3????O?????????????@????????>???????qd????????????????????????????????????",
+        "mapping": [
+          {
+            "symbol": "C",
+            "value": 0,
+            "by": "crib"
+          },
+          {
+            "symbol": "<",
+            "value": 4,
+            "by": "crib"
+          },
+          {
+            "symbol": "3",
+            "value": 11,
+            "by": "crib"
+          },
+          {
+            "symbol": "O",
+            "value": 16,
+            "by": "crib"
+          },
+          {
+            "symbol": "@",
+            "value": 30,
+            "by": "crib"
+          },
+          {
+            "symbol": ">",
+            "value": 39,
+            "by": "crib"
+          },
+          {
+            "symbol": "q",
+            "value": 47,
+            "by": "crib"
+          },
+          {
+            "symbol": "d",
+            "value": 48,
+            "by": "crib"
+          }
+        ],
+        "crib": "C<3O@>qd",
+        "inferred": "",
+        "unresolved": "!\"#$%&'()*+,-./0124589;=ABDEFGHIKLMPQRSTUVWXYZ[\\]^_bcefgklmnoptu",
+        "decoded": {
+          "$bytes": "7b1a0367223a3438323122cf000000002239b39b00000000000000000000000000000000000000002239b39b00000000000005500000000000052e7700000000000000002239b3ca0000000000000000000000000000015400000000000000002239b39b00000000000000002239b39b00000000000000000000000000000000000136730000000000034eae0000000000000000"
+        },
+        "affected": [
+          [0, 4],
+          [8, 148]
+        ],
+        "confidence": 27,
+        "printable": 26,
+        "symbols": 185,
+        "prefix": "json",
+        "candidates": ["json"]
+      }
+    }
+  },
+  {
+    "name": "base58 JSON, a crib at the start fixes the leading digits",
+    "ref": "computed: JSON text as Base58 (Python integers, Hello World! checked), symbols permuted by random.Random(58).shuffle, crib of 11 bytes; digits re-derived with Python",
+    "op": "basen:infer",
+    "params": {
+      "family": "base58",
+      "prefix": "json",
+      "crib": {
+        "value": "{\"id\":4821,",
+        "enc": "utf8"
+      },
+      "offset": 0,
+      "text": false
+    },
+    "input": {
+      "value": "rpqLdcP2NwadMMeX2A3ZMPQC9xMvykSKExamFddzwxrnXmVaQ46cjFWfZU59pgTE88EZ7EZXT29pPp5JUYjY33ECJHh9xfVdXCafx95LKaR9wDX712hniwukJM4qUf9ugDqmJprPyACjt7iSYHphN26p9muBDJbCoHfnNeB2vwddieaeHRVsFiHvZ8mZiBKNrts17QEkYc",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "alphabet": "????M???a???d???L??w???c???Nq?2?????????????r??P??????p???",
+        "mapping": [
+          {
+            "symbol": "M",
+            "value": 4,
+            "by": "crib"
+          },
+          {
+            "symbol": "a",
+            "value": 8,
+            "by": "crib"
+          },
+          {
+            "symbol": "d",
+            "value": 12,
+            "by": "crib"
+          },
+          {
+            "symbol": "L",
+            "value": 16,
+            "by": "crib"
+          },
+          {
+            "symbol": "w",
+            "value": 19,
+            "by": "crib"
+          },
+          {
+            "symbol": "c",
+            "value": 23,
+            "by": "crib"
+          },
+          {
+            "symbol": "N",
+            "value": 27,
+            "by": "crib"
+          },
+          {
+            "symbol": "q",
+            "value": 28,
+            "by": "crib"
+          },
+          {
+            "symbol": "2",
+            "value": 30,
+            "by": "crib"
+          },
+          {
+            "symbol": "r",
+            "value": 44,
+            "by": "crib"
+          },
+          {
+            "symbol": "P",
+            "value": 47,
+            "by": "crib"
+          },
+          {
+            "symbol": "p",
+            "value": 54,
+            "by": "crib"
+          }
+        ],
+        "crib": "MadLwcNq2rPp",
+        "inferred": "",
+        "unresolved": "13456789ABCDEFHJKQRSTUVWXYZbefghijkmnostuvxyz",
+        "decoded": {
+          "$bytes": "7b226964223a3438323104fedd34a2292fe9b42120c4a53cfab41b1e47792f63236303cfb288f7d3b5ad02d35ac64b5ca554b06a861bf994450487409719ec3a2701347f084ee77177ad4fd9dfa80cdd4ca09ff108e52a97a177d27cc37641f14c574625f4eb10f3155b7d2bfcb901fd06c23e6291edf55027754d2ceebd3f0700a4b89159abfc3195eedaad52665a2f35df4417"
+        },
+        "affected": [[0, 148]],
+        "confidence": 56,
+        "printable": 65,
+        "symbols": 202,
+        "prefix": "json",
+        "candidates": ["json"]
+      }
+    }
+  },
+  {
+    "name": "a text with more symbols than the family has",
+    "ref": "an error case: Base64 text of the JSON under a shuffled alphabet has more than 32 distinct symbols, so Base32 cannot hold it",
+    "op": "basen:infer",
+    "params": {
+      "family": "base32",
+      "prefix": "json",
+      "crib": {
+        "value": "",
+        "enc": "utf8"
+      },
+      "offset": 0,
+      "text": false
+    },
+    "input": {
+      "value": "8i9Ee1s4uxwiS+nJMblKe+s4sGldAhuts0rf2hWnMmUJV19tMhlEM1s4sbldAhutomrf2hWnMmUgMP95sJnJqbDdeXSJ/tdJ2h7KAhfJV19temtLMPsJX+nJ2huLAXetsFELq5rtV19gMP7tsFQJebtiqPowMmD5Ahfwe59pM+NLAmUwMaebAhutsmctZyZpqbdJOo==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "cribs that contradict each other",
+    "ref": "an error case: the json prefix and the crib zz at offset 0 give the second symbol two different values",
+    "op": "basen:infer",
+    "params": {
+      "family": "base64",
+      "prefix": "json",
+      "crib": {
+        "value": "zz",
+        "enc": "utf8"
+      },
+      "offset": 0,
+      "text": false
+    },
+    "input": {
+      "value": "8i9Ee1s4uxwiS+nJMblKe+s4sGldAhuts0rf2hWnMmUJV19tMhlEM1s4sbldAhutomrf2hWnMmUgMP95sJnJqbDdeXSJ/tdJ2h7KAhfJV19temtLMPsJX+nJ2huLAXetsFELq5rtV19gMP7tsFQJebtiqPowMmD5Ahfwe59pM+NLAmUwMaebAhutsmctZyZpqbdJOo==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "two symbols fixed to one value",
+    "ref": "an error case: the crib of two zero bytes gives two different symbols the value 0",
+    "op": "basen:infer",
+    "params": {
+      "family": "base64",
+      "prefix": "none",
+      "crib": {
+        "value": "\u0000\u0000",
+        "enc": "utf8"
+      },
+      "offset": 0,
+      "text": false
+    },
+    "input": {
+      "value": "8i9Ee1s4uxwiS+nJMblKe+s4sGldAhuts0rf2hWnMmUJV19tMhlEM1s4sbldAhutomrf2hWnMmUgMP95sJnJqbDdeXSJ/tdJ2h7KAhfJV19temtLMPsJX+nJ2huLAXetsFELq5rtV19gMP7tsFQJebtiqPowMmD5Ahfwe59pM+NLAmUwMaebAhutsmctZyZpqbdJOo==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a crib that is not ASCII with text on",
+    "ref": "an error case: the gzip prefix has the byte 8b, which is not ASCII, so it contradicts the text option",
+    "op": "basen:infer",
+    "params": {
+      "family": "base64",
+      "prefix": "gzip",
+      "crib": {
+        "value": "",
+        "enc": "utf8"
+      },
+      "offset": 0,
+      "text": true
+    },
+    "input": {
+      "value": "xL62FFFFFFFZ/tSQJJvZdnFXOjg5xFPb8eAB0RKmx6Hr68Lr71ryDlxK+4c9fVkfzs8mMFeMkl9gcn04iutnNMpuUnAZ0po2GUdLeHxeUZd5y5yAYX7L2iEiEW4Prth+xTXtUOY95lfpgPEYroljDwPrVkHiyoWuHsr3jCEwXkque43QxznKcFFFFF==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a Base58 crib that is not at the start",
+    "ref": "an error case: Base58 is one integer, so a crib has to start at offset 0",
+    "op": "basen:infer",
+    "params": {
+      "family": "base58",
+      "prefix": "none",
+      "crib": {
+        "value": "user",
+        "enc": "utf8"
+      },
+      "offset": 4,
+      "text": false
+    },
+    "input": {
+      "value": "rpqLdcP2NwadMMeX2A3ZMPQC9xMvykSKExamFddzwxrnXmVaQ46cjFWfZU59pgTE88EZ7EZXT29pPp5JUYjY33ECJHh9xfVdXCafx95LKaR9wDX712hniwukJM4qUf9ugDqmJprPyACjt7iSYHphN26p9muBDJbCoHfnNeB2vwddieaeHRVsFiHvZ8mZiBKNrts17QEkYc",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "apply: the full alphabet decodes the text",
+    "ref": "computed: 76-byte JSON text as Base64 under random.Random(6407).shuffle, decoded back; checked with Python base64 through the inverse substitution",
+    "op": "basen:apply",
+    "params": {
+      "alphabet": "jQ78UIFgShc0zJTrAp1KboqO62YavXDRk5ldiLWeVG4uCEwHMy3NPxst+n9m/fBZ",
+      "family": "base64"
+    },
+    "input": {
+      "value": "D3hxvso3SdVlaqL361SCSepHYsowSdVlD8L0v1SCSeJdatQLSdGaSehL6qAl07htvWLP21hX07hPXFMlTdzsz8jCSWfuSdGPveoLRA==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7b2275736572223a226d697261222c22746f6b656e223a2278394b71222c2273636f7065223a5b2272656164222c227772697465225d2c2274746c223a333630302c226f6b223a747275657d",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "Decode with an alphabet you give",
+      "note": "The alphabet lists the symbol of each value in order; use ? for a value you do not know."
+    }
+  },
+  {
+    "name": "apply: a partial alphabet decodes the unknown symbols as zero bits",
+    "ref": "computed: same text with the symbols of values 0 to 3 and 40 replaced by ?; bytes re-derived with an independent Python decoder (unknown symbol = value 0)",
+    "op": "basen:apply",
+    "params": {
+      "alphabet": "????UIFgShc0zJTrAp1KboqO62YavXDRk5ldiLWe?G4uCEwHMy3NPxst+n9m/fBZ",
+      "family": "base64"
+    },
+    "input": {
+      "value": "D3hxvso3SdVlaqL361SCSepHYsowSdVlD8L0v1SCSeJdatQLSdGaSehL6qAl07htvWLP21hX07hPXFMlTdzsz8jCSWfuSdGPveoLRA==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7b22757365722230226d697261222c22746f6b656e22302278094b71222c2273636f7025223a5b2272656164222c027772697465225d2c0274746c223a333630002c226f6b223a747275657d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "apply: Base32",
+    "ref": "computed: first 60 bytes of the JSON text as Base32 under random.Random(7).shuffle, decoded back; checked with Python base64 through the inverse substitution",
+    "op": "basen:apply",
+    "params": {
+      "alphabet": "4JTK5FHWAOIPXYVNZ3GQ2SLDRCB7ME6U",
+      "family": "base32"
+    },
+    "input": {
+      "value": "NX3HGCJTWABKZX33FZ3HMRPYX23K2AGJY32LHCO4ASMHT7PZY3GG5PJTXSLLTBPX5AET5RPXYF3LIZKFNJZLBMKXX2DH6MQW",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7b226964223a343832312c226e616d65223a22416c696365204578616d706c65222c22656d61696c223a22616c696365406578616d706c652e6f7267",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "apply: Base58",
+    "ref": "computed: Hello World! as Base58 with the Bitcoin alphabet, from a Python big-integer encoder",
+    "op": "basen:apply",
+    "params": {
+      "alphabet": "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",
+      "family": "base58"
+    },
+    "input": {
+      "value": "2NEpo7TZRRrLZSi2U",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "48656c6c6f20576f726c6421",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "apply: Base85",
+    "ref": "computed: JSON text via Python base64.a85encode, symbols permuted by random.Random(85).shuffle; checked with base64.a85decode through the inverse substitution",
+    "op": "basen:apply",
+    "params": {
+      "alphabet": "CN5\"<-UHhIK348mSO`i%WBGauT&P2s@,FV'1$_6>#YD^AcEqd+7(n;)[br/L?gRZ]f*!0XtljeQpkM\\=9J.o:",
+      "family": "base85"
+    },
+    "input": {
+      "value": ">dkSG3C<q@O3O2H1##VM3C\"\\B'l/VeK,ncZ1m]P-KoE=^1884=3C\"\\;'l/VeWLWOD1m]P-m\\q*'KoE=b10.CK3C-=q,T[%l1Vg;nF+\\^.1X+<4mSLA%_1W\\S3CUt!_RIIY1Y.)83C\"\\/VpLuTK1fomVpW-I$*W0&_13W810P(9,9@!5F()4G$f*Q#",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7b226964223a343832312c226e616d65223a22416c696365204578616d706c65222c22656d61696c223a22616c696365406578616d706c652e6f7267222c22726f6c6573223a5b2261646d696e222c22656469746f72225d2c22616374697665223a747275652c226e6f7465223a226669727374206c6f67696e2066726f6d20746865206f6666696365206e6574776f726b227d",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "apply: an alphabet of the wrong length",
+    "ref": "an error case: 63 characters for Base64",
+    "op": "basen:apply",
+    "params": {
+      "alphabet": "jQ78UIFgShc0zJTrAp1KboqO62YavXDRk5ldiLWeVG4uCEwHMy3NPxst+n9m/fB",
+      "family": "base64"
+    },
+    "input": {
+      "value": "D3hxvso3SdVlaqL361SCSepHYsowSdVlD8L0v1SCSeJdatQLSdGaSehL6qAl07htvWLP21hX07hPXFMlTdzsz8jCSWfuSdGPveoLRA==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "apply: an alphabet with a character twice",
+    "ref": "an error case: the first symbol of the alphabet repeated",
+    "op": "basen:apply",
+    "params": {
+      "alphabet": "jj78UIFgShc0zJTrAp1KboqO62YavXDRk5ldiLWeVG4uCEwHMy3NPxst+n9m/fBZ",
+      "family": "base64"
+    },
+    "input": {
+      "value": "D3hxvso3SdVlaqL361SCSepHYsowSdVlD8L0v1SCSeJdatQLSdGaSehL6qAl07htvWLP21hX07hPXFMlTdzsz8jCSWfuSdGPveoLRA==",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

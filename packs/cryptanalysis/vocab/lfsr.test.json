@@ -1,0 +1,518 @@
+[
+  {
+    "name": "Handbook of Applied Cryptography example 6.31",
+    "ref": "Handbook of Applied Cryptography (Menezes, van Oorschot, Vanstone) Example 6.31, sequence 0,0,1,1,0,1,1,1,0 with L=5 and C(D)=1+D^3+D^5, as worked on a lecture web page (uomustansiriyah.edu.iq, LFSR efficiency criteria); the same result computed with an independent Python Berlekamp-Massey and an exhaustive search over all registers of length 0 to 5",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "001101110",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 5,
+        "polynomial": "x^5 + x^3 + 1",
+        "coefficients": [1, 0, 0, 1, 0, 1]
+      }
+    },
+    "example": {
+      "title": "Find the shortest register that makes a bit sequence",
+      "note": "Nine bits give a register of length 5 with the feedback x^5 + x^3 + 1: each bit is the XOR of the bits 3 and 5 places back."
+    }
+  },
+  {
+    "name": "white space ignored",
+    "ref": "Handbook of Applied Cryptography (Menezes, van Oorschot, Vanstone) Example 6.31, sequence 0,0,1,1,0,1,1,1,0 with L=5 and C(D)=1+D^3+D^5, as worked on a lecture web page (uomustansiriyah.edu.iq, LFSR efficiency criteria); the same result computed with an independent Python Berlekamp-Massey and an exhaustive search over all registers of length 0 to 5",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": " 0011\n0111 0 ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 5,
+        "polynomial": "x^5 + x^3 + 1",
+        "coefficients": [1, 0, 0, 1, 0, 1]
+      }
+    }
+  },
+  {
+    "name": "a maximal register x^4 + x + 1",
+    "ref": "computed: 30 bits of the Fibonacci register x^4 + x + 1 from the state 1000 by a Python script; the shortest register is confirmed by an independent Python Berlekamp-Massey and an exhaustive search over all registers of length 0 to 4",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "100011110101100100011110101100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 4,
+        "polynomial": "x^4 + x + 1",
+        "coefficients": [1, 1, 0, 0, 1]
+      }
+    }
+  },
+  {
+    "name": "the same bits as bytes, msb first",
+    "ref": "computed: 32 bits of x^4 + x + 1 from the state 1000 packed into 4 bytes, msb bit first, by a Python script; result as for the text form (independent Python Berlekamp-Massey)",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "msb"
+    },
+    "input": {
+      "value": "8f591eb2",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "length": 4,
+        "polynomial": "x^4 + x + 1",
+        "coefficients": [1, 1, 0, 0, 1]
+      }
+    }
+  },
+  {
+    "name": "the same bits as bytes, lsb first",
+    "ref": "computed: 32 bits of x^4 + x + 1 from the state 1000 packed into 4 bytes, lsb bit first, by a Python script; result as for the text form (independent Python Berlekamp-Massey)",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "lsb"
+    },
+    "input": {
+      "value": "f19a784d",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "length": 4,
+        "polynomial": "x^4 + x + 1",
+        "coefficients": [1, 1, 0, 0, 1]
+      }
+    }
+  },
+  {
+    "name": "all zeros",
+    "ref": "computed: no 1 bit, so the register has length 0 (Python Berlekamp-Massey and exhaustive search agree)",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "00000000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 0,
+        "polynomial": "1",
+        "coefficients": [1]
+      }
+    }
+  },
+  {
+    "name": "a single 1 at the end",
+    "ref": "computed: 0001 needs the register of length 4 with x^4 + 1 (s[n] = s[n-4]) in Python Berlekamp-Massey; exhaustive search agrees",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "0001",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 4,
+        "polynomial": "x^4 + 1",
+        "coefficients": [1, 0, 0, 0, 1]
+      }
+    }
+  },
+  {
+    "name": "a character that is not a bit",
+    "ref": "an error case: the letter a is not a bit",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "01a1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no bits",
+    "ref": "an error case: nothing to analyse",
+    "op": "lfsr:berlekamp-massey",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": " \n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "Wikipedia 16-bit Fibonacci register, ACE1",
+    "ref": "en.wikipedia.org/wiki/Linear-feedback_shift_register: 16-bit Fibonacci LFSR, taps 16, 14, 13, 11, the state 0xACE1 is followed by 0x5670 (published); the 17 bits are computed by a Python script, and the last 16 are the state 5670 read least significant bit first, as the article gives it",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "1000011100110101",
+      "n": 17,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x^16 + x^14 + x^13 + x^11 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "10000111001101010",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Run a linear feedback shift register",
+      "note": "The 16-bit register of the Wikipedia article from the state ACE1, written least significant bit first; one step on gives the state 5670."
+    }
+  },
+  {
+    "name": "Wikipedia 16-bit Galois register, ACE1",
+    "ref": "en.wikipedia.org/wiki/Linear-feedback_shift_register: 16-bit Galois LFSR with the same polynomial, the state ACE1 is followed by E270 (published; the Python port of the article's C code, toggle mask B400, gives E270 after one step); the 32 output bits are computed by that port",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "1000011100110101",
+      "n": 32,
+      "form": "galois"
+    },
+    "input": {
+      "value": "x^16 + x^14 + x^13 + x^11 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "10000111001000110100011011011100",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "x^4 + x^3 + 1 has period 15",
+    "ref": "Wikipedia table of maximal-length polynomials (n=4: x^4 + x^3 + 1, period 15; n=8: x^8 + x^6 + x^5 + x^4 + 1, period 255; published); the bits are computed by a Python script, which checks that the 15 windows of 4 bits are the 15 nonzero states",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "1000",
+      "n": 30,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x^4 + x^3 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "100010011010111100010011010111",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "x^4 + x + 1 has period 15",
+    "ref": "x^4 + x + 1 is primitive (the reciprocal of the table entry); the bits are computed by a Python script, which checks that the 15 windows of 4 bits are the 15 nonzero states",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "1000",
+      "n": 30,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x^4 + x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "100011110101100100011110101100",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "x^8 + x^6 + x^5 + x^4 + 1 has period 255",
+    "ref": "Wikipedia table of maximal-length polynomials (n=4: x^4 + x^3 + 1, period 15; n=8: x^8 + x^6 + x^5 + x^4 + 1, period 255; published); 510 bits computed by a Python script, which checks that the 255 windows of 8 bits are all different and nonzero, so the period is 255",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "10000000",
+      "n": 510,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x^8 + x^6 + x^5 + x^4 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "100000001000111000100101110000001100100100110111001000001010110110101100101100001111101101111010111010001000011011000111100111001100010110100100010100101010011101110110011110111111010011001101010001100000111010101011111001010000100111111110000101111000110100000001000111000100101110000001100100100110111001000001010110110101100101100001111101101111010111010001000011011000111100111001100010110100100010100101010011101110110011110111111010011001101010001100000111010101011111001010000100111111110000101111000110",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "Galois form of x^4 + x + 1",
+    "ref": "computed: a Python port of the Galois register of the Wikipedia article (flip stage j - 1 for each term x^j when the bit out is 1) from the state 1000; the bits obey s[n] = s[n-1] XOR s[n-4] (checked) and have period 15",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "1000",
+      "n": 30,
+      "form": "galois"
+    },
+    "input": {
+      "value": "x^4 + x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "111101011001000111101011001000",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "polynomial in any order and case",
+    "ref": "computed: x + X^4 + 1 is the polynomial x^4 + x + 1; Python Fibonacci script from the state 0110",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "0110",
+      "n": 10,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x + X^4 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0110010001",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a degree 0 polynomial",
+    "ref": "an error case: the polynomial 1 has no register",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "",
+      "n": 4,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a state of the wrong length",
+    "ref": "an error case: x^4 + x + 1 needs 4 state bits",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "101",
+      "n": 4,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x^4 + x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no constant term",
+    "ref": "an error case: the constant term 1 is missing",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "1000",
+      "n": 4,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x^4 + x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a term that does not parse",
+    "ref": "an error case: y^3 is not a term",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "100",
+      "n": 4,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "y^3 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a repeated term",
+    "ref": "an error case: x^4 appears twice",
+    "op": "lfsr:keystream",
+    "params": {
+      "state": "1000",
+      "n": 4,
+      "form": "fibonacci"
+    },
+    "input": {
+      "value": "x^4 + x^4 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "recover x^4 + x + 1",
+    "ref": "computed: 30 bits of the Fibonacci register x^4 + x + 1 from the state 1000 by a Python script; the shortest register is confirmed by an independent Python Berlekamp-Massey and an exhaustive search over all registers of length 0 to 4",
+    "op": "lfsr:recover",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "100011110101100100011110101100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 4,
+        "polynomial": "x^4 + x + 1",
+        "coefficients": [1, 1, 0, 0, 1],
+        "state": "1000",
+        "bits": 30,
+        "unique": true,
+        "verified": true
+      }
+    },
+    "example": {
+      "title": "Recover a register from its output",
+      "note": "Thirty bits of a 4-stage register give its polynomial and its start state; running it again gives the same bits, and more."
+    }
+  },
+  {
+    "name": "recover the Handbook example",
+    "ref": "Handbook of Applied Cryptography (Menezes, van Oorschot, Vanstone) Example 6.31, sequence 0,0,1,1,0,1,1,1,0 with L=5 and C(D)=1+D^3+D^5, as worked on a lecture web page (uomustansiriyah.edu.iq, LFSR efficiency criteria); the same result computed with an independent Python Berlekamp-Massey and an exhaustive search over all registers of length 0 to 5; the state is the first 5 bits and the regenerated bits are checked in Python; 9 bits are fewer than 2L = 10, so unique is false",
+    "op": "lfsr:recover",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "001101110",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 5,
+        "polynomial": "x^5 + x^3 + 1",
+        "coefficients": [1, 0, 0, 1, 0, 1],
+        "state": "00110",
+        "bits": 9,
+        "unique": false,
+        "verified": true
+      }
+    }
+  },
+  {
+    "name": "recover from a Galois register",
+    "ref": "computed: 30 bits of the Galois form of x^4 + x + 1 from the state 1000 (Python); the same recurrence, so the same polynomial, with the state the first 4 bits; verified in Python and by exhaustive search",
+    "op": "lfsr:recover",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "111101011001000111101011001000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 4,
+        "polynomial": "x^4 + x + 1",
+        "coefficients": [1, 1, 0, 0, 1],
+        "state": "1111",
+        "bits": 30,
+        "unique": true,
+        "verified": true
+      }
+    }
+  },
+  {
+    "name": "recover the 16-bit Wikipedia register",
+    "ref": "computed: 40 bits (2L + 8) of the register of en.wikipedia.org/wiki/Linear-feedback_shift_register (taps 16, 14, 13, 11, state ACE1, published) by a Python script; recovered by an independent Python Berlekamp-Massey, regenerated and compared",
+    "op": "lfsr:recover",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "1000011100110101010001001110001011101100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "length": 16,
+        "polynomial": "x^16 + x^14 + x^13 + x^11 + 1",
+        "coefficients": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1],
+        "state": "1000011100110101",
+        "bits": 40,
+        "unique": true,
+        "verified": true
+      }
+    }
+  },
+  {
+    "name": "recover from bytes, least significant bit first",
+    "ref": "computed: 32 bits of x^4 + x + 1 from the state 1000 packed into bytes, least significant bit first (Python); recovered as the text form",
+    "op": "lfsr:recover",
+    "params": {
+      "format": "lsb"
+    },
+    "input": {
+      "value": "f19a784d",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "length": 4,
+        "polynomial": "x^4 + x + 1",
+        "coefficients": [1, 1, 0, 0, 1],
+        "state": "1000",
+        "bits": 32,
+        "unique": true,
+        "verified": true
+      }
+    }
+  },
+  {
+    "name": "recover from nothing",
+    "ref": "an error case: no bits",
+    "op": "lfsr:recover",
+    "params": {
+      "format": "text"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

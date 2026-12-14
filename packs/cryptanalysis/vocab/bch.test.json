@@ -1,0 +1,518 @@
+[
+  {
+    "name": "(15,5): the Wikipedia message 11011",
+    "ref": "published: Wikipedia, BCH code (en.wikipedia.org/wiki/BCH_code), the (15,5) example: g(x) = x^10 + x^8 + x^5 + x^4 + x^2 + x + 1, message 11011, check bits x^9 + x^4 + x^2 and codeword 110111000010100",
+    "op": "bch:encode",
+    "params": {
+      "preset": "15-5"
+    },
+    "input": {
+      "value": "d8",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "dc28",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "Encode a (15,5) BCH message",
+      "note": "The five message bits 11011 (in the high end of one byte) get ten check bits; the codeword is 110111000010100, padded with a zero bit to two bytes."
+    }
+  },
+  {
+    "name": "(15,5): decode the Wikipedia received word with errors at x^13 and x^5",
+    "ref": "published: Wikipedia, BCH code (en.wikipedia.org/wiki/BCH_code), the (15,5) example: g(x) = x^10 + x^8 + x^5 + x^4 + x^2 + x + 1, message 11011, check bits x^9 + x^4 + x^2 and codeword 110111000010100; received word 100111000110100 (errors at x^13 and x^5, which are bits 1 and 9 counted from the left); the corrected word is the codeword",
+    "op": "bch:decode",
+    "params": {
+      "preset": "15-5"
+    },
+    "input": {
+      "value": "9c68",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "d8"
+        },
+        "codeword": {
+          "$bytes": "dc28"
+        },
+        "positions": [1, 9],
+        "count": 2
+      }
+    },
+    "example": {
+      "title": "Correct two bit errors of a (15,5) BCH code",
+      "note": "Bits 1 and 9 (x^13 and x^5) are flipped back."
+    }
+  },
+  {
+    "name": "(15,5): decode an intact codeword",
+    "ref": "published: Wikipedia, BCH code (en.wikipedia.org/wiki/BCH_code), the (15,5) example: g(x) = x^10 + x^8 + x^5 + x^4 + x^2 + x + 1, message 11011, check bits x^9 + x^4 + x^2 and codeword 110111000010100; no errors",
+    "op": "bch:decode",
+    "params": {
+      "preset": "15-5"
+    },
+    "input": {
+      "value": "dc28",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "d8"
+        },
+        "codeword": {
+          "$bytes": "dc28"
+        },
+        "positions": [],
+        "count": 0
+      }
+    }
+  },
+  {
+    "name": "(15,7): the message 0000001 gives the generator polynomial",
+    "ref": "published: Wikipedia, BCH code: g(x) = x^8 + x^7 + x^6 + x^4 + 1 for the (15,7) code; the systematic codeword of m(x) = 1 is x^8 + (x^8 mod g) = g(x), the bits 000000111010001",
+    "op": "bch:encode",
+    "params": {
+      "preset": "15-7"
+    },
+    "input": {
+      "value": "02",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "03a2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(15,7) with the generator polynomial of the page given as hex",
+    "ref": "published: Wikipedia, BCH code: g(x) = x^8 + x^7 + x^6 + x^4 + 1 = 1d1 in hex; m(x) = 1 gives g(x) itself",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "13",
+      "t": 2,
+      "generator": "1d1"
+    },
+    "input": {
+      "value": "02",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "03a2",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(15,5): m(x) = 1 gives g(x), designed from t = 3",
+    "ref": "published: Wikipedia, BCH code: g(x) = x^10 + x^8 + x^5 + x^4 + x^2 + x + 1 for the (15,5) code; here the generator is built from the field x^4 + x + 1 and t = 3",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "13",
+      "t": 3
+    },
+    "input": {
+      "value": "08",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "0a6e",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(15,11): m(x) = 1 gives x^4 + x + 1 (single-error Hamming code)",
+    "ref": "published: Wikipedia, BCH code: g(x) = x^4 + x + 1 for the (15,11) code (t = 1), built here from the field and t",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "13",
+      "t": 1
+    },
+    "input": {
+      "value": "0020",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "0026",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(15,7): encode a random message",
+    "ref": "computed: a random 7-bit message, g(x) = 0x1d1 from galois.BCH(15,7), remainder by Python; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:encode",
+    "params": {
+      "preset": "15-7"
+    },
+    "input": {
+      "value": "a6",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "a6e0",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(15,7): decode with 2 bit errors",
+    "ref": "computed: the codeword above with bits [4, 9] flipped; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:decode",
+    "params": {
+      "preset": "15-7"
+    },
+    "input": {
+      "value": "aea0",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "a6"
+        },
+        "codeword": {
+          "$bytes": "a6e0"
+        },
+        "positions": [4, 9],
+        "count": 2
+      }
+    }
+  },
+  {
+    "name": "(15,5): decode with 3 bit errors",
+    "ref": "computed: the codeword above with bits [3, 4, 6] flipped; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:decode",
+    "params": {
+      "preset": "15-5"
+    },
+    "input": {
+      "value": "bce0",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "a0"
+        },
+        "codeword": {
+          "$bytes": "a6e0"
+        },
+        "positions": [3, 4, 6],
+        "count": 3
+      }
+    }
+  },
+  {
+    "name": "(31,21): encode a random message",
+    "ref": "computed: a random 21-bit message, g(x) = 0x769 from galois.BCH(31,21), remainder by Python; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:encode",
+    "params": {
+      "preset": "31-21"
+    },
+    "input": {
+      "value": "4d43f0",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "4d43f30a",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(31,21): decode with 2 bit errors",
+    "ref": "computed: the codeword above with bits [18, 23] flipped; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:decode",
+    "params": {
+      "preset": "31-21"
+    },
+    "input": {
+      "value": "4d43d20a",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "4d43f0"
+        },
+        "codeword": {
+          "$bytes": "4d43f30a"
+        },
+        "positions": [18, 23],
+        "count": 2
+      }
+    }
+  },
+  {
+    "name": "(63,51): encode a random message",
+    "ref": "computed: a random 51-bit message, g(x) = 0x1539 from galois.BCH(63,51), remainder by Python; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:encode",
+    "params": {
+      "preset": "63-51"
+    },
+    "input": {
+      "value": "ca16c7a58d10a0",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "ca16c7a58d10a462",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(63,51): decode with 2 bit errors",
+    "ref": "computed: the codeword above with bits [5, 40] flipped; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:decode",
+    "params": {
+      "preset": "63-51"
+    },
+    "input": {
+      "value": "ce16c7a58d90a462",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "ca16c7a58d10a0"
+        },
+        "codeword": {
+          "$bytes": "ca16c7a58d10a462"
+        },
+        "positions": [5, 40],
+        "count": 2
+      }
+    }
+  },
+  {
+    "name": "(255,239): encode a random message",
+    "ref": "computed: a random 239-bit message, g(x) = 0x16f63 from galois.BCH(255,239), remainder by Python; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:encode",
+    "params": {
+      "preset": "255-239"
+    },
+    "input": {
+      "value": "9bee82295dc6853f50dd36a234154853d7f1dc9e4f75dcc161b8b567e19c",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9bee82295dc6853f50dd36a234154853d7f1dc9e4f75dcc161b8b567e19d76d0",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(255,239): decode with 2 bit errors",
+    "ref": "computed: the codeword above with bits [65, 214] flipped; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:decode",
+    "params": {
+      "preset": "255-239"
+    },
+    "input": {
+      "value": "9bee82295dc6853f10dd36a234154853d7f1dc9e4f75dcc161b8b767e19d76d0",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "9bee82295dc6853f50dd36a234154853d7f1dc9e4f75dcc161b8b567e19c"
+        },
+        "codeword": {
+          "$bytes": "9bee82295dc6853f50dd36a234154853d7f1dc9e4f75dcc161b8b567e19d76d0"
+        },
+        "positions": [65, 214],
+        "count": 2
+      }
+    }
+  },
+  {
+    "name": "(31,16): a custom code of the field x^5 + x^2 + 1 with t = 3",
+    "ref": "computed: random 16-bit message, g(x) = 0x8faf from galois.BCH(31,16); cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "25",
+      "t": 3
+    },
+    "input": {
+      "value": "6649",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "6649ac08",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(31,16): three errors with the generator given",
+    "ref": "computed: as above with bits [23, 26, 29] flipped, the generator polynomial 0x8faf given; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:decode",
+    "params": {
+      "preset": "custom",
+      "poly": "25",
+      "t": 3,
+      "generator": "8faf"
+    },
+    "input": {
+      "value": "6649ad2c",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "6649"
+        },
+        "codeword": {
+          "$bytes": "6649ac08"
+        },
+        "positions": [23, 26, 29],
+        "count": 3
+      }
+    }
+  },
+  {
+    "name": "(20,5): the (31,16) code shortened to 20 bits",
+    "ref": "computed: the (31,16) code with the 11 leading message bits dropped (zero); cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "25",
+      "t": 3,
+      "length": 20
+    },
+    "input": {
+      "value": "98",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "9e5ae0",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "(20,5): decode with three errors",
+    "ref": "computed: as above with bits [5, 13, 15] flipped; cross-checked with the galois 0.4.13 Python package (galois.BCH generator polynomial) and a Python polynomial division over GF(2) (the code, the message and the error positions here are the check)",
+    "op": "bch:decode",
+    "params": {
+      "preset": "custom",
+      "poly": "25",
+      "t": 3,
+      "length": 20
+    },
+    "input": {
+      "value": "9a5fe0",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "98"
+        },
+        "codeword": {
+          "$bytes": "9e5ae0"
+        },
+        "positions": [5, 13, 15],
+        "count": 3
+      }
+    }
+  },
+  {
+    "name": "(15,5): four errors that no codeword is within three bits of",
+    "ref": "computed: the codeword of 11011 with bits [0, 4, 11, 13] flipped; a Python search over all 32 codewords finds none within 3 bits of the word, so no decoder of t = 3 can give an answer",
+    "op": "bch:decode",
+    "params": {
+      "preset": "15-5"
+    },
+    "input": {
+      "value": "d10a",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode: the wrong number of bytes",
+    "ref": "an error case: a (15,5) word is 2 bytes, here 3",
+    "op": "bch:decode",
+    "params": {
+      "preset": "15-5"
+    },
+    "input": {
+      "value": "000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode: a nonzero unused bit",
+    "ref": "an error case: a 7-bit message in a byte, with the last bit set",
+    "op": "bch:encode",
+    "params": {
+      "preset": "15-7"
+    },
+    "input": {
+      "value": "03",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode: a generator that does not have alpha as a root",
+    "ref": "an error case: x^8 + 1 (101) is not a multiple of the minimal polynomial of alpha",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "13",
+      "t": 2,
+      "generator": "101"
+    },
+    "input": {
+      "value": "02",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode: a length beyond the field",
+    "ref": "an error case: 16 bits in GF(16), whose length is at most 15",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "13",
+      "t": 2,
+      "length": 16
+    },
+    "input": {
+      "value": "02",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode: a polynomial that is not primitive",
+    "ref": "an error case: 1f (x^4 + x^3 + x^2 + x + 1) is irreducible but alpha = x has order 5",
+    "op": "bch:encode",
+    "params": {
+      "preset": "custom",
+      "poly": "1f",
+      "t": 2
+    },
+    "input": {
+      "value": "02",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

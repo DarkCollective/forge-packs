@@ -3,18 +3,25 @@
   "format": 1,
   "id": "cryptanalysis",
   "name": "Cryptanalysis",
-  "summary": "Key-length estimates (Kasiski, autocorrelation) and known-plaintext key recovery (XOR, affine byte, LCG).",
-  "description": "Break simple ciphers from the ciphertext or from a known plaintext. Estimate the key length of a polyalphabetic or repeating-key XOR ciphertext from repeated n-grams, coincidences at each shift and the index of coincidence (keylength). Recover a repeating XOR key from a crib, solve a repeating XOR key by English byte frequency, solve an affine byte map, and recover the parameters of a linear congruential generator (crib). Written in FL only: no kinds, no viewers, no primitives, no libraries.",
+  "summary": "Key lengths, crib and frequency key recovery, LFSR, Reed-Solomon, BCH, CRC, Base-N and substitution analysis.",
+  "description": "Break simple ciphers and generators from ciphertext or a known plaintext. Estimate the key length of a repeating-key or polyalphabetic cipher (keylength). Recover a repeating XOR key from a crib or English frequencies, an affine byte map and an LCG (crib). Recover an LFSR from its bits (lfsr). Encode and decode Reed-Solomon and BCH codes (reedsolomon, bch). Search CRC parameters (crcsearch). Infer a Base-N alphabet (basen) and solve substitutions by quadgram hill climbing (subsolve). Written in FL; crcsearch and subsolve use private TypeScript primitives.",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",
   "requires": { "packApi": 1 },
   "vocabularies": [
-    { "name": "cautil", "internal": true },
+    { "name": "basen" },
+    { "name": "bch" },
+    { "name": "crcsearch" },
     { "name": "crib" },
-    { "name": "keylength" }
+    { "name": "keylength" },
+    { "name": "lfsr" },
+    { "name": "reedsolomon" },
+    { "name": "subsolve" },
+    { "name": "cautil", "internal": true },
+    { "name": "gf", "internal": true }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
-  "budget": { "total": 17000, "worker": 16700, "page": 300 }
+  "budget": { "total": 142400, "worker": 142300, "page": 300 }
 }
