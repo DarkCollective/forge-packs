@@ -1,0 +1,531 @@
+[
+  {
+    "name": "QR HELLO WORLD 1-M: the ten error-correction codewords",
+    "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr"
+    },
+    "input": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "Reed-Solomon parity of a QR code",
+      "note": "The data codewords of HELLO WORLD at version 1, level M, with the QR preset and 10 parity symbols, give the error-correction codewords published in the QR tutorial."
+    }
+  },
+  {
+    "name": "QR HELLO WORLD with the field given by hand",
+    "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23; the custom preset with poly 11d, fcr 0 and generator 2 is the QR code",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 10,
+      "preset": "custom",
+      "poly": "11d",
+      "fcr": 0,
+      "generator": 2
+    },
+    "input": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "syndromes of the intact HELLO WORLD codeword",
+    "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23; a codeword has all syndromes zero by definition",
+    "op": "reedsolo:syndromes",
+    "params": {
+      "nsym": 10,
+      "preset": "qr"
+    },
+    "input": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  {
+    "name": "syndromes of the codeword with two bytes changed",
+    "ref": "computed: the published HELLO WORLD codeword with byte 3 XOR 0x55 and byte 20 XOR 0x01; the syndromes are those of the reedsolo 1.7.0 Python package (rs_calc_syndromes, without its padding zero) and of a direct evaluation at alpha^i",
+    "op": "reedsolo:syndromes",
+    "params": {
+      "nsym": 10,
+      "preset": "qr"
+    },
+    "input": {
+      "value": "205b0b2dd172dc4d4340ec11ec11ec11c4232777ead7e7e25d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": [84, 91, 70, 229, 191, 35, 108, 16, 214, 119]
+    }
+  },
+  {
+    "name": "decode an intact codeword",
+    "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23; nothing to correct",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr"
+    },
+    "input": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11"
+        },
+        "codeword": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17"
+        },
+        "positions": [],
+        "count": 0
+      }
+    }
+  },
+  {
+    "name": "decode: five wrong bytes of ten parity symbols",
+    "ref": "computed: the published HELLO WORLD codeword with bytes at 0, 5, 9, 18 and 25 changed (5 errors, the most that 10 parity symbols correct); the corrected word is the published one; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr"
+    },
+    "input": {
+      "value": "385b0b78d13ddc4d4318ec11ec11ec11c4233477ebd7e7e25df5",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11"
+        },
+        "codeword": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17"
+        },
+        "positions": [0, 5, 9, 18, 25],
+        "count": 5
+      }
+    },
+    "example": {
+      "title": "Correct five errors in a QR codeword",
+      "note": "Ten parity symbols correct up to five wrong bytes anywhere in the codeword, parity included."
+    }
+  },
+  {
+    "name": "decode: three errors and four erasures (2 x 3 + 4 = 10)",
+    "ref": "computed: the published HELLO WORLD codeword with bytes 2, 7, 11, 20 (named as erasures) and 14, 23, 4 (unnamed) changed; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr",
+      "erasures": "2 7 11 20"
+    },
+    "input": {
+      "value": "205b0178c472dc734340ec3aec110511c42327771dd7e7525d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11"
+        },
+        "codeword": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17"
+        },
+        "positions": [2, 4, 7, 11, 14, 20, 23],
+        "count": 7
+      }
+    }
+  },
+  {
+    "name": "decode: ten erasures, the most that ten parity symbols fix",
+    "ref": "computed: the published HELLO WORLD codeword with bytes 1 to 10 changed and named as erasures; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr",
+      "erasures": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+    },
+    "input": {
+      "value": "20db8bf851f25ccdc3c06c11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11"
+        },
+        "codeword": {
+          "$bytes": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17"
+        },
+        "positions": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "count": 10
+      }
+    }
+  },
+  {
+    "name": "decode: six errors, one more than ten parity symbols correct",
+    "ref": "computed: the published HELLO WORLD codeword with six bytes changed; the reedsolo 1.7.0 Python package raises ReedSolomonError for this word (a decoder cannot always tell, this one is a word that both reject)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr"
+    },
+    "input": {
+      "value": "9a450b78d172dc4d43abec11ec11ec11c43c277775d7e7e2c317",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode: eleven erasures",
+    "ref": "an error case: more erasures than parity symbols",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr",
+      "erasures": "0 1 2 3 4 5 6 7 8 9 10"
+    },
+    "input": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode: an erasure past the end",
+    "ref": "an error case: position 26 in a codeword of 26 bytes",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr",
+      "erasures": "26"
+    },
+    "input": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decode: an erasure given twice",
+    "ref": "an error case: position 3 twice",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 10,
+      "preset": "qr",
+      "erasures": "3 3"
+    },
+    "input": {
+      "value": "205b0b78d172dc4d4340ec11ec11ec11c4232777ebd7e7e25d17",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "CCSDS (255,223): 32 parity bytes, conventional basis",
+    "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 32,
+      "preset": "ccsds"
+    },
+    "input": {
+      "value": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21ad18123772cac8e0a81458b1cdbe0c41ba95e23e5431bdc3f158135bb1d778aa",
+      "enc": "hex"
+    },
+    "example": {
+      "title": "CCSDS Reed-Solomon (255,223) parity",
+      "note": "Conventional basis only: the dual-basis conversion that the standard puts on the symbols is not applied."
+    }
+  },
+  {
+    "name": "the CCSDS code spelled out as a custom code",
+    "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 32,
+      "preset": "custom",
+      "poly": "187",
+      "fcr": 112,
+      "generator": 173
+    },
+    "input": {
+      "value": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21ad18123772cac8e0a81458b1cdbe0c41ba95e23e5431bdc3f158135bb1d778aa",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "CCSDS (255,223): sixteen errors",
+    "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform; 16 bytes changed, the most the code corrects; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 32,
+      "preset": "ccsds"
+    },
+    "input": {
+      "value": "0b30557a9fc4e9ad23587da2c7ec1136f180a5caef14395e83a8cd60173c6186abd0f51a3f6489aed3f81d76678cb125fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9eee9385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5faddf6698eb3d8fd22476c91b6db00844a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2fa0c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9f6a2183d6287acd1f61b40658aafd4f91e43688db2d7fc21ad6c123772cac8e0a81458b103be0c41ba95e23e5431bdc3f158135bb13178aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21"
+        },
+        "codeword": {
+          "$bytes": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21ad18123772cac8e0a81458b1cdbe0c41ba95e23e5431bdc3f158135bb1d778aa"
+        },
+        "positions": [7, 8, 16, 27, 43, 47, 104, 132, 133, 146, 172, 199, 200, 224, 235, 252],
+        "count": 16
+      }
+    }
+  },
+  {
+    "name": "CCSDS (255,223): six errors and twenty erasures (2 x 6 + 20 = 32)",
+    "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 32,
+      "preset": "ccsds",
+      "erasures": "156 188 55 221 47 214 165 75 13 233 77 245 222 96 53 172 176 86 158 44"
+    },
+    "input": {
+      "value": "0b30557a9fc4e90e33587da2c71e11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42ed8c4c5dfb20456a8fbbd93574486d92b7dc01264b7095badf04294e7398bdc7077651769bc0e50a2f54c09ec3e80d32577ca1c64a10355a7fa4c9ee13385d82a7ccf116236085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd85476c91b6db00254a6f94b9de03284d7220bc53062b50759abf59092e53789dc2430c31564ea0c5ea0f34597ea3c8ed12f45c81a6cbf0483a5f84a9cede183d6287acd1f61b40658aafd4bd1e43688db2d7dc9cad18123772cac8e0a81405b1cdbe0c41ba95e23e543120c3f158135bb1d778aa",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21"
+        },
+        "codeword": {
+          "$bytes": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21ad18123772cac8e0a81458b1cdbe0c41ba95e23e5431bdc3f158135bb1d778aa"
+        },
+        "positions": [
+          13, 44, 46, 47, 53, 55, 56, 75, 77, 86, 96, 112, 139, 156, 158, 165, 172, 176, 188, 194,
+          200, 214, 221, 222, 233, 245
+        ],
+        "count": 26
+      }
+    }
+  },
+  {
+    "name": "GF(16) code with 6 parity symbols, first root alpha",
+    "ref": "computed: nine symbols of GF(16); cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator) (RSCodec(6, nsize=15, fcr=1, prim=0x13, c_exp=4))",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 6,
+      "preset": "custom",
+      "poly": "13",
+      "fcr": 1,
+      "generator": 2
+    },
+    "input": {
+      "value": "030e01050902060503",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "030e010509020605030d060e04070e",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "GF(16): three errors, a codeword of 15 symbols",
+    "ref": "computed: the code above with symbols 0, 7 and 13 changed; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 6,
+      "preset": "custom",
+      "poly": "13",
+      "fcr": 1,
+      "generator": 2
+    },
+    "input": {
+      "value": "000e010509020604030d060e040e0e",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "030e01050902060503"
+        },
+        "codeword": {
+          "$bytes": "030e010509020605030d060e04070e"
+        },
+        "positions": [0, 7, 13],
+        "count": 3
+      }
+    }
+  },
+  {
+    "name": "a shortened code with beta = alpha^7 as the generator",
+    "ref": "computed: the 12 bytes of \"Reed-Solomon\", 8 parity symbols, beta = alpha^7 = 128 (a primitive element, 7 is coprime with 255); cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 8,
+      "preset": "custom",
+      "poly": "11d",
+      "fcr": 0,
+      "generator": 128
+    },
+    "input": {
+      "value": "Reed-Solomon",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "526565642d536f6c6f6d6f6ead2cd43ab984f0ea",
+      "enc": "hex"
+    }
+  },
+  {
+    "name": "decode with beta = alpha^7, two errors",
+    "ref": "computed: the code above with bytes 1 and 19 changed (the encoded word is from reedsolo 1.7.0; its decoder fails on this shortened code with a generator other than 2, so the check is that two changed bytes are within the 4 errors that 8 parity symbols correct, where the codeword is unique, and the expected codeword is the one encoded)",
+    "op": "reedsolo:decode",
+    "params": {
+      "nsym": 8,
+      "preset": "custom",
+      "poly": "11d",
+      "fcr": 0,
+      "generator": 128
+    },
+    "input": {
+      "value": "523165642d536f6c6f6d6f6ead2cd43ab984f0b4",
+      "enc": "hex"
+    },
+    "expect": {
+      "json": {
+        "message": {
+          "$bytes": "526565642d536f6c6f6d6f6e"
+        },
+        "codeword": {
+          "$bytes": "526565642d536f6c6f6d6f6ead2cd43ab984f0ea"
+        },
+        "positions": [1, 19],
+        "count": 2
+      }
+    }
+  },
+  {
+    "name": "encode: a byte beyond a 4-bit field",
+    "ref": "an error case: byte 0x20 in GF(16)",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 4,
+      "preset": "custom",
+      "poly": "13",
+      "fcr": 0,
+      "generator": 2
+    },
+    "input": {
+      "value": "012003",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode: a polynomial that is not primitive",
+    "ref": "an error case: 11b (the AES polynomial) is irreducible but alpha = x has order 51, not 255",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 4,
+      "preset": "custom",
+      "poly": "11b",
+      "fcr": 0,
+      "generator": 2
+    },
+    "input": {
+      "value": "010203",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode: a generator that is not primitive",
+    "ref": "an error case: 8 is alpha^3 and 3 is not coprime with 15, so alpha^3 has order 5 in GF(16)",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 4,
+      "preset": "custom",
+      "poly": "13",
+      "fcr": 0,
+      "generator": 8
+    },
+    "input": {
+      "value": "010203",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "encode: a codeword longer than the field allows",
+    "ref": "an error case: 12 data symbols and 4 parity symbols in GF(16), which has room for 15",
+    "op": "reedsolo:encode",
+    "params": {
+      "nsym": 4,
+      "preset": "custom",
+      "poly": "13",
+      "fcr": 0,
+      "generator": 2
+    },
+    "input": {
+      "value": "000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "syndromes: data shorter than the parity",
+    "ref": "an error case: 3 bytes with 10 parity symbols",
+    "op": "reedsolo:syndromes",
+    "params": {
+      "nsym": 10,
+      "preset": "qr"
+    },
+    "input": {
+      "value": "010203",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]
