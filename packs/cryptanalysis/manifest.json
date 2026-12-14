@@ -12,7 +12,8 @@
   "vocabularies": [
     { "name": "cautil", "internal": true },
     { "name": "crib" },
-    { "name": "keylength" }
+    { "name": "keylength" },
+    { "name": "basen" }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
