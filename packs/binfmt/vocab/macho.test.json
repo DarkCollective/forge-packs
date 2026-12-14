@@ -1,0 +1,400 @@
+[
+  {
+    "name": "info: 64-bit little-endian executable",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); x86_64 executable: segments, sections, symtab, dysymtab, uuid, build_version, main, dylib, code signature",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0700000103000000020000000b00000098020000850020000000000019000000480000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64  X86_64        ALL  0x00     EXECUTE    11        664   NOUNDEFS DYLDLINK TWOLEVEL PIE\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __PAGEZERO\n   vmaddr 0x0000000000000000\n   vmsize 0x0000000100000000\n  fileoff 0\n filesize 0\n  maxprot ---\n initprot ---\n   nsects 0\n    flags (none)\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 232\n  segname __TEXT\n   vmaddr 0x0000000100000000\n   vmsize 0x0000000000001000\n  fileoff 0\n filesize 776\n  maxprot rwx\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00000001000002b8\n      size 0x0000000000000008\n    offset 696\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x00000001000002c0\n      size 0x0000000000000008\n    offset 704\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n      type S_CSTRING_LITERALS\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 2\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __LINKEDIT\n   vmaddr 0x0000000100001000\n   vmsize 0x0000000000001000\n  fileoff 728\n filesize 48\n  maxprot rwx\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 3\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 728\n   nsyms 2\n  stroff 760\n strsize 16\nLoad command 4\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 1\n     iextdefsym 1\n     nextdefsym 1\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 5\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 6\n     cmd LC_UUID\n cmdsize 24\n    uuid A0A1A2A3-A4A5-A6A7-A8A9-AAABACADAEAF\nLoad command 7\n       cmd LC_BUILD_VERSION\n   cmdsize 32\n  platform macos\n       sdk 14.1\n     minos 14.0\n    ntools 1\n      tool ld\n   version 4.0\nLoad command 8\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 696\n stacksize 0\nLoad command 9\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 10\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 712\n datasize 16\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: 32-bit little-endian",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); i386/ARM 32-bit little-endian image",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cefaedfe0700000003000000020000000a000000180200008500000001000000c00000005f5f54455854000000000000000000000010000000100000000000007c020000070000000500000002000000000000005f5f74657874000000000000000000005f5f54455854000000000000000000003412000008000000340200000400000000000000000000000004008000000000000000005f5f63737472696e67000000000000005f5f54455854000000000000000000003c120000080000003c02000000000000000000000000000002000000000000000000000001000000380000005f5f4c494e4b454449540000000000000020000000100000540200002800000007000000010000000000000000000000020000001800000054020000020000006c020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000340200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d000000100000004402000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\n   MH_MAGIC    I386        ALL  0x00     EXECUTE    10        536   NOUNDEFS DYLDLINK TWOLEVEL\nLoad command 0\n      cmd LC_SEGMENT\n  cmdsize 192\n  segname __TEXT\n   vmaddr 0x00001000\n   vmsize 0x00001000\n  fileoff 0\n filesize 636\n  maxprot rwx\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00001234\n      size 0x00000008\n    offset 564\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x0000123c\n      size 0x00000008\n    offset 572\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n      type S_CSTRING_LITERALS\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 1\n      cmd LC_SEGMENT\n  cmdsize 56\n  segname __LINKEDIT\n   vmaddr 0x00002000\n   vmsize 0x00001000\n  fileoff 596\n filesize 40\n  maxprot rwx\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 2\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 596\n   nsyms 2\n  stroff 620\n strsize 16\nLoad command 3\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 1\n     iextdefsym 1\n     nextdefsym 1\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 4\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 5\n     cmd LC_UUID\n cmdsize 24\n    uuid A0A1A2A3-A4A5-A6A7-A8A9-AAABACADAEAF\nLoad command 6\n       cmd LC_BUILD_VERSION\n   cmdsize 32\n  platform macos\n       sdk 14.1\n     minos 14.0\n    ntools 1\n      tool ld\n   version 4.0\nLoad command 7\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 564\n stacksize 0\nLoad command 8\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 9\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 580\n datasize 16\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: 32-bit big-endian",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); ppc 32-bit big-endian image",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "feedface0000001200000000000000020000000a000002180000008500000001000000c05f5f54455854000000000000000000000000100000001000000000000000027c000000070000000500000002000000005f5f74657874000000000000000000005f5f54455854000000000000000000000000123400000008000002340000000400000000000000008000040000000000000000005f5f63737472696e67000000000000005f5f54455854000000000000000000000000123c000000080000023c00000000000000000000000000000002000000000000000000000001000000385f5f4c494e4b454449540000000000000000200000001000000002540000002800000007000000010000000000000000000000020000001800000254000000020000026c000000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c2f7573722f6c69622f64796c64000000000000000000001b00000018a0a1a2a3a4a5a6a7a8a9aaabacadaeaf000000320000002000000001000e0000000e01000000000100000003000400008000002800000018000000000000023400000000000000000000000c00000038000000180000000200010000000100002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000000000001d000000100000024400000010000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\n   MH_MAGIC     PPC        ALL  0x00     EXECUTE    10        536   NOUNDEFS DYLDLINK TWOLEVEL\nLoad command 0\n      cmd LC_SEGMENT\n  cmdsize 192\n  segname __TEXT\n   vmaddr 0x00001000\n   vmsize 0x00001000\n  fileoff 0\n filesize 636\n  maxprot rwx\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00001234\n      size 0x00000008\n    offset 564\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x0000123c\n      size 0x00000008\n    offset 572\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n      type S_CSTRING_LITERALS\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 1\n      cmd LC_SEGMENT\n  cmdsize 56\n  segname __LINKEDIT\n   vmaddr 0x00002000\n   vmsize 0x00001000\n  fileoff 596\n filesize 40\n  maxprot rwx\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 2\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 596\n   nsyms 2\n  stroff 620\n strsize 16\nLoad command 3\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 1\n     iextdefsym 1\n     nextdefsym 1\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 4\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 5\n     cmd LC_UUID\n cmdsize 24\n    uuid A0A1A2A3-A4A5-A6A7-A8A9-AAABACADAEAF\nLoad command 6\n       cmd LC_BUILD_VERSION\n   cmdsize 32\n  platform macos\n       sdk 14.1\n     minos 14.0\n    ntools 1\n      tool ld\n   version 4.0\nLoad command 7\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 564\n stacksize 0\nLoad command 8\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 9\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 580\n datasize 16\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: fat file, 32-bit offsets",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers --universal-headers --arch=all (filename line dropped); fat file with two slices",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cafebabe0000000201000007000000030000003000000308000000040000000700000003000003380000027c00000002cffaedfe0700000103000000020000000b00000098020000850020000000000019000000480000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000cefaedfe0700000003000000020000000a000000180200008500000001000000c00000005f5f54455854000000000000000000000010000000100000000000007c020000070000000500000002000000000000005f5f74657874000000000000000000005f5f54455854000000000000000000003412000008000000340200000400000000000000000000000004008000000000000000005f5f63737472696e67000000000000005f5f54455854000000000000000000003c120000080000003c02000000000000000000000000000002000000000000000000000001000000380000005f5f4c494e4b454449540000000000000020000000100000540200002800000007000000010000000000000000000000020000001800000054020000020000006c020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000340200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d000000100000004402000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Fat headers\nfat_magic FAT_MAGIC\nnfat_arch 2\narchitecture x86_64\n    cputype CPU_TYPE_X86_64\n    cpusubtype CPU_SUBTYPE_X86_64_ALL\n    capabilities 0x0\n    offset 48\n    size 776\n    align 2^4 (16)\narchitecture i386\n    cputype CPU_TYPE_I386\n    cpusubtype CPU_SUBTYPE_I386_ALL\n    capabilities 0x0\n    offset 824\n    size 636\n    align 2^2 (4)\n(architecture x86_64):\nMach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64  X86_64        ALL  0x00     EXECUTE    11        664   NOUNDEFS DYLDLINK TWOLEVEL PIE\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __PAGEZERO\n   vmaddr 0x0000000000000000\n   vmsize 0x0000000100000000\n  fileoff 0\n filesize 0\n  maxprot ---\n initprot ---\n   nsects 0\n    flags (none)\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 232\n  segname __TEXT\n   vmaddr 0x0000000100000000\n   vmsize 0x0000000000001000\n  fileoff 0\n filesize 776\n  maxprot rwx\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00000001000002b8\n      size 0x0000000000000008\n    offset 696\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x00000001000002c0\n      size 0x0000000000000008\n    offset 704\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n      type S_CSTRING_LITERALS\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 2\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __LINKEDIT\n   vmaddr 0x0000000100001000\n   vmsize 0x0000000000001000\n  fileoff 728\n filesize 48\n  maxprot rwx\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 3\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 728\n   nsyms 2\n  stroff 760\n strsize 16\nLoad command 4\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 1\n     iextdefsym 1\n     nextdefsym 1\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 5\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 6\n     cmd LC_UUID\n cmdsize 24\n    uuid A0A1A2A3-A4A5-A6A7-A8A9-AAABACADAEAF\nLoad command 7\n       cmd LC_BUILD_VERSION\n   cmdsize 32\n  platform macos\n       sdk 14.1\n     minos 14.0\n    ntools 1\n      tool ld\n   version 4.0\nLoad command 8\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 696\n stacksize 0\nLoad command 9\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 10\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 712\n datasize 16\n(architecture i386):\nMach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\n   MH_MAGIC    I386        ALL  0x00     EXECUTE    10        536   NOUNDEFS DYLDLINK TWOLEVEL\nLoad command 0\n      cmd LC_SEGMENT\n  cmdsize 192\n  segname __TEXT\n   vmaddr 0x00001000\n   vmsize 0x00001000\n  fileoff 0\n filesize 636\n  maxprot rwx\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00001234\n      size 0x00000008\n    offset 564\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x0000123c\n      size 0x00000008\n    offset 572\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n      type S_CSTRING_LITERALS\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 1\n      cmd LC_SEGMENT\n  cmdsize 56\n  segname __LINKEDIT\n   vmaddr 0x00002000\n   vmsize 0x00001000\n  fileoff 596\n filesize 40\n  maxprot rwx\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 2\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 596\n   nsyms 2\n  stroff 620\n strsize 16\nLoad command 3\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 1\n     iextdefsym 1\n     nextdefsym 1\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 4\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 5\n     cmd LC_UUID\n cmdsize 24\n    uuid A0A1A2A3-A4A5-A6A7-A8A9-AAABACADAEAF\nLoad command 6\n       cmd LC_BUILD_VERSION\n   cmdsize 32\n  platform macos\n       sdk 14.1\n     minos 14.0\n    ntools 1\n      tool ld\n   version 4.0\nLoad command 7\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 564\n stacksize 0\nLoad command 8\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 9\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 580\n datasize 16\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: fat file, 64-bit offsets",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers --universal-headers --arch=all (filename line dropped); FAT_MAGIC_64 file",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cafebabf00000002010000070000000300000000000000500000000000000308000000040000000000000007000000030000000000000358000000000000027c00000002000000000000000000000000cffaedfe0700000103000000020000000b00000098020000850020000000000019000000480000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000cefaedfe0700000003000000020000000a000000180200008500000001000000c00000005f5f54455854000000000000000000000010000000100000000000007c020000070000000500000002000000000000005f5f74657874000000000000000000005f5f54455854000000000000000000003412000008000000340200000400000000000000000000000004008000000000000000005f5f63737472696e67000000000000005f5f54455854000000000000000000003c120000080000003c02000000000000000000000000000002000000000000000000000001000000380000005f5f4c494e4b454449540000000000000020000000100000540200002800000007000000010000000000000000000000020000001800000054020000020000006c020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000340200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d000000100000004402000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Fat headers\nfat_magic FAT_MAGIC_64\nnfat_arch 2\narchitecture x86_64\n    cputype CPU_TYPE_X86_64\n    cpusubtype CPU_SUBTYPE_X86_64_ALL\n    capabilities 0x0\n    offset 80\n    size 776\n    align 2^4 (16)\narchitecture i386\n    cputype CPU_TYPE_I386\n    cpusubtype CPU_SUBTYPE_I386_ALL\n    capabilities 0x0\n    offset 856\n    size 636\n    align 2^2 (4)\n(architecture x86_64):\nMach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64  X86_64        ALL  0x00     EXECUTE    11        664   NOUNDEFS DYLDLINK TWOLEVEL PIE\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __PAGEZERO\n   vmaddr 0x0000000000000000\n   vmsize 0x0000000100000000\n  fileoff 0\n filesize 0\n  maxprot ---\n initprot ---\n   nsects 0\n    flags (none)\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 232\n  segname __TEXT\n   vmaddr 0x0000000100000000\n   vmsize 0x0000000000001000\n  fileoff 0\n filesize 776\n  maxprot rwx\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00000001000002b8\n      size 0x0000000000000008\n    offset 696\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x00000001000002c0\n      size 0x0000000000000008\n    offset 704\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n      type S_CSTRING_LITERALS\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 2\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __LINKEDIT\n   vmaddr 0x0000000100001000\n   vmsize 0x0000000000001000\n  fileoff 728\n filesize 48\n  maxprot rwx\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 3\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 728\n   nsyms 2\n  stroff 760\n strsize 16\nLoad command 4\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 1\n     iextdefsym 1\n     nextdefsym 1\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 5\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 6\n     cmd LC_UUID\n cmdsize 24\n    uuid A0A1A2A3-A4A5-A6A7-A8A9-AAABACADAEAF\nLoad command 7\n       cmd LC_BUILD_VERSION\n   cmdsize 32\n  platform macos\n       sdk 14.1\n     minos 14.0\n    ntools 1\n      tool ld\n   version 4.0\nLoad command 8\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 696\n stacksize 0\nLoad command 9\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 10\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 712\n datasize 16\n(architecture i386):\nMach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\n   MH_MAGIC    I386        ALL  0x00     EXECUTE    10        536   NOUNDEFS DYLDLINK TWOLEVEL\nLoad command 0\n      cmd LC_SEGMENT\n  cmdsize 192\n  segname __TEXT\n   vmaddr 0x00001000\n   vmsize 0x00001000\n  fileoff 0\n filesize 636\n  maxprot rwx\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00001234\n      size 0x00000008\n    offset 564\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x0000123c\n      size 0x00000008\n    offset 572\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n      type S_CSTRING_LITERALS\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 1\n      cmd LC_SEGMENT\n  cmdsize 56\n  segname __LINKEDIT\n   vmaddr 0x00002000\n   vmsize 0x00001000\n  fileoff 596\n filesize 40\n  maxprot rwx\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 2\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 596\n   nsyms 2\n  stroff 620\n strsize 16\nLoad command 3\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 1\n     iextdefsym 1\n     nextdefsym 1\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 4\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 5\n     cmd LC_UUID\n cmdsize 24\n    uuid A0A1A2A3-A4A5-A6A7-A8A9-AAABACADAEAF\nLoad command 6\n       cmd LC_BUILD_VERSION\n   cmdsize 32\n  platform macos\n       sdk 14.1\n     minos 14.0\n    ntools 1\n      tool ld\n   version 4.0\nLoad command 7\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 564\n stacksize 0\nLoad command 8\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 9\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 580\n datasize 16\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: many load command kinds",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); arm64 dylib: dyld_info, symtab, dysymtab, id_dylib, uuid, build_version with tools, source_version, rpath, load/weak dylibs, linkedit data, encryption, note, linker_option, sub_umbrella, sub_client",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0c00000100000000060000001400000088040000852010000000000019000000e80000005f5f5445585400000000000000000000000000000100000000400000000000000000000000000000a806000000000000050000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000e8050000010000001000000000000000e8050000020000000000000000000000000400800000000000000000000000005f5f73747562730000000000000000005f5f5445585400000000000000000000f8050000010000001000000000000000f80500000100000000000000000000000804008000000000100000000000000019000000380100005f5f444154410000000000000000000000400000010000000040000000000000a8060000000000000000000000000000030000000300000003000000000000005f5f64617461000000000000000000005f5f444154410000000000000000000000400000010000000000000000000000a8060000030000000000000000000000000000000000000000000000000000005f5f62737300000000000000000000005f5f44415441000000000000000000000040000001000000400000000000000000000000040000000000000000000000010000000000000000000000000000005f5f7468726561645f627373000000005f5f444154410000000000000000000040400000010000001800000000000000000000000300000000000000000000001200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000800000010000000040000000000000a8040000000000000001000000000000010000000100000000000000000000002200008030000000a804000010000000b8040000100000000000000000000000c804000010000000d8040000100000000200000018000000e804000000000000f8040000100000000b000000500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d000000300000001800000000f1536503020100000001004072706174682f6c696264656d6f2e64796c6962000000001b0000001800000000112233445566778899aabbccddeeff320000002800000002000000000011000001110002000000010000000300100003000000050004002a00000010000000081c604001d204001c000080200000000c000000406c6f616465725f706174682f2e2e2f6c6962000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001800008030000000180000000200000004030201000001002f7573722f6c69622f6c69627765616b2e64796c69620000260000001000000008050000100000002900000010000000180500001000000033000080100000002805000010000000340000801000000038050000100000001d00000010000000480500001000000012000000180000000c000000756d6272656c6c610000000014000000180000000c000000636c69656e74000000000000000000000000000000000000000000000101010101010101010101010101010102020202020202020202020202020202030303030303030303030303030303030404040404040404040404040404040405050505050505050505050505050505060606060606060606060606060606060707070707070707070707070707070708080808080808080808080808080808090909090909090909090909090909090a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f101010101010101010101010101010101111111111111111111111111111111112121212121212121212121212121212131313131313131313131313131313131414141414141414141414141414141415151515151515151515151515151515161616161616161616161616161616161717171717171717171717171717171718181818181818181818181818181818191919191919191919191919191919191a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64   ARM64        ALL  0x00       DYLIB    20       1160   NOUNDEFS DYLDLINK TWOLEVEL SUBSECTIONS_VIA_SYMBOLS NO_REEXPORTED_DYLIBS\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 232\n  segname __TEXT\n   vmaddr 0x0000000100000000\n   vmsize 0x0000000000004000\n  fileoff 0\n filesize 1704\n  maxprot r-x\n initprot r-x\n   nsects 2\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00000001000005e8\n      size 0x0000000000000010\n    offset 1512\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __stubs\n   segname __TEXT\n      addr 0x00000001000005f8\n      size 0x0000000000000010\n    offset 1528\n     align 2^1 (2)\n    reloff 0\n    nreloc 0\n      type S_SYMBOL_STUBS\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0 (index into indirect symbol table)\n reserved2 16 (size of stubs)\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 312\n  segname __DATA\n   vmaddr 0x0000000100004000\n   vmsize 0x0000000000004000\n  fileoff 1704\n filesize 0\n  maxprot rw-\n initprot rw-\n   nsects 3\n    flags (none)\nSection\n  sectname __data\n   segname __DATA\n      addr 0x0000000100004000\n      size 0x0000000000000000\n    offset 1704\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes (none)\n reserved1 0\n reserved2 0\nSection\n  sectname __bss\n   segname __DATA\n      addr 0x0000000100004000\n      size 0x0000000000000040\n    offset 0\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_ZEROFILL\nattributes (none)\n reserved1 0\n reserved2 0\nSection\n  sectname __thread_bss\n   segname __DATA\n      addr 0x0000000100004040\n      size 0x0000000000000018\n    offset 0\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_THREAD_LOCAL_ZEROFILL\nattributes (none)\n reserved1 0\n reserved2 0\nLoad command 2\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __LINKEDIT\n   vmaddr 0x0000000100008000\n   vmsize 0x0000000000004000\n  fileoff 1192\n filesize 256\n  maxprot r--\n initprot r--\n   nsects 0\n    flags (none)\nLoad command 3\n            cmd LC_DYLD_INFO_ONLY\n        cmdsize 48\n     rebase_off 1192\n    rebase_size 16\n       bind_off 1208\n      bind_size 16\n  weak_bind_off 0\n weak_bind_size 0\n  lazy_bind_off 1224\n lazy_bind_size 16\n     export_off 1240\n    export_size 16\nLoad command 4\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 1256\n   nsyms 0\n  stroff 1272\n strsize 16\nLoad command 5\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 0\n     iextdefsym 0\n     nextdefsym 0\n      iundefsym 0\n      nundefsym 0\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 0\n  nindirectsyms 0\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 6\n          cmd LC_ID_DYLIB\n      cmdsize 48\n         name @rpath/libdemo.dylib (offset 24)\n   time stamp 1700000000 Tue Nov 14 22:13:20 2023\n      current version 1.2.3\ncompatibility version 1.0.0\nLoad command 7\n     cmd LC_UUID\n cmdsize 24\n    uuid 00112233-4455-6677-8899-AABBCCDDEEFF\nLoad command 8\n       cmd LC_BUILD_VERSION\n   cmdsize 40\n  platform ios\n       sdk 17.1\n     minos 17.0\n    ntools 2\n      tool clang\n   version 16.0.3\n      tool ld\n   version 4.0.5\nLoad command 9\n      cmd LC_SOURCE_VERSION\n  cmdsize 16\n  version 1234.5.6.7.8\nLoad command 10\n          cmd LC_RPATH\n      cmdsize 32\n         path @loader_path/../lib (offset 12)\nLoad command 11\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 12\n          cmd LC_LOAD_WEAK_DYLIB\n      cmdsize 48\n         name /usr/lib/libweak.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 258.3.4\ncompatibility version 1.0.0\nLoad command 13\n      cmd LC_FUNCTION_STARTS\n  cmdsize 16\n  dataoff 1288\n datasize 16\nLoad command 14\n      cmd LC_DATA_IN_CODE\n  cmdsize 16\n  dataoff 1304\n datasize 16\nLoad command 15\n      cmd LC_DYLD_EXPORTS_TRIE\n  cmdsize 16\n  dataoff 1320\n datasize 16\nLoad command 16\n      cmd LC_DYLD_CHAINED_FIXUPS\n  cmdsize 16\n  dataoff 1336\n datasize 16\nLoad command 17\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 1352\n datasize 16\nLoad command 18\n          cmd LC_SUB_FRAMEWORK\n      cmdsize 24\n     umbrella umbrella (offset 12)\nLoad command 19\n          cmd LC_SUB_CLIENT\n      cmdsize 24\n       client client (offset 12)\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: LC_UNIXTHREAD x86_64",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); x86_64 thread state registers",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0700000103000000020000000300000098010000850000000000000019000000480000005f5f504147455a45524f00000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000019000000980000005f5f5445585400000000000000000000001000000000000000100000000000000000000000000000d801000000000000070000000500000001000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8110000000000002000000000000000b80100000400000000000000000000000004008000000000000000000000000005000000b8000000040000002a000000111100000000000022220000000000003333000000000000444400000000000055550000000000006666000000000000777700000000000000f0bfeffe7f0000080000000000000009000000000000000a000000000000000b000000000000000c000000000000000d000000000000000e000000000000000f00000000000000b81100000000000002020000000000002b00000000000000000000000000000000000000000000009090909090909090909090909090909090909090909090909090909090909090",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64  X86_64        ALL  0x00     EXECUTE     3        408   NOUNDEFS DYLDLINK TWOLEVEL\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __PAGEZERO\n   vmaddr 0x0000000000000000\n   vmsize 0x0000000000001000\n  fileoff 0\n filesize 0\n  maxprot ---\n initprot ---\n   nsects 0\n    flags (none)\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 152\n  segname __TEXT\n   vmaddr 0x0000000000001000\n   vmsize 0x0000000000001000\n  fileoff 0\n filesize 472\n  maxprot rwx\n initprot r-x\n   nsects 1\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00000000000011b8\n      size 0x0000000000000020\n    offset 440\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nLoad command 2\n        cmd LC_UNIXTHREAD\n    cmdsize 184\n     flavor x86_THREAD_STATE64\n      count x86_THREAD_STATE64_COUNT\n   rax  0x0000000000001111 rbx 0x0000000000002222 rcx  0x0000000000003333\n   rdx  0x0000000000004444 rdi 0x0000000000005555 rsi  0x0000000000006666\n   rbp  0x0000000000007777 rsp 0x00007ffeefbff000 r8   0x0000000000000008\n    r9  0x0000000000000009 r10 0x000000000000000a r11  0x000000000000000b\n   r12  0x000000000000000c r13 0x000000000000000d r14  0x000000000000000e\n   r15  0x000000000000000f rip 0x00000000000011b8\nrflags  0x0000000000000202 cs  0x000000000000002b fs   0x0000000000000000\n    gs  0x0000000000000000\n",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Report a Mach-O executable",
+      "note": "Header and load commands in the layout of llvm-objdump --macho --private-headers."
+    }
+  },
+  {
+    "name": "info: relocatable object",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); unnamed segment, section relocations, subsections flag",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe07000001030000000100000003000000b8010000002000000000000019000000880100000000000000000000000000000000000000000000000000003000000000000000f8010000000000003000000000000000070000000700000004000000000000005f5f74657874000000000000000000005f5f544558540000000000000000000000000000000000001000000000000000f8010000040000001802000002000000000400800000000000000000000000005f5f636f6e73740000000000000000005f5f44415441000000000000000000001000000000000000100000000000000008020000030000000000000000000000000100000100000002000000030000005f5f636f6d6d6f6e00000000000000005f5f44415441000000000000000000002000000000000000100000000000000000000000020000000000000000000000010000000000000000000000000000005f5f65685f6672616d650000000000005f5f544558540000000000000000000030000000000000000000000000000000180200000300000000000000000000000b00006000000000000000000000000002000000180000000000000000000000380200000400000032000000180000000100000000000e0000000e0000000000c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64  X86_64        ALL  0x00      OBJECT     3        440 SUBSECTIONS_VIA_SYMBOLS\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 392\n  segname \n   vmaddr 0x0000000000000000\n   vmsize 0x0000000000000030\n  fileoff 504\n filesize 48\n  maxprot rwx\n initprot rwx\n   nsects 4\n    flags (none)\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x0000000000000000\n      size 0x0000000000000010\n    offset 504\n     align 2^4 (16)\n    reloff 536\n    nreloc 2\n      type S_REGULAR\nattributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS\n reserved1 0\n reserved2 0\nSection\n  sectname __const\n   segname __DATA\n      addr 0x0000000000000010\n      size 0x0000000000000010\n    offset 520\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_REGULAR\nattributes LOC_RELOC\n reserved1 1\n reserved2 2\nSection\n  sectname __common\n   segname __DATA\n      addr 0x0000000000000020\n      size 0x0000000000000010\n    offset 0\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n      type S_ZEROFILL\nattributes (none)\n reserved1 0\n reserved2 0\nSection\n  sectname __eh_frame\n   segname __TEXT\n      addr 0x0000000000000030\n      size 0x0000000000000000\n    offset 536\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_COALESCED\nattributes NO_TOC STRIP_STATIC_SYMS\n reserved1 0\n reserved2 0\nLoad command 1\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 0\n   nsyms 0\n  stroff 568\n strsize 4\nLoad command 2\n       cmd LC_BUILD_VERSION\n   cmdsize 24\n  platform macos\n       sdk 14.0\n     minos 14.0\n    ntools 0\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: version_min and dylinker",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); 32-bit ARM with version_min, dylinker, source_version",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cefaedfe0c000000090000000200000004000000780000008000000001000000380000005f5f54455854000000000000000000000040000000100000000000000001000005000000050000000000000000000000250000001000000000010c0000020c000e000000200000000c0000002f7573722f6c69622f64796c64000000000000002a00000010000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\n   MH_MAGIC     ARM         V7  0x00     EXECUTE     4        120 TWOLEVEL\nLoad command 0\n      cmd LC_SEGMENT\n  cmdsize 56\n  segname __TEXT\n   vmaddr 0x00004000\n   vmsize 0x00001000\n  fileoff 0\n filesize 256\n  maxprot r-x\n initprot r-x\n   nsects 0\n    flags (none)\nLoad command 1\n      cmd LC_VERSION_MIN_IPHONEOS\n  cmdsize 16\n  version 12.1\n      sdk 12.2\nLoad command 2\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 3\n      cmd LC_SOURCE_VERSION\n  cmdsize 16\n  version 0.0.0.0.1\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: big-endian 64-bit with every header flag",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); ppc64 big-endian, source_version 0, empty build",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "feedfacf0100001200000000000000020000000200000020ffffffff000000000000002a00000010000000000000000000000024000000100000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64   PPC64        ALL  0x00     EXECUTE     2         32   NOUNDEFS INCRLINK DYLDLINK BINDATLOAD PREBOUND SPLIT_SEGS LAZY_INIT TWOLEVEL FORCE_FLAT NOMULTIDEFS NOFIXPREBINDING PREBINDABLE ALLMODSBOUND SUBSECTIONS_VIA_SYMBOLS CANONICAL WEAK_DEFINES BINDS_TO_WEAK ALLOW_STACK_EXECUTION DEAD_STRIPPABLE_DYLIB PIE NO_REEXPORTED_DYLIBS MH_HAS_TLV_DESCRIPTORS MH_NO_HEAP_EXECUTION APP_EXTENSION_SAFE NLIST_OUTOFSYNC_WITH_DYLDINFO 0xf80c0000\nLoad command 0\n      cmd LC_SOURCE_VERSION\n  cmdsize 16\n  version 0.0\nLoad command 1\n      cmd LC_VERSION_MIN_MACOSX\n  cmdsize 16\n  version 0.0\n      sdk n/a\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: symbol-pointer section annotations",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); section types 6, 7, 9, 10, 0x10 and 0x14 with reserved1 and reserved2 set",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe07000001030000000100000001000000280200000000000000000000190000002802000000000000000000000000000000000000000000000000000060000000000000006002000000000000600000000000000007000000070000000600000000000000733600000000000000000000000000005f5f4441544100000000000000000000000000000000000010000000000000006002000003000000000000000000000006000000050000000600000007000000733700000000000000000000000000005f5f4441544100000000000000000000100000000000000010000000000000007002000003000000000000000000000007000000050000000600000007000000733136000000000000000000000000005f5f4441544100000000000000000000200000000000000010000000000000008002000003000000000000000000000010000000050000000600000007000000733230000000000000000000000000005f5f4441544100000000000000000000300000000000000010000000000000009002000003000000000000000000000014000000050000000600000007000000733900000000000000000000000000005f5f444154410000000000000000000040000000000000001000000000000000a002000003000000000000000000000009000000050000000600000007000000733130000000000000000000000000005f5f444154410000000000000000000050000000000000001000000000000000b00200000300000000000000000000000a0000000500000006000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64  X86_64        ALL  0x00      OBJECT     1        552 0x00000000\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 552\n  segname \n   vmaddr 0x0000000000000000\n   vmsize 0x0000000000000060\n  fileoff 608\n filesize 96\n  maxprot rwx\n initprot rwx\n   nsects 6\n    flags (none)\nSection\n  sectname s6\n   segname __DATA\n      addr 0x0000000000000000\n      size 0x0000000000000010\n    offset 608\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_NON_LAZY_SYMBOL_POINTERS\nattributes (none)\n reserved1 5 (index into indirect symbol table)\n reserved2 6\nSection\n  sectname s7\n   segname __DATA\n      addr 0x0000000000000010\n      size 0x0000000000000010\n    offset 624\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_LAZY_SYMBOL_POINTERS\nattributes (none)\n reserved1 5 (index into indirect symbol table)\n reserved2 6\nSection\n  sectname s16\n   segname __DATA\n      addr 0x0000000000000020\n      size 0x0000000000000010\n    offset 640\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_LAZY_DYLIB_SYMBOL_POINTERS\nattributes (none)\n reserved1 5 (index into indirect symbol table)\n reserved2 6\nSection\n  sectname s20\n   segname __DATA\n      addr 0x0000000000000030\n      size 0x0000000000000010\n    offset 656\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_THREAD_LOCAL_VARIABLE_POINTERS\nattributes (none)\n reserved1 5 (index into indirect symbol table)\n reserved2 6\nSection\n  sectname s9\n   segname __DATA\n      addr 0x0000000000000040\n      size 0x0000000000000010\n    offset 672\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_MOD_INIT_FUNC_POINTERS\nattributes (none)\n reserved1 5\n reserved2 6\nSection\n  sectname s10\n   segname __DATA\n      addr 0x0000000000000050\n      size 0x0000000000000010\n    offset 688\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n      type S_MOD_TERM_FUNC_POINTERS\nattributes (none)\n reserved1 5\n reserved2 6\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: header only, unknown cpu, LIB64 caps",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); 32 byte header with no load commands",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe34120000050000800200000000000000000000000104000800000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64    4660          5 LIB64     EXECUTE     0          0   NOUNDEFS NOFIXPREBINDING 0x08000000\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: header only, i386 fvmlib",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); 32 byte header with no load commands",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe07000000050000000300000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64    I386          5  0x00      FVMLIB     0          0 0x00000000\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: header only, arm64 bundle",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); 32 byte header with no load commands",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0c000001020000010800000000000000000000000100000600000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64   ARM64          E  0x01      BUNDLE     0          0   NOUNDEFS APP_EXTENSION_SAFE NLIST_OUTOFSYNC_WITH_DYLDINFO\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: header only, arm64_32 kext bundle",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); 32 byte header with no load commands",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0c000002010000ff0b00000000000000000000000600000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64 ARM64_32        V8  0xff  KEXTBUNDLE     0          0 INCRLINK DYLDLINK\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: header only, arm64e object",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); 32 byte header with no load commands",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0c000001020000000100000000000000000000008000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64   ARM64          E  0x00      OBJECT     0          0 TWOLEVEL\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "info: header only, arm v7em fileset, all flags",
+    "ref": "hand-built from the Mach-O format (loader.h layout) with Python struct; expected text from llvm-objdump 18 --macho --private-headers (filename line dropped); 32 byte header with no load commands",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0c000000100000000c0000000000000000000000ffffffff00000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "value": "Mach header\n      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags\nMH_MAGIC_64     ARM       V7EM  0x00     FILESET     0          0   NOUNDEFS INCRLINK DYLDLINK BINDATLOAD PREBOUND SPLIT_SEGS LAZY_INIT TWOLEVEL FORCE_FLAT NOMULTIDEFS NOFIXPREBINDING PREBINDABLE ALLMODSBOUND SUBSECTIONS_VIA_SYMBOLS CANONICAL WEAK_DEFINES BINDS_TO_WEAK ALLOW_STACK_EXECUTION DEAD_STRIPPABLE_DYLIB PIE NO_REEXPORTED_DYLIBS MH_HAS_TLV_DESCRIPTORS MH_NO_HEAP_EXECUTION APP_EXTENSION_SAFE NLIST_OUTOFSYNC_WITH_DYLDINFO 0xf80c0000\n",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "error: empty input",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; zero bytes",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: bad magic",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; magic not a Mach-O or fat magic",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "deadbeef000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: text, not Mach-O",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; no Mach-O magic",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "68656c6c6f2c20776f726c640a68656c6c6f2c20776f726c640a68656c6c6f2c20776f726c640a68656c6c6f2c20776f726c640a68656c6c6f2c20776f726c640a68656c6c6f2c20776f726c640a68656c6c6f2c20776f726c640a68656c6c6f2c20776f726c640a",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: header cut short",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; file ends inside the mach header",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0700000103000000020000000b000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: load commands cut",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; file ends inside the load commands",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0700000103000000020000000b00000098020000850020000000000019000000480000005f5f504147455a45524f0000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: ncmds exceeds sizeofcmds",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; ncmds 1000 cannot fit sizeofcmds",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe070000010300000002000000e803000098020000850020000000000019000000480000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: sizeofcmds past the file",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; sizeofcmds beyond the end",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0700000103000000020000000b00000000001000850020000000000019000000480000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: cmdsize zero",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; first load command has cmdsize 0",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0700000103000000020000000b00000098020000850020000000000019000000000000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: cmdsize not a multiple of 8",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; cmdsize 29",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cffaedfe0700000103000000020000000b000000980200008500200000000000190000001d0000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: fat file truncated",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; fat header cut inside the arch table",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cafebabe00000002010000070000000300000030",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: fat file with no archs",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; nfat_arch 0",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cafebabe000000000000000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "error: fat slice beyond the end",
+    "ref": "hand-built truncation or corruption of the 64-bit vector; fat slice offset past the file",
+    "op": "macho:info",
+    "params": {},
+    "input": {
+      "value": "cafebabe0000000201000007000000037ffffff000000308000000040000000700000003000003380000027c00000002cffaedfe0700000103000000020000000b00000098020000850020000000000019000000480000005f5f504147455a45524f00000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000019000000e80000005f5f54455854000000000000000000000000000001000000001000000000000000000000000000000803000000000000070000000500000002000000000000005f5f74657874000000000000000000005f5f5445585400000000000000000000b8020000010000000800000000000000b8020000040000000000000000000000000400800000000000000000000000005f5f63737472696e67000000000000005f5f5445585400000000000000000000c0020000010000000800000000000000c00200000000000000000000000000000200000000000000000000000000000019000000480000005f5f4c494e4b4544495400000000000000100000010000000010000000000000d8020000000000003000000000000000070000000100000000000000000000000200000018000000d802000002000000f8020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000b80200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d00000010000000c802000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000000000000000000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000cefaedfe0700000003000000020000000a000000180200008500000001000000c00000005f5f54455854000000000000000000000010000000100000000000007c020000070000000500000002000000000000005f5f74657874000000000000000000005f5f54455854000000000000000000003412000008000000340200000400000000000000000000000004008000000000000000005f5f63737472696e67000000000000005f5f54455854000000000000000000003c120000080000003c02000000000000000000000000000002000000000000000000000001000000380000005f5f4c494e4b454449540000000000000020000000100000540200002800000007000000010000000000000000000000020000001800000054020000020000006c020000100000000b000000500000000000000001000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000200000000c0000002f7573722f6c69622f64796c64000000000000001b00000018000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf32000000200000000100000000000e0000010e000100000003000000000004002800008018000000340200000000000000000000000000000c00000038000000180000000200000000000100000001002f7573722f6c69622f6c696253797374656d2e422e64796c69620000000000001d000000100000004402000010000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000000000000000000000000000000000000000000000005f6d61696e005f7800000000000000",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]
