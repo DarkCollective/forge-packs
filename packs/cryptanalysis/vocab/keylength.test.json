@@ -1,0 +1,324 @@
+[
+  {
+    "name": "Kasiski on the Wikipedia example",
+    "ref": "en.wikipedia.org/wiki/Kasiski_examination: plaintext \"the man and the woman retrieved the letter from the post office\", key \"beads\" (published; spaces dropped, the key runs over the letters); the ciphertext is computed with a Python Vigenere script, and the repeat of the cipher of 'the' at distance 30 (a multiple of 5) is the one the article gives; repeats and factor tally computed with an independent Python script (dictionary of positions)",
+    "op": "keylength:kasiski",
+    "params": {
+      "min-length": 3,
+      "max-factor": 40,
+      "letters-only": false
+    },
+    "input": {
+      "value": "ULEPSOENGLIIWREBRRHLSMEYWEXHHDFXTHJGVOPLIIPRKUSFIADI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "repeats": [
+          {
+            "gram": {
+              "$bytes": "4c4949"
+            },
+            "position": 9,
+            "next": 39,
+            "distance": 30
+          }
+        ],
+        "factors": [
+          {
+            "factor": 2,
+            "count": 1
+          },
+          {
+            "factor": 3,
+            "count": 1
+          },
+          {
+            "factor": 5,
+            "count": 1
+          },
+          {
+            "factor": 6,
+            "count": 1
+          },
+          {
+            "factor": 10,
+            "count": 1
+          },
+          {
+            "factor": 15,
+            "count": 1
+          },
+          {
+            "factor": 30,
+            "count": 1
+          }
+        ]
+      }
+    },
+    "example": {
+      "title": "Find the key length of a Vigenere text from its repeats",
+      "note": "The cipher of the word the, LII, stands at 9 and again at 39: 30 apart, a multiple of the key length 5."
+    }
+  },
+  {
+    "name": "no 4-gram repeats",
+    "ref": "en.wikipedia.org/wiki/Kasiski_examination: plaintext \"the man and the woman retrieved the letter from the post office\", key \"beads\" (published; spaces dropped, the key runs over the letters); the ciphertext is computed with a Python Vigenere script, and the repeat of the cipher of 'the' at distance 30 (a multiple of 5) is the one the article gives; computed with an independent Python script",
+    "op": "keylength:kasiski",
+    "params": {
+      "min-length": 4,
+      "max-factor": 40,
+      "letters-only": false
+    },
+    "input": {
+      "value": "ULEPSOENGLIIWREBRRHLSMEYWEXHHDFXTHJGVOPLIIPRKUSFIADI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "repeats": [],
+        "factors": []
+      }
+    }
+  },
+  {
+    "name": "letters only, case folded",
+    "ref": "computed: hand-made text; an independent Python script, with the letters kept and put in upper case first",
+    "op": "keylength:kasiski",
+    "params": {
+      "min-length": 3,
+      "max-factor": 10,
+      "letters-only": true
+    },
+    "input": {
+      "value": "Lii, lii; xyz XYZ xyz...",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "repeats": [
+          {
+            "gram": {
+              "$bytes": "4c4949"
+            },
+            "position": 0,
+            "next": 3,
+            "distance": 3
+          },
+          {
+            "gram": {
+              "$bytes": "58595a"
+            },
+            "position": 6,
+            "next": 9,
+            "distance": 3
+          },
+          {
+            "gram": {
+              "$bytes": "595a58"
+            },
+            "position": 7,
+            "next": 10,
+            "distance": 3
+          },
+          {
+            "gram": {
+              "$bytes": "5a5859"
+            },
+            "position": 8,
+            "next": 11,
+            "distance": 3
+          },
+          {
+            "gram": {
+              "$bytes": "58595a"
+            },
+            "position": 9,
+            "next": 12,
+            "distance": 3
+          }
+        ],
+        "factors": [
+          {
+            "factor": 3,
+            "count": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "autocorrelation of the Wikipedia ciphertext",
+    "ref": "en.wikipedia.org/wiki/Kasiski_examination: plaintext \"the man and the woman retrieved the letter from the post office\", key \"beads\" (published; spaces dropped, the key runs over the letters); the ciphertext is computed with a Python Vigenere script, and the repeat of the cipher of 'the' at distance 30 (a multiple of 5) is the one the article gives; counts computed with an independent Python script (loops over positions)",
+    "op": "keylength:autocorrelation",
+    "params": {
+      "max-shift": 8,
+      "letters-only": false
+    },
+    "input": {
+      "value": "ULEPSOENGLIIWREBRRHLSMEYWEXHHDFXTHJGVOPLIIPRKUSFIADI",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "shift": 1,
+          "count": 4,
+          "compared": 51,
+          "rate-ppm": 78431
+        },
+        {
+          "shift": 2,
+          "count": 0,
+          "compared": 50,
+          "rate-ppm": 0
+        },
+        {
+          "shift": 3,
+          "count": 3,
+          "compared": 49,
+          "rate-ppm": 61224
+        },
+        {
+          "shift": 4,
+          "count": 3,
+          "compared": 48,
+          "rate-ppm": 62500
+        },
+        {
+          "shift": 5,
+          "count": 2,
+          "compared": 47,
+          "rate-ppm": 42553
+        },
+        {
+          "shift": 6,
+          "count": 1,
+          "compared": 46,
+          "rate-ppm": 21739
+        },
+        {
+          "shift": 7,
+          "count": 1,
+          "compared": 45,
+          "rate-ppm": 22222
+        },
+        {
+          "shift": 8,
+          "count": 4,
+          "compared": 44,
+          "rate-ppm": 90909
+        }
+      ]
+    },
+    "example": {
+      "title": "Count the coincidences at each shift",
+      "note": "Shifts that are multiples of the key length stand out when the text is long enough."
+    }
+  },
+  {
+    "name": "one byte is too short",
+    "ref": "an error case: a single byte has no shift to compare",
+    "op": "keylength:autocorrelation",
+    "params": {
+      "max-shift": 4,
+      "letters-only": false
+    },
+    "input": {
+      "value": "a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "cryptopals 6: the key length is 29",
+    "ref": "cryptopals.com set 1 challenge 6 (ciphertext: cryptopals.com/static/challenge-data/6.txt, read as a page and checked: XOR with the published key gives printable English), key \"Terminator X: Bring the noise\" (29 bytes); the published length 29 comes first; the scores are computed with an independent Python script (Counter-based index of coincidence, the algorithm of the help text)",
+    "op": "keylength:estimate",
+    "params": {
+      "max-length": 40,
+      "top": 3,
+      "letters-only": false
+    },
+    "input": {
+      "value": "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",
+      "enc": "base64"
+    },
+    "expect": {
+      "json": [
+        {
+          "length": 29,
+          "score": 73323,
+          "ioc": 69724,
+          "autocorrelation": 76923
+        },
+        {
+          "length": 22,
+          "score": 20558,
+          "ioc": 17641,
+          "autocorrelation": 23476
+        },
+        {
+          "length": 25,
+          "score": 19574,
+          "ioc": 18804,
+          "autocorrelation": 20344
+        }
+      ]
+    }
+  },
+  {
+    "name": "Vigenere with the key LEMONADE (8 letters)",
+    "ref": "computed: the opening of Pride and Prejudice (Jane Austen, public domain), letters only, enciphered with the key LEMONADE by a Python Vigenere script; the ranking is from an independent Python script",
+    "op": "keylength:estimate",
+    "params": {
+      "max-length": 30,
+      "top": 3,
+      "letters-only": true
+    },
+    "input": {
+      "value": "TXUGNTUYELGBVVHVDEXZLAFOYSIZRDJIOXTOGAVMYKXSZAQMYTAGFEVWTSZCSAJSZHRCETXRPQGGGBHMYAMBGOIEHMRSUOZIGIDZVTWPPOZCJNWLPJQSYIQKDSDJVEZWZJEIPHDQLRYOLBHSYLUGSIUWEIZHRRLRREZSVGKFZYDVBOGXSMEHEUWLTWECJEOPQMJSQIQXSIYWADVSQXTSFUUVZYZRVNJJLQUZVEVXSEFVRIVGZREWQEUIOXTSEIJLEJGZCRRTPVFMBFVSXIABROUSELQFBFWLPMDRNUJLEIDGZYGILVYFOEQRPXEOVDKMDPMRLTRLTQABRDDCSEHSLOXLPEDRGHDXYIFVRRIMPPPDNRNMDPQHNTOEDXYFOEQRPXDSCLLIOXTOGHHLLHZCGBXXTXUGEEWYCRQRFHHJZVYFFLRRRLMGWUVXMIQBUEUILRPGUEWSWHYSNLOEMSGHVTPVMIZBRTPEOIZCNNVAPVPCLOXRZXIOATWSVRAKJHRLLWFOXEQMEGDWRDKMDAUTRIPTLXUSATOCJSGKNNWXZXQZYMHEYHUVNVHRZSNXRCWMZRFCUEDVTRSWGTKMDAMGVNYMEEFWBNHRZYSV",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": [
+        {
+          "length": 8,
+          "score": 67875,
+          "ioc": 66213,
+          "autocorrelation": 69536
+        },
+        {
+          "length": 22,
+          "score": 51540,
+          "ioc": 47147,
+          "autocorrelation": 55932
+        },
+        {
+          "length": 3,
+          "score": 47635,
+          "ioc": 41083,
+          "autocorrelation": 54187
+        }
+      ]
+    }
+  },
+  {
+    "name": "three bytes are too few",
+    "ref": "an error case: the columns need at least two bytes each",
+    "op": "keylength:estimate",
+    "params": {
+      "max-length": 40,
+      "top": 3,
+      "letters-only": false
+    },
+    "input": {
+      "value": "abc",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]
