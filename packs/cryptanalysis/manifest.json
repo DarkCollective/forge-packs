@@ -15,7 +15,7 @@
     { "name": "crib" },
     { "name": "gf", "internal": true },
     { "name": "keylength" },
-    { "name": "reedsolo" }
+    { "name": "reedsolomon" }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },

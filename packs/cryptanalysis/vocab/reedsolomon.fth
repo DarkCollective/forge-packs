@@ -1,10 +1,10 @@
 \ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
-\ reedsolo: Reed-Solomon codes over GF(2^m), m from 2 to 8, with the symbols as bytes. The codeword is the data followed
+\ reedsolomon: Reed-Solomon codes over GF(2^m), m from 2 to 8, with the symbols as bytes. The codeword is the data followed
 \ by nsym parity symbols and has the roots beta^(fcr + i) for i below nsym, where beta is the generator of the field (a
 \ primitive element). Encoding is the remainder of the data times x^nsym on division by the generator polynomial, decoding
 \ is the syndromes, the Berlekamp-Massey locator started from the erasure locator (gf:locator), a Chien search and
 \ Forney's formula. Written in FL on the core words and the internal field vocabulary gf.
-IN: reedsolo
+IN: reedsolomon
 
 \ ---- the code ----
 
@@ -67,12 +67,12 @@ META: encode
   param poly "The primitive polynomial of the field as hex, the x^m term included (11d for GF(256) of QR codes)." ;
   param fcr "The exponent of the first root of the generator polynomial." ;
   param generator "The primitive element whose powers are the roots; 2 is alpha." ;
-  see-also reedsolo:decode reedsolo:syndromes bch:encode ;
+  see-also reedsolomon:decode reedsolomon:syndromes bch:encode ;
   link "https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction" "Reed-Solomon error correction on Wikipedia" ;
 ;
 
 : syndromes ( data:bytes nsym:int[1..254] preset:choice{custom|qr|ccsds}=custom poly:str="11d" fcr:int[0..255]=0 generator:int[1..255]=2 -- list )
-  "The syndromes of a received codeword (the data and its nsym parity symbols), one for each root of the generator polynomial: the codeword as a polynomial evaluated at beta^(fcr + i). All zero when the codeword is a codeword. The parameters are those of reedsolo:encode." doc
+  "The syndromes of a received codeword (the data and its nsym parity symbols), one for each root of the generator polynomial: the codeword as a polynomial evaluated at beta^(fcr + i). All zero when the codeword is a codeword. The parameters are those of reedsolomon:encode." doc
   "Error correction" category
   preset poly fcr generator _code :> c
   data nsym c _received nsym c _syn ;
@@ -84,7 +84,7 @@ META: syndromes
   param poly "The primitive polynomial of the field as hex." ;
   param fcr "The exponent of the first root of the generator polynomial." ;
   param generator "The primitive element whose powers are the roots." ;
-  see-also reedsolo:decode reedsolo:encode ;
+  see-also reedsolomon:decode reedsolomon:encode ;
 ;
 
 \ ---- decoding ----
@@ -104,7 +104,7 @@ META: syndromes
   1 p len range [ :> i i 2 mod 1 = [ p i nth ] [ 0 ] if ] map ;
 
 : decode ( data:bytes nsym:int[1..254] preset:choice{custom|qr|ccsds}=custom poly:str="11d" fcr:int[0..255]=0 generator:int[1..255]=2 erasures:str="" -- record )
-  "Reed-Solomon decode a received codeword (the data and its nsym parity symbols), correcting up to nsym / 2 wrong symbols, or e errors and f erasures (symbols known to be bad, given as positions counted from 0 at the first byte, separated by white space or commas) as long as 2 e + f is at most nsym. The parameters are those of reedsolo:encode. A record with message (the corrected data without the parity, bytes), codeword (the corrected codeword, bytes), positions (the positions that were changed, a list, in order) and count (how many). The result is checked by recomputing the syndromes, so it is a codeword; a received word with more errors than that, which the decoder can detect, is E_RANGE (too many errors). Beyond the limit a decoder can also land on another codeword, which no check can tell: a received word with more than nsym / 2 errors may be corrected to the wrong message." doc
+  "Reed-Solomon decode a received codeword (the data and its nsym parity symbols), correcting up to nsym / 2 wrong symbols, or e errors and f erasures (symbols known to be bad, given as positions counted from 0 at the first byte, separated by white space or commas) as long as 2 e + f is at most nsym. The parameters are those of reedsolomon:encode. A record with message (the corrected data without the parity, bytes), codeword (the corrected codeword, bytes), positions (the positions that were changed, a list, in order) and count (how many). The result is checked by recomputing the syndromes, so it is a codeword; a received word with more errors than that, which the decoder can detect, is E_RANGE (too many errors). Beyond the limit a decoder can also land on another codeword, which no check can tell: a received word with more than nsym / 2 errors may be corrected to the wrong message." doc
   "Error correction" category
   preset poly fcr generator _code :> c
   c "f" get :> f
@@ -152,6 +152,6 @@ META: decode
   param fcr "The exponent of the first root of the generator polynomial." ;
   param generator "The primitive element whose powers are the roots." ;
   param erasures "Positions of symbols known to be wrong, counted from 0 at the first byte, separated by spaces or commas." ;
-  see-also reedsolo:encode reedsolo:syndromes ;
+  see-also reedsolomon:encode reedsolomon:syndromes ;
   link "https://en.wikiversity.org/wiki/Reed%E2%80%93Solomon_codes_for_coders" "Reed-Solomon codes for coders on Wikiversity" ;
 ;

@@ -1,6 +1,6 @@
 \ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
 \ gf: arithmetic in the Galois field GF(2^m) for m from 2 to 8, and polynomials over it, for the Reed-Solomon and BCH codes
-\ (reedsolo, bch). This vocabulary is internal (the manifest marks it `internal`): its words are callable from the other
+\ (reedsolomon, bch). This vocabulary is internal (the manifest marks it `internal`): its words are callable from the other
 \ vocabularies of the pack (gf:name) but never listed in the catalogue. A field is made at run time from a primitive
 \ polynomial by `field`, which gives a record of the log and exp tables; every other word takes that record last. Elements
 \ are the integers 0 to 2^m - 1 (the bits are the coefficients of the polynomial basis), the primitive element alpha is 2.

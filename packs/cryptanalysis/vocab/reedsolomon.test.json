@@ -2,7 +2,7 @@
   {
     "name": "QR HELLO WORLD 1-M: the ten error-correction codewords",
     "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 10,
       "preset": "qr"
@@ -23,7 +23,7 @@
   {
     "name": "QR HELLO WORLD with the field given by hand",
     "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23; the custom preset with poly 11d, fcr 0 and generator 2 is the QR code",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 10,
       "preset": "custom",
@@ -43,7 +43,7 @@
   {
     "name": "syndromes of the intact HELLO WORLD codeword",
     "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23; a codeword has all syndromes zero by definition",
-    "op": "reedsolo:syndromes",
+    "op": "reedsolomon:syndromes",
     "params": {
       "nsym": 10,
       "preset": "qr"
@@ -59,7 +59,7 @@
   {
     "name": "syndromes of the codeword with two bytes changed",
     "ref": "computed: the published HELLO WORLD codeword with byte 3 XOR 0x55 and byte 20 XOR 0x01; the syndromes are those of the reedsolo 1.7.0 Python package (rs_calc_syndromes, without its padding zero) and of a direct evaluation at alpha^i",
-    "op": "reedsolo:syndromes",
+    "op": "reedsolomon:syndromes",
     "params": {
       "nsym": 10,
       "preset": "qr"
@@ -75,7 +75,7 @@
   {
     "name": "decode an intact codeword",
     "ref": "published: Thonky QR tutorial, error correction coding page (thonky.com/qr-code-tutorial/error-correction-coding): HELLO WORLD 1-M, data codewords 32 91 11 120 209 114 220 77 67 64 236 17 236 17 236 17 and error correction codewords 196 35 39 119 235 215 231 226 93 23; nothing to correct",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr"
@@ -100,7 +100,7 @@
   {
     "name": "decode: five wrong bytes of ten parity symbols",
     "ref": "computed: the published HELLO WORLD codeword with bytes at 0, 5, 9, 18 and 25 changed (5 errors, the most that 10 parity symbols correct); the corrected word is the published one; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr"
@@ -129,7 +129,7 @@
   {
     "name": "decode: three errors and four erasures (2 x 3 + 4 = 10)",
     "ref": "computed: the published HELLO WORLD codeword with bytes 2, 7, 11, 20 (named as erasures) and 14, 23, 4 (unnamed) changed; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr",
@@ -155,7 +155,7 @@
   {
     "name": "decode: ten erasures, the most that ten parity symbols fix",
     "ref": "computed: the published HELLO WORLD codeword with bytes 1 to 10 changed and named as erasures; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr",
@@ -181,7 +181,7 @@
   {
     "name": "decode: six errors, one more than ten parity symbols correct",
     "ref": "computed: the published HELLO WORLD codeword with six bytes changed; the reedsolo 1.7.0 Python package raises ReedSolomonError for this word (a decoder cannot always tell, this one is a word that both reject)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr"
@@ -197,7 +197,7 @@
   {
     "name": "decode: eleven erasures",
     "ref": "an error case: more erasures than parity symbols",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr",
@@ -214,7 +214,7 @@
   {
     "name": "decode: an erasure past the end",
     "ref": "an error case: position 26 in a codeword of 26 bytes",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr",
@@ -231,7 +231,7 @@
   {
     "name": "decode: an erasure given twice",
     "ref": "an error case: position 3 twice",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 10,
       "preset": "qr",
@@ -248,7 +248,7 @@
   {
     "name": "CCSDS (255,223): 32 parity bytes, conventional basis",
     "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 32,
       "preset": "ccsds"
@@ -269,7 +269,7 @@
   {
     "name": "the CCSDS code spelled out as a custom code",
     "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 32,
       "preset": "custom",
@@ -289,7 +289,7 @@
   {
     "name": "CCSDS (255,223): sixteen errors",
     "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform; 16 bytes changed, the most the code corrects; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 32,
       "preset": "ccsds"
@@ -314,7 +314,7 @@
   {
     "name": "CCSDS (255,223): six errors and twenty erasures (2 x 6 + 20 = 32)",
     "ref": "computed: 223 data bytes (byte i is 37 i + 11 mod 256), the CCSDS (255,223) code in the conventional basis (field polynomial 0x187, first root alpha^(11*112), root step alpha^11); no published frame of this code was readable, so the parity is from the reedsolo 1.7.0 Python package (RSCodec(32, fcr=112, prim=0x187, generator=alpha^11)) and an own Python polynomial division, with no dual-basis transform; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 32,
       "preset": "ccsds",
@@ -343,7 +343,7 @@
   {
     "name": "GF(16) code with 6 parity symbols, first root alpha",
     "ref": "computed: nine symbols of GF(16); cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator) (RSCodec(6, nsize=15, fcr=1, prim=0x13, c_exp=4))",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 6,
       "preset": "custom",
@@ -363,7 +363,7 @@
   {
     "name": "GF(16): three errors, a codeword of 15 symbols",
     "ref": "computed: the code above with symbols 0, 7 and 13 changed; cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 6,
       "preset": "custom",
@@ -391,7 +391,7 @@
   {
     "name": "a shortened code with beta = alpha^7 as the generator",
     "ref": "computed: the 12 bytes of \"Reed-Solomon\", 8 parity symbols, beta = alpha^7 = 128 (a primitive element, 7 is coprime with 255); cross-checked with the reedsolo 1.7.0 Python package (RSCodec, same field polynomial, fcr and generator)",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 8,
       "preset": "custom",
@@ -411,7 +411,7 @@
   {
     "name": "decode with beta = alpha^7, two errors",
     "ref": "computed: the code above with bytes 1 and 19 changed (the encoded word is from reedsolo 1.7.0; its decoder fails on this shortened code with a generator other than 2, so the check is that two changed bytes are within the 4 errors that 8 parity symbols correct, where the codeword is unique, and the expected codeword is the one encoded)",
-    "op": "reedsolo:decode",
+    "op": "reedsolomon:decode",
     "params": {
       "nsym": 8,
       "preset": "custom",
@@ -439,7 +439,7 @@
   {
     "name": "encode: a byte beyond a 4-bit field",
     "ref": "an error case: byte 0x20 in GF(16)",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 4,
       "preset": "custom",
@@ -458,7 +458,7 @@
   {
     "name": "encode: a polynomial that is not primitive",
     "ref": "an error case: 11b (the AES polynomial) is irreducible but alpha = x has order 51, not 255",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 4,
       "preset": "custom",
@@ -477,7 +477,7 @@
   {
     "name": "encode: a generator that is not primitive",
     "ref": "an error case: 8 is alpha^3 and 3 is not coprime with 15, so alpha^3 has order 5 in GF(16)",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 4,
       "preset": "custom",
@@ -496,7 +496,7 @@
   {
     "name": "encode: a codeword longer than the field allows",
     "ref": "an error case: 12 data symbols and 4 parity symbols in GF(16), which has room for 15",
-    "op": "reedsolo:encode",
+    "op": "reedsolomon:encode",
     "params": {
       "nsym": 4,
       "preset": "custom",
@@ -515,7 +515,7 @@
   {
     "name": "syndromes: data shorter than the parity",
     "ref": "an error case: 3 bytes with 10 parity symbols",
-    "op": "reedsolo:syndromes",
+    "op": "reedsolomon:syndromes",
     "params": {
       "nsym": 10,
       "preset": "qr"
