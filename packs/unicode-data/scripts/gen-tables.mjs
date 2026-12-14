@@ -15,12 +15,13 @@
  */
 
 /*
- * Writes `vocab/ucd.fth`, the data vocabulary of the unicode-data pack, from the Unicode Character Database 16.0.0.
+ * Writes `vocab/ucd.fth` and `vocab/ucdconf.fth`, the data vocabularies of the unicode-data pack, from the Unicode
+ * Character Database 16.0.0 and the UTS #39 confusables of the same release.
  *
- *   node scripts/gen-tables.mjs <dir>            <dir> holds the six input files below
- *   node scripts/gen-tables.mjs <dir> --check    exit 1 if vocab/ucd.fth differs from what the inputs give
+ *   node scripts/gen-tables.mjs <dir>            <dir> holds the eight input files below
+ *   node scripts/gen-tables.mjs <dir> --check    exit 1 if vocab/ucd.fth or vocab/ucdconf.fth differs from what the inputs give
  *
- * The inputs are not committed. Download exactly these six files into an empty directory outside the repository (the
+ * The inputs are not committed. Download exactly these eight files into one empty directory outside the repository (the
  * release is pinned; do not use "latest"):
  *
  *   https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt
@@ -29,6 +30,8 @@
  *   https://www.unicode.org/Public/16.0.0/ucd/PropertyValueAliases.txt
  *   https://www.unicode.org/Public/16.0.0/ucd/Jamo.txt
  *   https://www.unicode.org/Public/16.0.0/ucd/NameAliases.txt
+ *   https://www.unicode.org/Public/16.0.0/ucd/DerivedCoreProperties.txt
+ *   https://www.unicode.org/Public/security/16.0.0/confusables.txt
  *
  * The script is deterministic: the same inputs give the same file. Its output is committed. What it writes (the
  * encoding is described in the header of the generated file):
@@ -41,6 +44,9 @@
  *   - the first "control" alias of each control character, and every alias of NameAliases.txt;
  *   - the short names of the Hangul jamo (Jamo.txt) for the Hangul syllable names (Unicode section 3.12).
  * Unassigned code points are general category Cn and script Unknown, as UnicodeData.txt and Scripts.txt define.
+ * `vocab/ucdconf.fth` holds the MA (any-case, multiple-character) mappings of confusables.txt, one line to a source code
+ * point, and the ranges of the property Default_Ignorable_Code_Point (DerivedCoreProperties.txt), which the skeleton of
+ * UTS #39 removes (see its header for the encoding). The output of `vocab/ucd.fth` does not depend on these two files.
  */
 /* global console, process, URL */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -54,10 +60,13 @@ const args = process.argv.slice(2);
 const check = args.includes("--check");
 const dir = args.find((a) => !a.startsWith("--"));
 if (dir === undefined) {
-  console.error("usage: node scripts/gen-tables.mjs <directory with the six UCD files> [--check]");
+  console.error(
+    "usage: node scripts/gen-tables.mjs <directory with the seven UCD files and confusables.txt> [--check]",
+  );
   process.exit(2);
 }
 const out = fileURLToPath(new URL("../vocab/ucd.fth", import.meta.url));
+const outConf = fileURLToPath(new URL("../vocab/ucdconf.fth", import.meta.url));
 const read = (f) => {
   const p = `${dir}/${f}`;
   if (!existsSync(p)) {
@@ -474,11 +483,82 @@ const parts = [
 ];
 o += parts.map(withDoc).join("\n");
 
+// ---- confusables.txt: vocab/ucdconf.fth ----
+// A line is `SOURCE ;<tab>TARGET TARGET ... ;<tab>MA<tab># ...`: the source code point and the prototype it maps to.
+const confusables = [];
+for (const l of lines("confusables.txt")) {
+  const m = /^([0-9A-F]{4,6}) ;\t((?:[0-9A-F]{4,6} )+);\tMA\t#/.exec(l);
+  if (!m) die(`confusables.txt line ${l}`);
+  confusables.push({
+    s: parseInt(m[1], 16),
+    t: m[2]
+      .trim()
+      .split(" ")
+      .map((x) => parseInt(x, 16)),
+  });
+}
+confusables.sort((a, b) => a.s - b.s);
+for (let i = 1; i < confusables.length; i++)
+  if (confusables[i].s === confusables[i - 1].s)
+    die(`confusables.txt maps ${hex(confusables[i].s)} twice`);
+// The ranges of Default_Ignorable_Code_Point: lines `XXXX..YYYY ; Default_Ignorable_Code_Point # ...` of DerivedCoreProperties.txt.
+const dicp = [];
+for (const l of lines("DerivedCoreProperties.txt")) {
+  const m = /^([0-9A-F]{4,6})(?:\.\.([0-9A-F]{4,6}))? *; Default_Ignorable_Code_Point *#/.exec(l);
+  if (m) dicp.push([parseInt(m[1], 16), parseInt(m[2] ?? m[1], 16)]);
+}
+if (dicp.length === 0) die("DerivedCoreProperties.txt has no Default_Ignorable_Code_Point");
+for (let i = 1; i < dicp.length; i++)
+  if (dicp[i][0] <= dicp[i - 1][1]) die("Default_Ignorable_Code_Point is not in order");
+const confLines = confusables.map(
+  (c) => `${c.s.toString(16)}>${c.t.map((x) => x.toString(16)).join(" ")}`,
+);
+const oc = `\\ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
+\\ ucdconf: the confusable-character mappings and the Default_Ignorable_Code_Point ranges of the unicode-data pack. GENERATED
+\\ by scripts/gen-tables.mjs from the files listed below: do not edit by hand. This vocabulary is internal (the manifest marks it \`internal\`), so its words are
+\\ never in the catalogue; the words of confusable read them.
+\\
+\\ Source: Unicode Security Mechanisms (UTS #39), data file confusables.txt, version ${VERSION}
+\\ (https://www.unicode.org/Public/security/${VERSION}/confusables.txt), and the property Default_Ignorable_Code_Point of the
+\\ Unicode Character Database ${VERSION} (https://www.unicode.org/Public/${VERSION}/ucd/DerivedCoreProperties.txt).
+\\ Licence: the Unicode License v3 (https://www.unicode.org/license.txt), Copyright (c) 1991-2026 Unicode, Inc.
+\\ The full notice is in the NOTICE file of the pack and must stay with any copy of this file.
+\\
+\\ Encoding. conf-text is one text: a line break, then one line for each source code point of the file in ascending order,
+\\ each ended by a line break. A line is the source in lower-case hex, a ">" and the code points of its prototype in
+\\ lower-case hex, separated by spaces, so the line of a code point c is found by searching "\\n" + hex(c) + ">". Only
+\\ the MA (any-case, multiple-character) table of the file exists in this release, so no table field is kept.
+\\ dicp-starts and dicp-ends are the first and the last code point of each range of Default_Ignorable_Code_Point, in lower-case
+\\ hex, ascending; the skeleton removes these characters (UTS #39 section 4, step 2).
+\\ count mappings ${confLines.length}
+\\ count defaultIgnorableRanges ${dicp.length}
+IN: ucdconf
+
+\\ The mappings of confusables.txt, as described in the header of this file.
+MEMO: conf-text ( -- str )
+  "The confusable mappings: a line break, then the lines source>prototype (hex), each ended by a line break." doc
+  "
+${confLines.join("\n")}
+" ;
+
+MEMO: dicp-starts ( -- list )
+  "The first code point of each range of Default_Ignorable_Code_Point." doc
+  "${dicp.map((r) => r[0].toString(16)).join(" ")}" " " split [ 16 str>int-radix ] map ;
+
+MEMO: dicp-ends ( -- list )
+  "The last code point of each range of Default_Ignorable_Code_Point." doc
+  "${dicp.map((r) => r[1].toString(16)).join(" ")}" " " split [ 16 str>int-radix ] map ;
+`;
+
 if (check) {
   const cur = existsSync(out) ? readFileSync(out, "utf8") : "";
   if (cur !== o) die("vocab/ucd.fth is out of date: run the script");
-  console.log("vocab/ucd.fth is up to date");
+  const curConf = existsSync(outConf) ? readFileSync(outConf, "utf8") : "";
+  if (curConf !== oc) die("vocab/ucdconf.fth is out of date: run the script");
+  console.log("vocab/ucd.fth and vocab/ucdconf.fth are up to date");
 } else {
   writeFileSync(out, o);
+  writeFileSync(outConf, oc);
   console.log(`wrote ${out} (${o.length} UTF-16 units)`, counts);
+  console.log(`wrote ${outConf} (${oc.length} UTF-16 units, ${confLines.length} mappings)`);
 }
