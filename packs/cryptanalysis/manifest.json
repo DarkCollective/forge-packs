@@ -11,10 +11,13 @@
   "requires": { "packApi": 1 },
   "vocabularies": [
     { "name": "cautil", "internal": true },
+    { "name": "bch" },
     { "name": "crib" },
     { "name": "crcsearch" },
+    { "name": "gf", "internal": true },
     { "name": "keylength" },
-    { "name": "lfsr" }
+    { "name": "lfsr" },
+    { "name": "reedsolomon" }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
