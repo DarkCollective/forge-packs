@@ -1,0 +1,252 @@
+[
+  {
+    "name": "Pride and Prejudice, chapter 1",
+    "ref": "computed: Pride and Prejudice (Project Gutenberg #1342), chapter 1, the passage from \"It is a truth universall\" on for 450 letters with line breaks joined by a space, enciphered with the alphabet of Python random.Random(1).shuffle(list(range(26))) (plain letter i becomes the shuffled letter i); the expected plaintext is the passage and the key is the inverse of that alphabet (letters absent from the passage given the left-over plain letters in order), the score is the mean log10 quadgram probability computed by an independent Python script that decodes the committed table src/quadgrams.ts; an independent Python hill climber on the same table recovers the same plaintext",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "To tu x ompoz patdwmuxrrs xljahirwkfwk, ozxo x utafrw qxa ta vhuuwuutha hb x fhhk bhmopaw qpuo yw ta ixao hb x itbw. Zhiwdwm rtoorw jahia ozw bwwrtafu hm dtwiu hb uplz x qxa qxs yw ha ztu btmuo waowmtaf x awtfzyhpmzhhk, oztu ompoz tu uh iwrr btcwk ta ozw qtaku hb ozw upmmhpaktaf bxqtrtwu, ozxo zw tu lhautkwmwk xu ozw mtfzobpr vmhvwmos hb uhqw haw hm hozwm hb ozwtm kxpfzowmu. “Qs kwxm Qm. Ywaawo,” uxtk ztu rxks oh ztq haw kxs, “zxdw shp zwxmk ozxo Awozwmbtwrk Vxmj tu rwo xo rxuo?” Qm. Ywaawo mwvrtwk ozxo zw zxk aho. “Ypo to tu,” mwopmawk uzw; “bhm Qmu. Rhaf zxu npuo ywwa zwmw",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "NFXVQGZOWKDCRJTUMLYISPEABH",
+        "plaintext": "It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters. “My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?” Mr. Bennet replied that he had not. “But it is,” returned she; “for Mrs. Long has just been here",
+        "score": -4.078,
+        "seed": 1
+      }
+    },
+    "example": {
+      "title": "Solve a substitution cipher with no key",
+      "note": "A 450-letter passage enciphered with a random alphabet: the solver returns the key, the English text and its quadgram score (about -4 for English)."
+    }
+  },
+  {
+    "name": "Moby-Dick; or, The Whale, chapter 1 (Loomings)",
+    "ref": "computed: Moby-Dick; or, The Whale (Project Gutenberg #2701), chapter 1 (Loomings), the passage from \"Call me Ishmael. Some ye\" on for 450 letters with line breaks joined by a space, enciphered with the alphabet of Python random.Random(2).shuffle(list(range(26))) (plain letter i becomes the shuffled letter i); the expected plaintext is the passage and the key is the inverse of that alphabet (letters absent from the passage given the left-over plain letters in order), the score is the mean log10 quadgram probability computed by an independent Python script that decodes the committed table src/quadgrams.ts; an independent Python hill climber on the same table recovers the same plaintext",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "Rdww ma Oghmdaw. Gkma cadzg dek—safaz mosp hkl wkse nzarogawc—hdfose woiiwa kz sk mksac os mc njzga, dsp skihose ndziorjwdz ik osiazagi ma ks ghkza, O ihkjehi O lkjwp gdow dukji d woiiwa dsp gaa iha ldiazc ndzi kx iha lkzwp. Oi og d ldc O hdfa kx pzofose kxx iha gnwaas dsp zaejwdiose iha rozrjwdioks. Lhasafaz O xosp mcgawx ezklose ezom dukji iha mkjih; lhasafaz oi og d pdmn, pzobbwc Skfamuaz os mc gkjw; lhasafaz O xosp mcgawx osfkwjsidzowc ndjgose uaxkza rkxxos ldzahkjgag, dsp uzoseose jn iha zadz kx afazc xjsazdw O maai; dsp agnarodwwc lhasafaz mc hcnkg",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "EZYAGVSHTUOWMPIDJCNKBQLFXR",
+        "plaintext": "Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos",
+        "score": -4.161,
+        "seed": 1
+      }
+    }
+  },
+  {
+    "name": "A Tale of Two Cities, book the first, chapter I (The Period)",
+    "ref": "computed: A Tale of Two Cities (Project Gutenberg #98), book the first, chapter I (The Period), the passage from \"It was the best of times\" on for 450 letters with line breaks joined by a space, enciphered with the alphabet of Python random.Random(3).shuffle(list(range(26))) (plain letter i becomes the shuffled letter i); the expected plaintext is the passage and the key is the inverse of that alphabet (letters absent from the passage given the left-over plain letters in order), the score is the mean log10 quadgram probability computed by an independent Python script that decodes the committed table src/quadgrams.ts; an independent Python hill climber on the same table recovers the same plaintext",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "Jp egy pkb qbyp wf pjdby, jp egy pkb ewcyp wf pjdby, jp egy pkb gvb wf ejyowd, jp egy pkb gvb wf fwwmjykibyy, jp egy pkb buwxk wf qbmjbf, jp egy pkb buwxk wf jixcbotmjps, jp egy pkb ybgywi wf Mjvkp, jp egy pkb ybgywi wf Ogczibyy, jp egy pkb yucjiv wf kwub, jp egy pkb ejipbc wf obyugjc, eb kgo blbcspkjiv qbfwcb ty, eb kgo iwpkjiv qbfwcb ty, eb ebcb gmm vwjiv ojcbxp pw Kbglbi, eb ebcb gmm vwjiv ojcbxp pkb wpkbc egs--ji ykwcp, pkb ubcjwo egy yw fgc mjzb pkb ucbybip ubcjwo, pkgp ywdb wf jpy iwjyjbyp gtpkwcjpjby jiyjypbo wi jpy qbjiv cbxbjlbo, fwc vwwo wc fwc bljm, ji pkb ytubcmgpjlb",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "JERMWFAQNIHVLXDTBZYUPGOCSK",
+        "plaintext": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness, it was the spring of hope, it was the winter of despair, we had everything before us, we had nothing before us, we were all going direct to Heaven, we were all going direct the other way--in short, the period was so far like the present period, that some of its noisiest authorities insisted on its being received, for good or for evil, in the superlative",
+        "score": -4.043,
+        "seed": 1
+      }
+    }
+  },
+  {
+    "name": "The Adventures of Sherlock Holmes, A Scandal in Bohemia, section I",
+    "ref": "computed: The Adventures of Sherlock Holmes (Project Gutenberg #1661), A Scandal in Bohemia, section I, the passage from \"To Sherlock Holmes she i\" on for 450 letters with line breaks joined by a space, enciphered with the alphabet of Python random.Random(4).shuffle(list(range(26))) (plain letter i becomes the shuffled letter i); the expected plaintext is the passage and the key is the inverse of that alphabet (letters absent from the passage given the left-over plain letters in order), the score is the mean log10 quadgram probability computed by an independent Python script that decodes the committed table src/quadgrams.ts; an independent Python hill climber on the same table recovers the same plaintext",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "Cq Tunaxqzi Uqxrnt tun ft vxmvjt _cun_ mqrvo. F uvpn tnxsqr unvas ufr rnocfqo una eosna voj qcuna ovrn. Fo uft njnt tun nzxfytnt vos yansqrfovcnt cun muqxn qb una tnd. Fc mvt oqc cuvc un bnxc voj nrqcfqo vifo cq xqpn bqa Fanon Vsxna. Vxx nrqcfqot, vos cuvc qon yvacfzexvaxj, mnan vluqaanoc cq uft zqxs, yanzftn lec vsrfavlxj lvxvozns rfos. Un mvt, F cvin fc, cun rqtc ynabnzc anvtqofog vos qltnapfog rvzufon cuvc cun mqaxs uvt tnno, lec vt v xqpna un mqexs uvpn yxvzns ufrtnxb fo v bvxtn yqtfcfqo. Un onpna tyqin qb cun tqbcna yvttfqot, tvpn mfcu v gfln vos v tonna. Cunj",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "RFTXUIGJKYQBWENVOMDSHAZLPC",
+        "plaintext": "To Sherlock Holmes she is always _the_ woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position. He never spoke of the softer passions, save with a gibe and a sneer. They",
+        "score": -4.066,
+        "seed": 1
+      }
+    }
+  },
+  {
+    "name": "Frankenstein; or, The Modern Prometheus, chapter 1",
+    "ref": "computed: Frankenstein; or, The Modern Prometheus (Project Gutenberg #84), chapter 1, the passage from \"I am by birth a Genevese\" on for 450 letters with line breaks joined by a space, enciphered with the alphabet of Python random.Random(5).shuffle(list(range(26))) (plain letter i becomes the shuffled letter i); the expected plaintext is the passage and the key is the inverse of that alphabet (letters absent from the passage given the left-over plain letters in order), the score is the mean log10 quadgram probability computed by an independent Python script that decodes the committed table src/quadgrams.ts; an independent Python hill climber on the same table recovers the same plaintext",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "S cr ki kshaw c Zjpjujoj, cpm ri ncrsdi so vpj vn awj rvoa msoaspzqsowjm vn awca hjfqkdse. Ri cpejoavho wcm kjjp nvh rcpi ijcho evqpojddvho cpm oipmseo, cpm ri ncawjh wcm nsddjm ojujhcd fqkdse osaqcasvpo lsaw wvpvqh cpm hjfqacasvp. Wj lco hjofjeajm ki cdd lwv gpjl wsr nvh wso spajzhsai cpm spmjncaszckdj caajpasvp av fqkdse kqospjoo. Wj fcoojm wso ivqpzjh mcio fjhfjaqcddi veeqfsjm ki awj cnncsho vn wso evqpahi; c uchsjai vn esheqroacpejo wcm fhjujpajm wso rchhispz jchdi, pvh lco sa qpasd awj mjedspj vn dsnj awca wj kjecrj c wqokcpm cpm awj ncawjh",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "TJALCPKRYEBWDFSNUMIQVOHXZG",
+        "plaintext": "I am by birth a Genevese, and my family is one of the most distinguished of that republic. My ancestors had been for many years counsellors and syndics, and my father had filled several public situations with honour and reputation. He was respected by all who knew him for his integrity and indefatigable attention to public business. He passed his younger days perpetually occupied by the affairs of his country; a variety of circumstances had prevented his marrying early, nor was it until the decline of life that he became a husband and the father",
+        "score": -4.141,
+        "seed": 1
+      }
+    }
+  },
+  {
+    "name": "War and Peace, book one, chapter I",
+    "ref": "computed: War and Peace (Project Gutenberg #2600), book one, chapter I, the passage from \"“Well, Prince, so Genoa \" on for 450 letters with line breaks joined by a space, enciphered with the alphabet of Python random.Random(6).shuffle(list(range(26))) (plain letter i becomes the shuffled letter i); the expected plaintext is the passage and the key is the inverse of that alphabet (letters absent from the passage given the left-over plain letters in order), the score is the mean log10 quadgram probability computed by an independent Python script that decodes the committed table src/quadgrams.ts; an independent Python hill climber on the same table recovers the same plaintext",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "“Pfhh, Kwvtrf, em Qftmj jtx Hbrrj jwf tmp gbea ojyvhs feajafe mo auf Nbmtjkjwafe. Nba V pjwt smb, vo smb xmt’a afhh yf auja auve yfjte pjw, vo smb eavhh aws am xfoftx auf vtojyvfe jtx umwwmwe kfwkfawjafx ns auja Jtavruwvea—V wfjhhs nfhvfif uf ve Jtavruwvea—V pvhh ujif tmauvtq ymwf am xm pvau smb jtx smb jwf tm hmtqfw ys owvftx, tm hmtqfw ys ‘ojvauobh ehjif,’ je smb rjhh smbwefho! Nba ump xm smb xm? V eff V ujif owvquaftfx smb—eva xmpt jtx afhh yf jhh auf tfpe.” Va pje vt Gbhs, 1805, jtx auf ekfjdfw pje auf pfhh-dtmpt Jttj Káihmitj Eruéwfw, yjvx mo umtmw jtx ojimwvaf mo auf Fykwfee",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "TUQKSEJLVAPXOBFWGCYNHIRDMZ",
+        "plaintext": "“Well, Prince, so Genoa and Lucca are now just family estates of the Buonapartes. But I warn you, if you don’t tell me that this means war, if you still try to defend the infamies and horrors perpetrated by that Antichrist—I really believe he is Antichrist—I will have nothing more to do with you and you are no longer my friend, no longer my ‘faithful slave,’ as you call yourself! But how do you do? I see I have frightened you—sit down and tell me all the news.” It was in July, 1805, and the speaker was the well-known Anna Pávlovna Schérer, maid of honor and favorite of the Empress",
+        "score": -4.217,
+        "seed": 1
+      }
+    }
+  },
+  {
+    "name": "Moby-Dick with fewer restarts and another seed",
+    "ref": "computed: the Moby-Dick passage of the vector above with restarts 12 and seed 7; the plaintext, key and score are those of that vector (an independent Python hill climber recovers the same plaintext), and the seed is echoed",
+    "op": "subsolve:solve",
+    "params": {
+      "restarts": 12,
+      "seed": 7
+    },
+    "input": {
+      "value": "Rdww ma Oghmdaw. Gkma cadzg dek—safaz mosp hkl wkse nzarogawc—hdfose woiiwa kz sk mksac os mc njzga, dsp skihose ndziorjwdz ik osiazagi ma ks ghkza, O ihkjehi O lkjwp gdow dukji d woiiwa dsp gaa iha ldiazc ndzi kx iha lkzwp. Oi og d ldc O hdfa kx pzofose kxx iha gnwaas dsp zaejwdiose iha rozrjwdioks. Lhasafaz O xosp mcgawx ezklose ezom dukji iha mkjih; lhasafaz oi og d pdmn, pzobbwc Skfamuaz os mc gkjw; lhasafaz O xosp mcgawx osfkwjsidzowc ndjgose uaxkza rkxxos ldzahkjgag, dsp uzoseose jn iha zadz kx afazc xjsazdw O maai; dsp agnarodwwc lhasafaz mc hcnkg",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "EZYAGVSHTUOWMPIDJCNKBQLFXR",
+        "plaintext": "Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos",
+        "score": -4.161,
+        "seed": 7
+      }
+    }
+  },
+  {
+    "name": "random letters are no English: the best key is still returned",
+    "ref": "computed: 60 random capital letters (r = Python random.Random(5), then r.choice over A to Z sixty times); the key, plaintext and score are what this solver returns for seed 1 (a regression pin, not an answer: no true key exists) and the score was recomputed for that plaintext by an independent Python script on the committed table; compare the score with the -4 of English",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "TIXLZWXUQAOYHUBFDLPHMRDSHAXGNIFYMFYZCETTOEEAAGYGFFJKGRVUGFWG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": {
+        "key": "OWZYXHTRCBUGDKVQPLFJSIANEM",
+        "plaintext": "JCNGMANSPOVERSWHYGQRDLYFRONTKCHEDHEMZXJJVXXOOTETHHBUTLISTHAT",
+        "score": -4.928,
+        "seed": 1
+      }
+    },
+    "example": {
+      "title": "A text that is not a substitution of English",
+      "note": "The best key is still returned, but its score (about -5, far below the -4 of English) shows that it is no solution."
+    }
+  },
+  {
+    "name": "too few letters",
+    "ref": "computed: 'HELLO WORLD' has 10 letters, below the minimum of 40 of subsolve:solve (the rule of the op's documentation)",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "HELLO WORLD",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "39 letters are one too few",
+    "ref": "computed: the first 39 letters of the Pride and Prejudice passage, one below the minimum of 40",
+    "op": "subsolve:solve",
+    "params": {},
+    "input": {
+      "value": "Totuxompozpatdwmuxrrsxljahirwkfwkozxoxu",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "score of English text",
+    "ref": "computed: the Pride and Prejudice passage (chapter 1, 450 letters), the mean log10 quadgram probability from an independent Python script that decodes the committed table src/quadgrams.ts",
+    "op": "subsolve:score",
+    "params": {},
+    "input": {
+      "value": "It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters. “My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?” Mr. Bennet replied that he had not. “But it is,” returned she; “for Mrs. Long has just been here",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": -4.078
+    },
+    "example": {
+      "title": "How English a text looks",
+      "note": "English scores about -4; the same letters enciphered with a random alphabet, or random letters, score much lower."
+    }
+  },
+  {
+    "name": "score of the same text enciphered",
+    "ref": "computed: the enciphered Pride and Prejudice passage of the solve vector, scored by an independent Python script on the committed table",
+    "op": "subsolve:score",
+    "params": {},
+    "input": {
+      "value": "To tu x ompoz patdwmuxrrs xljahirwkfwk, ozxo x utafrw qxa ta vhuuwuutha hb x fhhk bhmopaw qpuo yw ta ixao hb x itbw. Zhiwdwm rtoorw jahia ozw bwwrtafu hm dtwiu hb uplz x qxa qxs yw ha ztu btmuo waowmtaf x awtfzyhpmzhhk, oztu ompoz tu uh iwrr btcwk ta ozw qtaku hb ozw upmmhpaktaf bxqtrtwu, ozxo zw tu lhautkwmwk xu ozw mtfzobpr vmhvwmos hb uhqw haw hm hozwm hb ozwtm kxpfzowmu. “Qs kwxm Qm. Ywaawo,” uxtk ztu rxks oh ztq haw kxs, “zxdw shp zwxmk ozxo Awozwmbtwrk Vxmj tu rwo xo rxuo?” Qm. Ywaawo mwvrtwk ozxo zw zxk aho. “Ypo to tu,” mwopmawk uzw; “bhm Qmu. Rhaf zxu npuo ywwa zwmw",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": -5.961
+    }
+  },
+  {
+    "name": "score of random letters",
+    "ref": "computed: 60 random capital letters from Python random.Random(5) and choice over A to Z sixty times, scored by an independent Python script on the committed table",
+    "op": "subsolve:score",
+    "params": {},
+    "input": {
+      "value": "TIXLZWXUQAOYHUBFDLPHMRDSHAXGNIFYMFYZCETTOEEAAGYGFFJKGRVUGFWG",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": -5.877
+    }
+  },
+  {
+    "name": "score ignores case, spaces and punctuation",
+    "ref": "computed: the letters of 'The quick brown fox' run together (THEQUICKBROWNFOX, 12 quadgrams), scored by an independent Python script on the committed table; the text with its spaces and case scores the same",
+    "op": "subsolve:score",
+    "params": {},
+    "input": {
+      "value": "The quick brown fox",
+      "enc": "utf8"
+    },
+    "expect": {
+      "json": -4.746
+    }
+  },
+  {
+    "name": "score needs four letters",
+    "ref": "computed: 'abc' has no quadgram, so the score is undefined (E_RANGE, as the op's documentation says)",
+    "op": "subsolve:score",
+    "params": {},
+    "input": {
+      "value": "abc",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

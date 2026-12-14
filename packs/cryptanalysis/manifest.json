@@ -4,7 +4,7 @@
   "id": "cryptanalysis",
   "name": "Cryptanalysis",
   "summary": "Key-length estimates (Kasiski, autocorrelation) and known-plaintext key recovery (XOR, affine byte, LCG).",
-  "description": "Break simple ciphers from the ciphertext or from a known plaintext. Estimate the key length of a polyalphabetic or repeating-key XOR ciphertext from repeated n-grams, coincidences at each shift and the index of coincidence (keylength). Recover a repeating XOR key from a crib, solve a repeating XOR key by English byte frequency, solve an affine byte map, and recover the parameters of a linear congruential generator (crib). Written in FL, with one private TypeScript primitive for the CRC search (crcsearch): no kinds, no viewers, no libraries.",
+  "description": "Break simple ciphers from the ciphertext or from a known plaintext. Estimate the key length of a polyalphabetic or repeating-key XOR ciphertext from repeated n-grams, coincidences at each shift and the index of coincidence (keylength). Recover a repeating XOR key from a crib, solve a repeating XOR key by English byte frequency, solve an affine byte map, and recover the parameters of a linear congruential generator (crib). Solve a simple substitution cipher by hill climbing on quadgrams (subsolve). Written in FL; TypeScript only in the private primitives of crcsearch and subsolve.",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",
@@ -18,7 +18,8 @@
     { "name": "keylength" },
     { "name": "lfsr" },
     { "name": "reedsolomon" },
-    { "name": "basen" }
+    { "name": "basen" },
+    { "name": "subsolve" }
   ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
