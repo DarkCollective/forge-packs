@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 import { createPackLoader } from "@forge/packs";
 import type { PackManifest, WorkerPackEntry } from "@forge/packs";
 import { createNodeProvider } from "@forge/ops/node";
+import { skeletonMap } from "../src/prims/confusable.js";
 import { createBakerCore } from "@forge/worker";
 import type { Baker, BakeResult } from "@forge/worker";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -121,6 +122,42 @@ describe("vocab/ucdconf.fth: the confusables of UTS #39 16.0.0", () => {
   });
 });
 
+describe("src/prims/confusable.ts: the character loop of confusable:skeleton", () => {
+  const dicp = (name: string): number[] => {
+    const at = source.indexOf(`MEMO: ${name} (`);
+    const start = source.indexOf('"', source.indexOf('" doc\n', at) + 6) + 1;
+    return source
+      .slice(start, source.indexOf('"', start))
+      .split(" ")
+      .map((x) => parseInt(x, 16));
+  };
+  const starts = dicp("dicp-starts");
+  const ends = dicp("dicp-ends");
+  const ranges = starts.map((a, i) => `${a.toString(16)}-${ends[i]!.toString(16)}`).join(" ");
+  /** The loop as it was in FL: the ignorable code points dropped, each other one mapped through the table. */
+  const reference = (text: string): string =>
+    [...text]
+      .map((c) => c.codePointAt(0)!)
+      .filter((cp) => !starts.some((a, i) => a <= cp && cp <= ends[i]!))
+      .map((cp) => String.fromCodePoint(...(table.get(cp) ?? [cp])))
+      .join("");
+
+  test("is the table lookup and the removal of the ranges, a character at a time", () => {
+    const every = [...table.keys()].map((cp) => String.fromCodePoint(cp)).join("");
+    expect(skeletonMap(every, confText(), ranges)).toBe(reference(every));
+    const ignorable = starts.map((a, i) => String.fromCodePoint(a, ends[i]!)).join("");
+    expect(skeletonMap(ignorable, confText(), ranges)).toBe("");
+    for (const t of ["", "hello", "0Il1 O", "раypal", "a\u{1F600}b\u200bc\u00ade", "ǆ\u0301"]) {
+      expect(skeletonMap(t, confText(), ranges)).toBe(reference(t));
+    }
+  });
+
+  test("keeps the characters that no line or range names, and refuses a lone surrogate", () => {
+    expect(skeletonMap("xyz\u{10FFFF}", confText(), ranges)).toBe("xyz\u{10FFFF}");
+    expect(() => skeletonMap("a\ud800", confText(), ranges)).toThrow(/surrogate/);
+  });
+});
+
 const entry: WorkerPackEntry = {
   requires: manifest.requires.packs ?? [],
   vocabularies: manifest.vocabularies.map((v) => v.name),
@@ -154,19 +191,25 @@ describe("the limits of an untrusted run, as the documentation of the ops states
   ): Promise<BakeResult> =>
     baker.bake({ forge: 1, steps: [{ kind: "op", op, params }] }, bytes(text), {});
 
-  test("skeleton fits 20000 characters of non-ASCII text and 60000 of ASCII text", async () => {
-    const r = await run("confusable:skeleton", rep("hello world 0Il1 ", 60000));
+  // The limits of an untrusted run are 5,000,000 VM steps and 10 s (packages/worker/src/types.ts). The time is not asserted:
+  // it depends on the load of the machine. The steps are the same on every run, and the character loop is a primitive,
+  // so a text of 64 KiB costs a few hundred steps and a few milliseconds.
+  test("skeleton fits 64 KiB of ASCII text and of non-ASCII text, in a few steps", async () => {
+    const r = await run("confusable:skeleton", rep("hello world 0Il1 ", 65536));
     expect(r).toMatchObject({ ok: true });
-    const r2 = await run("confusable:skeleton", rep("привет мир ", 20000));
+    expect(r.ok && r.stats.vmSteps).toBeLessThan(5_000);
+    const r2 = await run("confusable:skeleton", rep("привет мир ", 65536));
     expect(r2).toMatchObject({ ok: true });
+    expect(r2.ok && r2.stats.vmSteps).toBeLessThan(5_000);
   }, 120_000);
 
-  test("confusable? fits 10000 characters of each text", async () => {
-    const t = rep("раypal hello 0Il1 ", 10000);
+  test("confusable? fits 64 KiB of each text, in a few steps", async () => {
+    const t = rep("раypal hello 0Il1 ", 65536);
     const r = await run("confusable:confusable?", t, {
       other: t.replace("ра", "pa"),
     });
     expect(r).toMatchObject({ ok: true });
+    expect(r.ok && r.stats.vmSteps).toBeLessThan(5_000);
   }, 120_000);
 
   test("detect fits 3000 characters in which every other character is listed", async () => {

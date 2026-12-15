@@ -131,7 +131,8 @@ describe("the manifest (PACKS.md section 2.4)", () => {
         .filter((f) => f.endsWith(".fth"))
         .sort(),
     ).toEqual(manifestJson.vocabularies.map((v) => `${v.name}.fth`).sort());
-    expect(existsSync(`${root}/src/prims`)).toBe(false);
+    // the pack is FL but for the one primitive, the character loop of confusable:skeleton
+    expect(readdirSync(`${root}/src/prims`)).toEqual(["confusable.ts"]);
   });
 });
 

@@ -7,7 +7,8 @@
 \ data are the MA table of confusables.txt of Unicode 16.0.0 (the ucdconf vocabulary of this pack) and the Script and
 \ Script_Extensions tables of the UCD 16.0.0 (ucd and ucdlib), so the answer is the same in every browser; the host's
 \ \p{...} is never used. Normalisation uses the core word unicode:normalize. Written in FL on the core words and the
-\ table words; no primitives. The bidirectional-override ("Trojan Source") attack is not detected here.
+\ table words, but for one primitive, _skeleton-map (src/prims/confusable.ts), the character loop of skeleton. The
+\ bidirectional-override ("Trojan Source") attack is not detected here.
 \ Reference: UTS #39 revision 30 (Unicode 16.0.0, 2024-09-03), https://www.unicode.org/reports/tr39/tr39-30.html: section 4
 \ (skeleton) and section 5.1 (mixed-script detection, augmented script sets).
 \ The skeleton follows the four steps of internalSkeleton in section 4: NFD, removal of the Default_Ignorable_Code_Point
@@ -37,17 +38,20 @@ MEMO: _conf-len ( -- int )
 
 \ ---- skeleton ----
 
-\ Whether a code point has the property Default_Ignorable_Code_Point (DerivedCoreProperties.txt, in the ucdconf tables). The
-\ first such code point is U+00AD, so the smaller ones are answered without the tables.
-: _ignorable? ( cp:int -- bool )
-  cp 173 < [ false exit ] when
-  ucdconf:dicp-starts cp ucdlib:last-le :> i
-  i 0 >= [ cp ucdconf:dicp-ends i nth <= ] [ false ] if ;
+\ The ranges of the property Default_Ignorable_Code_Point (DerivedCoreProperties.txt, in the ucdconf tables) as text for
+\ _skeleton-map: "first-last" in lower-case hex, the ranges separated by spaces.
+MEMO: _ignorable-ranges ( -- str )
+  ucdconf:dicp-starts :> starts
+  ucdconf:dicp-ends :> ends
+  0 starts len range [ :> i starts i nth 1 pad-hex "-" cat ends i nth 1 pad-hex cat ] map " " join ;
 
+\ The text without its Default_Ignorable_Code_Point characters, each other character replaced by its prototype in the MA
+\ table of confusables.txt (text and ranges as ucdconf:conf-text and _ignorable-ranges give them). One pass in TypeScript:
+\ in FL a character cost 60 to 200 steps and a search of the 72 KB text of the table, which 64 KiB of text could not afford.
 : skeleton ( text:str -- str )
-  "The UTS #39 skeleton of a text (section 4): the text in NFD, the characters that have the property Default_Ignorable_Code_Point removed (zero width space and joiners, soft hyphen, variation selectors, tag characters and similar), each remaining character replaced by the prototype that the MA table of confusables.txt (Unicode 16.0.0) gives it, and the result in NFD again. Texts that look alike have the same skeleton: the Cyrillic and the Latin a, a capital I and a lower-case l, the digit 0 and the letter O. The skeleton is meant for comparing, not for showing, and it is not case folded. A character costs about 60 interpreter steps in ASCII text and up to 200 in other text, so 20000 characters always fit the step limit and the time limit of a run of untrusted pipelines (ASCII text up to about 60000); a longer text may be E_LIMIT_STEPS." doc
+  "The UTS #39 skeleton of a text (section 4): the text in NFD, the characters that have the property Default_Ignorable_Code_Point removed (zero width space and joiners, soft hyphen, variation selectors, tag characters and similar), each remaining character replaced by the prototype that the MA table of confusables.txt (Unicode 16.0.0) gives it, and the result in NFD again. Texts that look alike have the same skeleton: the Cyrillic and the Latin a, a capital I and a lower-case l, the digit 0 and the letter O. The skeleton is meant for comparing, not for showing, and it is not case folded. The characters are handled in one primitive pass, so a text of 64 KiB takes a few hundred interpreter steps and a few milliseconds." doc
   "Unicode data" category
-  text "nfd" unicode:normalize str>codes [ _ignorable? not ] filter [ _map-cp ] map "" join "nfd" unicode:normalize ;
+  text "nfd" unicode:normalize ucdconf:conf-text _ignorable-ranges confusable:_skeleton-map "nfd" unicode:normalize ;
 
 META: skeleton
   use-when "You have a name, domain or word that may use look-alike characters, and want a form in which look-alikes are equal, to compare it with another." ;
@@ -58,7 +62,7 @@ META: skeleton
 ;
 
 : confusable? ( text:str other:str="" -- bool )
-  "True when the two texts have the same skeleton (UTS #39 section 4), that is when they can look the same: the text and an other that differs in look-alike characters such as the Cyrillic and the Latin a. A text is always confusable with itself. A character of either text costs about 60 interpreter steps in ASCII text and up to 200 in other text, so 10000 characters of each always fit the step limit and the time limit of a run of untrusted pipelines." doc
+  "True when the two texts have the same skeleton (UTS #39 section 4), that is when they can look the same: the text and an other that differs in look-alike characters such as the Cyrillic and the Latin a. A text is always confusable with itself. The characters are handled in one primitive pass, so 64 KiB of each text fit a run of untrusted pipelines." doc
   "Unicode data" category
   text skeleton other skeleton = ;
 

@@ -15,12 +15,12 @@
  */
 
 /*
- * The worker entry of the unicode-data pack (PACKS.md section 4.5): its vocabulary sources, and nothing else. The pack is
- * FL only, with no kinds and no primitives. The glob sits here, in the pack, so that Vite transforms it here; it is
+ * The worker entry of the unicode-data pack (PACKS.md section 4.5): its vocabulary sources and its primitive module. The pack is
+ * FL, with no kinds and one primitive module (the character loop of confusable:skeleton). The glob sits here, in the pack, so that Vite transforms it here; it is
  * relative to this file, which is in `src/` and, once compiled, in `dist/`: `vocab/` is one level up either way.
  */
 import { createPackProvider } from "@forge/ops";
-import type { WorkerPack } from "@forge/ops";
+import type { PrimitiveModule, WorkerPack } from "@forge/ops";
 
 const pack: WorkerPack = {
   packApi: 1,
@@ -30,7 +30,11 @@ const pack: WorkerPack = {
       import: "default",
       eager: true,
     }),
-    prims: {},
+    prims: import.meta.glob<PrimitiveModule>([
+      "./prims/*.{ts,js}",
+      "!./prims/*.d.ts",
+      "!./prims/*.test.*",
+    ]),
   }),
   registerKinds() {
     // The pack has no kinds.
