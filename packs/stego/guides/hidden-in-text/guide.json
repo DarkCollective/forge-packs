@@ -1,0 +1,113 @@
+{
+  "title": "Is something hidden in this text?",
+  "summary": "Look for invisible characters and trailing white space, count them, and read out the zero-width, variation-selector and SNOW messages.",
+  "order": 10,
+  "packs": ["stego"],
+  "stages": [
+    {
+      "question": "Does the text hold characters you cannot see?",
+      "input": {
+        "file": "note.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: every non-ASCII character as a code point"
+      }
+    },
+    {
+      "question": "How many zero-width characters are there?",
+      "input": {
+        "file": "note.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the count of zero-width characters"
+      }
+    },
+    {
+      "question": "What do the zero-width characters say?",
+      "input": {
+        "file": "note.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the hidden bytes, as text"
+      }
+    },
+    {
+      "question": "Is there anything behind the emoji?",
+      "input": {
+        "file": "note.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the count of variation selectors"
+      }
+    },
+    {
+      "question": "What do the variation selectors say?",
+      "input": {
+        "file": "note.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the hidden bytes, as text"
+      }
+    },
+    {
+      "question": "Does any line end in white space?",
+      "input": {
+        "file": "note.txt",
+        "format": "text",
+        "limit": 12
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: each run of trailing white space marked"
+      }
+    },
+    {
+      "question": "How much data is in the white space?",
+      "input": {
+        "file": "note.txt",
+        "format": "text",
+        "limit": 12
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the bytes that SNOW would read"
+      }
+    },
+    {
+      "question": "What does the white space say?",
+      "input": {
+        "file": "note.txt",
+        "format": "text",
+        "limit": 12
+      },
+      "pipeline": "stage-8/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the hidden bytes, as text"
+      },
+      "next": [
+        {
+          "when": "The cover is a raw buffer, not text",
+          "to": "guide:low-bits"
+        }
+      ]
+    }
+  ]
+}

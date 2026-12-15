@@ -1,0 +1,17 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "confusable:mixed-script",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "table:to-csv",
+      "params": {
+        "row-delimiter": "\n"
+      }
+    }
+  ]
+}

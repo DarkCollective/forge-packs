@@ -1,0 +1,99 @@
+{
+  "title": "What is inside this ar or cpio archive?",
+  "summary": "Tell the kind of archive from its first bytes, list its members, take one out, and build a small archive of your own.",
+  "order": 20,
+  "packs": ["binfmt"],
+  "stages": [
+    {
+      "question": "What kind of file is it?",
+      "input": {
+        "file": "archive.bin",
+        "format": "hex",
+        "limit": 64
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the kind of file"
+      }
+    },
+    {
+      "question": "Which kind of ar archive is it?",
+      "input": {
+        "file": "archive.bin",
+        "format": "hex",
+        "limit": 64
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the archive as text"
+      }
+    },
+    {
+      "question": "Which members does the ar archive hold?",
+      "input": {
+        "file": "archive.bin",
+        "format": "hex",
+        "limit": 64
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: one record for each member"
+      }
+    },
+    {
+      "question": "What is in one member?",
+      "input": {
+        "file": "archive.bin",
+        "format": "hex",
+        "limit": 64
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the bytes of the member notes.txt"
+      }
+    },
+    {
+      "question": "Which kind of cpio archive is it?",
+      "input": {
+        "file": "archive.bin",
+        "format": "hex",
+        "limit": 64
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the first six bytes"
+      }
+    },
+    {
+      "question": "Which files does the cpio archive hold?",
+      "input": {
+        "file": "archive.bin",
+        "format": "hex",
+        "limit": 64
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: one record for each file"
+      }
+    },
+    {
+      "question": "How do I build an ar archive?",
+      "input": {
+        "file": "note.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the archive, as hex"
+      },
+      "next": []
+    }
+  ]
+}

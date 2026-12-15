@@ -1,0 +1,92 @@
+<!--prose:intro-->
+<p>
+  Text can hold characters that you cannot see, or that do not mean what they seem: a space that is
+  not a plain space, a hyphen that never shows, a mark that changes the direction of the text. This
+  guide lists every code point of a short text with its name, names a single character, and builds
+  text back from a list of names.
+</p>
+<p>
+  The sample is a made-up line of menu text. It was made up for this guide with the odd characters
+  added by hand: the word Cafe with a combining accent after the e, a no-break space, a zero width
+  space, a soft hyphen inside a number, a right-to-left override around the word ok, and an emoji.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Start with what the text really holds. The inspect step gives one row for each code point, with
+  its name, its category, its script and its encodings.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The result is a table as CSV, with one row for each code point, and the odd characters are written
+  as code points. Most rows are Latin letters, but a few have names that are not letters: COMBINING
+  ACUTE ACCENT after the e, NO-BREAK SPACE, ZERO WIDTH SPACE, SOFT HYPHEN, RIGHT-TO-LEFT OVERRIDE
+  and POP DIRECTIONAL FORMATTING. The last four share the category Cf. The no-break space has the
+  category Zs, like the plain SPACE rows, and it looks the same on the screen. The emoji is one row,
+  with its name GRINNING FACE, although some systems store it as two units.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  Look for rows whose names say SPACE, ZERO WIDTH or a direction. These are the characters that do
+  not show, or that act on the text around them. Next, read the names as a list.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  The names step gives the Unicode name of each character, one on each line. It is shorter than the
+  table and easier to read from the top down. A character that has no name gives its code point,
+  written as U+ and hex digits.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The first lines spell the word: LATIN CAPITAL LETTER C, then the small letters A and F, then LATIN
+  SMALL LETTER E, and then COMBINING ACUTE ACCENT. So the word is an e with a separate mark, not a
+  single accented letter. Further down are the lines for the no-break space, the zero width space,
+  the soft hyphen between the digits NINE and FIVE, and the two direction marks around the letters
+  of ok.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  If one character is all you have, such as one that you copied from a page, the next stage names
+  it.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The name step gives the Unicode name of one character. The input must be exactly one character:
+  anything else is an error. The input of this stage looks empty because the character has no width.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The result is ZERO WIDTH SPACE. The name says what the character is, though the screen shows
+  nothing.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>Now the other way: from names to the characters.</p>
+
+<!--prose:stage-4:question-->
+<p>
+  You can write the names, one on each line, and build the text. A name is matched without regard to
+  case or spacing, and an alias such as ZWJ works too. A line of the form U+ and hex digits is read
+  as that code point. Since most of these characters have no shape, the escape step then writes the
+  result as code points, so that you can see what was built.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The five lines gave five characters, in the order of the lines: U+200B, U+200D, the one of WORD
+  JOINER, U+00A0 and U+00AD. The alias ZWJ gave U+200D. Without the escape step the result would
+  look like an empty line.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  This is the end of the guide. If a text looks like a name with letters of another script in it,
+  the look-alike guide is the next one to read.
+</p>

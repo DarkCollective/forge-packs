@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "bytes-slice:take",
+      "params": {
+        "start": 0,
+        "length": 6,
+        "each-line": false
+      }
+    }
+  ]
+}

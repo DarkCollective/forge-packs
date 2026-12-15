@@ -1,0 +1,17 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "pe:info",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "lines:filter",
+      "params": {
+        "pattern": "^(file |arch|start |Magic|Addr|Image|Subs)"
+      }
+    }
+  ]
+}

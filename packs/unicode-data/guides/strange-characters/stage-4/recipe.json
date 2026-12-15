@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "codepoint:from-names",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "unicode:escape",
+      "params": {
+        "format": "U+",
+        "scope": "non-ascii"
+      }
+    }
+  ]
+}

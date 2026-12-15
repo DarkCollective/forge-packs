@@ -1,0 +1,122 @@
+{
+  "title": "What is this executable?",
+  "summary": "Tell an ELF, PE or Mach-O file apart from its first bytes, then read its header report for the machine, the entry point, the sections and the imports.",
+  "order": 10,
+  "packs": ["binfmt"],
+  "stages": [
+    {
+      "question": "What kind of file is it?",
+      "input": {
+        "file": "sample.bin",
+        "format": "hex"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the kind of file"
+      },
+      "next": [
+        {
+          "when": "The answer is elf",
+          "to": "stage-2"
+        },
+        {
+          "when": "The answer is pe",
+          "to": "stage-5"
+        },
+        {
+          "when": "The answer starts with macho",
+          "to": "stage-7"
+        },
+        {
+          "when": "The answer is ar or starts with cpio",
+          "to": "guide:inside-an-archive"
+        }
+      ]
+    },
+    {
+      "question": "What does the ELF header say?",
+      "input": {
+        "file": "sample.bin",
+        "format": "hex"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the ELF header"
+      },
+      "next": [
+        {
+          "when": "You want the parts of the file",
+          "to": "stage-3"
+        },
+        {
+          "when": "You want to know where the code starts",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "Which sections does the file have?",
+      "input": {
+        "file": "sample.bin",
+        "format": "hex"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the section table"
+      }
+    },
+    {
+      "question": "Where does the code start?",
+      "input": {
+        "file": "sample.bin",
+        "format": "hex"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the entry point and the function symbols"
+      },
+      "next": []
+    },
+    {
+      "question": "What does a Windows PE file report?",
+      "input": {
+        "file": "sample.bin",
+        "format": "hex"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the key lines of the PE report"
+      }
+    },
+    {
+      "question": "Which libraries and functions does the PE file import?",
+      "input": {
+        "file": "sample.bin",
+        "format": "hex"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the imported libraries and functions"
+      },
+      "next": []
+    },
+    {
+      "question": "What does a Mach-O file report?",
+      "input": {
+        "file": "sample.bin",
+        "format": "hex"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the Mach header and the load commands"
+      }
+    }
+  ]
+}

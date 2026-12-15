@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "regex:replace",
+      "params": {
+        "pattern": "[ \\t]+$",
+        "replacement": "[ws]",
+        "flags": "m"
+      }
+    }
+  ]
+}

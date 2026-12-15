@@ -1,0 +1,62 @@
+{
+  "title": "What are these invisible or strange characters?",
+  "summary": "List every code point of a text with its name, then name a single character and build text back from names.",
+  "order": 20,
+  "packs": ["unicode-data"],
+  "stages": [
+    {
+      "question": "Which code points does the text hold?",
+      "input": {
+        "file": "text.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: one row for each code point, as CSV with the odd characters written as code points"
+      }
+    },
+    {
+      "question": "What is each character called?",
+      "input": {
+        "file": "text.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: one name for each character"
+      }
+    },
+    {
+      "question": "What is the name of one character?",
+      "input": {
+        "file": "char.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the name of the character"
+      }
+    },
+    {
+      "question": "How do I build text back from names?",
+      "input": {
+        "file": "names.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the characters, written as code points"
+      },
+      "next": [
+        {
+          "when": "The text looks like a name with look-alike letters",
+          "to": "guide:look-alikes"
+        }
+      ]
+    }
+  ]
+}

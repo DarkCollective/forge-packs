@@ -1,0 +1,118 @@
+<!--prose:intro-->
+<p>
+  A name can look like another name and still be a different one. The usual trick is a letter from
+  another script that looks like a Latin letter, such as a Cyrillic one. You cannot tell by eye, but
+  Forge can read the code points, and the pack holds the Unicode data it needs, so the answer does
+  not depend on the browser. This guide reads a name, finds the word that mixes scripts, flattens
+  the look-alikes and compares the name with the one it imitates.
+</p>
+<p>
+  The sample is a made-up host name, <code>login.harborbank.test</code>, in which the letters o and
+  a of the middle word were replaced by the Cyrillic letters that look the same. It was made up for
+  this guide, by changing those two letters of an ordinary name. It names no real site.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Start with what is really in the name. The inspect step gives one row for each code point: the
+  character, its name, its category, its script and its encodings. A letter that looks Latin but is
+  not shows another script.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  There are 21 rows, one for each code point. Almost every row is Latin. Two rows are not: U+043E,
+  CYRILLIC SMALL LETTER O, and U+0430, CYRILLIC SMALL LETTER A, both with the script Cyrillic. Their
+  UTF-8 has two bytes each, where a Latin letter has one. On the screen they look like an o and an
+  a.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A row of another script inside a word of Latin letters is a warning. If every row says Latin or
+  Common, the name is in one script and the next stages will find nothing. Go on to see which word
+  the odd letters sit in.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  A word that mixes scripts is a classic sign of a spoofed name. The mixed-script step splits the
+  text into words, which are runs of characters between white space and punctuation, and gives each
+  word its resolved script set, as the Unicode standard for confusables defines it.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The result is a table as CSV, with a header row, and three words follow: <code>login</code>,
+  <code>harborbank</code> and <code>test</code>, with their positions in code points from 0 (0, 6
+  and 17). The middle word has the scripts Latin and Cyrillic, its resolved set is empty (two commas
+  in a row) and <strong>mixed</strong> is true. The other two words resolve to Latn and are not
+  mixed.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  The word with mixed true is the one to look at. A word that is wholly in one script is not mixed,
+  even if it was built from look-alikes. The skeleton and the comparison in the next stages find
+  those too.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The detect step lists each character that has a look-alike and whose script is not the main script
+  of its word. It gives the position, the name, the script of the word and the character that it can
+  be mistaken for, which is called the prototype.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  There are two rows. At position 10 is CYRILLIC SMALL LETTER O, and at position 13 is CYRILLIC
+  SMALL LETTER A. In both rows the dominant script of the word is Latin, and the prototype is the
+  Latin letter o and the Latin letter a.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  These are the two characters to swap to see the name as it was meant. The next stage does that for
+  the whole name.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  The skeleton of a text is a form in which look-alikes are equal: each character is replaced by its
+  prototype from the table of confusables, as the Unicode standard for confusables describes. It is
+  made for comparing, not for showing.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The skeleton is <code>login.harborbank.test</code>, with Latin letters where the Cyrillic ones
+  were. The look-alikes have been flattened, so the skeleton reads as the name that was imitated.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  Compare the skeleton of the name you received with the skeleton of the name you know. If they are
+  equal, the two can look the same. The next stage does that in one step.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  To compare two names, give the compare step the received name as its input and the known name as
+  its other value. It gives true when the two have the same skeleton, which means that they can look
+  the same although their characters differ.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The result is true. The received name is not the same name as <code>login.harborbank.test</code>,
+  but it can look the same. A text is always confusable with itself, so a true for two texts that
+  differ is the finding.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  A true result for two names that differ is a warning: do not trust the name. A false result means
+  that the skeletons differ, so the two do not look alike by this test. If what is odd about a text
+  is an invisible character and not a look-alike letter, the next guide reads those.
+</p>

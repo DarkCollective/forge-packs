@@ -1,0 +1,25 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "codepoint:inspect",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "table:to-csv",
+      "params": {
+        "row-delimiter": "\n"
+      }
+    },
+    {
+      "kind": "op",
+      "op": "unicode:escape",
+      "params": {
+        "format": "U+",
+        "scope": "non-ascii"
+      }
+    }
+  ]
+}

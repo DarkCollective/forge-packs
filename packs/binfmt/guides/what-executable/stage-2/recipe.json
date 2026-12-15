@@ -1,0 +1,17 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "elf:info",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "lines:head",
+      "params": {
+        "number": 20
+      }
+    }
+  ]
+}

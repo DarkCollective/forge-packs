@@ -1,0 +1,17 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "pe:info",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "lines:filter",
+      "params": {
+        "pattern": "DLL Name|^\\t[0-9a-f]+\\t +[0-9]+ "
+      }
+    }
+  ]
+}

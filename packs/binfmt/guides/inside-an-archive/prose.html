@@ -1,0 +1,155 @@
+<!--prose:intro-->
+<p>
+  An ar archive holds files one after another, each behind a header of sixty bytes of text. It is
+  the format of static libraries (.a files) and of the containers inside .deb packages. A cpio
+  archive holds files in much the same way, and it is the format of an initramfs. This guide tells
+  the kinds apart, lists the members, takes one member out and builds a small archive.
+</p>
+<p>
+  The samples are made up and small. The ar sample is 310 bytes and holds two members. The step that
+  builds an ar archive writes one member, so the sample was made by building two one-member archives
+  in Forge and joining the second after the first, without its magic. The cpio sample is 464 bytes
+  and holds two files. It was made the same way, with the trailer of the first archive cut off
+  before the second was joined on.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Both kinds of archive begin with a magic number, and the identify step knows them. It looks only
+  at the start of the data and runs nothing. The input is shown as a hex dump of its first bytes.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The answer is <code>ar</code>. The input is 310 bytes, and the first line of the dump holds the
+  text <code>!&lt;arch&gt;</code> and a line feed, which is the magic of an ar archive.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  For an ar archive, go on to find which form it is. If the answer starts with <code>cpio</code>,
+  skip to the cpio stages, which use a sample of that kind.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  The ar format has more than one form. The reader takes the GNU and System V names, the BSD names
+  and plain names padded with spaces. You can tell the form from the headers, and the headers are
+  plain text, so this stage shows the whole archive as text. The pipeline takes the first 400 bytes,
+  which is more than the archive holds.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The first line is the magic. The first member is named <code>//</code>. This is the table of long
+  names of the GNU form, and its data is the name <code>a-much-longer-member-name.txt/</code>, which
+  is too long for the name field of a header. The next header names its member <code>/0</code>, an
+  offset into that table. The last member is named <code>notes.txt/</code>: a short name ends in a
+  slash.
+</p>
+<p>
+  After the name come the modification time (1700000000), the owner and the group (0 and 0), the
+  mode in octal (644) and the size (61 and 28; the size of the table is 32). These are the signs of
+  the GNU form. In the BSD form a long name is written as <code>#1/</code> and a length, and the
+  name is the first bytes of the data.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>This archive is in the GNU form. The list step reads all the forms, so go on to list it.</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The list step reads every header and gives one record for each member: its name, size, whether it
+  is a folder, its modification time, its mode and its data. The symbol table and the table of long
+  names are not members, so they are not listed.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The list holds two records. The first is <code>a-much-longer-member-name.txt</code>, 61 bytes. Its
+  name came out of the table of long names, and the table itself is not a record. The second is
+  <code>notes.txt</code>, 28 bytes. The mode 420 is the permission bits as a decimal number, and
+  1700000000 is a Unix time in seconds. The field <strong>dir</strong> is always false for ar. The
+  data of both members is text, so it shows.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  Check the names and sizes against what you expect. If the data ends early or a header is damaged,
+  the step gives an error and not a half list. To take one member out, go on.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  To take one member out, ask for it by its exact name, as the list gave it. The extract step
+  returns the bytes of that member and nothing else.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The pipeline asks for <code>notes.txt</code> and the result is the bytes of that member: one line
+  of text. A name that is not in the archive is an error, and the message lists the first members.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  You now have the file out of the archive. To see the same steps for a cpio archive, go to stage 5.
+  To build an archive, go to stage 7.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  A cpio archive can be written in several forms, and the first header says which. The reader finds
+  the form from the magic of the first header, which is its first six bytes. This stage cuts out
+  those six bytes. The sample is a different file from the ar archive above.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The result is 070701. That is the magic of the newc form. The list step also reads the crc and odc
+  forms and an old binary form, and it tells them apart the same way, from the first header.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  If the six bytes are a magic that the list step knows, go on to list the files. If they are not,
+  the list step gives an error for a wrong magic.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  The cpio list step gives one record for each file or folder, in archive order, with the same
+  fields as for ar. Links, devices and other special entries are skipped. The archive ends at an
+  entry named TRAILER!!!, which is not listed.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  There are two records: <code>notes.txt</code> and <code>docs/readme.txt</code>. A cpio name may
+  hold a folder path, which an ar name may not. The sizes are 28 and 61: they are the same two files
+  as in the ar archive, under other names.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>To take out one file, ask for it by its exact name, as for ar. To build an archive, go on.</p>
+
+<!--prose:stage-7:question-->
+<p>
+  To build an archive, give the build step the bytes of a file and a name. It writes an archive of
+  one member in the GNU form, with permission bits and a modification time. The time is 0 unless you
+  set it, which keeps the output the same on every run. Here it is set to 1700000000. The result is
+  shown as hex.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The result is long hex text. Its first bytes, 213c617263683e0a, are the magic line. The bytes
+  after them, 6e6f7465732e7478742f, spell <code>notes.txt</code> and a slash. The rest are the time,
+  the owner, the group, the mode and the size, written as text, and then the data.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  A cpio archive is built the same way, with a step of its own that writes the newc form. This is
+  the end of the guide.
+</p>

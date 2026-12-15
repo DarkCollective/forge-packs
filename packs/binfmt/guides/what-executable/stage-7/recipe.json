@@ -1,0 +1,17 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "macho:info",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "lines:filter",
+      "params": {
+        "pattern": "^ +magic|^MH_|^ +cmd LC_|^ +entryoff| +name /"
+      }
+    }
+  ]
+}

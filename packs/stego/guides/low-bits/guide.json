@@ -1,0 +1,66 @@
+{
+  "title": "Is something in the low bits of this buffer?",
+  "summary": "Take the lowest bit of the bytes of a raw buffer, channel by channel, and see which one holds a message.",
+  "order": 20,
+  "packs": ["stego"],
+  "stages": [
+    {
+      "question": "What does the buffer look like?",
+      "input": {
+        "file": "pixels.bin",
+        "format": "hex",
+        "limit": 96
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "hex",
+        "caption": "The result: the first 48 bytes"
+      }
+    },
+    {
+      "question": "What is in the low bit of every byte?",
+      "input": {
+        "file": "pixels.bin",
+        "format": "hex",
+        "limit": 96
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "hex",
+        "caption": "The result: the low bits of every byte, packed into bytes"
+      }
+    },
+    {
+      "question": "What is in the low bit of the green channel?",
+      "input": {
+        "file": "pixels.bin",
+        "format": "hex",
+        "limit": 96
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the low bits of the green bytes, packed into bytes"
+      }
+    },
+    {
+      "question": "What is in the low bit of the blue channel?",
+      "input": {
+        "file": "pixels.bin",
+        "format": "hex",
+        "limit": 96
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the low bits of the blue bytes, packed into bytes"
+      },
+      "next": [
+        {
+          "when": "The data is in text, not in a buffer",
+          "to": "guide:hidden-in-text"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+<!--prose:intro-->
+<p>
+  A text can carry a message that you cannot see. Three ways are common: characters that have no
+  width on the screen, variation selectors behind a single emoji, and spaces and tabs at the ends of
+  lines. This guide looks at the code points, counts the suspect characters and reads the message
+  out of each kind.
+</p>
+<p>
+  All three samples were made in Forge with the pack's own embed steps, and all three hide the same
+  secret of 27 bytes, which was made up for this guide. The first sample is a plain sentence with
+  the secret written after it in zero-width characters. The second is one emoji, U+1F600, followed
+  by variation selectors. The third is a notice of ten lines with the secret in the white space at
+  the ends of the lines.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Hidden text often rides on characters that have no width on the screen. They do not show, but they
+  are in the data. The escape step writes every character outside ASCII as a code point, such as
+  U+200D, so that the invisible ones can be read. Plain ASCII characters stay as they are.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The sentence is plain: Meeting moved to Thursday. Please bring the notes. After it comes a long
+  run of code points, and they have only four values: U+200C, U+200D, U+202C and U+FEFF. These are
+  the default characters of the zero-width scheme of the pack. There is no other non-ASCII text, so
+  the visible text is ordinary.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A long run of just these characters in an ordinary text is a strong sign. Count them in the next
+  stage. If you see code points from U+FE00 to U+FE0F, or above U+E0100, behind an emoji instead, go
+  to stage 4. If the lines of the text end in spaces and tabs, go to stage 6.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  A real text can hold a few of these characters for a reason: U+200C and U+200D are used in Persian
+  and Indic scripts, and U+FEFF is a byte order mark. A message needs many more. The detect step
+  counts the characters of the default set, which is how many the decode step would read.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The count is 108. The hidden data is written four characters to a byte, and 108 is a multiple of
+  4. A small count is no proof of a message, but a large multiple of 4 is a sign.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A count of zero, one or two is usually no message. A large count that is a multiple of 4, as here,
+  is worth decoding. If the count is not a multiple of 4, the decode step gives an error: the
+  message was cut, or it was made with other characters.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The decode step collects the zero-width characters wherever they are, ignores every visible
+  character, and reads each group of four as one byte. The result is bytes, and they show as text
+  here because they are printable.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The message is: Room key is under the plant. It was hidden with the binary mode of the scheme, so
+  the bytes come out as they went in.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  If you get an error or nonsense, the message may be in the text mode of the scheme, which writes
+  each code unit of the text (sixteen bits) as eight characters. The pack has a decode step for that
+  mode, and the two modes do not read each other's output. Next, the variation selectors.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  A second way is to put the data in variation selectors after one visible character, often an
+  emoji. The result looks like the emoji alone. The detect step counts the selectors, which are
+  U+FE00 to U+FE0F and U+E0100 to U+E01EF.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The count is 27. The input shows one emoji, and one selector is one byte, so 27 bytes are behind
+  it. Be careful with small counts: U+FE0F follows many ordinary emoji, so a count of one or two is
+  usually no message.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  A count as large as this is no accident. Decode it in the next stage. A count of one or two is the
+  ordinary emoji selector and means nothing.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  The decode step for selectors gives one byte for each selector, in order, and ignores every other
+  character, the emoji included.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The message is: Room key is under the plant, the same words as in stage 3. The three samples hide
+  the same secret, so that you can compare them. The step counts the ordinary emoji selector U+FE0F
+  as a byte too, which is why the count of the last stage matters.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  That is the end of the selectors. The last kind of hiding uses the ends of the lines, which is the
+  next stage.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  The third way needs no strange characters: the data is in the spaces and tabs at the ends of the
+  lines, as the SNOW tool writes it. They do not show on the screen. This stage marks every run of
+  trailing white space with [ws], so that you can see which lines have one.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  Every line of the notice that has text ends in a mark, ten lines in all, and the last line is
+  empty. In an ordinary text few lines end in white space, and a mark on every line is not ordinary.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>Marks on line after line are a strong sign. Go on to find out how much data they hold.</p>
+
+<!--prose:stage-7:question-->
+<p>
+  The detect step counts the bytes that the decode step would read. The lines before the first one
+  whose white space begins with a tab are skipped, and the runs after that are read three bits at a
+  time. A text with an ordinary trailing tab can show a few bytes of nothing, so a small count is no
+  proof.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The count is 27, which is a large count for ten short lines, so a message is likely. The count
+  tells you how many whole bytes there are, not what they say.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  A count of zero means that no line has white space that begins with a tab. A large count is worth
+  decoding, which is the next stage.
+</p>
+
+<!--prose:stage-8:question-->
+<p>
+  The decode step reads the white space in the plain mode of SNOW: no compression and no encryption.
+  Each run of 0 to 7 spaces, ended by a tab, is three bits.
+</p>
+
+<!--prose:stage-8:read-->
+<p>
+  The message is: Room key is under the plant. It is the same secret as in the other two samples. A
+  message that SNOW wrote with compression or a password would not read like this: it would come out
+  as the bytes of that coding.
+</p>
+
+<!--prose:stage-8:decide-->
+<p>
+  That is the end of the text. If the cover is a raw buffer, such as the pixels of a picture, and
+  not text, the next guide looks at the low bits.
+</p>

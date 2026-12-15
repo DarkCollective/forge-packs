@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "ar:ar",
+      "params": {
+        "filename": "notes.txt",
+        "mtime": 1700000000
+      }
+    },
+    {
+      "kind": "op",
+      "op": "hex:encode",
+      "params": {}
+    }
+  ]
+}

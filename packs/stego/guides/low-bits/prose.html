@@ -1,0 +1,83 @@
+<!--prose:intro-->
+<p>
+  Pictures, sound and other raw data are made of bytes, and the lowest bit of a byte changes its
+  value by so little that nobody sees the difference. That makes the low bits a place to hide data.
+  This guide takes the low bit of the bytes of a raw buffer, channel by channel, and finds the
+  channel that holds a message.
+</p>
+<p>
+  The sample is 390 bytes: a hundred and thirty pixels of three bytes each, for red, green and blue.
+  It was made up for this guide. The three channels rise by a different step from pixel to pixel,
+  and then the embed step of the pack wrote a short text into the lowest bit of the blue bytes. The
+  sample is raw bytes with no file header, so no offset is needed.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  A picture is a grid of pixels, and a pixel is a few bytes, one for each colour channel. Here a
+  pixel is three bytes: red, green and blue. First look at the bytes as they are, to see what the
+  cover looks like before you look in its low bits.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The result is the first 48 bytes, which are sixteen pixels. The values of each channel grow slowly
+  from one pixel to the next. Nothing in the values gives a message away, which is the point of the
+  method: the data is in the lowest bit, and a look at the values does not show it.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  Take the lowest bit next. Bit 0 is the first to try, because changing it moves a value by one at
+  most.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  The extract step takes the chosen bits of the chosen bytes and packs them into bytes, eight bits
+  to a byte. Here it takes bit 0 of the bytes of every channel, in the order of the buffer.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The result is bytes with no sense in them, and the view is hex, because they are not text. The
+  step read the low bit of red, then green, then blue, pixel after pixel. A message that is in one
+  channel only is spread out and mixed with the plain bits of the other two, so it does not read.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  Nonsense here does not mean that nothing is hidden. Try one channel at a time. Start with green.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The channels parameter says which bytes of each pixel to read. With the letter g the step reads
+  only the green byte of each pixel.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The result is one letter, repeated. The low bit changes from byte to byte in a fixed pattern,
+  which is what you get when the values rise by the same odd step each time. A pattern as regular as
+  this is the cover itself, not a message.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>A channel that gives one pattern over and over holds no message. Try the blue channel.</p>
+
+<!--prose:stage-4:question-->
+<p>The same step, with the letter b, reads only the blue byte of each pixel.</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The result is text you can read: Meet at the pier. The step packs the bits eight to a byte and
+  drops the bits left over at the end. The message was in the low bit of the blue channel.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  If the first try had given nothing, the other things to vary are the bit (the bits parameter), the
+  layout of the pixel, the order of the bits and an offset that skips a file header. If the cover is
+  text and not a buffer, the other guide of the pack covers it.
+</p>

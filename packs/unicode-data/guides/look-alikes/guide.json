@@ -1,0 +1,74 @@
+{
+  "title": "Is this name what it looks like?",
+  "summary": "Read a name code point by code point, find the word that mixes scripts, and compare the name with the one it imitates.",
+  "order": 10,
+  "packs": ["unicode-data"],
+  "stages": [
+    {
+      "question": "Which characters does the name hold?",
+      "input": {
+        "file": "name.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "table",
+        "caption": "The result: one row for each code point"
+      }
+    },
+    {
+      "question": "Which word mixes scripts?",
+      "input": {
+        "file": "name.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: one row for each word, as CSV"
+      }
+    },
+    {
+      "question": "Which characters look like another?",
+      "input": {
+        "file": "name.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "table",
+        "caption": "The result: the look-alike characters"
+      }
+    },
+    {
+      "question": "What does the name look like with the look-alikes flattened?",
+      "input": {
+        "file": "name.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the skeleton of the name"
+      }
+    },
+    {
+      "question": "Is it the same name to the eye?",
+      "input": {
+        "file": "name.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: whether the two names can look the same"
+      },
+      "next": [
+        {
+          "when": "The name holds invisible or odd characters rather than look-alike letters",
+          "to": "guide:strange-characters"
+        }
+      ]
+    }
+  ]
+}

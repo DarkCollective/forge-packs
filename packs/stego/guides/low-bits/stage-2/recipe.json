@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "bitplane:extract",
+      "params": {
+        "bits": "0",
+        "layout": "rgb",
+        "channels": "all"
+      }
+    }
+  ]
+}
