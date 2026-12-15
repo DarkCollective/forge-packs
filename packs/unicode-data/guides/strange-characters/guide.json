@@ -12,8 +12,8 @@
       },
       "pipeline": "stage-1/recipe.json",
       "result": {
-        "view": "text",
-        "caption": "The result: one row for each code point, as CSV with the odd characters written as code points"
+        "view": "table",
+        "caption": "The result: one row for each code point"
       }
     },
     {

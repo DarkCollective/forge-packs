@@ -19,12 +19,13 @@
 
 <!--prose:stage-1:read-->
 <p>
-  The result is a table as CSV, with one row for each code point, and the odd characters are written
-  as code points. Most rows are Latin letters, but a few have names that are not letters: COMBINING
-  ACUTE ACCENT after the e, NO-BREAK SPACE, ZERO WIDTH SPACE, SOFT HYPHEN, RIGHT-TO-LEFT OVERRIDE
-  and POP DIRECTIONAL FORMATTING. The last four share the category Cf. The no-break space has the
-  category Zs, like the plain SPACE rows, and it looks the same on the screen. The emoji is one row,
-  with its name GRINNING FACE, although some systems store it as two units.
+  The result is a table with one row for each code point. Characters that cannot be shown safely,
+  such as the zero width space and the direction marks, are drawn as escapes, the way the table of
+  Forge draws them. Most rows are Latin letters, but a few have names that are not letters:
+  COMBINING ACUTE ACCENT after the e, NO-BREAK SPACE, ZERO WIDTH SPACE, SOFT HYPHEN, RIGHT-TO-LEFT
+  OVERRIDE and POP DIRECTIONAL FORMATTING. The last four share the category Cf. The no-break space
+  has the category Zs, like the plain SPACE rows, and it looks the same on the screen. The emoji is
+  one row, with its name GRINNING FACE, although some systems store it as two units.
 </p>
 
 <!--prose:stage-1:decide-->

@@ -142,9 +142,10 @@
 <!--prose:stage-7:read-->
 <p>
   The result is a record. The <code>message</code> is the corrected data without the check symbols:
-  Meet at the old mill at six. The <code>positions</code> are the places that were changed, counted
-  from 0, here 3 and 12, and <code>count</code> is 2. With ten check symbols the code corrects up to
-  five wrong symbols.
+  Meet at the old mill at six. The <code>codeword</code> is the whole corrected word, the message
+  and the check symbols, in hex. The <code>positions</code> are the places that were changed,
+  counted from 0, here 3 and 12, and <code>count</code> is 2. With ten check symbols the code
+  corrects up to five wrong symbols.
 </p>
 
 <!--prose:stage-7:decide-->
@@ -165,7 +166,7 @@
 <p>
   The word is two bytes, as the code is 15 bits long and is padded with zeros. The result gives the
   positions of the bits that were flipped, counted from 0, here 6 and 10, and <code>count</code> is
-  2. The corrected word and the message are shown by their size only.
+  2. The corrected word and the message are shown in hex, byte by byte.
 </p>
 
 <!--prose:stage-8:decide-->

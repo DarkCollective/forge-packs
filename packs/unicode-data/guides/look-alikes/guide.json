@@ -24,8 +24,8 @@
       },
       "pipeline": "stage-2/recipe.json",
       "result": {
-        "view": "text",
-        "caption": "The result: one row for each word, as CSV"
+        "view": "table",
+        "caption": "The result: one row for each word"
       }
     },
     {
