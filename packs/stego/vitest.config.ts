@@ -21,6 +21,7 @@ export default defineConfig({
   test: {
     name: "pack-stego",
     testTimeout: 30_000,
+    hookTimeout: 60_000,
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
   },
 });
