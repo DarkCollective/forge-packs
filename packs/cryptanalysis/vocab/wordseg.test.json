@@ -1,0 +1,191 @@
+[
+  {
+    "name": "the plaintext of a solved substitution",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; the input is the plaintext of the subsolve:solve substitution work with its spaces and case removed, the sentence 'At the edge of the village there is a small library that opens only three afternoons a week. The librarian is a patient woman who knows every reader by name and remembers which books each of them has borrowed' in capitals; every word of the output was checked against that sentence",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "ATTHEEDGEOFTHEVILLAGETHEREISASMALLLIBRARYTHATOPENSONLYTHREEAFTERNOONSAWEEKTHELIBRARIANISAPATIENTWOMANWHOKNOWSEVERYREADERBYNAMEANDREMEMBERSWHICHBOOKSEACHOFTHEMHASBORROWED",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "AT THE EDGE OF THE VILLAGE THERE IS A SMALL LIBRARY THAT OPENS ONLY THREE AFTERNOONS A WEEK THE LIBRARIAN IS A PATIENT WOMAN WHO KNOWS EVERY READER BY NAME AND REMEMBERS WHICH BOOKS EACH OF THEM HAS BORROWED",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Put the spaces back into a solved cipher",
+      "note": "The solved plaintext of a substitution cipher has no spaces; the op cuts it into the words of the most probable split. Lower-case it or fix the case in a later step."
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; an empty text has no letters, so the output is empty",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "nothing to cut: short runs and a lone letter",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; 'xyz' and 'ab' have no cut that beats keeping them whole (an unknown word has at least two letters, a single letter is a word only if it is 'a' or 'i'), and 'a' is a word; the spaces between are kept",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "xyz ab a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "xyz ab a",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "existing spaces, punctuation and a line break are kept",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; each run of letters between the spaces and the punctuation is cut on its own (oftimes into of times, wastheworst into was the worst); the three spaces, the comma, the line break and the spaces at both ends are unchanged. The words are the opening of A Tale of Two Cities (Project Gutenberg #98), chapter I",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "  it was the best   oftimes,\nit wastheworst oftimes ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "  it was the best   of times,\nit was the worst of times ",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "words that are already apart stay apart",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; two words of 'at the edge of the village' run together: attheedge and thevillage are cut, the separate word 'of' is not touched",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "attheedge of thevillage",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "at the edge of the village",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mixed case is kept",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; only spaces are added: the capitals stay where they are ('It Was The Best Of Times', after A Tale of Two Cities, #98)",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "ItWasTheBestOfTimes",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "It Was The Best Of Times",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lower case and the word i",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; a lower-case i is the word 'I' of the table; the text is 'i am a small man'",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "iamasmallman",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "i am a small man",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a long run of letters that is no English stays whole",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; 28 letters that make no English (the keyboard rows and rare letters): no cut makes a known word, and an unknown run pays one constant per piece, so it is kept whole",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "ZXQVJKWQZXVBNMQWRTPLKJHGFDSA",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "ZXQVJKWQZXVBNMQWRTPLKJHGFDSA",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an unknown run among English words",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; the same 28 letters between IN and AND: the English words around them are found and the unknown run is one piece, so the output reads 'I live in <unknown run> and sleep'",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "ILIVEINZXQVJKWQZXVBNMQWRTPLKJHGFDSAANDSLEEP",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "I LIVE IN ZXQVJKWQZXVBNMQWRTPLKJHGFDSA AND SLEEP",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A run that is not English stays in one piece",
+      "note": "The English words around it are cut apart; the letters that match no word are not split into junk."
+    }
+  },
+  {
+    "name": "digits and letters with accents end a run and are kept",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; 'costs5dollars' is two runs with a digit between, and the e with an acute accent ends the run 'caf': the digit and the accent are kept, no space is added next to them, and 'caf' stays whole",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "thecafé costs5dollars",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "the café costs5dollars",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lower case with no spaces",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; the typing phrase 'now is the time for all good men to come to the aid of their party' with its spaces removed",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "nowisthetimeforallgoodmentocometotheaidoftheirparty",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "now is the time for all good men to come to the aid of their party",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a pangram run together",
+    "ref": "computed: the output of wordseg:segment, read through by hand and found to be the intended English; the pangram 'the quick brown fox jumps over the lazy dog' with its spaces removed",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "thequickbrownfoxjumpsoverthelazydog",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "the quick brown fox jumps over the lazy dog",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "bytes that are not UTF-8 text are refused",
+    "ref": "computed: the bytes 74 68 ff 65 are 'th', the byte ff (never valid in UTF-8) and 'e'; the op reads its input as text, so the coercion fails with E_COERCE",
+    "op": "wordseg:segment",
+    "params": {},
+    "input": {
+      "value": "7468ff65",
+      "enc": "hex"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]
