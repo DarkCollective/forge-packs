@@ -1,0 +1,190 @@
+{
+  "title": "What kind of ciphertext do I have?",
+  "summary": "Look at a ciphertext the way an analyst does first: what it is, how random it is, which letters it uses and how often. Then pick the guide that fits.",
+  "order": 10,
+  "packs": ["cryptanalysis"],
+  "stages": [
+    {
+      "question": "Is it text or bytes, and what does Forge think it is?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the kind of data Forge sees"
+      },
+      "next": [
+        {
+          "when": "The data is plain letters, so look at how random it is",
+          "to": "stage-2"
+        },
+        {
+          "when": "The data is Base64, hex or another encoding that decodes at once",
+          "to": "guide:not-a-cipher"
+        },
+        {
+          "when": "The data is a list of numbers or a string of 0 and 1",
+          "to": "guide:generators"
+        },
+        {
+          "when": "The data is unreadable bytes, not letters",
+          "to": "guide:xor-and-known-plaintext"
+        }
+      ]
+    },
+    {
+      "question": "How random does it look?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the entropy, in bits per byte"
+      },
+      "next": [
+        {
+          "when": "The value is high and the data is not letters",
+          "to": "guide:xor-and-known-plaintext"
+        },
+        {
+          "when": "The data is letters, so count how often two of them agree",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "Do its letters agree more often than random ones would?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the index of coincidence"
+      },
+      "next": [
+        {
+          "when": "The value is low, near that of random letters",
+          "to": "guide:repeating-key-ciphers"
+        },
+        {
+          "when": "The value is high, near that of English",
+          "to": "guide:substitution"
+        },
+        {
+          "when": "Look at the letter counts too",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "Which letters does it use, and how often?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: each byte value with its count and percent"
+      },
+      "next": [
+        {
+          "when": "The counts are flat, with no letter standing out",
+          "to": "guide:repeating-key-ciphers"
+        },
+        {
+          "when": "A few letters stand out and a few are rare",
+          "to": "guide:substitution"
+        },
+        {
+          "when": "Score the counts against English",
+          "to": "stage-5"
+        }
+      ]
+    },
+    {
+      "question": "How far are its letter counts from English?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: chi-squared against English"
+      },
+      "next": [
+        {
+          "when": "The score is large, so the letter counts are not English",
+          "to": "stage-6"
+        },
+        {
+          "when": "The score is small, so the letter counts look like English",
+          "to": "guide:not-a-cipher"
+        }
+      ]
+    },
+    {
+      "question": "Does it score as English text?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the quadgram score of the text"
+      },
+      "next": [
+        {
+          "when": "The score is far below that of English",
+          "to": "stage-7"
+        },
+        {
+          "when": "The score is near that of English",
+          "to": "guide:not-a-cipher"
+        }
+      ]
+    },
+    {
+      "question": "What would Forge's own search try?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the candidates the search found"
+      },
+      "next": [
+        {
+          "when": "A candidate gives readable text, so it is an encoding",
+          "to": "guide:not-a-cipher"
+        },
+        {
+          "when": "There is no candidate and the value of the index was low",
+          "to": "guide:repeating-key-ciphers"
+        },
+        {
+          "when": "There is no candidate and the value of the index was like English",
+          "to": "guide:substitution"
+        },
+        {
+          "when": "The data is a list of numbers or a string of 0 and 1",
+          "to": "guide:generators"
+        },
+        {
+          "when": "The data is bytes, not letters",
+          "to": "guide:xor-and-known-plaintext"
+        }
+      ]
+    }
+  ]
+}

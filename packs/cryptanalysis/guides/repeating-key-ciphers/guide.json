@@ -1,0 +1,158 @@
+{
+  "title": "How do I break a repeating-key cipher?",
+  "summary": "Find the length of the key from the ciphertext alone, split the text into columns that are each a shift cipher, and read the key off the letter counts.",
+  "order": 20,
+  "packs": ["cryptanalysis"],
+  "stages": [
+    {
+      "question": "Does the text come from more than one alphabet?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the index of coincidence"
+      },
+      "next": [
+        {
+          "when": "The value is low, near that of random letters",
+          "to": "stage-2"
+        },
+        {
+          "when": "The value is high, near that of English",
+          "to": "guide:substitution"
+        },
+        {
+          "when": "The data is bytes, not letters",
+          "to": "guide:xor-and-known-plaintext"
+        }
+      ]
+    },
+    {
+      "question": "Which pieces of the ciphertext repeat?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the repeats and the factors of their distances"
+      },
+      "next": [
+        {
+          "when": "One factor is shared by most of the distances",
+          "to": "stage-3"
+        },
+        {
+          "when": "There are no repeats, or no factor stands out",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "At which shifts does the text agree with itself?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the coincidences at each shift"
+      },
+      "next": [
+        {
+          "when": "The high shifts are multiples of one number",
+          "to": "stage-4"
+        },
+        {
+          "when": "No shift stands out",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "Which key lengths are the likeliest?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the likeliest key lengths, best first"
+      },
+      "next": [
+        {
+          "when": "One length scores well above the others",
+          "to": "stage-5"
+        },
+        {
+          "when": "No length scores well, or the text is short",
+          "to": "guide:what-kind-of-ciphertext"
+        }
+      ]
+    },
+    {
+      "question": "What does one column of the text look like?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: every 7th letter, from the third"
+      },
+      "next": [
+        {
+          "when": "Go on to count the letters of the column",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Which letter is the commonest in the column, and so which shift?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the letter counts of the column"
+      },
+      "next": [
+        {
+          "when": "One letter stands out well above the rest",
+          "to": "stage-7"
+        },
+        {
+          "when": "The counts are flat",
+          "to": "guide:what-kind-of-ciphertext"
+        }
+      ]
+    },
+    {
+      "question": "Does the key give text?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the text under the key"
+      },
+      "next": [
+        {
+          "when": "The text is nonsense and the data is bytes, not letters",
+          "to": "guide:xor-and-known-plaintext"
+        }
+      ]
+    }
+  ]
+}

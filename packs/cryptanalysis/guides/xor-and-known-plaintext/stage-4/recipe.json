@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "crib:repeating-xor-solve",
+      "params": {
+        "max-length": 40,
+        "key-length": 0
+      }
+    }
+  ]
+}

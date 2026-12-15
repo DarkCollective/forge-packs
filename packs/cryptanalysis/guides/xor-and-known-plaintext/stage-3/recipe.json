@@ -1,0 +1,21 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "crib:xor-key",
+      "params": {
+        "crib": {
+          "value": "DEAR READER, THE ",
+          "enc": "utf8"
+        },
+        "offset": 0
+      }
+    }
+  ]
+}

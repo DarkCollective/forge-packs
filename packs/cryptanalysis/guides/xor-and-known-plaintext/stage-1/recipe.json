@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "bits:xor-brute",
+      "params": {
+        "key-length": 1,
+        "crib": "the"
+      }
+    }
+  ]
+}

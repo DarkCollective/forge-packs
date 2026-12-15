@@ -1,0 +1,123 @@
+{
+  "title": "Can I predict the numbers? (LCG and LFSR)",
+  "summary": "Tell numbers from bits, recover the formula of a linear congruential generator or the register of a shift-register stream, and predict what comes next.",
+  "order": 50,
+  "packs": ["cryptanalysis"],
+  "stages": [
+    {
+      "question": "Is the stream whole numbers or bits?",
+      "input": {
+        "file": "numbers.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the entropy, in bits per byte"
+      },
+      "next": [
+        {
+          "when": "The stream is whole numbers",
+          "to": "stage-2"
+        },
+        {
+          "when": "The stream is only 0 and 1",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "Which linear congruential generator made these numbers?",
+      "input": {
+        "file": "numbers.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the modulus, the multiplier, the increment and the next output"
+      },
+      "next": [
+        {
+          "when": "The numbers fit a generator",
+          "to": "stage-3"
+        },
+        {
+          "when": "The numbers fit no generator",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "What if I know the modulus and have only a few numbers?",
+      "input": {
+        "file": "numbers.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the multiplier, the increment and the next output"
+      },
+      "next": [
+        {
+          "when": "The numbers are whole numbers, not bits",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "How long is the shortest shift register that makes these bits?",
+      "input": {
+        "file": "bits.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the length and the feedback polynomial"
+      },
+      "next": [
+        {
+          "when": "The register is short and the bits are at least twice its length",
+          "to": "stage-5"
+        },
+        {
+          "when": "The register is about as long as the data",
+          "to": "guide:what-kind-of-ciphertext"
+        }
+      ]
+    },
+    {
+      "question": "Which register and which state?",
+      "input": {
+        "file": "bits.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the register, its state and whether it is unique"
+      },
+      "next": [
+        {
+          "when": "The register is unique",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Does it reproduce the bits, and what comes next?",
+      "input": {
+        "file": "polynomial.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the bits the register makes"
+      },
+      "next": []
+    }
+  ]
+}

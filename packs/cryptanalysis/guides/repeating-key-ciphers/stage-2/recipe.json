@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "keylength:kasiski",
+      "params": {
+        "min-length": 5,
+        "max-factor": 40,
+        "letters-only": true
+      }
+    }
+  ]
+}

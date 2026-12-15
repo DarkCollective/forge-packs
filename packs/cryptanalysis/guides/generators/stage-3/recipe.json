@@ -1,0 +1,12 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "crib:lcg",
+      "params": {
+        "modulus": "1000003"
+      }
+    }
+  ]
+}

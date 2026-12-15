@@ -1,0 +1,175 @@
+<!--prose:intro-->
+<p>
+  Before you treat data as a cipher, check that it is not something plainer. It may be an encoding,
+  a checksum or a code that adds check symbols so that errors can be found and mended. This guide
+  goes through those, from the most common to the rarest.
+</p>
+<p>
+  The samples are made up. The Base64 text was made in Forge from a short message, and for the
+  second sample every symbol of the alphabet was swapped for another. The check values were made
+  with the checksum operations. The two code words were made with the encode operations of the pack
+  and then damaged by XOR-ing a few bytes or bits with a mask.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Many things that look like ciphertext decode at once. Forge's own search tries decoders and
+  decompressors and reports the pipelines that make the data more readable.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The report has one block of four lines for each candidate: the pipeline, a score, the reasons and
+  the start of the output. Here there is one block. The pipeline is <code>base64:decode</code>, the
+  score is 0.61, and the output is the readable start of a sentence. The reasons say that the result
+  is valid text, 100% printable.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  If a candidate gives readable text, the data is an encoding, not a cipher, and you are done: run
+  that pipeline. If there is no candidate, or only noise, the alphabet of the encoding may have been
+  changed. The next stage looks at that.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  Sometimes a Base64 text has its alphabet shuffled, so the standard decoder gives noise. The text
+  is a substitution of the standard alphabet, and a known start of the message pins down the values
+  of the symbols.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The crib is the known start of the message, a piece of JSON text, at offset 0. In the result,
+  <code>alphabet</code> lists the symbol of each value, in order, from 0 up, with a ? for a value
+  that is not known. <code>mapping</code> lists the symbols that the crib fixed.
+  <code>unresolved</code> lists the symbols that occur in the text and whose value is not known:
+  here 5CIKPRacjrs. <code>decoded</code> is the text with those symbols counted as zero bits, so it
+  reads, with gaps.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  If most symbols are settled and the text reads, go on and decode with the alphabet. If few are
+  settled, you need a longer crib. A header that you know, such as the start of a file, is a good
+  crib. Base64 and Base32 symbols are pinned bit by bit, so a symbol at the edge of the crib may get
+  only some of its bits.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  With the alphabet of the last stage, decode the whole text. Symbols that are still unknown count
+  as zero bits.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The result is the text with a few damaged places. They are short stretches where an unknown symbol
+  stood, such as <code>ader</code> where the word is after. The damaged places are where to look
+  next.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  Read the damaged words and guess the letters. Each guess pins down one more symbol, and you can
+  add it to the alphabet and decode again. If the data is not Base-N at all, go on to the check
+  values.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  Many formats end with a check value, such as a CRC. If the last bytes of the data are the CRC of
+  the bytes before them, the data is a message with a check and not a cipher.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The input is the message followed by four bytes. The pipeline takes the four bytes off the end,
+  and computes the CRC-32 of the message. The result is 19c857bc. Compare it with the last four
+  bytes of the input: they are the same.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  If the result is the same as the tail, the tail is a check value and the rest is the message in
+  plain sight. If it is not, the CRC may be a different one. The next stage looks for it.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  If you have several messages with their CRCs, the parameters of the CRC can be worked out, and the
+  catalogue gives a name if they match a known one.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  Each line of the input is a message in hex, a space, and its CRC in hex. The width is 16. The
+  result is a list of the CRCs that fit every pair, the likeliest first. The record names
+  <code>CRC-16/KERMIT</code>, with the polynomial 1021, init 0000, xorout 0000 and both reflections
+  true. <code>names</code> lists the other names that the catalogue gives to the same settings.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  With a name, you can check any other message. With no name but parameters, you have the CRC all
+  the same. If no CRC of that width fits, the width is wrong or the values are not a CRC. With
+  messages of one length alone, init and xorout cannot be told apart. Messages of several lengths
+  settle both.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  Error-correcting codes add check symbols to a message so that damage can be found. For
+  Reed-Solomon codes the syndromes are the test: they are all zero for an intact code word.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  There are ten check symbols, so the result has ten syndromes. None of them is zero here, so the
+  code word is damaged, or it is not a word of this code.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  All zero means an intact word of this code. Not all zero, as here, calls for the decoder, which
+  shows whether the data fits the code and what is wrong in it.
+</p>
+
+<!--prose:stage-7:question-->
+<p>The decoder corrects the damage, as far as the check symbols allow.</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The result is a record. The <code>message</code> is the corrected data without the check symbols:
+  Meet at the old mill at six. The <code>positions</code> are the places that were changed, counted
+  from 0, here 3 and 12, and <code>count</code> is 2. With ten check symbols the code corrects up to
+  five wrong symbols.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  If the decoder corrects the word with few changes, the data is a Reed-Solomon word with these
+  settings. If it says that there are too many errors, the settings (the number of check symbols,
+  the preset) may be wrong, or the damage is too much. A word that has more errors than the limit
+  may be corrected to the wrong message.
+</p>
+
+<!--prose:stage-8:question-->
+<p>
+  Binary BCH codes work on bits and are used for short words. A word that has errors can be
+  corrected up to a limit.
+</p>
+
+<!--prose:stage-8:read-->
+<p>
+  The word is two bytes, as the code is 15 bits long and is padded with zeros. The result gives the
+  positions of the bits that were flipped, counted from 0, here 6 and 10, and <code>count</code> is
+  2. The corrected word and the message are shown by their size only.
+</p>
+
+<!--prose:stage-8:decide-->
+<p>
+  If the decoder finds the errors, the data is a BCH word of that preset. If it says that there are
+  too many errors, try another preset. That ends the guide.
+</p>

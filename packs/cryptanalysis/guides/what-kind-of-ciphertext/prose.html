@@ -1,0 +1,159 @@
+<!--prose:intro-->
+<p>
+  You have a piece of ciphertext and no idea how it was made. This guide shows the first looks that
+  an analyst takes, in order, and what each one tells you. It ends by sending you to the guide that
+  fits.
+</p>
+<p>
+  The sample is a made-up English message of capital letters with no spaces. It was made in Forge
+  with the Vigenere encrypt operation and a keyword. Nothing below uses that fact: the stages look
+  at the data only, as you would with a ciphertext of unknown origin.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Start with what the data is. Forge looks at the start of the data and names the kind it most
+  likely is, such as <code>gzip</code>, <code>png</code>, <code>json</code>, <code>utf8-text</code>,
+  <code>hex</code> or <code>base64</code>. It runs no decoder to do so.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The answer is one word. Here it is <code>base64</code>. That is a guess from the alphabet: a text
+  made only of letters fits the Base64 alphabet, so a ciphertext of letters often gets this word.
+  The word alone does not say that the text is Base64.
+</p>
+
+<!--prose:stage-1:decide-->
+<ul>
+  <li>A file type such as <code>gzip</code> or <code>png</code> means a file, not a cipher.</li>
+  <li>
+    <code>utf8-text</code> or <code>ascii-text</code> means readable text: look at it before you go
+    on.
+  </li>
+  <li>
+    <code>base64</code> or <code>hex</code> may be an encoding that decodes at once. The last stage
+    of this guide tries that, and the guide on ciphers that are not ciphers goes further.
+  </li>
+  <li>
+    A text of letters, as here, goes on to the next stage. A list of numbers or a string of 0 and 1
+    goes to the generators guide, and bytes that are not letters go to the XOR guide.
+  </li>
+</ul>
+
+<!--prose:stage-2:question-->
+<p>
+  Entropy says how much the bytes vary. It tells the compressed or random bytes of a modern cipher
+  from text of letters.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The value is in bits per byte. It runs from 0 for one byte repeated to 8 for fully random bytes.
+  Here it is 4.551525579397516. A text of twenty-six different letters cannot go much above four and
+  a half, so this value is what any ciphertext of letters gives. It says that the data is letters
+  and not random bytes.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A value near 8 means bytes with no letters in them: go to the XOR guide, which also covers other
+  byte ciphers. A value of this size means letters: go on and look at how the letters agree.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The index of coincidence is the chance that two letters taken from the text are the same letter.
+  English gives a high value because some letters, such as e, are common. Letters drawn at random
+  give a lower one.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  English text gives about sixty-seven thousandths and random letters about thirty-eight
+  thousandths. Here the value is 0.0460984134838018, between the two and closer to random. A cipher
+  that spreads each plain letter over several alphabets pulls the value down from English.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  A value near random means that the text may come from several alphabets: the repeating-key guide
+  is the next one to read. A value near English means that each plain letter always becomes the same
+  cipher letter, as in a substitution: go to the substitution guide. A value in between is not
+  decisive, so look at the letter counts as well.
+</p>
+<p>A short text makes the value jump about. A few hundred letters give a steady value.</p>
+
+<!--prose:stage-4:question-->
+<p>
+  Count each letter. The counts show the shape of the text: one letter far ahead of the rest, as in
+  English, or counts that are nearly even.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  Each record is a byte value with its count and percent. The byte numbers are ASCII codes, so 82 is
+  the letter R and 69 is E. The commonest letter here is R with 9.769094138543517 percent. In
+  English the letter e alone is above twelve percent. The counts here fall away more evenly.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  Even counts, with no single letter far ahead, point to a repeating-key cipher. One letter well
+  ahead with a long tail of rare letters points to a substitution, which only renames the letters.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  Chi-squared puts a number on how far the letter counts are from those of English. A small value
+  means that the counts are English-like.
+</p>
+
+<!--prose:stage-5:read-->
+<p>The value here is 1989.4853541538594. That is large, so the counts are far from English.</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  A large value together with a low index of coincidence agrees with a repeating-key cipher. A large
+  value with an index like English means that the letters were swapped: a substitution. A small
+  value means that the text is already English-like and may not be a cipher at all.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  The pack scores a text by how well its groups of four letters match English. It is a finer look
+  than the letter counts.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The score is the mean log10 probability of the groups of four letters. English scores near minus
+  four and random letters near minus six. Here it is -5.932, which is close to random.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  A score near English means that the text is readable as it stands: look at it again, and try the
+  guide on things that are not ciphers. A score near random fits what the other stages showed, so
+  the last stage tries Forge's own search.
+</p>
+
+<!--prose:stage-7:question-->
+<p>
+  Forge can search for a chain of decoders and decompressors that makes the data more readable. It
+  tries each on its defaults, and reports the best candidates.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The report holds one block of four lines for each candidate: the pipeline, a score, the reasons
+  and the start of the output. Here it says <code>no candidate</code>. Nothing that Forge tried made
+  the data more readable, so this is not a plain encoding.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  Put the stages together. For this sample the index of coincidence was low, the letter counts were
+  even and the search found nothing, which together point to a repeating-key cipher: that is the
+  guide to read next. For other data the same views point elsewhere, and the links below say where.
+</p>

@@ -1,0 +1,138 @@
+<!--prose:intro-->
+<p>
+  XOR is the simplest cipher on bytes: each byte of the plain text is XOR-ed with a byte of a key,
+  and the key is used over again if it is shorter than the text. Doing the same again with the same
+  key gives back the text. The attack depends on what you know: nothing but that the text is
+  English, or a word that you are sure is in it, which is called a crib.
+</p>
+<p>
+  The samples are made-up English sentences. Each was made in Forge with the XOR operation (and, for
+  the last stage, the operation that adds a number to every byte) and a key that the stage finds.
+  The data is hex text, and each pipeline starts by turning it into bytes. The stages go from the
+  shortest key to the longest, and then to a cipher that is not XOR.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  A key of one byte has only two hundred and fifty-six values, so you can try them all. A crib keeps
+  only the keys whose output holds a word you expect, so you do not have to read every output.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  Each record is a key, in hex, and the output it gives. Here one key, 5a, gives the word
+  <code>the</code> and the output reads as English.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  If one key gives readable text, you have the key. If many keys give the crib, the crib is too
+  common: use a longer one. If none do, the key is longer than one byte, or the crib is not in the
+  text: go on.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  A key of two bytes has sixty-five thousand five hundred and thirty-six values. That is still fast
+  to try, but the list of all of them is too long to read, so a crib is needed. Without one, the
+  operation refuses an input of more than a few KiB.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The record gives the key, 3ca7 in hex, and an output that reads as English: the same shape as in
+  the last stage.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A key that gives text is the answer. If none does, the key is longer than two bytes. That is where
+  the cribs come in.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  For a longer key, a known piece of the text is enough. XOR the crib with the data at the place
+  where the crib stands: that gives the part of the key stream that the crib covered. A key that
+  repeats shows its period there.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The crib is the start of the message, DEAR READER, THE , and it stands at offset 0. The result is
+  a record. The <code>keystream</code> is what the crib gave: the bytes of the key, in the order of
+  the data. It reads harborharborharbo, so the key repeats after six bytes. The
+  <code>period</code> is 6, and the <code>key</code> is harbor, put in the order that starts at the
+  first byte of the data. <code>confirmed</code> is true: the crib is more than twice as long as the
+  period, so the period is seen to repeat.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  If confirmed is true, the key is known: decrypt with it. If it is false, the crib is not longer
+  than twice the period, so the key may be longer than the crib and only the period of that stretch
+  is known. Use a longer crib, or a crib at another place.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  With no crib, use what you know of the language. If the text is English, the bytes of each column
+  of the key are fixed by which byte value is the most English-like.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The result is a record with the key length that was found, the key as bytes and the plaintext.
+  Here the key length is 5 and the plaintext reads as English. The pack's own estimate of the key
+  length found it, because the parameter was left at 0. It needs enough text: some twenty bytes of
+  plain text for each byte of the key. This text has many times that.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  Readable text means the key is right. If the text is garbled in a regular pattern, the key length
+  that was found is wrong, or the text is too short: give the key length yourself, or find more
+  text. The solver assumes that the plain text is English.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  Once you have a key, apply it. XOR is its own inverse, so the same operation that enciphered the
+  text gives it back.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The key here is the six letters harbor, which are the six bytes that the third stage found. The
+  input is the same as in that stage. The result is the whole text: DEAR READER, THE NEXT PAGE HOLDS
+  THE LIST OF NAMES. If the key were wrong, the text would be nonsense.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  If the text reads, you are done. If the text is nonsense, the cipher may not be XOR: look at it as
+  a map of the bytes.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  Some byte ciphers are not XOR but a map c = a x + b of each byte x, counted modulo two hundred and
+  fifty-six: a is a multiplier, which must be odd, and b is an increment. A few known pairs of plain
+  and cipher bytes fix both.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The plain bytes are the start of the text, The, with a space, and the cipher bytes are the first
+  four bytes of the data, 7f93904b. The result gives a multiplier of 1 and an increment of 43. The
+  map is a shift of every byte by 43, which is what adding a number to every byte does. The
+  <code>inverse</code> is the multiplier of the way back, and the <code>plaintext</code> is the
+  whole text. A multiplier other than 1 is read in the same way, as long as it is odd.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  If the result reads as text, you have the map. The pairs must include two plain bytes that differ
+  by an odd amount, or the multiplier is not fixed and the operation says so. If no map fits the
+  pairs, the cipher is neither XOR nor a map of this kind.
+</p>

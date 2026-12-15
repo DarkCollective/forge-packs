@@ -1,0 +1,19 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "basen:infer",
+      "params": {
+        "family": "base64",
+        "prefix": "none",
+        "crib": {
+          "value": "{\"memo\":\"The spare key is under the third flowerpot on the left of the door. P",
+          "enc": "utf8"
+        },
+        "offset": 0,
+        "text": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "bytes-slice:take-nth",
+      "params": {
+        "n": 7,
+        "start": 2
+      }
+    },
+    {
+      "kind": "op",
+      "op": "analysis:frequency",
+      "params": {}
+    }
+  ]
+}

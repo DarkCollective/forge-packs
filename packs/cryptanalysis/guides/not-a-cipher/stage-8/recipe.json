@@ -1,0 +1,17 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "bch:decode",
+      "params": {
+        "preset": "15-7"
+      }
+    }
+  ]
+}

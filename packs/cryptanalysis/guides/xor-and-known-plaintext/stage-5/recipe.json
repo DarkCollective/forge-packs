@@ -1,0 +1,20 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "bits:xor",
+      "params": {
+        "key": {
+          "value": "harbor",
+          "enc": "utf8"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+<!--prose:intro-->
+<p>
+  Some streams are not ciphertext at all but the output of a simple generator, and a few outputs are
+  enough to predict the rest. This guide covers two kinds: the linear congruential generator, which
+  makes whole numbers, and the linear feedback shift register, which makes bits.
+</p>
+<p>
+  The samples are made up. The numbers were made in Forge with its arithmetic operations, one step
+  at a time, by the rule x(n+1) = a x(n) + c mod m, with values of a, c and m that the guide finds.
+  The bits were made with the operation that runs a shift register, from a feedback polynomial and a
+  starting state that the guide also finds.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Look first at what the stream is made of. Numbers written out in decimal use the ten digits and a
+  separator. Bits use only 0 and 1.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The entropy is in bits per byte. Here it is 3.3064691023901083, the value of a text of digits and
+  line breaks. A stream of 0 and 1 cannot go above one bit per byte. The input shows the same thing:
+  twelve numbers, one to a line.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  Whole numbers go to the linear congruential generator, in the next stage. A string of 0 and 1 goes
+  to the shift register, from the fourth stage. If the data is bytes and not text, go to the XOR
+  guide.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  A linear congruential generator makes each number from the one before it, x(n+1) = a x(n) + c mod
+  m. The numbers a, c and m can be worked out from a few outputs, and then every later output can be
+  predicted.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The record gives the modulus, 1000003, the multiplier, 7919, and the increment, 104729, and the
+  output that follows the last number you gave, <code>next</code>, which is 997392. The modulus is
+  found first, from the fact that it divides certain combinations of the differences of the outputs.
+  This needs about six outputs or more. The result is checked against every output given.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  If the numbers fit, you can predict the stream: use the formula and <code>next</code>. If they fit
+  no generator, or are too few, the operation says so, and the stream is something else. Too few
+  outputs give a multiple of the modulus, or nothing.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  When you already know the modulus, a few outputs are enough. Only the first four numbers of the
+  list are given here, with the modulus in the parameter.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The record gives the multiplier, 7919, and the increment, 104729. These are the same as in the
+  last stage, found from four outputs and not twelve. <code>next</code> is 218868: the fifth number
+  of the list of the first stage, which was not given.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  If you know the modulus, use it: it needs fewer outputs. The outputs must lie in the range from 0
+  up to the modulus minus one.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  A linear feedback shift register makes each bit from some of the bits before it. The
+  Berlekamp-Massey algorithm finds the shortest register that makes a given sequence of bits.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The record gives the length, 8, which is the length of the shortest register. The
+  <code>polynomial</code> is x^8 + x^6 + x^5 + x^4 + 1. A term x^i means that a bit is XOR-ed with
+  the bit i places before it, so each new bit is the XOR of the bits 4, 5, 6 and 8 places back. The
+  <code>coefficients</code> list the same polynomial from the lowest power up.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  The register is certain only when there are at least twice as many bits as its length. Here the
+  bits are many times the length of the register, so the answer is firm. If the length found is
+  about half the number of bits, the stream is not made by a short register of this kind, and the
+  length is only the best that the data allows.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  The length and the polynomial are not yet enough to run the register: you also need its state,
+  which is the bits it started with.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The record repeats the polynomial and adds the <code>state</code>, 10110010, the first eight bits
+  of the sequence, as the register starts from them. <code>bits</code> is 64, the number given.
+  <code>unique</code> is true because there are at least twice as many bits as the length of the
+  register, so no other register of that length makes them. <code>verified</code> is true: running
+  the register from the state gave the bits again.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  If unique is true and verified is true, you have the generator. If unique is false there are too
+  few bits, and more than one register fits.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  Run the register from the state, for more bits than you were given. The polynomial is the input of
+  this stage and the state is a parameter.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The result is 80 bits. The first sixty-four are the bits you started with, so the register does
+  reproduce them. The last sixteen are the prediction.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  That ends the guide. If you can see the next bits of a real stream, compare them with this
+  prediction.
+</p>

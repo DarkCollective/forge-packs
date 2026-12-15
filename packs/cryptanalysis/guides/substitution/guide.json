@@ -1,0 +1,149 @@
+{
+  "title": "How do I break a substitution cipher?",
+  "summary": "Check that every letter stands for one other letter, let a hill climb on English statistics find the key, and judge the answer by its score.",
+  "order": 30,
+  "packs": ["cryptanalysis"],
+  "stages": [
+    {
+      "question": "Does it look like a substitution cipher?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the index of coincidence"
+      },
+      "next": [
+        {
+          "when": "The value is near that of English",
+          "to": "stage-2"
+        },
+        {
+          "when": "The value is low, near that of random letters",
+          "to": "guide:repeating-key-ciphers"
+        }
+      ]
+    },
+    {
+      "question": "Which letters does it use, and how often?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: each byte value with its count and percent"
+      },
+      "next": [
+        {
+          "when": "A few letters are common and a few are rare",
+          "to": "stage-3"
+        },
+        {
+          "when": "The counts are flat",
+          "to": "guide:repeating-key-ciphers"
+        }
+      ]
+    },
+    {
+      "question": "How do its letter counts compare with English?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: chi-squared against English"
+      },
+      "next": [
+        {
+          "when": "The score is large: the letters have been moved",
+          "to": "stage-4"
+        },
+        {
+          "when": "The score is small: the text may be English already",
+          "to": "guide:not-a-cipher"
+        }
+      ]
+    },
+    {
+      "question": "Is it only a shift of the alphabet?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the shifts that give the word THE"
+      },
+      "next": [
+        {
+          "when": "No shift gives the crib",
+          "to": "stage-5"
+        },
+        {
+          "when": "A shift gives readable text",
+          "to": "guide:not-a-cipher"
+        }
+      ]
+    },
+    {
+      "question": "Can a hill climb find the key?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the key, the text and its score"
+      },
+      "next": [
+        {
+          "when": "Check the text with its own score",
+          "to": "stage-6"
+        },
+        {
+          "when": "The text already reads as English",
+          "to": "stage-7"
+        }
+      ]
+    },
+    {
+      "question": "Is the answer good?",
+      "input": {
+        "file": "proposed.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the quadgram score of the proposed text"
+      },
+      "next": [
+        {
+          "when": "The score is near that of English, so apply the key",
+          "to": "stage-7"
+        }
+      ]
+    },
+    {
+      "question": "What does the key give when you apply it?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the text under the key"
+      },
+      "next": []
+    }
+  ]
+}

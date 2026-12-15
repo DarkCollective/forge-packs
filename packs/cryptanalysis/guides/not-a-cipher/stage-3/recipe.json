@@ -1,0 +1,13 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "basen:apply",
+      "params": {
+        "alphabet": "?A????f3Yx?b?i??MXo?2d1WOqgUSw9?yvmG78/?h6??nuHBzpD?0+F??????V??",
+        "family": "base64"
+      }
+    }
+  ]
+}

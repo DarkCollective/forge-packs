@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "classical:rot-brute",
+      "params": {
+        "variant": "rot",
+        "crib": "THE",
+        "printable-only": false
+      }
+    }
+  ]
+}

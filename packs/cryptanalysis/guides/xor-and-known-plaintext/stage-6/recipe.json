@@ -1,0 +1,24 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "crib:affine-byte",
+      "params": {
+        "plain": {
+          "value": "The ",
+          "enc": "utf8"
+        },
+        "cipher": {
+          "value": "7f93904b",
+          "enc": "hex"
+        }
+      }
+    }
+  ]
+}

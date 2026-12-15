@@ -1,0 +1,25 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "bytes-slice:remove",
+      "params": {
+        "start": 27,
+        "length": 4
+      }
+    },
+    {
+      "kind": "op",
+      "op": "crc:checksum",
+      "params": {
+        "algorithm": "CRC-32"
+      }
+    }
+  ]
+}

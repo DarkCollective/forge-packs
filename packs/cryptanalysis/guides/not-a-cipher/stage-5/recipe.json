@@ -1,0 +1,19 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "crcsearch:search",
+      "params": {
+        "width": 16,
+        "format": "hex",
+        "poly": "",
+        "init": "",
+        "refin": "any",
+        "refout": "any",
+        "xorout": "",
+        "limit": 5
+      }
+    }
+  ]
+}

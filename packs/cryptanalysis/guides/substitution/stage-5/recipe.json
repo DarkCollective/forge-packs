@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "subsolve:solve",
+      "params": {
+        "restarts": 20,
+        "iterations": 5000,
+        "seed": 1
+      }
+    }
+  ]
+}

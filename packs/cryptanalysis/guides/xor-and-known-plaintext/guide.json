@@ -1,0 +1,127 @@
+{
+  "title": "How do I break XOR when I know part of the plaintext?",
+  "summary": "Try the shortest keys first, use a known word to find a longer key, and fall back on English byte statistics when there is no crib.",
+  "order": 40,
+  "packs": ["cryptanalysis"],
+  "stages": [
+    {
+      "question": "Does a single byte explain it?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: each one-byte key that gives the word the"
+      },
+      "next": [
+        {
+          "when": "A key gives readable text",
+          "to": "stage-5"
+        },
+        {
+          "when": "No key gives the word",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "Does a two-byte key explain it?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: each two-byte key that gives the word the"
+      },
+      "next": [
+        {
+          "when": "A key gives readable text",
+          "to": "stage-5"
+        },
+        {
+          "when": "No key gives the word",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "The key is longer and I know how the text starts: what is it?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the key, its length and the key stream of the crib"
+      },
+      "next": [
+        {
+          "when": "The crib is at least twice as long as the period",
+          "to": "stage-5"
+        },
+        {
+          "when": "The crib is too short to show the period",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "There is no crib: what do English byte frequencies say?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the key length, the key and the text"
+      },
+      "next": [
+        {
+          "when": "The text reads as English",
+          "to": "stage-5"
+        },
+        {
+          "when": "The text is nonsense",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Does the key give the plaintext?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the plaintext"
+      },
+      "next": [
+        {
+          "when": "The text is nonsense and the bytes look scrambled",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Is it not XOR but a map of each byte?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the multiplier, the increment and the text"
+      },
+      "next": []
+    }
+  ]
+}

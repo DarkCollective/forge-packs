@@ -1,0 +1,12 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "classical:vigenere-decrypt",
+      "params": {
+        "key": "LANTERN"
+      }
+    }
+  ]
+}

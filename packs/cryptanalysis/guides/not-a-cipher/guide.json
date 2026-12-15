@@ -1,0 +1,163 @@
+{
+  "title": "Is it really a cipher?",
+  "summary": "Check for plain encodings first: Base64, a shuffled Base64 alphabet, a check value, a CRC of unknown settings, and error-correcting codes.",
+  "order": 60,
+  "packs": ["cryptanalysis"],
+  "stages": [
+    {
+      "question": "Does it simply decode?",
+      "input": {
+        "file": "message.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the candidates the search found"
+      },
+      "next": [
+        {
+          "when": "Nothing readable comes out, so look for a shuffled alphabet",
+          "to": "stage-2"
+        },
+        {
+          "when": "The data ends in a check value",
+          "to": "stage-4"
+        },
+        {
+          "when": "The data may be a code word with check symbols",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Is it Base64 with a shuffled alphabet?",
+      "input": {
+        "file": "message.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the alphabet and the decoded bytes"
+      },
+      "next": [
+        {
+          "when": "Most symbols are settled",
+          "to": "stage-3"
+        },
+        {
+          "when": "Few symbols are settled and the data is not Base64",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "What does the alphabet that was found decode?",
+      "input": {
+        "file": "message.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the decoded text"
+      },
+      "next": [
+        {
+          "when": "The data is not Base64, so look at its check value",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "Is the tail of the data a CRC from the known list?",
+      "input": {
+        "file": "data.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "hex",
+        "caption": "The result: the CRC-32 of the data without its tail"
+      },
+      "next": [
+        {
+          "when": "The value is not the tail",
+          "to": "stage-5"
+        }
+      ]
+    },
+    {
+      "question": "Which CRC is it?",
+      "input": {
+        "file": "pairs.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the CRCs that fit every pair"
+      },
+      "next": [
+        {
+          "when": "No CRC fits, so the data may carry check symbols of a code",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Does the data have the check symbols of a Reed-Solomon code?",
+      "input": {
+        "file": "codeword.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the syndromes"
+      },
+      "next": [
+        {
+          "when": "Some syndromes are not zero",
+          "to": "stage-7"
+        },
+        {
+          "when": "All syndromes are zero",
+          "to": "stage-8"
+        }
+      ]
+    },
+    {
+      "question": "What does the Reed-Solomon decoder correct?",
+      "input": {
+        "file": "codeword.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the corrected message and the errors"
+      },
+      "next": [
+        {
+          "when": "The code does not fit",
+          "to": "stage-8"
+        }
+      ]
+    },
+    {
+      "question": "Is it a BCH code word?",
+      "input": {
+        "file": "codeword.txt",
+        "format": "text"
+      },
+      "pipeline": "stage-8/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the corrected message and the error positions"
+      },
+      "next": []
+    }
+  ]
+}

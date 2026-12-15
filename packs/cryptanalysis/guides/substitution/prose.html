@@ -1,0 +1,157 @@
+<!--prose:intro-->
+<p>
+  In a substitution cipher each letter of the plain text always becomes the same other letter. There
+  are far too many keys to try one by one, but the letters keep the habits of English, and a program
+  can use that to find the key.
+</p>
+<p>
+  The sample is a made-up English text about a village library, in capital letters with no spaces.
+  It was made in Forge with the substitute operation and a shuffled alphabet that this guide finds.
+  The stages check that the text fits the cipher, let the pack's solver find the key, and judge the
+  answer.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  A substitution only renames letters, so two letters agree in the ciphertext exactly when they
+  agreed in the plain text. That leaves the index of coincidence where English has it.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  English gives about sixty-seven thousandths and random letters about thirty-eight thousandths. The
+  value here is 0.07032952475575427. It is as high as English, so the text uses one alphabet.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A value like English fits a substitution, and also fits plain English or a transposition, which
+  only reorders the letters. The next stages tell them apart. A low value means that more than one
+  alphabet is used: go to the repeating-key guide.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  Count each letter. A substitution shuffles which letter is common, but the shape of the counts
+  stays that of English: one or two letters far ahead and a long tail of rare ones.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  Each record is a byte value with its count and percent. The byte numbers are ASCII codes, so 72 is
+  the letter H. H leads with 82, which is 14.882032667876588 percent, then X with 56 and M with 48.
+  In English the letter e leads by a wide margin, so H probably stands for e. That is a guess to
+  keep in mind. The solver does not need it.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A leading letter and a tail of rare letters, as here, fit a substitution. Counts that are nearly
+  even do not: go to the repeating-key guide.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  Chi-squared compares the counts with those of English, letter by letter. It says whether the
+  counts are on the right letters.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The value here is 5611.399970788875, which is large. A small value means English-like letter
+  counts. The counts here have the shape of English but sit on the wrong letters, and that is what a
+  substitution does. With the high index of coincidence this is the sign of a substitution.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  A large value with a high index fits a substitution: go on. A small value means that the text is
+  English already, or the letters were only reordered. That is the guide on things that are not
+  ciphers.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  The simplest substitution moves every letter by the same number of places. Try every shift and
+  keep those that give a word you expect, here THE.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The result is a list of the shifts, out of all those that the operation tries, whose output
+  contains the crib. The list is empty here, which prints as two brackets. No shift gives THE, so
+  this is not a plain shift of the alphabet.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  An empty list means that it is not a shift, which is what we expect of a shuffled alphabet, so go
+  on to the solver. If a shift gives readable text, you have the answer: take that text. A crib that
+  is very short can appear by chance in a wrong shift, so check the text.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  The solver climbs a hill. It starts from a key, swaps two letters of the key at a time and keeps a
+  swap when the text looks more like English, judged by groups of four letters. It does this from
+  several starts and gives the best key.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The result is a record. The <code>key</code> lists the plain letter for each cipher letter from A
+  to Z, in order, so the cipher letter A stands for D and B for L. The <code>plaintext</code> is the
+  text under that key. The <code>score</code> is the mean log10 probability of the groups of four
+  letters: English gets about minus four and random letters about minus six. Here it is -4.124, with
+  the seed 1, so the run is the same each time.
+</p>
+<p>
+  The plaintext reads: AT THE EDGE OF THE VILLAGE THERE IS A SMALL LIBRARY, with the spaces left
+  out.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  A score near minus four and a text that reads as English mean that the key is right. A score
+  nearer minus six means that the solver did not find it. Give it more starts, or another seed, or
+  more text. The solver needs a few dozen letters at the least, and a text of a few hundred letters
+  is solved nearly every time, where a text of a hundred letters or fewer is solved less often. A
+  text that is not English, or not a substitution, still gets a best key, so judge by the score.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  The score of a text can be used alone. It lets you compare two texts, for example the answer of
+  the solver and the same answer after you changed it by hand.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The input here is the plaintext of the last stage, pasted in by hand, because stages do not pass
+  data to each other. The score is -4.124, as the solver reported.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  If a few words in the answer look wrong, change two letters of the key, run the next stage and
+  score the new text. Keep the change when the score goes up. If the score is near minus four and
+  the words read, you are done.
+</p>
+
+<!--prose:stage-7:question-->
+<p>
+  With a key in hand, apply it to the ciphertext. The pipeline replaces each letter of the alphabet
+  in the first parameter by the letter at the same place in the key.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The text is the plaintext of the solver, from the key of the last two stages. Spaces were not in
+  the sample, so the words run together.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  That ends the guide. If you edited the key by hand, check the result with the score of the last
+  stage.
+</p>

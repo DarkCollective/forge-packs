@@ -1,0 +1,13 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "keylength:autocorrelation",
+      "params": {
+        "max-shift": 30,
+        "letters-only": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "reedsolomon:syndromes",
+      "params": {
+        "nsym": 10,
+        "preset": "qr"
+      }
+    }
+  ]
+}

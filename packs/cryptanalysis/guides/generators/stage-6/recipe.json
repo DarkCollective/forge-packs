@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "lfsr:keystream",
+      "params": {
+        "state": "10110010",
+        "n": 80,
+        "form": "fibonacci"
+      }
+    }
+  ]
+}
