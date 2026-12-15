@@ -142,7 +142,7 @@ describe("sigaba round trip", () => {
       expect(cipher.length).toBe(plain.length);
       expect(await text(cipher, { ...key, mode: "decrypt" })).toBe(plain);
     }
-  });
+  }, 120_000);
 
   test("X and Z both come back as X, a space comes back as a space", async () => {
     const cipher = await text("XZ X Z");

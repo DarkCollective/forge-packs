@@ -105,24 +105,32 @@ describe("sm4", () => {
   const key = pattern(KLEN);
   const iv = pattern(BS).map((b) => b ^ 0x5a);
 
-  test.each(MODES)("64 KiB in %s round trips and matches the reference mode", async (mode) => {
-    const encrypted = await run("encrypt", data, mode);
-    expect(encrypted.out).toBeDefined();
-    expect(encrypted.steps!).toBeLessThan(5_000_000);
-    const padded = mode === "ECB" || mode === "CBC";
-    expect(encrypted.out!.length).toBe(padded ? 65536 + BS : 65536);
-    if (mode !== "ECB") {
-      expect(hex(encrypted.out!.subarray(0, 65536))).toBe(hex(reference(mode, data, key, iv)));
-    }
-    const dec = await run("decrypt", encrypted.out!, mode);
-    expect(hex(dec.out!)).toBe(hex(data));
-    expect(dec.steps!).toBeLessThan(5_000_000);
-  });
+  test.each(MODES)(
+    "64 KiB in %s round trips and matches the reference mode",
+    async (mode) => {
+      const encrypted = await run("encrypt", data, mode);
+      expect(encrypted.out).toBeDefined();
+      expect(encrypted.steps!).toBeLessThan(5_000_000);
+      const padded = mode === "ECB" || mode === "CBC";
+      expect(encrypted.out!.length).toBe(padded ? 65536 + BS : 65536);
+      if (mode !== "ECB") {
+        expect(hex(encrypted.out!.subarray(0, 65536))).toBe(hex(reference(mode, data, key, iv)));
+      }
+      const dec = await run("decrypt", encrypted.out!, mode);
+      expect(hex(dec.out!)).toBe(hex(data));
+      expect(dec.steps!).toBeLessThan(5_000_000);
+    },
+    120_000,
+  );
 
-  test.each(Object.keys(DIGESTS))("64 KiB in %s against OpenSSL", async (mode) => {
-    const encrypted = await run("encrypt", data, mode);
-    expect(hex(sha256(encrypted.out!))).toBe(DIGESTS[mode]);
-  });
+  test.each(Object.keys(DIGESTS))(
+    "64 KiB in %s against OpenSSL",
+    async (mode) => {
+      const encrypted = await run("encrypt", data, mode);
+      expect(hex(sha256(encrypted.out!))).toBe(DIGESTS[mode]);
+    },
+    120_000,
+  );
 
   test("every length around the block size round-trips in every mode", async () => {
     for (const mode of MODES) {

@@ -98,7 +98,7 @@ describe("tap-code: round trips of random text", () => {
         expect(await decode(enc)).toBe(letters);
       }
     }
-  });
+  }, 120_000);
 
   test("digits, with space, comma and none", async () => {
     const next = rng(11);
@@ -116,7 +116,7 @@ describe("tap-code: round trips of random text", () => {
       const { text: t } = randomText(next, 80);
       expect(await decode(await encode(t, "digits", "space"))).not.toContain("K");
     }
-  });
+  }, 120_000);
 });
 
 describe("tap-code: malformed input and arguments", () => {

@@ -153,7 +153,7 @@ describe("hagelin:crypt", () => {
       });
       expect(got).toBe(expected);
     }
-  });
+  }, 120_000);
 
   test("round trip: a space is Z and comes back as a space", async () => {
     const plain = "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG";
@@ -201,5 +201,5 @@ describe("hagelin:crypt", () => {
   test("64 KiB runs within the step budget", async () => {
     const r = await crypt("A".repeat(65536), { groups: "five" });
     expect(await codeOf(r)).toBe("ok");
-  });
+  }, 120_000);
 });

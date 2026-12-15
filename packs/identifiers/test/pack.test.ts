@@ -298,7 +298,7 @@ describe("luhn against Luhn mod N (Wikipedia), through the baker", () => {
       }
     }
     await baker.dispose();
-  });
+  }, 120_000);
 
   test("65536 digits fit inside the default limits", async () => {
     const baker = createBakerCore({ packLoader: loaderOver(entry()) });

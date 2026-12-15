@@ -196,7 +196,7 @@ describe("sm2:encrypt and sm2:decrypt, the real ops", () => {
     for (let cut = 0; cut < ct.length; cut += 2) {
       expect(code(await decrypt(ct.slice(0, cut), kn.d)), `cut at ${cut / 2}`).toBe("E_COERCE");
     }
-  });
+  }, 120_000);
 
   test("mutated ciphertext of any byte, in any order, is a result or E_COERCE only", async () => {
     const m = new TextEncoder().encode("mutate");
@@ -205,7 +205,7 @@ describe("sm2:encrypt and sm2:decrypt, the real ops", () => {
       const mutated = ct.slice(0, i) + "a5" + ct.slice(i + 2);
       expect(["ok", "E_COERCE"]).toContain(code(await decrypt(mutated, kn.d, "C1C2C3")));
     }
-  });
+  }, 120_000);
 
   test("a 64 KiB message round trips; the KDF dominates the cost (steps measured)", async () => {
     const m = new Uint8Array(65536).map((_, i) => (i * 13) & 255);

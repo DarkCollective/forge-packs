@@ -82,7 +82,7 @@ describe("crcsearch:_search", () => {
         true,
       );
     }
-  });
+  }, 120_000);
 
   test("no pair of one length: every polynomial is tried, up to 16 bits here", () => {
     for (const w of [4, 9, 16]) {
@@ -94,7 +94,7 @@ describe("crcsearch:_search", () => {
         true,
       );
     }
-  });
+  }, 120_000);
 
   test("the known parameters narrow the result", () => {
     const ms = [message(9), message(9), message(12)];

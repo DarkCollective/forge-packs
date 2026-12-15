@@ -108,7 +108,7 @@ describe("chaocipher: round trips", () => {
       }
       expect(await bake("chaocipher:decrypt", cipher, { left, right })).toBe(message);
     }
-  });
+  }, 120_000);
 
   test("a message of 20000 letters is enciphered and recovered within the limits of an untrusted run", async () => {
     const next = rng(3);

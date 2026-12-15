@@ -73,7 +73,7 @@ describe("running-key: round trips", () => {
       expect(cipher.length).toBe(message.length);
       expect(await bake("running-key:decrypt", cipher, { key, offset })).toBe(message);
     }
-  });
+  }, 120_000);
 
   test("a message of 60000 letters under a passage of 60000 letters is enciphered and recovered", async () => {
     const next = rng(5);

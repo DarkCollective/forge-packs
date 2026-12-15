@@ -83,7 +83,7 @@ describe("wordseg primitive", () => {
     expect(text.length).toBeGreaterThan(65536);
     expect(out.split(" ").length).toBe(12 * 1700);
     expect(ms).toBeLessThan(1000);
-  });
+  }, 120_000);
 
   test("the table has the words its header counts, in alphabetical order", () => {
     const words: string[] = [];

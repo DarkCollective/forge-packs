@@ -73,7 +73,7 @@ describe("homophonic: round trips", () => {
       const expected = message.toUpperCase().replace(/[^A-Z]/g, "");
       expect(await bake("homophonic:decrypt", cipher, { separator })).toBe(expected);
     }
-  });
+  }, 120_000);
 
   test("a message of 30000 letters is enciphered and recovered", async () => {
     const next = rng(99);

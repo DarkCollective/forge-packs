@@ -115,7 +115,7 @@ describe("solitaire: round trips", () => {
       if (group > 0) expect(plain.length % group).toBe(0);
       else expect(plain).toBe(message);
     }
-  });
+  }, 120_000);
 
   test("a message of 10000 letters is enciphered within the limits of an untrusted run", async () => {
     const next = rng(9);

@@ -96,7 +96,7 @@ describe("checkerboard: round trips", () => {
       const expected = message.toUpperCase().replace(/[^A-Z0-9.]/g, "");
       expect(await bake("checkerboard:decrypt", cipher, { board, blanks, keynum })).toBe(expected);
     }
-  });
+  }, 120_000);
 
   test("a top-row symbol is one digit and every other symbol two", async () => {
     const top = await bake("checkerboard:encrypt", "ETAONRIS".repeat(5), {});

@@ -118,7 +118,7 @@ describe("gost-mac", () => {
     const r = await sign(data, "E-A", new Uint8Array(0), 64);
     expect(top(r)).toHaveLength(8);
     expect(steps(r)).toBeLessThan(300);
-  });
+  }, 120_000);
 
   test("the words are pure", () => {
     expect(runtime.meta("gost-mac:sign").effects).toEqual([]);

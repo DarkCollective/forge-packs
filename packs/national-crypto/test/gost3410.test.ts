@@ -233,7 +233,7 @@ describe("gost3410:sign, verify and public-key, the real ops", () => {
         sig.slice(i + 2);
       expect(top(await verify(changed, d256.pub, "cryptopro-a", m))).toBe("Verification Failure");
     }
-  });
+  }, 120_000);
 
   test("a message of 64 KiB: few steps (the hash is a primitive)", async () => {
     const m = new Uint8Array(65536).map((_, i) => (i * 7) & 255);

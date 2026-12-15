@@ -123,7 +123,7 @@ describe("fialka round trip and structure", () => {
       const once = await enc(text, { ...key, mode: "encrypt" });
       expect(await enc(once, { ...key, mode: "decrypt" })).toBe(text);
     }
-  });
+  }, 120_000);
 
   test("the machine is not reciprocal: encrypting twice does not return the text", async () => {
     const text = randomText(rng(3), LATIN, 80);

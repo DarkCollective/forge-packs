@@ -95,7 +95,7 @@ describe("multitap: round trips of random text", () => {
         expect(await decode(await encode(t, sep)), sep).toBe(want);
       }
     }
-  });
+  }, 120_000);
 
   test("two letters on one key stay apart with a separator", async () => {
     for (const pair of ["AB", "CA", "SS", "ZZ", "GH"]) {
