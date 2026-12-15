@@ -1,0 +1,139 @@
+{
+  "title": "How do I get a file back from an old Usenet or mail post?",
+  "summary": "Tell uuencode, xxencode and yEnc apart by their header lines and alphabets, decode each, and check a yEnc post with its CRC-32.",
+  "order": 10,
+  "packs": ["legacy-text"],
+  "stages": [
+    {
+      "question": "Which kind of post is it, from the first character of each line?",
+      "input": {
+        "file": "pile.txt",
+        "format": "text",
+        "limit": 14,
+        "caption": "Two posts, one after the other"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the first character of each line"
+      },
+      "next": [
+        {
+          "when": "The post opens with =ybegin",
+          "to": "stage-2"
+        },
+        {
+          "when": "The post opens with begin and the lines start with M",
+          "to": "stage-3"
+        },
+        {
+          "when": "The post opens with begin and the lines start with h",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "What do the first and last lines of a yEnc post say?",
+      "input": {
+        "file": "post.txt",
+        "format": "text",
+        "limit": 12,
+        "caption": "A yEnc post, shown as a hex dump (its high bytes do not fit in a text file)"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the =ybegin line and the =yend line"
+      },
+      "next": [
+        {
+          "when": "You have the size and the CRC from the =yend line",
+          "to": "stage-5"
+        }
+      ]
+    },
+    {
+      "question": "How do I decode a uuencode post?",
+      "input": {
+        "file": "post.txt",
+        "format": "text",
+        "caption": "The uuencode post"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the file"
+      },
+      "next": []
+    },
+    {
+      "question": "How do I decode an xxencode post?",
+      "input": {
+        "file": "post.txt",
+        "format": "text",
+        "caption": "The xxencode post"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the file"
+      },
+      "next": []
+    },
+    {
+      "question": "How do I decode a yEnc post?",
+      "input": {
+        "file": "post.txt",
+        "format": "text",
+        "limit": 12,
+        "caption": "A yEnc post, shown as a hex dump (its high bytes do not fit in a text file)"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the file"
+      },
+      "next": [
+        {
+          "when": "The run gives the file",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "What CRC-32 does the decoded file have?",
+      "input": {
+        "file": "post.txt",
+        "format": "text",
+        "limit": 12,
+        "caption": "A yEnc post, shown as a hex dump (its high bytes do not fit in a text file)"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the CRC-32 of the file, as hex digits"
+      },
+      "next": [
+        {
+          "when": "The value differs from the one in the =yend line",
+          "to": "stage-7"
+        }
+      ]
+    },
+    {
+      "question": "What does a damaged post give?",
+      "input": {
+        "file": "post.txt",
+        "format": "text",
+        "limit": 12,
+        "caption": "The same post with one byte changed"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the CRC-32 of the damaged file, as hex digits"
+      },
+      "next": []
+    }
+  ]
+}

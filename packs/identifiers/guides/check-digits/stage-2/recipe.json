@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "text:replace",
+      "params": {
+        "find": " ",
+        "replacement": ""
+      }
+    },
+    {
+      "kind": "op",
+      "op": "luhn:validate",
+      "params": {}
+    }
+  ]
+}

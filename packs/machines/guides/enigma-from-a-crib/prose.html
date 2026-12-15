@@ -1,0 +1,141 @@
+<!--prose:intro-->
+<p>
+  Sometimes you have a message and no settings, only a guess: a word or a phrase that you think
+  stands somewhere in it. That guess is a crib. The Bombe takes a crib and its place in the message
+  and finds the start positions at which the crib is possible. This guide follows one made-up
+  message from the first guess to a checked answer.
+</p>
+<p>
+  The message was made in Forge with the Enigma operation, from a made-up plaintext, with settings
+  that the guide finds. These are assumed known: it is an Enigma I, the reflector is B, the ring
+  settings are AAA, and the rotors are some three of I to V. The plugboard, the order of the rotors
+  and the start position are not known. The ring settings are assumed because the Bombe gives its
+  stops as window letters for the rings you tell it. The crib is UNTILXFURTHERXNOTICE, with an X for
+  each space as in the made-up text, and we guess that it starts at letter 22 of the message,
+  counting from 0.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  A crib cannot stand just anywhere. The Enigma never enciphers a letter to itself, so a crib is
+  impossible at any place where one of its letters lines up with the same letter of the ciphertext.
+  You slide the crib along the message one place at a time and drop each place where that happens.
+  Here the crib is tried at place 23. The step cuts out as many letters of the message as the crib
+  has, 20, and XORs them with the crib. Where two letters are the same, the byte is zero.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The result is twenty bytes, shown in hex. Look for a zero byte. There is one, the twelfth: the
+  twelfth letter of the crib, an E, lines up with an E of the message. So the crib cannot stand at
+  place 23.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A zero byte rules the place out. Move the crib and try again, which is what the next stage does.
+  If there is no zero byte, the place is possible, and you can give it to the Bombe.
+</p>
+
+<!--prose:stage-2:question-->
+<p>Slide the crib back one letter, to place 22, and run the same test.</p>
+
+<!--prose:stage-2:read-->
+<p>
+  This time there is no zero byte: the twenty letters of the crib are all different from the
+  ciphertext letters at that place. That does not show that the crib stands here. It only shows that
+  the place is possible, and many places are possible. Which one is true is what the Bombe tells
+  you.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A place that is possible is worth a search. Next, run the Bombe, first with a crib that is too
+  short and then with the whole crib.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  Take only the first thirteen letters of the crib. The Bombe tries each start position and keeps
+  the ones at which the crib is consistent with some plugboard. Here the rotor order is given, III V
+  II, so that the report stays short: with the five rotors it would try every order of three of
+  them.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The result lists twenty stops, which is the limit in the step, and ends with a line that says more
+  may exist. Each line gives the rotors, the start position, the plugboard pairs that the stop
+  implies, and the crib as it deciphers there. The second line of the report is the menu: nine edges
+  between ten letters, and 0 closures. The menu is the graph of letter pairs that the crib makes,
+  and a closure is a loop in it. A menu with no loop cannot rule out much, and the stops show it:
+  the crib comes out as UrTIwXxURToER, with lower-case letters where the letters are outside the
+  menu and so not checked. They are wrong: an r where the crib has an N, a w where it has an L.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  Many stops and no closure mean that the crib is too short for the Bombe, or that its letters tie
+  to each other in a chain. Find a longer crib and run it again.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  Now the whole crib, twenty letters, and the rotors I to V, which the Bombe tries three at a time,
+  in every order.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The report counts 60 rotor orders and one stop. The menu has 18 edges between 16 letters and 3
+  closures, and the loops are what makes it sharp. The stop says: rotors III V II, start position
+  RKT, plugboard AQ BL CJ DX EP. The crib deciphers to UNTIlXFURThERXNOTICE: the lower-case letters
+  are outside the menu, so the Bombe did not check them, and they are right as well.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  A single stop with loops in its menu is likely the answer, and the next stage checks it. If there
+  are no stops at all, the crib or its place is wrong, or one of the things you assumed is: stage 6
+  shows that case.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  A stop is only a claim. Check it by deciphering the whole message with the settings it gives:
+  rotors III V II, reflector B, rings AAA, start position RKT and the five plugboard pairs.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The whole message reads: the bridge is closed until further notice, the convoy waits at the mill,
+  with each X for a space. The Bombe saw only the twenty letters of the crib. Everything outside the
+  crib reads sensibly as well, and that is the proof.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  That ends the search: you have the rotor order, the start position and the plugboard. If the text
+  were nonsense outside the crib, the stop would be a false one.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  What if the crib is at the wrong place? Place 21 is not ruled out by the test of stage 1, because
+  no letter lines up with itself there. Run the whole crib at that place, with the same five rotors.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The report has no stops: 0 stops among 60 rotor orders, and the line "no start position fits the
+  crib". The menu has 20 edges between 19 letters and 2 closures. A crib that is not where you
+  guessed does not fit, and the Bombe says so.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  No stops means that the place is wrong, or the crib is, or one of the assumptions is: the model,
+  the reflector, the rings or the set of rotors. Move the place by one letter, or try another crib,
+  and run again. When you have settings, the guide on reading a message with its settings shows what
+  to do with them.
+</p>

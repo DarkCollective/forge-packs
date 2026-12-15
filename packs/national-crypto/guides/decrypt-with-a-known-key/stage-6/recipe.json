@@ -1,0 +1,75 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "register",
+      "name": "key",
+      "steps": [
+        {
+          "kind": "op",
+          "op": "input:tab",
+          "params": {
+            "tab": "key"
+          }
+        },
+        {
+          "kind": "op",
+          "op": "hex:decode",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "kind": "register",
+      "name": "iv",
+      "steps": [
+        {
+          "kind": "op",
+          "op": "input:tab",
+          "params": {
+            "tab": "iv"
+          }
+        },
+        {
+          "kind": "op",
+          "op": "hex:decode",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "kind": "register",
+      "name": "mac",
+      "steps": [
+        {
+          "kind": "op",
+          "op": "input:tab",
+          "params": {
+            "tab": "mac"
+          }
+        },
+        {
+          "kind": "op",
+          "op": "hex:decode",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "kind": "op",
+      "op": "gost-mac:verify",
+      "params": {
+        "key": {
+          "ref": "key"
+        },
+        "iv": {
+          "ref": "iv"
+        },
+        "mac": {
+          "ref": "mac"
+        },
+        "sbox": "E-A"
+      }
+    }
+  ]
+}

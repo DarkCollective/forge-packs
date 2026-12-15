@@ -1,0 +1,23 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "fork",
+      "split": {
+        "value": "\n",
+        "enc": "utf8"
+      },
+      "join": {
+        "value": "\n",
+        "enc": "utf8"
+      },
+      "steps": [
+        {
+          "kind": "op",
+          "op": "luhn:check-digit",
+          "params": {}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "regex:replace",
+      "params": {
+        "pattern": "[0-9]",
+        "replacement": "9"
+      }
+    },
+    {
+      "kind": "op",
+      "op": "regex:replace",
+      "params": {
+        "pattern": "[A-Za-z]",
+        "replacement": "A"
+      }
+    }
+  ]
+}

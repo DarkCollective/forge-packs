@@ -1,0 +1,142 @@
+<!--prose:intro-->
+<p>
+  A recovery phrase is a short list of words from a fixed word list. It stands for a secret number,
+  and it has a checksum built in, so that a mistyped word is usually caught. This guide uses the
+  standard word-list phrase, BIP thirty-nine. It covers the word list, the checksum, what the phrase
+  stands for, and the seed that comes from it.
+</p>
+<p>
+  The phrase is made up. Stage 1 makes it with the encode operation of the pack from entropy that
+  was made up for this guide, so it belongs to no wallet and holds no funds. Do not put money behind
+  it. Never paste a real recovery phrase into a page or a link: a Forge link holds its data as plain
+  text, not encrypted. Check a real phrase only on a machine and a tool that you trust.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  A phrase is made from entropy, which is a block of random bytes. The entropy here is sixteen bytes
+  that were made up, written as hex digits. The first step turns the hex into bytes. The encode step
+  adds a checksum, which is the first bits of a hash of the entropy, cuts the whole into groups of
+  eleven bits and writes one word of the list for each group.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The result is twelve words: element danger range dry hope mask sauce hole message vapor rich
+  radar. Sixteen bytes of entropy give twelve words. The pack takes entropy of sixteen to thirty-two
+  bytes and gives twelve, fifteen, eighteen, twenty-one or twenty-four words. The next stages use
+  this phrase.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  This is how to make a test phrase of your own: take made-up entropy and let the operation write
+  the words. Do not make a phrase for real money with a tool that you cannot trust.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  Is the phrase well formed? That means: twelve, fifteen, eighteen, twenty-one or twenty-four words,
+  every word on the list, and a checksum that fits the rest. The operation answers true or false. It
+  does not raise an error for a bad phrase.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The answer is true. All twelve words are on the list and the checksum fits. That says that the
+  phrase has no typing mistake that the checksum can see. It does not say that this is the phrase of
+  anyone's wallet.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A true answer means you can go on to see what the phrase stands for, in stage 4. A false answer
+  means a mistake: stage 3 shows what one does.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  What does a mistake do? The input is the phrase with its last word changed to another word of the
+  list. The step runs the same check.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The answer is false. Every word is still on the list, and the checksum no longer fits. The
+  checksum for twelve words is only four bits long, so a phrase with a wrong word can pass it by
+  chance.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  The check catches most slips and not all. A phrase that passes has no slip that the checksum can
+  see. A phrase that fails has a fault. Compare it with your written copy, word by word.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  A phrase and its entropy are two ways to write one number. The decode operation checks the
+  checksum, drops it, and gives the entropy. If the phrase is not well formed it stops with an
+  error, and so it is a check as well.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The result is 47a6eec721d6d710efe3658bfe2ee558, the sixteen bytes of stage 1, as hex digits. The
+  words and the hex digits are the same secret in two spellings. Anyone who has either has the
+  secret, so both are kept private.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>The entropy is not the seed. A wallet works from the seed, which is the next stage.</p>
+
+<!--prose:stage-5:question-->
+<p>
+  A wallet does not use the words or the entropy directly. It works out a seed of sixty-four bytes
+  from the words and an optional passphrase, after about two thousand rounds of HMAC-SHA512. The
+  passphrase here is empty. The operation takes a moment.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The result is the seed, as hex digits. It begins 13325da8. The seed is what controls the wallet,
+  so it is as secret as the phrase. The words and the empty passphrase give the same seed each time.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>Keep a seed as private as the phrase. A passphrase changes it: see the next stage.</p>
+
+<!--prose:stage-6:question-->
+<p>
+  Add a passphrase, here the text example passphrase, to the same words. The passphrase is part of
+  the input of the seed.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The seed is different: it begins ae1c0174 and not 13325da8. The same twelve words with another
+  passphrase give another seed, and so another wallet. If you lose the passphrase, the words alone
+  cannot give the seed back.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  Write down the passphrase with the care that you give the words, if there is one. Next, a seed
+  from a sentence that is no phrase at all.
+</p>
+
+<!--prose:stage-7:question-->
+<p>
+  Does the seed check the words? The input is a sentence that is not a recovery phrase: its words
+  are not on the list and it has no checksum.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The result is a seed all the same, 88e3433f and on. The operation does not look at the words or
+  the checksum, and any text gives a seed. A seed made from a mistyped phrase looks as good as a
+  right one, and it would open a different wallet from the one you meant.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>That ends the guide. Check the phrase first, as in stage 2, and only then work out a seed.</p>

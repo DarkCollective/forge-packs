@@ -1,0 +1,176 @@
+{
+  "title": "Is this number valid, and which digit is wrong?",
+  "summary": "Tell what kind of number you have, check it with the right scheme, work out the check digit that fits, and see what a check can and cannot catch.",
+  "order": 10,
+  "packs": ["identifiers"],
+  "stages": [
+    {
+      "question": "What kind of number is each of these?",
+      "input": {
+        "file": "pile.txt",
+        "format": "text",
+        "caption": "Five numbers, four of them with one wrong digit"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: each digit written as 9 and each letter as A"
+      },
+      "next": [
+        {
+          "when": "Sixteen digits in groups of four",
+          "to": "stage-2"
+        },
+        {
+          "when": "Two letters, two digits, then more",
+          "to": "stage-4"
+        },
+        {
+          "when": "Ten or thirteen digits with hyphens",
+          "to": "stage-5"
+        },
+        {
+          "when": "Seventeen letters and digits",
+          "to": "stage-7"
+        }
+      ]
+    },
+    {
+      "question": "Does the card-style number pass the Luhn test?",
+      "input": {
+        "file": "card.txt",
+        "format": "text",
+        "caption": "The first number, with its spaces"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: whether the number passes"
+      },
+      "next": [
+        {
+          "when": "It does not pass",
+          "to": "stage-3"
+        },
+        {
+          "when": "It passes",
+          "to": "stage-8"
+        }
+      ]
+    },
+    {
+      "question": "Which last digit would make it pass?",
+      "input": {
+        "file": "card.txt",
+        "format": "text",
+        "caption": "The first number, with its spaces"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the check digit for the first fifteen digits"
+      },
+      "next": [
+        {
+          "when": "You want to know how well a check finds a wrong digit",
+          "to": "stage-8"
+        }
+      ]
+    },
+    {
+      "question": "What should the check digits of the IBAN be?",
+      "input": {
+        "file": "iban.txt",
+        "format": "text",
+        "caption": "The IBAN"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the two check digits that fit the rest"
+      },
+      "next": [
+        {
+          "when": "You want to know how well a check finds a wrong digit",
+          "to": "stage-8"
+        }
+      ]
+    },
+    {
+      "question": "Which last digit does each ISBN need?",
+      "input": {
+        "file": "isbn.txt",
+        "format": "text",
+        "caption": "The two ISBNs without their last digit"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the check digit for each line"
+      },
+      "next": [
+        {
+          "when": "The thirteen-digit ISBN needs a different last digit",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "What is the thirteen-digit form of the ISBN?",
+      "input": {
+        "file": "isbn.txt",
+        "format": "text",
+        "caption": "The ten-digit ISBN"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the thirteen-digit ISBN of the same book"
+      },
+      "next": [
+        {
+          "when": "You want to know how well a check finds a wrong digit",
+          "to": "stage-8"
+        }
+      ]
+    },
+    {
+      "question": "Which character belongs in position nine of the VIN?",
+      "input": {
+        "file": "vin.txt",
+        "format": "text",
+        "caption": "The VIN"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the check character"
+      },
+      "next": [
+        {
+          "when": "You want to know how well a check finds a wrong digit",
+          "to": "stage-8"
+        }
+      ]
+    },
+    {
+      "question": "Does the Luhn check catch a changed digit or a swapped pair?",
+      "input": {
+        "file": "variants.txt",
+        "format": "text",
+        "caption": "The first ten digits of a valid number, and three changes of them"
+      },
+      "pipeline": "stage-8/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the check digit for each line"
+      },
+      "next": [
+        {
+          "when": "You have a recovery phrase to check",
+          "to": "guide:recovery-phrase"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "text:replace",
+      "params": {
+        "find": " ",
+        "replacement": ""
+      }
+    },
+    {
+      "kind": "op",
+      "op": "bytes-slice:take",
+      "params": {
+        "start": 0,
+        "length": 15
+      }
+    },
+    {
+      "kind": "op",
+      "op": "luhn:check-digit",
+      "params": {}
+    }
+  ]
+}

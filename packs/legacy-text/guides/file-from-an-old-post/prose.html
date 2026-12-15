@@ -1,0 +1,151 @@
+<!--prose:intro-->
+<p>
+  Files used to travel as text, in mail and in posts to Usenet groups. Three ways of turning bytes
+  into text are in the pack: uuencode, the old Unix way, xxencode, a variant of it, and yEnc, which
+  is used for Usenet binaries and adds little to the size. This guide tells the three apart and gets
+  the file back from each.
+</p>
+<p>
+  The file is made up: a note of four lines, with a size of 104 bytes. It was turned into the three
+  kinds of post with the encode operations of the pack, with the file name notes.txt. A yEnc post
+  has bytes that a text file cannot show, so the stages that use it give it as a hex dump, and the
+  first step of each turns the dump back into the post. The posts are cut to the body of the
+  article, without the mail or news header lines.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Look at how each line starts. A uuencode post and an xxencode post open with the same line: the
+  word begin, a Unix file mode and a file name. So the begin line cannot tell them apart. What can
+  is the first character of each body line: it is a length character, and each kind writes it in its
+  own alphabet. The step keeps the first character of every line. The two posts are one after the
+  other, with an empty line between them.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The first post gives b for the begin line, then M, M, a dot, a grave accent and e for end. The
+  second gives b, then h, h, a C, a plus sign and e. The two posts were made with the same line
+  length, so M and h stand for the same number of bytes in the two alphabets. The dot and the C are
+  the length characters of the shorter last line of data. The grave accent and the plus sign are the
+  line of length zero that ends the data: the grave accent in uuencode, the plus sign in xxencode.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A begin line with a mode and a name and lines that start with M is uuencode: stage 3. The same
+  begin line with lines that start with h is xxencode: stage 4. A post that opens with =ybegin is
+  yEnc: stage 2.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  A yEnc post has two lines of its own: =ybegin, with the line length, the size and the file name,
+  and =yend, with the size and a CRC. Between them are the data lines. The first step turns the dump
+  back into the bytes of the post. The second lists the runs of printable characters, ten letters or
+  longer, which picks out the two lines.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The result is two lines. The first says line=32 size=104 name=notes.txt: the lines hold about 32
+  characters, the file is 104 bytes, and its name is notes.txt. The second says size=104 again and
+  crc32=e4d5f8ba, a check value of the file. Keep both for stages 5 and 6.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  The size is how long the decoded file must be, and the CRC is the value its bytes must give. Go on
+  to decode the post.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  Decode the uuencode post. The operation reads from the begin line to the end line. It gives back
+  the bytes of the file and nothing else: the mode and the name of the begin line are not part of
+  the result.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The result is the file, four lines of text: Spare keys are in the blue tin, and three more. The
+  last line of the post held fewer bytes than the others, and the operation read the length
+  character to know where the data end.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  That is the file. If the run stops with an error, a character is outside the alphabet or a line is
+  cut off, and the post is damaged or it is not uuencode. That ends the uuencode path.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  Decode the xxencode post. Its alphabet is the plus sign, the minus sign, the digits, the capital
+  letters and the small letters, in that order. The operation knows the alphabet, so it is the same
+  task as the last stage with another operation.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The result is the same four lines as in stage 3, from text that looks nothing like the uuencode
+  post. The two posts hold one file.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  That is the file. If you try the uuencode operation on xxencode text, or the other way round, the
+  run stops with an error and not with the wrong file.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  Decode the yEnc post. With the check on, the operation compares the size and the CRC of the =yend
+  line with the bytes that it decoded, and refuses the file when they differ.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The result is the same four lines again. The run ended without an error, so the size and the CRC
+  of the post agree with the file.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  A file with no error means that the size and the CRC agree. To see the CRC for yourself, work it
+  out from the file, as the next stage does.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  Work out the CRC-32 of the decoded file. The check of the decoder is switched off here, and the
+  step that follows gives the CRC-32 of the bytes it receives. It is written as hex digits.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The result is e4d5f8ba. The =yend line of stage 2 says crc32=e4d5f8ba. The two are the same, so
+  the file is the one that was posted.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>If the two values differ, the file is damaged, as the next stage shows.</p>
+
+<!--prose:stage-7:question-->
+<p>
+  Here one byte of the post was changed: in the fourth row of the dump, a3 became a4. The check is
+  switched off, so that the decoder gives the file anyway, and the CRC-32 is worked out from it.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The result is 5eaf68bd. The =yend line of this post still says crc32=e4d5f8ba, and the two differ.
+  With the check switched on, the decoder would have refused the post.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  A CRC that differs from the one in the =yend line means that the post was damaged on the way, by a
+  byte that was changed. Look for a second copy of the post, or for the parts that make up a larger
+  file.
+</p>

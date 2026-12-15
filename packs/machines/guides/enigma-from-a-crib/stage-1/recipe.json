@@ -1,0 +1,35 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "register",
+      "name": "crib",
+      "steps": [
+        {
+          "kind": "op",
+          "op": "input:tab",
+          "params": {
+            "tab": "crib"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "op",
+      "op": "bytes-slice:take",
+      "params": {
+        "start": 23,
+        "length": 20
+      }
+    },
+    {
+      "kind": "op",
+      "op": "bits:xor",
+      "params": {
+        "key": {
+          "ref": "crib"
+        }
+      }
+    }
+  ]
+}

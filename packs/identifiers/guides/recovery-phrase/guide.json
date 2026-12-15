@@ -1,0 +1,116 @@
+{
+  "title": "Is this recovery phrase well formed?",
+  "summary": "Check the words and the checksum of a word-list recovery phrase, see what it stands for, and see why the seed alone proves nothing.",
+  "order": 20,
+  "packs": ["identifiers"],
+  "stages": [
+    {
+      "question": "Where does a test phrase come from?",
+      "input": {
+        "file": "entropy.txt",
+        "format": "text",
+        "caption": "Made-up entropy, as hex digits"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the twelve words that stand for the entropy"
+      }
+    },
+    {
+      "question": "Is the phrase well formed?",
+      "input": {
+        "file": "phrase.txt",
+        "format": "text",
+        "caption": "The recovery phrase, made for this guide"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: whether the phrase is well formed"
+      },
+      "next": [
+        {
+          "when": "It is well formed",
+          "to": "stage-4"
+        },
+        {
+          "when": "It is not well formed",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "What does a changed word do to the verdict?",
+      "input": {
+        "file": "changed.txt",
+        "format": "text",
+        "caption": "The phrase with its last word changed"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: whether the changed phrase is well formed"
+      },
+      "next": [
+        {
+          "when": "You want to see what the phrase stands for",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "What entropy does the phrase stand for?",
+      "input": {
+        "file": "phrase.txt",
+        "format": "text",
+        "caption": "The recovery phrase, made for this guide"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the entropy, as hex digits"
+      }
+    },
+    {
+      "question": "What seed does the phrase make?",
+      "input": {
+        "file": "phrase.txt",
+        "format": "text",
+        "caption": "The recovery phrase, made for this guide"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the seed, as hex digits"
+      }
+    },
+    {
+      "question": "What does a passphrase change?",
+      "input": {
+        "file": "phrase.txt",
+        "format": "text",
+        "caption": "The recovery phrase, made for this guide"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the seed with a passphrase, as hex digits"
+      }
+    },
+    {
+      "question": "Does the seed check the words?",
+      "input": {
+        "file": "sentence.txt",
+        "format": "text",
+        "caption": "A sentence that is not a recovery phrase"
+      },
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: a seed all the same, as hex digits"
+      },
+      "next": []
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+<!--prose:intro-->
+<p>
+  You have a message and the key, and you want the text. The pack has two block ciphers from
+  national standards. GOST, a Soviet cipher, works on blocks of eight bytes with a key of thirty-two
+  bytes. SM4, a Chinese one, works on blocks of sixteen bytes with a key of sixteen bytes. This
+  guide shows how to tell which one you have, how to set the mode, the IV and the S-box set, what a
+  wrong setting does, and how to check the result with the GOST MAC.
+</p>
+<p>
+  The message is made up, and so are the keys and the IVs. They are not real keys: never put a real
+  key into a page or a link, because the data of a link is not encrypted. The key, the IV and the
+  MAC are kept in tabs of each stage as hex digits, and the pipeline reads them from there. These
+  are assumed known, as they would be from the documentation of the system that made the message:
+  the key, the IV, the mode (CBC), the S-box set (CryptoPro A) and the padding (PKCS#7). The
+  ciphertexts were made in Forge with the encrypt operations of this pack and written as hex digits.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Start with the key, because the two ciphers want keys of different sizes. The step turns the hex
+  digits of the key into bytes and shows them eight to a row, with the offset of each row.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  There are four rows of eight bytes: a key of thirty-two bytes. That is the size of a GOST key. An
+  SM4 key is sixteen bytes, which would be two rows.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A key of thirty-two bytes points at GOST. A key of sixteen bytes points at SM4, and stage 7 shows
+  that case. A key of any other size fits neither cipher: the operations refuse it.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  The ciphertext tells you the block size too. In CBC or ECB mode the output is whole blocks, so its
+  length is a multiple of the block size. The stream modes, CFB, OFB and CTR, keep the length of the
+  plaintext, and for them the length says nothing.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  There are three rows of eight bytes: twenty-four bytes. That is a multiple of eight but not of
+  sixteen. So in CBC or ECB mode this is not SM4, whose blocks are sixteen bytes, and it agrees with
+  the key: GOST.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A length that is a multiple of eight and not of sixteen, with a key of thirty-two bytes, means
+  GOST: go on. A key that is short and a length that is a multiple of sixteen means SM4.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  Decipher with the settings of the notes: CBC mode, the IV of eight bytes, the CryptoPro A set of
+  S-boxes and PKCS#7 padding. The S-box set is the table that the cipher uses in each round, and
+  different systems use different sets, so it has to come from the notes. The key and the IV are in
+  their own tabs. The steps that start with a register read them from there and keep them under a
+  name, for the deciphering step to use.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The plaintext reads: Meet at the old mill. The run ended without an error, which is itself a good
+  sign: a wrong key or IV usually makes the padding check fail, and the run then reports an error
+  instead of text.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  If the text reads, check that the message is whole: go to stage 6. If it is nonsense, or the run
+  fails on the padding, one of the settings is wrong, and the next two stages show what a wrong IV
+  and a wrong S-box set look like.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  Here the IV is wrong: eight zero bytes. The padding is switched off, so that the run does not stop
+  with an error and you can see the bytes.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The first eight bytes are garbage, and the rest reads: the old mill. It is followed by three
+  padding bytes, which are left on this time. In CBC mode the IV is mixed into the first block only,
+  and the result shows that: one wrong IV spoils the first block and nothing after it.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  If only the first block is wrong, the key and the S-box set are right and the IV is the fault.
+  Look for the right IV in your notes. If every block is wrong, the fault is the key, the mode or
+  the S-box set: see the next stage.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  Here the S-box set is wrong: the test set instead of CryptoPro A. The padding is off again, so
+  that you can see the bytes.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  All twenty-four bytes are garbage, the first block as well. A wrong S-box set changes every round
+  of every block, so nothing of the text survives. By looking at the output you cannot tell this
+  from a wrong key.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  The operation knows several sets: the test set, CryptoPro A to D, the TC26 set Z, and two sets of
+  the digest. If the notes do not name the set, you try them one at a time and look for text. Then
+  check the text as in the next stage.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  A run with no error does not prove that the message is whole. The GOST MAC, called IMIT in the
+  standard, is a short check value of the plaintext made with the key. Here the notes carry a MAC of
+  four bytes. The input is the plaintext, and the key, the IV and the MAC are in tabs.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The answer is: The signature matches. The MAC was made for this guide with the sign operation of
+  the pack, from the plaintext and the same key, IV and S-box set. Had one letter of the text been
+  changed, the answer would be: The signature does not match.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  A match means that the text is whole and that the key, the IV and the S-box set are right. No
+  match means that the text was changed, or that the MAC was made with other settings or over other
+  data. If your message is SM4 and not GOST, the last stage shows it.
+</p>
+
+<!--prose:stage-7:question-->
+<p>
+  The same task with SM4: a key of sixteen bytes, an IV of sixteen bytes, CBC mode and PKCS#7
+  padding, with blocks of sixteen bytes. The operation has no S-box set to choose.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The plaintext reads: The parcel leaves at six. The ciphertext here is thirty-two bytes, two
+  blocks, for a text of twenty-five bytes that the padding fills out.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  That ends the guide. If the text does not read, go over the key, the IV and the mode again: a
+  wrong key or IV usually makes the padding check fail, and the run reports an error.
+</p>

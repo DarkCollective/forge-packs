@@ -1,0 +1,224 @@
+{
+  "title": "How do I decrypt a GOST 28147-89 or SM4 message when I know the key?",
+  "summary": "Pick the cipher from the key and block size, set the mode, IV and S-box set, see what a wrong setting does, and check the message with the GOST MAC.",
+  "order": 10,
+  "packs": ["national-crypto"],
+  "stages": [
+    {
+      "question": "Which cipher does the size of the key point to?",
+      "input": {
+        "file": "key.txt",
+        "format": "text",
+        "caption": "The key from the notes, as hex digits"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the key bytes, eight to a row"
+      },
+      "next": [
+        {
+          "when": "The key is as long as a GOST key",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "Which block size does the ciphertext show?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text",
+        "caption": "The ciphertext, as hex digits"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the ciphertext bytes, eight to a row"
+      },
+      "next": [
+        {
+          "when": "The length is a multiple of eight but not of sixteen",
+          "to": "stage-3"
+        },
+        {
+          "when": "The key is short and the length is a multiple of sixteen",
+          "to": "stage-7"
+        }
+      ]
+    },
+    {
+      "question": "What does the message say with the settings of the notes?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text",
+        "caption": "The ciphertext, as hex digits"
+      },
+      "tabs": [
+        {
+          "name": "key",
+          "file": "key.txt",
+          "format": "text",
+          "caption": "The key, as hex digits"
+        },
+        {
+          "name": "iv",
+          "file": "iv.txt",
+          "format": "text",
+          "caption": "The IV, as hex digits"
+        }
+      ],
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the plaintext"
+      },
+      "next": [
+        {
+          "when": "The text reads as plain language",
+          "to": "stage-6"
+        },
+        {
+          "when": "The text is nonsense, or the run fails on padding",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "What does a wrong IV change?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text",
+        "caption": "The ciphertext, as hex digits"
+      },
+      "tabs": [
+        {
+          "name": "key",
+          "file": "key.txt",
+          "format": "text",
+          "caption": "The key, as hex digits"
+        },
+        {
+          "name": "iv",
+          "file": "iv.txt",
+          "format": "text",
+          "caption": "A wrong IV: eight zero bytes"
+        }
+      ],
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "hex",
+        "caption": "The result: the bytes, with the padding left on"
+      },
+      "next": [
+        {
+          "when": "Only the first block is wrong",
+          "to": "stage-6"
+        },
+        {
+          "when": "Every block is wrong",
+          "to": "stage-5"
+        }
+      ]
+    },
+    {
+      "question": "What does a wrong S-box set change?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text",
+        "caption": "The ciphertext, as hex digits"
+      },
+      "tabs": [
+        {
+          "name": "key",
+          "file": "key.txt",
+          "format": "text",
+          "caption": "The key, as hex digits"
+        },
+        {
+          "name": "iv",
+          "file": "iv.txt",
+          "format": "text",
+          "caption": "The IV, as hex digits"
+        }
+      ],
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "hex",
+        "caption": "The result: the bytes, with the padding left on"
+      },
+      "next": [
+        {
+          "when": "You have the right key, IV and S-box set",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Is the message intact?",
+      "input": {
+        "file": "plain.txt",
+        "format": "text",
+        "caption": "The plaintext of stage 3"
+      },
+      "tabs": [
+        {
+          "name": "key",
+          "file": "key.txt",
+          "format": "text",
+          "caption": "The key, as hex digits"
+        },
+        {
+          "name": "iv",
+          "file": "iv.txt",
+          "format": "text",
+          "caption": "The IV, as hex digits"
+        },
+        {
+          "name": "mac",
+          "file": "mac.txt",
+          "format": "text",
+          "caption": "The MAC from the notes, as hex digits"
+        }
+      ],
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: whether the MAC matches"
+      },
+      "next": [
+        {
+          "when": "You have an SM4 message instead",
+          "to": "stage-7"
+        }
+      ]
+    },
+    {
+      "question": "What does the same task look like with SM4?",
+      "input": {
+        "file": "ciphertext.txt",
+        "format": "text",
+        "caption": "The ciphertext, as hex digits"
+      },
+      "tabs": [
+        {
+          "name": "key",
+          "file": "key.txt",
+          "format": "text",
+          "caption": "The key, as hex digits"
+        },
+        {
+          "name": "iv",
+          "file": "iv.txt",
+          "format": "text",
+          "caption": "The IV, as hex digits"
+        }
+      ],
+      "pipeline": "stage-7/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the plaintext"
+      },
+      "next": []
+    }
+  ]
+}

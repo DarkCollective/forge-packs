@@ -1,0 +1,15 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hex:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "bip39:encode",
+      "params": {}
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "enigma:encrypt",
+      "params": {
+        "rotors": "III V II",
+        "reflector": "B",
+        "rings": "AAA",
+        "positions": "RKT",
+        "plugboard": "AQ BL CJ DX EP"
+      }
+    }
+  ]
+}

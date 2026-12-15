@@ -1,0 +1,180 @@
+<!--prose:intro-->
+<p>
+  A check digit is a digit, or a letter, that is added to a number so that a mistake shows. This
+  guide takes five numbers, four of them with one wrong digit, and asks of each: what kind of number
+  is it, does it pass, which digit would make it pass, and what can a check catch and what can it
+  not.
+</p>
+<p>
+  The numbers are not real. The card-style number is a published test number with its last digit
+  changed. The IBAN, the ISBN of thirteen digits and the VIN are published examples, each with one
+  digit changed. The ISBN of ten digits is a published example as it stands. The numbers of the last
+  stage are made up. No one's account, card, book or vehicle is meant.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Each scheme is for one kind of number, so first find out what you have. Look at the shape: how
+  long it is, which characters are digits and which are letters, and where the separators are. The
+  first step writes every digit as 9 and the second writes every letter as A, so that only the shape
+  is left.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The first line is sixteen digits in four groups: a card-style number. The second begins with two
+  letters and two digits and goes on with letters and digits: the form of an IBAN, which is a
+  country code, two check digits and the account. The third is ten digits in hyphenated groups, and
+  the fourth is thirteen: an ISBN of ten digits and one of thirteen. The last is seventeen letters
+  and digits with no separator: a VIN.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  Follow the kind you have. A card-style number goes to the Luhn test in stage 2. An IBAN goes to
+  stage 4, an ISBN to stage 5 and a VIN to stage 7. Stage 8 is for all of them: it shows what a
+  check can catch.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  The Luhn test is the check of card-style numbers and many account and serial numbers. A pass is
+  not proof that the number is real. The operation wants digits only, so the first step takes out
+  the spaces.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The answer is false: the number does not pass. The test says that something is wrong with the
+  number as a whole. It does not say what.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A number that does not pass has a mistake somewhere. The next stage works out which last digit
+  would make it pass. A number that passes is not proved right, and stage 8 shows why.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  If the mistake is in the last digit, which is the check digit, you can work out what it should be
+  from the digits before it. The step after the spaces keeps the first fifteen digits and the
+  operation gives the Luhn check digit for them.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The result is 1, and the number as given ends in 2. If the first fifteen digits are right, the
+  last digit should be 1.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  That is a guess, and it is only as good as your trust in the other digits. The test says that the
+  number is wrong and does not say where. If a digit elsewhere was mistyped, the digit you worked
+  out is not the right fix. A second copy of the number settles it.
+</p>
+
+<!--prose:stage-4:question-->
+<p>
+  An IBAN has a country code, then two check digits, then the account. The check digits are worked
+  out from the country code and the account. The first step cuts the check digits that are printed
+  out of the IBAN, and the operation works out the check digits that should stand there.
+</p>
+
+<!--prose:stage-4:read-->
+<p>
+  The result is 82, and the IBAN as printed has a pair that is one higher. The printed check digits
+  do not agree with the rest of the number. Either the check digits were mistyped or a digit of the
+  account was, because the check digits depend on all of it.
+</p>
+
+<!--prose:stage-4:decide-->
+<p>
+  Another operation does the whole test in one run: give it the IBAN with its check digits and it
+  answers true or false. Use it for a yes or no, and use this stage to see what the digits should
+  be.
+</p>
+
+<!--prose:stage-5:question-->
+<p>
+  An ISBN has ten digits, the last of which may be an X, or thirteen digits. Each has its own rule
+  for the last digit, which is the check digit. The input holds the two ISBNs of the pile without
+  their last digit, one to a line. The step works out the check digit of every line. The operation
+  tells the two forms apart by the length.
+</p>
+
+<!--prose:stage-5:read-->
+<p>
+  The first line gives 2 and the second gives 7. In the pile the ISBN of ten digits ends in 2, so it
+  passes. The ISBN of thirteen ends in 8, so it does not pass: it should end in 7. The two lines are
+  meant to name the same book.
+</p>
+
+<!--prose:stage-5:decide-->
+<p>
+  If one form passes and the other does not, work out the thirteen-digit form from the one that
+  passes and compare. That is the next stage.
+</p>
+
+<!--prose:stage-6:question-->
+<p>
+  A valid ISBN of ten digits can be turned into the one of thirteen: a fixed prefix, then the first
+  nine digits, then a new check digit. The operation needs the ten digits to have a right check
+  digit, and refuses them if not.
+</p>
+
+<!--prose:stage-6:read-->
+<p>
+  The result is 9780306406157. The ISBN of thirteen digits in the last stage ended in 8, and the
+  rest of it, the first twelve digits, is the same as here. If the ISBN of ten digits is right, the
+  last digit of the other should be 7.
+</p>
+
+<!--prose:stage-6:decide-->
+<p>
+  Same book, same first twelve digits, and a last digit that differs: the printed check digit is the
+  likeliest fault. Again this holds as long as you trust the rest of the number.
+</p>
+
+<!--prose:stage-7:question-->
+<p>
+  A VIN has seventeen characters, and the character in position nine is the check character. The
+  operation works it out from the other sixteen. The character that is printed in position nine does
+  not enter the sum.
+</p>
+
+<!--prose:stage-7:read-->
+<p>
+  The result is X, and the VIN as printed has a 3 in position nine. They differ, so the VIN as
+  printed does not pass, and the character that would make it pass is X.
+</p>
+
+<!--prose:stage-7:decide-->
+<p>
+  This test is the one of North America. Other regions do not always use position nine for a check
+  digit, so a real VIN from elsewhere can fail it without any mistake in it.
+</p>
+
+<!--prose:stage-8:question-->
+<p>
+  A check does not catch every mistake. Here is a valid number of eleven digits, which ends in 3.
+  The input holds its first ten digits on the first line, and three changes of them: a middle digit
+  changed, two neighbouring digits swapped, and the pair 0 and 9 swapped. The step works out the
+  Luhn check digit of every line. A change is caught when the check digit is no longer 3.
+</p>
+
+<!--prose:stage-8:read-->
+<p>
+  The first line gives 3, as it should. The second and the third give 4: the change of one digit is
+  caught, and so is the swap of two neighbours. The fourth gives 3: the pair 0 and 9 was swapped and
+  the number would still pass. So this test misses that swap, and a pass does not show that a number
+  is right.
+</p>
+
+<!--prose:stage-8:decide-->
+<p>
+  A check finds most slips of the fingers and not all of them. Treat a failure as a fault and a pass
+  as no sign of a fault. A recovery phrase has a checksum too, with its own limits; the guide on
+  recovery phrases shows them.
+</p>

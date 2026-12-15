@@ -1,0 +1,147 @@
+{
+  "title": "How do I find Enigma settings from a crib?",
+  "summary": "Place a guessed word in an Enigma message, let the Bombe find the rotor order, start position and plugboard it allows, and check the answer by deciphering.",
+  "order": 20,
+  "packs": ["machines"],
+  "stages": [
+    {
+      "question": "Can the crib stand at this place?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, as one run of letters"
+      },
+      "tabs": [
+        {
+          "name": "crib",
+          "file": "crib.txt",
+          "format": "text",
+          "caption": "The crib: the words we guess are in the message"
+        }
+      ],
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "hex",
+        "caption": "The result: the crib XOR-ed with the ciphertext letters at that place, as bytes"
+      },
+      "next": [
+        {
+          "when": "A letter lines up with itself (a zero byte)",
+          "to": "stage-2"
+        },
+        {
+          "when": "No letter lines up with itself",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "Can the crib stand one place earlier?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, as one run of letters"
+      },
+      "tabs": [
+        {
+          "name": "crib",
+          "file": "crib.txt",
+          "format": "text",
+          "caption": "The crib: the words we guess are in the message"
+        }
+      ],
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "hex",
+        "caption": "The result: the crib XOR-ed with the ciphertext letters at the new place, as bytes"
+      },
+      "next": [
+        {
+          "when": "No letter lines up with itself",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "What does a short crib give?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, as one run of letters"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the Bombe's report, with a stop at nearly every start position"
+      },
+      "next": [
+        {
+          "when": "There are many stops, each with no loop in the menu",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "Which settings does the longer crib allow?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, as one run of letters"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the Bombe's report, with one stop"
+      },
+      "next": [
+        {
+          "when": "There is one stop",
+          "to": "stage-5"
+        },
+        {
+          "when": "There are no stops",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "Does the stop decipher the whole message?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, as one run of letters"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the message deciphered with the stop's settings"
+      },
+      "next": []
+    },
+    {
+      "question": "What if the crib is at the wrong place?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, as one run of letters"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the Bombe's report, with no stops"
+      },
+      "next": [
+        {
+          "when": "You have the settings and want to read the message",
+          "to": "guide:enigma-with-settings"
+        }
+      ]
+    }
+  ]
+}

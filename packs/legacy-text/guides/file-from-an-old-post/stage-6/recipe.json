@@ -1,0 +1,29 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hexdump:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "yenc:decode",
+      "params": {
+        "verify": false
+      }
+    },
+    {
+      "kind": "op",
+      "op": "crc:checksum",
+      "params": {
+        "algorithm": "CRC-32"
+      }
+    },
+    {
+      "kind": "op",
+      "op": "hex:encode",
+      "params": {}
+    }
+  ]
+}

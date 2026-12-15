@@ -1,0 +1,17 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "bip39:to-seed",
+      "params": {
+        "passphrase": "example passphrase"
+      }
+    },
+    {
+      "kind": "op",
+      "op": "hex:encode",
+      "params": {}
+    }
+  ]
+}

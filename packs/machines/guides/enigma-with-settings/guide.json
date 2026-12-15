@@ -1,0 +1,135 @@
+{
+  "title": "How do I read an Enigma message when I have the settings?",
+  "summary": "Decipher an Enigma message from its rotors, rings, plugboard and start position, see that enciphering and deciphering are one act, and see what one wrong setting does.",
+  "order": 10,
+  "packs": ["machines"],
+  "stages": [
+    {
+      "question": "What is the message key?",
+      "input": {
+        "file": "indicator.txt",
+        "format": "text",
+        "caption": "The six letters sent first, as an enciphered key"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the six letters deciphered at the ground setting"
+      },
+      "next": [
+        {
+          "when": "The six letters are one group of three, twice",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "What does the message say?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, in groups of five letters"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the plaintext, in groups of five letters"
+      },
+      "next": [
+        {
+          "when": "The text reads as plain language",
+          "to": "stage-3"
+        },
+        {
+          "when": "The text is nonsense",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "Is enciphering the same as deciphering?",
+      "input": {
+        "file": "plain.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The plaintext of the last stage"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the plaintext enciphered again"
+      },
+      "next": [
+        {
+          "when": "You have the same settings and want to see what a wrong one does",
+          "to": "stage-4"
+        }
+      ]
+    },
+    {
+      "question": "What if the start position is one letter off?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, in groups of five letters"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the message with the last start letter wrong"
+      },
+      "next": [
+        {
+          "when": "Every letter is wrong, from the start",
+          "to": "stage-5"
+        },
+        {
+          "when": "Only a few letters are wrong",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "What if two rotors are swapped?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, in groups of five letters"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the message with the first two rotors swapped"
+      },
+      "next": [
+        {
+          "when": "Every letter is still wrong",
+          "to": "stage-6"
+        }
+      ]
+    },
+    {
+      "question": "What if one plugboard pair is missing?",
+      "input": {
+        "file": "cipher.txt",
+        "format": "text",
+        "limit": 4,
+        "caption": "The message, in groups of five letters"
+      },
+      "pipeline": "stage-6/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the message with one plugboard pair left out"
+      },
+      "next": [
+        {
+          "when": "You have no settings but can guess a word of the message",
+          "to": "guide:enigma-from-a-crib"
+        }
+      ]
+    }
+  ]
+}

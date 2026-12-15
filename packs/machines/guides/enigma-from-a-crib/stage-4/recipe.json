@@ -1,0 +1,19 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "bombe:search",
+      "params": {
+        "model": "I",
+        "rotors": "I II III IV V",
+        "reflector": "B",
+        "rings": "AAA",
+        "check": "on",
+        "limit": 20,
+        "crib": "UNTILXFURTHERXNOTICE",
+        "offset": 22
+      }
+    }
+  ]
+}

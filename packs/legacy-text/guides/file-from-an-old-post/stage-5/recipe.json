@@ -1,0 +1,15 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "hexdump:decode",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "yenc:decode",
+      "params": {}
+    }
+  ]
+}
