@@ -1,0 +1,12 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "topic-template:midpoint",
+      "params": {
+        "b": "1/2"
+      }
+    }
+  ]
+}

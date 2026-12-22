@@ -1,0 +1,100 @@
+[
+  {
+    "name": "halfway between a third and a half",
+    "ref": "hand computation: (1/3 + 1/2)/2 = (5/6)/2 = 5/12",
+    "op": "topic-template:midpoint",
+    "params": {
+      "b": "1/2"
+    },
+    "input": {
+      "value": "1/3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5/12",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Halfway between two fractions",
+      "note": "The result is exact and in lowest terms."
+    }
+  },
+  {
+    "name": "a whole number result",
+    "ref": "hand computation: (1 + 3)/2 = 2",
+    "op": "topic-template:midpoint",
+    "params": {
+      "b": "3"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a number is halfway to itself",
+    "ref": "hand computation: (6/8 + 3/4)/2 = 3/4",
+    "op": "topic-template:midpoint",
+    "params": {
+      "b": "3/4"
+    },
+    "input": {
+      "value": "6/8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3/4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "opposite numbers meet at zero",
+    "ref": "hand computation: (-5/7 + 5/7)/2 = 0",
+    "op": "topic-template:midpoint",
+    "params": {
+      "b": "5/7"
+    },
+    "input": {
+      "value": "-5/7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input is refused",
+    "ref": "the empty text is not a fraction",
+    "op": "topic-template:midpoint",
+    "params": {
+      "b": "1/2"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "text that is not a fraction is refused",
+    "ref": "a decimal is not the form n/d",
+    "op": "topic-template:midpoint",
+    "params": {
+      "b": "0.5"
+    },
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

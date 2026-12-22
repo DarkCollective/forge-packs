@@ -37,6 +37,27 @@ packs/<id>/
 A pack here is laid out exactly as a pack in the `packs/` folder of Forge, and works when copied there
 unchanged. The model is `packs/demo` in the Forge repository.
 
+## Topic packs
+
+A **topic pack** adds a subject (calculus, statistics, finance) on top of the kernel packs of
+Forge (`math`, `qty`, `symbolic`), in FL only. A pack is a topic pack when its `requires.packs`
+reaches a kernel pack. Forge's build then refuses it (`topic-profile`, PACKS.md section 2.4) if it
+has any of these: a file in `src/prims/`, `kinds` (or a parameter helper), a page entry,
+`capabilities.effects` or `capabilities.csp`, `externalCode`, or a required pack that is neither a
+kernel pack nor a topic pack. A topic that needs one of them is not a topic pack (MATH.md, MD5).
+Each topic pack has a vocabulary named after it, vectors, at least one guide and a budget.
+
+`templates/topic-pack/` is the starting point. It is outside `packs/`, so no build discovers it.
+
+1. Copy it to `packs/<id>` and replace `topic-template` with `<id>` in every file and file name.
+2. Set `requires.packs`. For a kernel pack other than `math`, add it (with what it requires) to
+   `REQUIRED` in `test/pack.test.ts` and to `devDependencies` in `package.json`.
+3. Replace the example op, its vectors and the guide (PACKS.md section 3.7; UI.md section 8.4 for
+   the files of a guide and the rules on its prose). Every number of two or more digits in the prose
+   must appear in what the stage shows.
+4. Set the budget from the measured build (PACKS.md section 3.5) and keep the channel `internal`
+   until the owner ships the pack. Guide pages are generated only for `stable` packs.
+
 ## How Forge uses this repository
 
 Forge pins one commit of this repository. Before `npm ci`, its build copies each `packs/<id>` folder

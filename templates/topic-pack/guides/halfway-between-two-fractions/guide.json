@@ -1,0 +1,40 @@
+{
+  "title": "How do I find the fraction halfway between two fractions?",
+  "summary": "Take the midpoint of two fractions exactly, and use it again to get closer to one end.",
+  "order": 10,
+  "packs": ["math", "topic-template"],
+  "stages": [
+    {
+      "question": "What is halfway between the two?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "The first fraction"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the midpoint"
+      },
+      "next": [
+        {
+          "when": "You want a fraction nearer to the first one",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "What is halfway between the first fraction and the midpoint?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "The first fraction again"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the second midpoint"
+      }
+    }
+  ]
+}

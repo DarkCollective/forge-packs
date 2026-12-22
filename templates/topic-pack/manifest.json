@@ -1,0 +1,16 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "topic-template",
+  "name": "Topic template",
+  "summary": "A starting point for a topic pack: one op on exact fractions.",
+  "description": "A template for topic packs: vocabularies written in FL over the words of the kernel packs, with vectors and a guide. No kinds, no primitives, no capabilities.",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": { "packApi": 1, "packs": ["math"] },
+  "vocabularies": [{ "name": "topic-template" }],
+  "entries": { "worker": "src/worker.ts" },
+  "capabilities": { "effects": [] },
+  "budget": { "total": 8000, "worker": 8000 }
+}
