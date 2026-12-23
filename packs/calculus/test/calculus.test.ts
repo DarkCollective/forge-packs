@@ -283,7 +283,7 @@ describe("math.angle deg", () => {
   test("an exact value is not taken from an inverse trig antiderivative; approx gives the number", async () => {
     const args = ["1/(1+x^2)", "x", "0", "1"];
     expect(await op("definite-integral", args, deg)).toMatch(
-      /^error E_RANGE: no exact value.*\(math\.angle\) set to rad/,
+      /^error E_RANGE: no exact value.*set it to rad/,
     );
     close(
       Number(await op("definite-integral", args, { ...deg, "math.mode": "approx" })),

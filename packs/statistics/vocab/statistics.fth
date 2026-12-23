@@ -173,7 +173,7 @@ META: variance
 ;
 
 : standard-deviation ( data:str kind:choice{sample|population}=sample -- str )
-  "The standard deviation, the square root of the variance (kind sample divides by n - 1, population by n). It is exact when the variance is the square of a fraction; otherwise it is E_RANGE in exact mode and a decimal when the option \"Exact or approximate\" (math.mode) is approx. arith:standard-deviation instead rounds to 20 places. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values is E_RANGE." doc
+  "The standard deviation, the square root of the variance (kind sample divides by n - 1, population by n). It is exact when the variance is the square of a fraction; otherwise it is E_RANGE in exact mode and a decimal when the option \"Exact or approximate\" (math.mode) is set to approx. arith:standard-deviation instead rounds to 20 places. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values is E_RANGE." doc
   "Statistics" category
   data _list kind stat:standard-deviation statdata:show ;
 
@@ -212,7 +212,7 @@ META: covariance
 ;
 
 : correlation ( data:str -- str )
-  "Pearson's correlation coefficient r. It is exact when r squared is the square of a fraction (points on a line give 1 or -1); otherwise it is E_RANGE in exact mode and a decimal when the option \"Exact or approximate\" (math.mode) is approx. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Fewer than two pairs or a constant variable is E_RANGE." doc
+  "Pearson's correlation coefficient r. It is exact when r squared is the square of a fraction (points on a line give 1 or -1); otherwise it is E_RANGE in exact mode and a decimal when the option \"Exact or approximate\" (math.mode) is set to approx. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Fewer than two pairs or a constant variable is E_RANGE." doc
   "Statistics" category
   data _xs data _ys stat:correlation statdata:show ;
 

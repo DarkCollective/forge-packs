@@ -625,7 +625,7 @@ IN: solve
 \ In deg mode an inverse function cannot equal an angle written with pi: the sin of it would be read in radians.
 : _degrees-only ( r:any -- )
   math:angle "deg" = r _str _names-pi? and
-  [ "with the option \"Angle unit\" (math.angle) deg, an inverse function that equals an angle written with pi: write the angle in degrees" _no-inverse ]
+  [ "with the option \"Angle unit\" (math.angle) set to deg, an inverse function that equals an angle written with pi: write the angle in degrees" _no-inverse ]
   when ;
 
 : _inverses ( f:str r:any rad:bool -- list )

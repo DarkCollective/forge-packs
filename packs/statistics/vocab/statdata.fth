@@ -46,7 +46,7 @@ IN: statdata
   x math:>num sqrt ;
 
 : root ( x:any what:str -- any )
-  "The square root of a number of 0 or more: exact when x is the square of a fraction, else as the option \"Exact or approximate\" (math.mode) says (what names the result in the message)." doc
+  "The square root of a number of 0 or more: exact when x is the square of a fraction, else as the option \"Exact or approximate\" (math.mode) is set (what names the result in the message)." doc
   "Statistics" category
   x math:exact? [ x _root-exact [ ] [ what _root-approx ] if ] [ x sqrt ] if ;
 
