@@ -925,6 +925,62 @@
     }
   },
   {
+    "name": "symbolic exponent",
+    "ref": "hand computation: x^(n+1)/(n+1) for n other than -1",
+    "op": "calculus:antiderivative",
+    "params": {},
+    "input": {
+      "value": "x^n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^(1+n)*(1+n)^-1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "symbolic base",
+    "ref": "hand computation: a^x/ln a for a other than 0 and 1",
+    "op": "calculus:antiderivative",
+    "params": {},
+    "input": {
+      "value": "a^x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a^x*ln(a)^-1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "symbolic exponent with a linear argument",
+    "ref": "hand computation: (2x+1)^(n+1)/(2(n+1))",
+    "op": "calculus:antiderivative",
+    "params": {},
+    "input": {
+      "value": "(2*x+1)^n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1/2*(1+n)^-1*(1+2*x)^(1+n)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "symbolic base with a linear exponent",
+    "ref": "hand computation: a^(3x+1)/(3 ln a)",
+    "op": "calculus:antiderivative",
+    "params": {},
+    "input": {
+      "value": "a^(3*x+1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1/3*a^(1+3*x)*ln(a)^-1",
+      "enc": "utf8"
+    }
+  },
+  {
     "name": "a power",
     "ref": "hand computation: 1/3",
     "op": "calculus:definite-integral",
@@ -1148,6 +1204,32 @@
     },
     "expect": {
       "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a symbolic exponent is refused",
+    "ref": "continuity of x^n on [0, 1] depends on n",
+    "op": "calculus:definite-integral",
+    "params": {},
+    "input": {
+      "value": "x^n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a symbolic base is refused",
+    "ref": "the sign of a is unknown",
+    "op": "calculus:definite-integral",
+    "params": {},
+    "input": {
+      "value": "a^x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
     }
   },
   {

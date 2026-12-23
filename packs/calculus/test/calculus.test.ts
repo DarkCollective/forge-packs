@@ -43,7 +43,7 @@ async function op(name: string, args: (string | number)[], options?: Options): P
 /** The value of an expression at x = at, as a double; every other unknown is fixed. */
 async function at(expr: string, x: number): Promise<number> {
   const out = await r.text(
-    `${q(expr)} sym:parse { } >record "x" ${x.toFixed(12)} put "a" 1.3 put "b" 2.1 put sym:eval math:>num`,
+    `${q(expr)} sym:parse { } >record "x" ${x.toFixed(12)} put "a" 1.3 put "b" 2.1 put "n" 2.7 put sym:eval math:>num`,
   );
   const m = /^num:(.*)$/.exec(out);
   if (!m) throw new Error(`${expr} at ${x}: ${out}`);
@@ -188,6 +188,14 @@ const INTEGRANDS: [string, number, number][] = [
   ["exp(-x)*sin(x)", 0.1, 2],
   ["(x+1)*(x-2)", 0.1, 2],
   ["a*sin(b*x)", 0.1, 2],
+  ["x^n", 0.3, 2],
+  ["x^-n", 0.5, 2],
+  ["(2*x+1)^n", 0.1, 1],
+  ["(a*x+b)^n", 0.1, 1],
+  ["a^x", 0.1, 2],
+  ["a^(3*x+1)", 0.1, 1],
+  ["pi^x", 0.1, 1],
+  ["x^pi", 0.3, 2],
 ];
 
 describe("an antiderivative differentiates back, checked here by central differences", () => {
@@ -211,6 +219,26 @@ describe("an antiderivative differentiates back, checked here by central differe
     "ln(x)/(x+1)",
   ])("%s is refused, not guessed", async (expr) => {
     expect(await op("antiderivative", [expr, "x"])).toMatch(/^error E_RANGE: no closed form found/);
+  });
+});
+
+describe("parameters", () => {
+  test("a refusal suggests the numeric integral only when no other unknown is left", async () => {
+    expect(await op("antiderivative", ["exp(-x^2)", "x"])).toMatch(/: use numeric-integral$/);
+    for (const out of [
+      await op("antiderivative", ["exp(-a*x^2)", "x"]),
+      await op("definite-integral", ["x^n", "x", "0", "1"]),
+      await op("definite-integral", ["exp(-x^2)", "x", "0", "b"]),
+    ]) {
+      expect(out).toMatch(/needs a value for every variable but x, and these have none: [abn]$/);
+    }
+  });
+
+  test("numbers keep their own rules: x^-1, 1^x and a base that is not positive", async () => {
+    expect(await op("antiderivative", ["x^-1", "x"])).toBe("ln(x)");
+    expect(await op("antiderivative", ["1^x", "x"])).toBe("x");
+    expect(await op("antiderivative", ["0^x", "x"])).toMatch(/^error E_RANGE/);
+    expect(await op("antiderivative", ["(-2)^x", "x"])).toMatch(/^error E_RANGE/);
   });
 });
 
@@ -264,6 +292,10 @@ describe("the exact definite integral is given only where it is shown valid", ()
     ["sqrt(x)", "-1", "1"],
     ["1/sqrt(x)", "0", "1"],
     ["1/(a*x+1)", "0", "1"],
+    ["x^n", "0", "1"],
+    ["x^n", "1", "2"],
+    ["a^x", "0", "1"],
+    ["(a*x+b)^n", "0", "1"],
   ])("%s from %s to %s is refused", async (f, a, b) => {
     expect(await di(f, a, b)).toMatch(/^error E_RANGE: no exact value/);
   });
@@ -390,7 +422,7 @@ describe("limits", () => {
 });
 
 /** The hash of calculus:lib; a change to a rule changes it. */
-const LIB_HASH = "2602baa82e12c23954f8b5d1c2ec1b0c52e83ff6850564280975efec613fdce3";
+const LIB_HASH = "97a99834d421007f600f5d89c7ef3ec052250e0f2ca09f6666df716a5062c415";
 
 describe("the rule library", () => {
   const source = readFileSync(
@@ -401,7 +433,7 @@ describe("the rule library", () => {
   const rules = text.split("\n").filter((l) => l.includes("->"));
 
   test("every rule states its identity or its reference in a comment", () => {
-    expect(rules.length).toBe(33 + 44);
+    expect(rules.length).toBe(33 + 45);
     for (const line of rules) expect(line).toMatch(/#.*\[(DLMF|A&S)[^\]]*\]$/);
   });
 
@@ -409,7 +441,7 @@ describe("the rule library", () => {
     expect(await r.text("calculus:lib symlib:sections")).toBe("[str:d str:int]");
     expect(
       await r.text('calculus:lib "d" symlib:rules len calculus:lib "int" symlib:rules len'),
-    ).toBe("int:33 int:44");
+    ).toBe("int:33 int:45");
     expect(await r.text("calculus:lib symlib:hash")).toBe(`str:${LIB_HASH}`);
   });
 

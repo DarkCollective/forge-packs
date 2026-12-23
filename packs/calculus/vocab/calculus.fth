@@ -77,8 +77,9 @@ int(e^?u, ?x) -> lin(e^?u, ?u)                           # [DLMF 4.10]
 int(sqrt(?u), ?x) -> lin(2*?u*sqrt(?u)/3, ?u)            # power rule, exponent 1/2; [DLMF 4.10]
 int(sqrt(?u)^-1, ?x) -> lin(2*sqrt(?u), ?u)              # power rule, exponent -1/2; [DLMF 4.10]
 int(?u^-1, ?x) -> lin(ln(?u), ?u)                        # [DLMF 4.10]
-int(?u^?n, ?x) -> lin(?u^(?n + 1)/(?n + 1), ?u) if num?(?n) and neq(?n, -1)    # power rule; [DLMF 4.10]
+int(?u^?n, ?x) -> lin(?u^(?n + 1)/(?n + 1), ?u) if free(?n, ?x) and neq(?n, -1)    # power rule, generic n; [DLMF 4.10]
 int(?a^?u, ?x) -> lin(?a^?u/ln(?a), ?u) if num?(?a) and gt(?a, 0) and neq(?a, 1)    # [DLMF 4.10]
+int(?a^?u, ?x) -> lin(?a^?u/ln(?a), ?u) if free(?a, ?x) and not num?(?a)    # generic a, not 0 or 1; [DLMF 4.10]
 int(sin(?u), ?x) -> lin(-cos(?u), ?u)                    # [DLMF 4.26]
 int(cos(?u), ?x) -> lin(sin(?u), ?u)                     # [DLMF 4.26]
 int(tan(?u), ?x) -> lin(-ln(cos(?u)), ?u)                # [DLMF 4.26]
@@ -531,14 +532,26 @@ MEMO: _shapes ( -- ext{symlib} )
     x sym:>str f sym:>str = [ { } ] [ x _terms var rules _all-terms ] if
   ] if ;
 
-: _no-form ( f:any -- )
-  "no closed form found for " f sym:>str cat ": use numeric-integral" cat fail-range ;
+\ The unknowns of the expressions other than var.
+: _others ( es:list var:str -- list )
+  es [ sym:>sym ] map 0 [ + ] reduce _vars [ var = not ] filter ;
+
+\ What to try when there is no antiderivative; numeric integration is no help while there are other unknowns.
+: _advice ( others:list var:str -- str )
+  others len 0 = [ "use numeric-integral" ] [
+    "numeric-integral needs a value for every variable but " var cat ", and these have none: " cat others ", " join cat
+  ] if ;
+
+: _no-form ( f:any var:str -- )
+  "no closed form found for " f sym:>str cat ": " cat { f } var _others var _advice cat fail-range ;
 
 \ An antiderivative of f, differentiated back and compared before it is returned; no constant is added.
 : _integrate ( f:any var:str rules:ext{symlib} -- any )
   f _simp sym:>sym :> g
-  g _terms [ :> t t var rules _term :> r r len 0 = [ g _no-form 0 ] [ r 0 nth ] if ] map _sum-list _simp :> big
-  big g var rules _verified? [ big ] [ "the antiderivative found could not be checked: use numeric-integral" fail-range 0 ] if ;
+  g _terms [ :> t t var rules _term :> r r len 0 = [ g var _no-form 0 ] [ r 0 nth ] if ] map _sum-list _simp :> big
+  big g var rules _verified? [ big ] [
+    "the antiderivative found could not be checked: " { g } var _others var _advice cat fail-range 0
+  ] if ;
 
 \ ---- private: numeric integration, Gauss-Kronrod G7/K15 ----
 
@@ -822,12 +835,13 @@ MEMO: _shapes ( -- ext{symlib} )
   a var _limit :> av
   b var _limit :> bv
   f var av bv rules _exact-definite :> r
+  { f av bv } var _others :> others
   {
     [ r len 0 > ] [ r 0 nth ]
     [ math:mode "approx" = ] [ f var av bv _numeric 0 nth ]
     [
-      "no exact value: the antiderivative was not found or is not shown valid on the interval; use numeric-integral or "
-      "set math.mode to approx" cat fail-range 0
+      "no exact value: the antiderivative was not found or is not shown valid on the interval; "
+      others var _advice cat others len 0 = [ " or set math.mode to approx" cat ] when fail-range 0
     ]
   } cond ;
 
@@ -990,7 +1004,7 @@ META: integrate-with
 ;
 
 : integrate ( e:any var:str -- any )
-  "An antiderivative of e with respect to var, without a constant of integration: the table with linear substitution, polynomials, rational functions whose denominator splits into rational linear factors and at most quadratics, and bounded patterns by parts. It is differentiated back and compared with e before it is returned; none found is E_RANGE. Logarithms are the complex logarithm: ln(x) is an antiderivative of 1/x for x > 0, and for x < 0 up to a constant." doc
+  "An antiderivative of e with respect to var, without a constant of integration: the table with linear substitution, polynomials, rational functions whose denominator splits into rational linear factors and at most quadratics, and bounded patterns by parts. It is differentiated back and compared with e before it is returned; none found is E_RANGE. Parameters are taken to be generic: x^n gives x^(n+1)/(n+1), for n other than -1, and a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are the complex logarithm: ln(x) is an antiderivative of 1/x for x > 0, and for x < 0 up to a constant." doc
   "Calculus" category
   e _check-expr var _check-var calculus:lib _integrate ;
 
@@ -1067,7 +1081,7 @@ META: summation
 ;
 
 : antiderivative ( x:str var:str="x" -- str )
-  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, polynomials, rational functions whose denominator splits into rational linear factors and quadratics, polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE." doc
+  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, polynomials, rational functions whose denominator splits into rational linear factors and quadratics, polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE." doc
   "Calculus" category
   x _in var _var-in calculus:integrate sym:>str ;
 
