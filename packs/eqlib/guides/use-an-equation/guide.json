@@ -1,0 +1,59 @@
+{
+  "title": "How do I find an equation and work out a value from it?",
+  "summary": "Search the equation library, read what an equation means, and evaluate it with units.",
+  "order": 10,
+  "packs": ["math", "qty", "symbolic", "solving", "eqlib"],
+  "stages": [
+    {
+      "question": "Which equations involve a pendulum?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "A word"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: matching equations"
+      },
+      "next": [
+        {
+          "when": "An equation in the list is the one you need",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "What do its letters stand for, and when does it hold?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "An equation id"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: variables, units, conditions and source"
+      },
+      "next": [
+        {
+          "when": "The conditions fit your case",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "How long must the pendulum be for a period of 2 seconds?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "The known value, with its unit"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the length"
+      }
+    }
+  ]
+}

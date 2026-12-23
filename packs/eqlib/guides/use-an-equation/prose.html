@@ -1,0 +1,44 @@
+<!--prose:intro-->
+<p>
+  The library holds named equations from physics and geometry. Each one comes with the meaning and
+  unit of every letter, the conditions under which it holds and a textbook that treats it. This
+  guide finds one, reads it, and works out a length from it.
+</p>
+
+<!--prose:stage-1:question-->
+<p>The input is a word. The search looks at titles, equations and the descriptions of letters.</p>
+
+<!--prose:stage-1:read-->
+<p>Each line gives the id of an equation, its title and the equation itself.</p>
+
+<!--prose:stage-1:decide-->
+<p>The id is what the other operations of the library ask for.</p>
+
+<!--prose:stage-2:question-->
+<p>The input is the id.</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The variable g has a default: when no value is given, the standard acceleration of gravity is
+  used. The conditions say that the equation is for small swings only.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  An equation used outside its conditions gives a number that looks right and is not. Check them
+  before going on.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The input gives the period with its unit. The parameters name the equation and the letter to find.
+</p>
+
+<!--prose:stage-3:read-->
+<p>The result is a length in metres, a little under one metre.</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  To use another value of g, add g with its value and unit to the input. A wrong unit is refused, so
+  a length typed where a time belongs does not pass.
+</p>

@@ -1,0 +1,767 @@
+[
+  {
+    "name": "the topics",
+    "ref": "count of the table of this pack",
+    "op": "eqlib:list",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "kinematics  11\ndynamics  11\nenergy  8\nfluids  9\ncircuits  17\noptics  10\nwaves  10\ngases-thermodynamics  14\ngeometry  10",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the equations of a topic",
+    "ref": "OpenStax University Physics Volume 3, chapters 1 to 4",
+    "op": "eqlib:list",
+    "params": {},
+    "input": {
+      "value": "optics",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "op-index  Refractive index: n=c/v\nop-snell  Snell law: n1*sin(theta1)=n2*sin(theta2)\nop-critical  Critical angle: sin(thetac)=n2/n1\nop-brewster  Brewster angle: tan(thetab)=n2/n1\nop-malus  Malus law: Ip=I0*cos(theta)^2\nop-lens  Thin lens equation: 1/f=1/do+1/di\nop-magnification  Magnification: mag=-di/do\nop-lensmaker  Lens maker equation: 1/f=(n-1)*(1/R1-1/R2)\nop-double-slit  Bright fringes of two slits: d*sin(theta)=m*lambda\nop-rayleigh  Rayleigh limit of resolution: theta=122*lambda/(100*D)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a topic in capitals",
+    "ref": "OpenStax University Physics Volume 3",
+    "op": "eqlib:list",
+    "params": {},
+    "input": {
+      "value": " Optics ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "op-index  Refractive index: n=c/v\nop-snell  Snell law: n1*sin(theta1)=n2*sin(theta2)\nop-critical  Critical angle: sin(thetac)=n2/n1\nop-brewster  Brewster angle: tan(thetab)=n2/n1\nop-malus  Malus law: Ip=I0*cos(theta)^2\nop-lens  Thin lens equation: 1/f=1/do+1/di\nop-magnification  Magnification: mag=-di/do\nop-lensmaker  Lens maker equation: 1/f=(n-1)*(1/R1-1/R2)\nop-double-slit  Bright fringes of two slits: d*sin(theta)=m*lambda\nop-rayleigh  Rayleigh limit of resolution: theta=122*lambda/(100*D)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "unknown topic",
+    "ref": "no such topic",
+    "op": "eqlib:list",
+    "params": {},
+    "input": {
+      "value": "astrology",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "search by a word",
+    "ref": "the equations that describe a pressure",
+    "op": "eqlib:search",
+    "params": {},
+    "input": {
+      "value": "pressure",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "fl-pressure  Pressure of a force: pr=F/A\nfl-hydrostatic  Pressure at a depth: pr=p0+rho*g*h\nfl-bernoulli  Bernoulli equation: p1+rho*v1^2/2+rho*g*y1=p2+rho*v2^2/2+rho*g*y2\nfl-poiseuille  Flow through a narrow pipe: Q=pi*r^4*dp/(8*eta*L)\nth-ideal  Ideal gas law: p*V=n*R*T\nth-combined  Combined gas law: p1*V1/T1=p2*V2/T2\nth-adiabatic  Adiabatic change of an ideal gas: p1*V1^gamma=p2*V2^gamma",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Find an equation by a word",
+      "note": "Id, title and the equation."
+    }
+  },
+  {
+    "name": "search ignores case",
+    "ref": "the equations that describe a pressure",
+    "op": "eqlib:search",
+    "params": {},
+    "input": {
+      "value": "PRESSURE",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "fl-pressure  Pressure of a force: pr=F/A\nfl-hydrostatic  Pressure at a depth: pr=p0+rho*g*h\nfl-bernoulli  Bernoulli equation: p1+rho*v1^2/2+rho*g*y1=p2+rho*v2^2/2+rho*g*y2\nfl-poiseuille  Flow through a narrow pipe: Q=pi*r^4*dp/(8*eta*L)\nth-ideal  Ideal gas law: p*V=n*R*T\nth-combined  Combined gas law: p1*V1/T1=p2*V2/T2\nth-adiabatic  Adiabatic change of an ideal gas: p1*V1^gamma=p2*V2^gamma",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "search finds nothing",
+    "ref": "no equation has this text",
+    "op": "eqlib:search",
+    "params": {},
+    "input": {
+      "value": "zzz",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no equation matches zzz",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty search",
+    "ref": "a word is needed",
+    "op": "eqlib:search",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "one equation",
+    "ref": "OpenStax University Physics Volume 1, section 3.4",
+    "op": "eqlib:show",
+    "params": {},
+    "input": {
+      "value": "kin-velocity",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "kin-velocity  Velocity under constant acceleration\nv=v0+a*t\nv: final velocity [m/s]\nv0: initial velocity [m/s]\na: acceleration [m/s^2]\nt: time [s]\nholds when: the acceleration is constant and the motion is along a straight line\nsource: OpenStax University Physics Volume 1, section 3.4 Motion with Constant Acceleration",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "What an equation means",
+      "note": "Variables, units, conditions and source."
+    }
+  },
+  {
+    "name": "a constant default is shown",
+    "ref": "OpenStax University Physics Volume 1, section 13.1",
+    "op": "eqlib:show",
+    "params": {},
+    "input": {
+      "value": "DYN-Gravitation",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "dyn-gravitation  Universal gravitation\nF=G*m1*m2/r^2\nF: attractive force [N]\nG: gravitational constant [m^3/(kg*s^2)] (default G_N)\nm1: first mass [kg]\nm2: second mass [kg]\nr: distance between the centres [m]\nholds when: point masses or spheres\nsource: OpenStax University Physics Volume 1, section 13.1 Newton's Law of Universal Gravitation",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty id",
+    "ref": "an id is needed",
+    "op": "eqlib:show",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "unknown id",
+    "ref": "no such equation",
+    "op": "eqlib:show",
+    "params": {},
+    "input": {
+      "value": "kin-nothing",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "solve for the acceleration",
+    "ref": "hand: a = (v - v0)/t",
+    "op": "eqlib:solve",
+    "params": {
+      "var": "a"
+    },
+    "input": {
+      "value": "kin-velocity",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a = t^-1*(v-v0)  if t != 0\nholds when: the acceleration is constant and the motion is along a straight line",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Rearrange an equation",
+      "note": "With the condition the division needs."
+    }
+  },
+  {
+    "name": "solve gives both roots",
+    "ref": "hand: v0 = +-sqrt(v^2 - 2 a s)",
+    "op": "eqlib:solve",
+    "params": {
+      "var": "v0"
+    },
+    "input": {
+      "value": "kin-speed",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "v0 = sqrt(v^2-2*a*s)\nv0 = -sqrt(v^2-2*a*s)\nholds when: the acceleration is constant and the motion is along a straight line",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "unknown variable",
+    "ref": "kin-velocity has no s",
+    "op": "eqlib:solve",
+    "params": {
+      "var": "s"
+    },
+    "input": {
+      "value": "kin-velocity",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "unknown id for solving",
+    "ref": "no such equation",
+    "op": "eqlib:solve",
+    "params": {
+      "var": "a"
+    },
+    "input": {
+      "value": "nothing",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty variable",
+    "ref": "a variable is needed",
+    "op": "eqlib:solve",
+    "params": {
+      "var": ""
+    },
+    "input": {
+      "value": "kin-velocity",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a form that cannot be inverted",
+    "ref": "the resistance stands above and below the line",
+    "op": "eqlib:solve",
+    "params": {
+      "var": "R2"
+    },
+    "input": {
+      "value": "el-divider",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty id for solving",
+    "ref": "an id is needed",
+    "op": "eqlib:solve",
+    "params": {
+      "var": "a"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a velocity",
+    "ref": "hand: 3 + 2*4 = 11",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-velocity",
+      "var": "v"
+    },
+    "input": {
+      "value": "v0=3[m/s], a=2[m/s^2], t=4[s]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "v = 11[m/s]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Evaluate with units",
+      "note": "Three values give the fourth."
+    }
+  },
+  {
+    "name": "units are converted",
+    "ref": "hand: 36 km/h = 10 m/s, 10*2 = 20 m",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-displacement",
+      "var": "s"
+    },
+    "input": {
+      "value": "v0=36[km/h]; a=0[m/s^2]; t=2[s]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "s = 20[m]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the result in another unit",
+    "ref": "hand: 2 A * 5 ohm = 10 V = 10000 mV",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V",
+      "to": "mV"
+    },
+    "input": {
+      "value": "I=2[A]\nR=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "V = 10000[mV]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two roots",
+    "ref": "hand: 20 = 10 t^2/2, t = +-2",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-displacement",
+      "var": "t"
+    },
+    "input": {
+      "value": "s=20[m], v0=0[m/s], a=10[m/s^2]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "t = -2[s]\nt = 2[s]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a constant taken from qty",
+    "ref": "hand: 2 pi sqrt(1/9.80665) = 2.00640929",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "wv-pendulum",
+      "var": "Tp"
+    },
+    "input": {
+      "value": "L=1[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Tp = 2.0064092925890407[s]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a constant given",
+    "ref": "hand: 2 pi sqrt(4/1) = 4 pi",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "wv-pendulum",
+      "var": "Tp"
+    },
+    "input": {
+      "value": "L=4[m], g=1[m/s^2]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "Tp = 12.566370614359172[s]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "rest energy",
+    "ref": "hand: 1 kg * 299792458^2 m^2/s^2",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "en-rest",
+      "var": "E"
+    },
+    "input": {
+      "value": "m=1[kg]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "E = 89875517873681760[J]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an angle in degrees",
+    "ref": "hand: sin(theta2) = sin(30 deg)/1.5 = 1/3, asin = 19.4712206 deg",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "op-snell",
+      "var": "theta2",
+      "to": "deg"
+    },
+    "input": {
+      "value": "n1=1, theta1=30[deg], n2=1.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "theta2 = 19.471220634490688[deg]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two launch angles",
+    "ref": "hand: sin(2 theta) = 20*9.80665/400, theta = 14.68 or 75.32 deg",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-range",
+      "var": "theta",
+      "to": "deg"
+    },
+    "input": {
+      "value": "v0=20[m/s], R=20[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "theta = 14.681219088282154[deg]\ntheta = 75.31878091171785[deg]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "temperatures in degrees Celsius",
+    "ref": "hand: 1 - 300.15/600.3 = 1/2",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "th-carnot",
+      "var": "eff"
+    },
+    "input": {
+      "value": "Tc=27[degC], Th=600.3[K]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "eff = 0.5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a difference of temperatures in degC is refused",
+    "ref": "a difference has no offset",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "th-heat",
+      "var": "Q"
+    },
+    "input": {
+      "value": "m=1[kg], cs=4186[J/(kg*K)], dT=10[degC]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a wrong dimension",
+    "ref": "R cannot be a length",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "I=2[A], R=5[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_UNITS"
+    }
+  },
+  {
+    "name": "a wrong result unit",
+    "ref": "a voltage is not a length",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V",
+      "to": "m"
+    },
+    "input": {
+      "value": "I=2[A], R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_UNITS"
+    }
+  },
+  {
+    "name": "a value without a unit",
+    "ref": "a current needs a unit",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "I=2, R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an angle without a unit",
+    "ref": "a bare number is not taken as an angle",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-arc",
+      "var": "s"
+    },
+    "input": {
+      "value": "r=2[m], theta=3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a missing value",
+    "ref": "R is not given",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "I=2[A]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "nothing is given",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "text that is not name=value",
+    "ref": "no equals sign",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "I 2[A]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a value that is empty",
+    "ref": "nothing after the equals sign",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "I=, R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a unit that does not exist",
+    "ref": "zz is no unit",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "I=2[zz], R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "an unknown name",
+    "ref": "el-ohm has no P",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "P=2[W], R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a name given twice",
+    "ref": "I twice",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "I=2[A], I=3[A], R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a value for the unknown",
+    "ref": "V is what is asked",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "V"
+    },
+    "input": {
+      "value": "V=2[V], I=2[A], R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "unknown equation",
+    "ref": "no such equation",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-nothing",
+      "var": "V"
+    },
+    "input": {
+      "value": "I=2[A]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "unknown variable to find",
+    "ref": "el-ohm has no P",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "el-ohm",
+      "var": "P"
+    },
+    "input": {
+      "value": "I=2[A], R=5[ohm]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no real solution",
+    "ref": "v^2 = 1 - 2*10*1 is negative",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-speed",
+      "var": "v"
+    },
+    "input": {
+      "value": "v0=1[m/s], a=-10[m/s^2], s=1[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a square root cannot be negative",
+    "ref": "v = sqrt(2*G*M/r) is not below 0",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "en-escape",
+      "var": "G"
+    },
+    "input": {
+      "value": "v=-1[m/s], M=1[kg], r=1[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "division by zero",
+    "ref": "a = (v - v0)/t with t = 0",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-velocity",
+      "var": "a"
+    },
+    "input": {
+      "value": "v=1[m/s], v0=0[m/s], t=0[s]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "total internal reflection",
+    "ref": "n1 sin(theta1)/n2 is above 1",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "op-snell",
+      "var": "theta2"
+    },
+    "input": {
+      "value": "n1=1.5, theta1=60[deg], n2=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

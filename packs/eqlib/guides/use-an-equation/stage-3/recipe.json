@@ -1,0 +1,13 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "eqlib:evaluate",
+      "params": {
+        "id": "wv-pendulum",
+        "var": "L"
+      }
+    }
+  ]
+}
