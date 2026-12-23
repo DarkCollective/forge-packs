@@ -1,0 +1,59 @@
+{
+  "title": "How do I find a physical constant and calculate with it?",
+  "summary": "Search for a constant, read its value, uncertainty and source, and use it as a quantity with units.",
+  "order": 10,
+  "packs": ["math", "qty", "constants"],
+  "stages": [
+    {
+      "question": "What is the symbol of the constant?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "Part of a name"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the constants that match"
+      },
+      "next": [
+        {
+          "when": "The symbol you want is in the list",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "What is its value, and how sure is it?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "A symbol"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: value, uncertainty, status and source"
+      },
+      "next": [
+        {
+          "when": "You want to calculate with the value",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "What is it times a magnetic field?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "The same symbol"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: an energy"
+      }
+    }
+  ]
+}

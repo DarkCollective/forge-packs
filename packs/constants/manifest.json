@@ -1,0 +1,30 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "constants",
+  "name": "Physical constants",
+  "summary": "Look up physical constants with their units, uncertainties and sources.",
+  "description": "A topic pack on the quantity kernel: more physical constants as a unit library (CODATA 2022, IAU 2015 nominal values and the WGS 84 defining parameters), and ops that look them up, list them by group and search them. It adds to the constants of the qty pack and does not repeat them. FL only: no kinds, no primitives, no capabilities.",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": {
+    "packApi": 1,
+    "packs": ["math", "qty"]
+  },
+  "vocabularies": [
+    {
+      "name": "constants"
+    }
+  ],
+  "entries": {
+    "worker": "src/worker.ts"
+  },
+  "capabilities": {
+    "effects": []
+  },
+  "budget": {
+    "total": 16000,
+    "worker": 16000
+  }
+}

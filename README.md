@@ -24,6 +24,7 @@ Licensed under the Apache License 2.0 (see LICENSE.txt and NOTICE).
 | `calculus`        | topic pack (FL only): `calculus:derivative`, `taylor`, `summation`, `antiderivative`, `definite-integral` and `numeric-integral` (adaptive G7/K15), the rule library `calculus:lib` (sections `d` and `int`) and the words `deriv`, `integrate` and others on expressions | internal |
 | `solving`         | equation solving (a topic pack over `math` and `symbolic`): `solving:isolate` (one letter, all branches, with conditions), `solving:quadratic` and `solving:polynomial` (exact roots with multiplicities), `solving:roots` (all complex roots, Durand-Kerner) and `solving:root` (one real root in a bracket), and `solving:linear` (small systems); every solution is checked by substitution (FL only, no kinds, no primitives) | internal |
 | `fields` | a topic pack over `math` (channel `internal`): arithmetic in GF(p) and in small GF(p^n) (including the AES field), polynomials over GF(p) (division, gcd, irreducibility, roots) and elliptic curves over GF(p), for study only (not constant time); FL only, no kinds, no primitives | internal |
+| `constants`       | a topic pack over `math` and `qty` (channel `internal`): physical constants as a unit library (`constants:lib`: the constants of `qty`, further CODATA 2022 values, IAU 2015 nominal solar and planetary values, the WGS 84 defining parameters) with `constants:describe`, `value`, `group` and `search`; FL only, no kinds, no primitives | internal |
 
 ## Layout
 

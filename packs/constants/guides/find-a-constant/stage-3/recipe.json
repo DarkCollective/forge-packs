@@ -1,0 +1,18 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "constants:value",
+      "params": {}
+    },
+    {
+      "kind": "op",
+      "op": "quantity:arith",
+      "params": {
+        "b": "2[T]",
+        "op": "mul"
+      }
+    }
+  ]
+}

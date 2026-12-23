@@ -1,0 +1,357 @@
+[
+  {
+    "name": "a measured constant by symbol",
+    "ref": "CODATA 2022 listing (NIST allascii.txt, retrieved 2026-12-23): Bohr magneton 9.274 010 0657 e-24, u 0.000 000 0029 e-24 J T^-1",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "mu_B",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "mu_B  Bohr magneton\nvalue: 9.2740100657e-24[J/T]\nstandard uncertainty: 2.9e-33[J/T]\nstatus: measured\ngroup: atomic\nsource: CODATA 2022 recommended values, NIST, 2024",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A constant and how sure it is",
+      "note": "The standard uncertainty is in the same unit as the value."
+    }
+  },
+  {
+    "name": "a constant by its name, any case",
+    "ref": "CODATA 2022 listing (NIST allascii.txt, retrieved 2026-12-23): Planck length 1.616 255 e-35, u 0.000 018 e-35 m",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "planck LENGTH",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "l_P  Planck length\nvalue: 1.616255e-35[m]\nstandard uncertainty: 1.8e-40[m]\nstatus: measured\ngroup: universal\nsource: CODATA 2022 recommended values, NIST, 2024",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an exact constant of the qty pack",
+    "ref": "SI Brochure 9th edition, table 1: c = 299792458 m/s",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "c0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "c0  speed of light in vacuum\nvalue: 299792458[m/s]\nstatus: exact\ngroup: universal\nsource: SI Brochure, 9th edition, BIPM, 2019, defining constants",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an exact constant with pi in it",
+    "ref": "CODATA 2022 listing (NIST allascii.txt, retrieved 2026-12-23): reduced Planck constant 1.054 571 817... e-34 J s (exact)",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "hbar",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "hbar  reduced Planck constant\nvalue: 1.0545718176461565e-34[J*s]\nstatus: exact\ngroup: universal\nsource: CODATA 2022 recommended values, NIST, 2024",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a nominal astronomical value",
+    "ref": "IAU 2015 Resolution B3: nominal solar radius 6.957e8 m",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "R_sun",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "R_sun  nominal solar radius\nvalue: 695700000[m]\nstatus: exact, nominal value\ngroup: astronomical\nsource: IAU 2015 Resolution B3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a defining parameter of WGS 84",
+    "ref": "WGS 84 (G1674) defining parameters: a = 6378137.0 m",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "a_WGS84",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a_WGS84  WGS 84 semi-major axis of the Earth ellipsoid\nvalue: 6378137[m]\nstatus: defined, WGS 84\ngroup: geodetic\nsource: WGS 84 (G1674) defining parameters, NGA, 2012",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a measured constant of the qty pack",
+    "ref": "CODATA 2022 listing (NIST allascii.txt, retrieved 2026-12-23): Newtonian constant of gravitation 6.674 30 e-11, u 0.000 15 e-11",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "G_N",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "G_N  Newtonian constant of gravitation\nvalue: 6.6743e-11[m^3/kg/s^2]\nstandard uncertainty: 1.5e-15[m^3/kg/s^2]\nstatus: measured\ngroup: universal\nsource: CODATA 2022 recommended values, NIST, 2024",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty name",
+    "ref": "nothing to find",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "unknown name",
+    "ref": "no such constant",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "zzz",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the symbol keeps its case",
+    "ref": "MU_B is neither a symbol nor a name",
+    "op": "constants:describe",
+    "params": {},
+    "input": {
+      "value": "MU_B",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a quantity for arithmetic",
+    "ref": "CODATA 2022 listing (NIST allascii.txt, retrieved 2026-12-23): Bohr magneton",
+    "op": "constants:value",
+    "params": {},
+    "input": {
+      "value": "mu_B",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9.2740100657e-24[J/T]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A constant as a quantity",
+      "note": "The text reads back as a quantity."
+    }
+  },
+  {
+    "name": "a quantity by name",
+    "ref": "SI Brochure 9th edition, table 1",
+    "op": "constants:value",
+    "params": {},
+    "input": {
+      "value": "Planck constant",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6.62607015e-34[J*s]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an electronvolt constant in SI units",
+    "ref": "CODATA 2022 listing (NIST allascii.txt, retrieved 2026-12-23): Fermi coupling constant 1.166 3787 e-5 GeV^-2; GeV = 1.602176634e-10 J (hand: 1.1663787e-5/(1.602176634e-10)^2 = 4.5437957e14 J^-2)",
+    "op": "constants:value",
+    "params": {},
+    "input": {
+      "value": "G_F",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "454379566261215.8[s^4/kg^2/m^4]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "exact value with a fraction",
+    "ref": "CODATA 2022 listing (NIST allascii.txt, retrieved 2026-12-23): Josephson constant 483 597.848 4... e9 Hz V^-1 (2e/h)",
+    "op": "constants:value",
+    "params": {},
+    "input": {
+      "value": "K_J",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "483597848416983.6[Hz/V]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty name for a quantity",
+    "ref": "nothing to find",
+    "op": "constants:value",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "unknown name for a quantity",
+    "ref": "no such constant",
+    "op": "constants:value",
+    "params": {},
+    "input": {
+      "value": "Planck",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the list of groups",
+    "ref": "count of the table of this pack",
+    "op": "constants:group",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "universal  10\nelectromagnetic  12\natomic  11\nparticle  26\nnuclear  11\nthermodynamic  18\nsolid-state  6\nastronomical  12\ngeodetic  4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a group",
+    "ref": "the four defining parameters of WGS 84",
+    "op": "constants:group",
+    "params": {},
+    "input": {
+      "value": "geodetic",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a_WGS84  WGS 84 semi-major axis of the Earth ellipsoid\nrf_WGS84  WGS 84 inverse flattening\nomega_WGS84  WGS 84 nominal mean angular velocity of the Earth\nGM_WGS84  WGS 84 geocentric gravitational constant",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a group name in capitals",
+    "ref": "the four defining parameters of WGS 84",
+    "op": "constants:group",
+    "params": {},
+    "input": {
+      "value": " Geodetic ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "a_WGS84  WGS 84 semi-major axis of the Earth ellipsoid\nrf_WGS84  WGS 84 inverse flattening\nomega_WGS84  WGS 84 nominal mean angular velocity of the Earth\nGM_WGS84  WGS 84 geocentric gravitational constant",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the astronomical group",
+    "ref": "IAU 2015 Resolutions B2 and B3",
+    "op": "constants:group",
+    "params": {},
+    "input": {
+      "value": "astronomical",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "R_sun  nominal solar radius\nS_sun  nominal total solar irradiance\nL_sun  nominal solar luminosity\nT_eff_sun  nominal solar effective temperature\nGM_sun  nominal solar mass parameter\nR_earth_eq  nominal terrestrial equatorial radius\nR_earth_pol  nominal terrestrial polar radius\nR_jup_eq  nominal jovian equatorial radius\nR_jup_pol  nominal jovian polar radius\nGM_earth  nominal terrestrial mass parameter\nGM_jup  nominal jovian mass parameter\nL_bol0  zero point of the bolometric magnitude scale",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "unknown group",
+    "ref": "no such group",
+    "op": "constants:group",
+    "params": {},
+    "input": {
+      "value": "cheese",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "search by part of a name",
+    "ref": "the two magnetons of the CODATA listing",
+    "op": "constants:search",
+    "params": {},
+    "input": {
+      "value": "magneton",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "mu_B  Bohr magneton\nmu_N  nuclear magneton",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Search by a word",
+      "note": "Symbol and name, one to a line."
+    }
+  },
+  {
+    "name": "search ignores case",
+    "ref": "the two magnetons of the CODATA listing",
+    "op": "constants:search",
+    "params": {},
+    "input": {
+      "value": "MAGNETON",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "mu_B  Bohr magneton\nmu_N  nuclear magneton",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "search finds nothing",
+    "ref": "no constant has this text",
+    "op": "constants:search",
+    "params": {},
+    "input": {
+      "value": "zzz",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no constant matches zzz",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty search",
+    "ref": "a word is needed",
+    "op": "constants:search",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]
