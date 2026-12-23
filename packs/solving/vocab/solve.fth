@@ -298,11 +298,17 @@ IN: solve
 : _samples ( -- list )
   { 0.7 0.3 _z 1.3 2.9 -1.1 _z 0.35 5.2 0.8 _z -1.7 0.9 _z 2.6 0.45 -0.25 _z 4.5 1.1 1.7 _z 0.8 -0.6 -0.4 _z } ;
 
-: _sample-env ( params:list k:int -- record )
+\ With math.angle deg a complex angle is read in radians (MD19), so 180 - asin(y) is a solution only where asin(y) is a
+\ real angle: an equation that holds the unknown in a trigonometric function or an inverse one is sampled at real values
+\ of the other letters. A plain number has no complex arc sine or square root, so no angle there is complex.
+: _real-samples ( -- list )
+  { 0.7 -0.35 0.12 0.93 -0.8 0.45 0.05 1.7 2.6 29.0 0.6 -0.15 4.5 } ;
+
+: _sample-env ( params:list samples:list k:int -- record )
   0 params len range _nothing [
     :> j
     :> env
-    env params j nth _samples k j 5 * + _samples len mod nth _bind
+    env params j nth samples k j 5 * + samples len mod nth _bind
   ] reduce ;
 
 : _cond-holds? ( c:record env:record -- bool )
@@ -333,15 +339,6 @@ IN: solve
 
 : _fail-check ( v:str value:any why:str -- )
   "cannot return " v cat " = " cat value _str cat ": " cat why cat fail-range ;
-
-: _verify ( l:any r:any v:str value:any conds:list -- )
-  l r v value _exact-zero? [ ] [
-    l r value v _others :> params
-    params len 0 = [ 1 ] [ 12 ] if :> n
-    0 n range [ :> k l r v value conds params k _sample-env _try-sample ] map :> results
-    results "fail" contains? [ v value "it does not satisfy the equation" _fail-check ] when
-    results "pass" contains? not [ v value "it could not be checked by substitution" _fail-check ] when
-  ] if ;
 
 \ ---- denominators: conditions from powers with a negative exponent ----
 
@@ -377,6 +374,39 @@ IN: solve
     [ t _call? ] [ t _args { } ]
     [ { } { } ]
   } cond ;
+
+\ Every expression inside the text t, t itself included.
+: _subterms ( t:str -- list )
+  { t } { }
+  [
+    :> found :> todo
+    todo len 0 > [
+      todo first _parts drop :> below
+      todo 1 todo len slice below cat found todo first append true
+    ] [ todo found false ] if
+  ] loop nip ;
+
+: _trig-call? ( t:str v:str -- bool )
+  t _call? [
+    { "sin" "cos" "tan" "asin" "acos" "atan" } t 0 t "(" index-of slice contains?
+    [ t _p v sym:free-of not ] [ false ] if
+  ] [ false ] if ;
+
+\ Whether the unknown stands in a trigonometric function or an inverse one somewhere in the text t.
+: _in-trig? ( t:str v:str -- bool )
+  t _subterms [ v _trig-call? ] any? ;
+
+\ Fail unless the value satisfies the equation: exactly, else at sample values of the other letters.
+: _verify ( l:any r:any v:str value:any conds:list -- )
+  l r v value _exact-zero? [ ] [
+    l r value v _others :> params
+    params len 0 = [ 1 ] [ 12 ] if :> n
+    math:angle "deg" = [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
+    :> samples
+    0 n range [ :> k l r v value conds params samples k _sample-env _try-sample ] map :> results
+    results "fail" contains? [ v value "it does not satisfy the equation" _fail-check ] when
+    results "pass" contains? not [ v value "it could not be checked by substitution" _fail-check ] when
+  ] if ;
 
 \ The bases raised to a negative number anywhere in the expression text t.
 : _denominators ( t:str -- list )
@@ -703,9 +733,16 @@ IN: solve
 : _unwrap ( t:str -- str )
   t _wrapped? [ t _inner ] [ t ] if ;
 
+\ The fraction with a denominator of at most 64 that a decimal exponent writes, else the number as it is.
+: _as-fraction ( k:any -- any )
+  k type "num" = [
+    1 65 range [ int>num k * :> t t t round - abs 1.0e-12 <= ] find :> at
+    at 0 < [ k ] [ k at 1 + int>num * round num>int at 1 + rat:ratio ] if
+  ] [ k ] if ;
+
 \ u = base^exponent with the unknown in the base.
 : _base-step ( b:str e:str r:any conds:list notes:list -- list )
-  e _unwrap _p _nothing sym:eval :> k
+  e _unwrap _p _nothing sym:eval _as-fraction :> k
   k _rat? [ ] [ "an exponent that is not a fixed rational number" _no-inverse ] if
   k rat:num :> kn
   k rat:den :> kd
@@ -891,11 +928,15 @@ IN: solve
   found [ :> z p z _horner abs p z _scale 1.0e-10 * <= ] all?
   [ found ] [ "the roots did not pass the residual bound" fail-range { } ] if ;
 
+\ Number coefficients of which one at least is a decimal.
+: _numeric-coeffs? ( cs:list -- bool )
+  cs [ _float? ] any? cs [ _constant? ] all? and ;
+
 : _quadratic-values ( cs:list -- list )
   cs first :> c
   cs second :> b
   cs 2 nth :> a
-  cs [ _float? ] any? cs [ _constant? ] all? and
+  cs _numeric-coeffs?
   [ a b c _quadratic-float ] [ a b c _quadratic-exact ] if ;
 
 : _lead-conds ( a:any -- list )
@@ -904,9 +945,15 @@ IN: solve
 : _plain ( value:any conds:list -- record )
   value conds { } "" _branch ;
 
+\ A branch whose value is a numeric root, already checked by the residual bound on its polynomial: _finish-roots does
+\ not substitute it again. Every other branch is finished there, with decimals or without.
+: _numeric-branch ( b:record -- record )
+  b "checked" true put ;
+
 : _quadratic-branches ( cs:list -- list )
   cs 2 nth _lead-conds :> conds
-  cs _quadratic-values [ conds _plain ] map ;
+  cs _numeric-coeffs? :> numeric
+  cs _quadratic-values [ conds _plain numeric [ _numeric-branch ] when ] map ;
 
 \ ---- rational roots ----
 
@@ -1184,7 +1231,7 @@ IN: solve
   rest _structured-roots :> exact
   {
     [ exact len 0 > ] [ exact [ m _root-branch ] map ]
-    [ math:mode "approx" = ] [ rest _num-coeffs 500 _numeric-roots [ _s m _root-branch ] map ]
+    [ math:mode "approx" = ] [ rest _num-coeffs 500 _numeric-roots [ _s m _root-branch _numeric-branch ] map ]
     [ rest v m _unsolved { } ]
   } cond ;
 
@@ -1228,11 +1275,10 @@ IN: solve
 : _upright ( cs:list -- list )
   cs len 0 = [ cs ] [ cs last _str "-" starts-with? [ cs [ _neg ] map ] [ cs ] if ] if ;
 
-\ Check each branch: an exact one by substitution, a numeric one was checked on its factor by the residual bound.
+\ Finish each branch, substituting it back, but for a numeric root, which was checked by the residual bound.
 : _finish-roots ( branches:list l:any r:any v:str -- record )
-  branches [ "value" get math:exact? not ] filter :> numeric
-  branches [ "value" get math:exact? ] filter :> exact
-  exact l r v _finish :> res
+  branches [ "checked" has-key? ] filter :> numeric
+  branches [ "checked" has-key? not ] filter l r v _finish :> res
   res "solutions" get numeric cat :> all
   numeric len 0 = [ res ] [ res "status" "solutions" put "solutions" all put ] if ;
 
@@ -1249,6 +1295,15 @@ IN: solve
 : _peel-side ( l:any r:any v:str -- list )
   l v sym:free-of [ r _str l v { } { } _peel ] [ l _str r v { } { } _peel ] if ;
 
+\ A polynomial of degree over 2 with decimal coefficients has numeric roots only.
+: _decimal-branches ( cs:list v:str -- list )
+  cs len 1 - _degree-cap
+  math:mode "approx" = [ cs _num-coeffs 500 _numeric-roots [ _s 1 _root-branch _numeric-branch ] map ] [
+    "cannot isolate " v cat
+    ": a polynomial of degree over 2 with decimal coefficients: set math.mode to approx, or use solving:roots" cat
+    fail-range { }
+  ] if ;
+
 : _from-coeffs ( cs:list l:any r:any v:str occ:int -- record )
   cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r v _constant-result ] [
     cs _upright :> cs2
@@ -1258,10 +1313,11 @@ IN: solve
       [ cs len 3 = ] [ cs2 _quadratic-branches ]
       [ cs _binomial? ] [ cs2 _binomial-branches ]
       [ cs [ _rat? ] all? ] [ cs v _rational-solve ]
+      [ cs [ _constant? ] all? ] [ cs v _decimal-branches ]
       [ "cannot isolate " v cat ": a polynomial of degree over 2 with letters in its coefficients" cat fail-range { } ]
     } cond
     :> found
-    found [ "value" get math:exact? ] all? [ found l r v _finish ] [ found l r v _finish-roots ] if
+    found l r v _finish-roots
   ] if ;
 
 \ Solve the equation for v.
@@ -1294,7 +1350,7 @@ META: isolate
   l r x _poly-of :> cs
   cs len 3 = [ ] [ "not a quadratic in " x cat fail-range ] if
   cs _upright _quadratic-branches :> found
-  found [ "value" get math:exact? ] all? [ found l r x _finish ] [ found l r x _finish-roots ] if ;
+  found l r x _finish-roots ;
 
 META: quadratic
   helper ;

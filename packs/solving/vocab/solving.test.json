@@ -926,5 +926,143 @@
       "value": "no solution: the equations contradict each other",
       "enc": "utf8"
     }
+  },
+  {
+    "name": "a decimal coefficient",
+    "ref": "hand: x = y/1.22, and 1/1.22 = 0.819672131147541",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "y=1.22*x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 0.819672131147541*y",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal coefficient and a number",
+    "ref": "hand: 3/1.22 = 2.459016393442623",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "3=1.22*x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 2.459016393442623",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal coefficient and a constant term",
+    "ref": "hand: x = (y-2)/1.5",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "y=1.5*x+2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 0.6666666666666666*(-2+y)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal coefficient of a square",
+    "ref": "hand: x = +-sqrt(y/1.5)",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "y=x^2*1.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= sqrt(0.6666666666666666*y)\nx ~= -sqrt(0.6666666666666666*y)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal divisor",
+    "ref": "hand: x = 1.5*y",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "y=x/1.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 1.5*y",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal quadratic with letters",
+    "ref": "quadratic formula: (-1.5 +- sqrt(2.25-4ac))/(2a)",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "a*x^2+1.5*x+c=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= -1.5*(2*a)^-1-(2*a)^-1*sqrt(2.25-4*a*c)  if a != 0\nx ~= -1.5*(2*a)^-1+(2*a)^-1*sqrt(2.25-4*a*c)  if a != 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal square root",
+    "ref": "hand: x^0.5 is the principal square root, so x = y^2",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "y=x^0.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = y^2  if principal_sqrt(y)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal whole power",
+    "ref": "hand: x = +-sqrt(y)",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "y=x^2.0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = sqrt(y)\nx = -sqrt(y)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a decimal power without one inverse",
+    "ref": "1.5 is 3/2, not 1/n",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "y=x^1.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a cubic with a decimal coefficient",
+    "ref": "no exact root of a decimal polynomial of degree over 2 in math.mode exact",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x^3-1.5*x=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
   }
 ]

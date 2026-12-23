@@ -554,3 +554,175 @@ describe("limits", () => {
     );
   });
 });
+
+/** The solutions of an answer as JavaScript functions of the other letters, leaving out those written with i. */
+function solutions(out: string, v: string, angle: "rad" | "deg"): ((e: Env) => number)[] {
+  return out
+    .split("\n")
+    .filter((l) => l.startsWith(`${v} = `) || l.startsWith(`${v} ~= `))
+    .map((l) => (l.replace(/^.*?~?= /, "").split("  if ")[0] as string).trim())
+    .filter((t) => !/(?<![a-z])i(?![a-z])/.test(t))
+    .map((t) => expression(t, angle));
+}
+
+type Env = Record<string, number>;
+
+/** An expression of the pack's text as JavaScript, with the angles in the given unit. */
+function expression(text: string, angle: "rad" | "deg"): (e: Env) => number {
+  const k = angle === "deg" ? Math.PI / 180 : 1;
+  const functions: Record<string, (x: number) => number> = {
+    sin: (x) => Math.sin(x * k),
+    cos: (x) => Math.cos(x * k),
+    tan: (x) => Math.tan(x * k),
+    asin: (x) => Math.asin(x) / k,
+    acos: (x) => Math.acos(x) / k,
+    atan: (x) => Math.atan(x) / k,
+    sqrt: Math.sqrt,
+  };
+  // JavaScript refuses a unary minus before a power: -u^n is written -1*u^n
+  const js = text.replace(/(?<=^|\()-/g, "-1*").replace(/\^/g, "**");
+  return (env) => {
+    const scope: Record<string, unknown> = { ...functions, pi: Math.PI, ...env };
+    const f = new Function(...Object.keys(scope), `return (${js});`) as (...a: unknown[]) => number;
+    return f(...Object.values(scope));
+  };
+}
+
+/** Every solution of the equation for v, put back into it at each set of values, makes the two sides agree. */
+async function substitutes(
+  equation: string,
+  v: string,
+  sets: Env[],
+  options: Record<string, string> = {},
+): Promise<number> {
+  const angle = options["math.angle"] === "deg" ? "deg" : "rad";
+  const found = solutions(await text("isolate", [equation, v], { options }), v, angle);
+  const [l, r] = equation.split("=").map((s) => expression(s, angle)) as [
+    (e: Env) => number,
+    (e: Env) => number,
+  ];
+  expect(found.length, equation).toBeGreaterThan(0);
+  for (const env of sets) {
+    for (const x of found) {
+      const at = { ...env, [v]: x(env) };
+      expect(Number.isFinite(at[v]), `${equation} for ${v} at ${JSON.stringify(env)}`).toBe(true);
+      const b = r(at);
+      expect(Math.abs(l(at) - b), `${equation} for ${v} = ${at[v]}`).toBeLessThanOrEqual(
+        1e-9 * Math.max(1, Math.abs(b)),
+      );
+    }
+  }
+  return found.length;
+}
+
+describe("decimals beside letters", () => {
+  const cases: [string, string, Env[]][] = [
+    ["y=1.22*x", "x", [{ y: 3 }, { y: -0.4 }]],
+    ["y=1.5*x+2", "x", [{ y: 3 }, { y: -7 }]],
+    ["y=x*1.5+2.5*x", "x", [{ y: 3 }]],
+    ["y=x/1.5", "x", [{ y: 3 }]],
+    ["y=1.5/x", "x", [{ y: 3 }, { y: -0.25 }]],
+    ["y=(1.5*x+1)^2", "x", [{ y: 3 }]],
+    ["y=x^2*1.5", "x", [{ y: 3 }]],
+    ["y=1.5*x^3", "x", [{ y: 3 }]],
+    ["y=1.5*x^4+2", "x", [{ y: 3 }]],
+    ["y=a*x+1.5", "x", [{ y: 3, a: -2 }]],
+    ["y=1.5*a*x+a*x", "x", [{ y: 3, a: 4 }]],
+    ["a*x^2+1.5*x+c=0", "x", [{ a: 0.3, c: -2 }]],
+    ["s=v0*t+4.9*t^2", "v0", [{ s: 12, t: 1.5 }]],
+    ["s=v0*t+4.9*t^2", "t", [{ s: 12, v0: 3 }]],
+    ["y=x^0.5", "x", [{ y: 3 }]],
+    ["y=x^0.25", "x", [{ y: 3 }]],
+    ["y=x^-2.0", "x", [{ y: 3 }]],
+  ];
+
+  test.each(["exact", "approx"])("solutions substitute back (math.mode %s)", async (mode) => {
+    for (const [equation, v, sets] of cases) {
+      await substitutes(equation, v, sets, { "math.mode": mode });
+    }
+  });
+
+  test("a number is marked approximate", async () => {
+    const out = await text("isolate", ["3=1.22*x", "x"]);
+    expect(out.startsWith("x ~= ")).toBe(true);
+    expect(Number(out.slice("x ~= ".length))).toBeCloseTo(3 / 1.22, 14);
+  });
+
+  test("a decimal power is the fraction it writes, and others are refused", async () => {
+    const half = await run("isolate", ["y=x^1.5", "x"]);
+    expect(half.ok ? "ok" : half.error.message).toContain("a fractional power other than 1/n");
+    const other = await run("isolate", ["y=x^0.3333", "x"]);
+    expect(other.ok ? "ok" : other.error.message).toContain("not a fixed rational number");
+  });
+
+  test("degree over 2 has numeric roots in approx mode only", async () => {
+    const exact = await run("isolate", ["x^5-x^2-1.5=0", "x"]);
+    expect(exact.ok ? "ok" : exact.error.message).toContain("decimal coefficients");
+    const out = await text("isolate", ["x^5-x^2-1.5=0", "x"], {
+      options: { "math.mode": "approx" },
+    });
+    const real = out.split("\n").filter((l) => !l.includes("i"));
+    expect(real.length).toBe(1);
+    const x = Number(real[0]!.split("~= ")[1]);
+    expect(x ** 5 - x ** 2 - 1.5).toBeCloseTo(0, 10);
+  });
+});
+
+describe("symbolic angles in degrees", () => {
+  const cases: [string, string, Env[]][] = [
+    ["y=sin(x)", "x", [{ y: 0.3 }, { y: -0.9 }]],
+    ["y=cos(x)", "x", [{ y: 0.3 }]],
+    ["y=tan(x)", "x", [{ y: 4 }]],
+    ["n1*sin(t1)=n2*sin(t2)", "t2", [{ n1: 1, n2: 1.5, t1: 40 }]],
+    ["n1*sin(t1)=n2*sin(t2)", "t1", [{ n1: 1.5, n2: 1, t2: 25 }]],
+    ["y=sin(x/2)", "x", [{ y: 0.3 }]],
+    ["y=sin(2*x+1)", "x", [{ y: 0.3 }]],
+    ["y=sin(x+30)", "x", [{ y: -0.3 }]],
+    ["y=cos(x+30)", "x", [{ y: -0.3 }]],
+    ["y=1.5*sin(x)", "x", [{ y: 0.6 }]],
+    ["y=a*sin(x)+b", "x", [{ y: 3, a: 4, b: 1 }]],
+    ["y=sin(x)^2", "x", [{ y: 0.4 }]],
+    ["y=asin(x)", "x", [{ y: 40 }, { y: -75 }]],
+    ["y=acos(x)", "x", [{ y: 40 }, { y: 150 }]],
+    ["y=atan(x)", "x", [{ y: 40 }]],
+  ];
+
+  test("solutions substitute back, as many as in radians", async () => {
+    for (const [equation, v, sets] of cases) {
+      const inDegrees = await substitutes(equation, v, sets, degrees);
+      const radians = solutions(await text("isolate", [equation, v]), v, "rad").length;
+      expect(inDegrees, equation).toBe(radians);
+    }
+  }, 60_000);
+
+  test("give both families with 180 and 360*k", async () => {
+    const out = await text("isolate", ["y=sin(x)", "x"], { options: degrees });
+    expect(out.split("\n")).toEqual([
+      "x = asin(y)",
+      "x = 180-asin(y)",
+      "for every integer k, x = asin(y) + 360*k is also a solution (not listed)",
+      "for every integer k, x = 180-asin(y) + 360*k is also a solution (not listed)",
+    ]);
+  });
+
+  test("a candidate that is wrong is still refused", async () => {
+    // 180 - asin(2) with a complex asin, which is in radians, does not have the sine 2
+    expect(await code("isolate", ["2=sin(x)", "x"], { options: degrees })).toBe("E_RANGE");
+    // the check itself, given candidates that the solver would not build
+    const check = async (candidate: string, options: Record<string, string>): Promise<string> => {
+      const r = await rt.run(
+        `IN: solve : t ( c:any -- str ) "y" sym:parse "sin(x)" sym:parse "x" c { } _verify "accepted" ;
+         ${lit(candidate)} sym:parse t`,
+        { options },
+      );
+      return r.ok ? "accepted" : r.error.message;
+    };
+    for (const options of [{}, degrees]) {
+      for (const wrong of ["190-asin(y)", "asin(y)+1", "180+asin(y)"]) {
+        expect(await check(wrong, options), wrong).toContain("does not satisfy the equation");
+      }
+    }
+    expect(await check("180-asin(y)", degrees)).toBe("accepted");
+    expect(await check("pi-asin(y)", {})).toBe("accepted");
+  });
+});
