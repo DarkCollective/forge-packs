@@ -1329,6 +1329,207 @@
     }
   },
   {
+    "name": "the remainders written a mod m",
+    "ref": "Sunzi Suanjing: the answer is 23 mod 105",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "2 mod 3\n3 mod 5\n2 mod 7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 23 mod 105",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the remainders written x = a mod m",
+    "ref": "Sunzi Suanjing in the output form",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "x = 2 mod 3\nx = 3 mod 5\nx = 2 mod 7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 23 mod 105",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mixed forms, mod in capitals, free spacing",
+    "ref": "the three forms on one input",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "2 3\n  3 MOD 5 \nx =   2 Mod 7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 23 mod 105",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a negative remainder in the mod form",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "-1 mod 5\n7 mod 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 4 mod 5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the output fed back in",
+    "ref": "the output of crt is a valid input line",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "x = 23 mod 105",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 23 mod 105",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the output and a congruence fed back in",
+    "ref": "x = 23 mod 105 with 23 = 3 (mod 5)",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "x = 23 mod 105\n3 mod 5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 23 mod 105",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an inconsistent system in the x = form",
+    "ref": "1 and 2 differ modulo gcd(4, 6) = 2",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "x = 1 mod 4\nx = 2 mod 6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a line with no modulus in the mod form",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "2 mod",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a line with no remainder in the mod form",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "mod 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a line with a second number after the modulus",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "2 mod 3 5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the word mod twice",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "2 mod mod 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the x with another name",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "y = 2 mod 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the mod word glued to a letter",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "2modx3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the x form without mod",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "x = 2 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "two equals signs",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "x = 2 mod 3 = 4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
     "name": "more than 100 lines",
     "ref": "limit of the op",
     "op": "numtheory:crt",

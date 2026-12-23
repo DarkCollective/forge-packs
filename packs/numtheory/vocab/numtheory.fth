@@ -41,10 +41,34 @@ IN: numtheory
   p int>str e 1 > [ "^" cat e int>str cat ] when
   p ntprime:proven-limit >= [ " (probable prime)" cat ] when ;
 
-: _congruence ( line:str -- list )
-  line ntio:tokens :> ws
+\ The one word of a part of a line, such as the remainder in " 2 ": other text is E_COERCE.
+: _one ( text:str -- str )
+  text ntio:tokens :> ws
+  ws len 1 <> [ "every line must hold a remainder and a modulus" fail-coerce ] when
+  ws 0 nth ;
+
+\ "a m": a remainder and a modulus separated by white space.
+: _two ( text:str -- list )
+  text ntio:tokens :> ws
   ws len 2 <> [ "every line must hold a remainder and a modulus" fail-coerce ] when
   { ws 0 nth _int ws 1 nth _modulus } ;
+
+\ "a mod m", the word mod in any letter case.
+: _mod-pair ( text:str -- list )
+  text lower "mod" split :> parts
+  parts len 2 <> [ "every line must hold a remainder and a modulus" fail-coerce ] when
+  { parts 0 nth _one _int parts 1 nth _one _modulus } ;
+
+\ One congruence: "a m", "a mod m" or "x = a mod m"; the x must be written exactly so.
+: _congruence ( line:str -- list )
+  line "=" split :> sides
+  sides len 2 > [ "every line must hold a remainder and a modulus" fail-coerce ] when
+  sides len 2 = [
+    sides 0 nth ntio:trim "x" = not [ "every line must hold a remainder and a modulus" fail-coerce ] when
+    sides 1 nth _mod-pair
+  ] [
+    line lower "mod" split len 2 = [ line _mod-pair ] [ line _two ] if
+  ] if ;
 
 : _cf-text ( ts:list -- str )
   ts [ int>str ] map :> s
@@ -183,7 +207,7 @@ META: mobius
 ;
 
 : crt ( data:str -- str )
-  "The Chinese remainder theorem: each line holds a remainder and a modulus (a m, meaning x = a mod m); the answer is x = r mod M, with M the least common multiple of the moduli and 0 <= r < M. The moduli need not be coprime; a system without a solution is E_RANGE naming two congruences that disagree. A modulus below 1, no lines, more than 100 lines, a number of more than 100 digits or a combined modulus of more than 1000 digits is E_RANGE; a line that does not hold two integers is E_COERCE." doc
+  "The Chinese remainder theorem: each line holds a remainder and a modulus, written a m, a mod m or x = a mod m (mod in any letter case, free spacing), so the output can be fed back in; the answer is x = r mod M, with M the least common multiple of the moduli and 0 <= r < M. The moduli need not be coprime; a system without a solution is E_RANGE naming two congruences that disagree. A modulus below 1, no lines, more than 100 lines, a number of more than 100 digits or a combined modulus of more than 1000 digits is E_RANGE; a line that does not hold two integers is E_COERCE." doc
   "Number theory" category
   data ntio:lines :> ls
   ls len 0 = [ "there are no congruences in the input" fail-range ] when
@@ -194,7 +218,7 @@ META: mobius
 META: crt
   use-when "You have several remainders of one unknown number and want the number." ;
   link "https://en.wikipedia.org/wiki/Chinese_remainder_theorem" "Chinese remainder theorem on Wikipedia" ;
-  expects "One remainder and modulus on each line" ;
+  expects "Remainder and modulus per line: a m, a mod m or x = a mod m" ;
 ;
 
 : diophantine ( data:str -- str )
