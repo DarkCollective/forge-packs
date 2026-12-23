@@ -59,6 +59,10 @@ function entryOf(m: PackManifest, load: WorkerPackEntry["load"]): WorkerPackEntr
 
 /** The packs this one requires, with their own requirements, in load order. */
 const REQUIRED = {
+  constants: {
+    manifest: readManifest(fileURLToPath(new URL("../../constants", import.meta.url))),
+    load: () => import("@forge/pack-constants/worker"),
+  },
   math: {
     manifest: readManifest(fileURLToPath(new URL("../../math", import.meta.url))),
     load: () => import("@forge/pack-math/worker"),

@@ -27,6 +27,7 @@
     "@forge/ops": "*"
   },
   "devDependencies": {
+    "@forge/pack-constants": "*",
     "@forge/pack-math": "*",
     "@forge/pack-qty": "*",
     "@forge/pack-solving": "*",

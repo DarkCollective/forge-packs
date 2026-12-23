@@ -1,7 +1,7 @@
 \ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
-\ eqlib: an equation library over the qty, symbolic and solving packs (MATH.md M5.6). The equations are Forge's own
-\ selection of standard textbook relations, with their own names, grouping and descriptions. Each cites the section of
-\ an OpenStax textbook (openstax.org) that treats the subject; no calculator's equation library was used.
+\ eqlib: an equation library over the qty, symbolic, solving and constants packs (MATH.md M5.6). The equations are
+\ Forge's own selection of standard textbook relations, with their own names, grouping and descriptions. Each cites the
+\ section of an OpenStax textbook (openstax.org) that treats the subject; no calculator's equation library was used.
 \
 \   eqlib:list     ( topic:str -- str )                          the topics, or the equations of a topic
 \   eqlib:search   ( query:str -- str )                          the equations that mention a word
@@ -11,7 +11,7 @@
 \
 \ A row of the table is id|topic|title|equation|variables|holds when|source, and the variables are
 \ name~unit~description[~constant] separated by ";". A unit is a coherent SI unit (or rad, or 1 for a plain number);
-\ a variable with a constant takes its value from unitlib:constants when none is given.
+\ a variable with a constant takes its value from constants:lib when none is given.
 IN: eqlib
 
 \ ---- the table ----
@@ -82,7 +82,7 @@ op-lens|optics|Thin lens equation|1/f=1/do+1/di|f~m~focal length;do~m~object dis
 op-magnification|optics|Magnification|mag=-di/do|mag~1~linear magnification, negative for an inverted image;di~m~image distance;do~m~object distance|a thin lens or a mirror and rays near the axis|OpenStax University Physics Volume 3, section 2.4 Thin Lenses
 op-lensmaker|optics|Lens maker equation|1/f=(n-1)*(1/R1-1/R2)|f~m~focal length;n~1~index of the lens relative to its surroundings;R1~m~radius of the first surface;R2~m~radius of the second surface|a thin lens, radii with the usual sign convention|OpenStax University Physics Volume 3, section 2.4 Thin Lenses
 op-double-slit|optics|Bright fringes of two slits|d*sin(theta)=m*lambda|d~m~distance between the slits;theta~rad~angle of the fringe~acute;m~1~order of the fringe;lambda~m~wavelength|coherent light of one wavelength|OpenStax University Physics Volume 3, section 3.1 Young's Double-Slit Interference
-op-rayleigh|optics|Rayleigh limit of resolution|theta=122*lambda/(100*D)|theta~rad~smallest angle resolved;lambda~m~wavelength;D~m~diameter of the aperture|a circular aperture and a small angle|OpenStax University Physics Volume 3, section 4.5 Circular Apertures and Resolution
+op-rayleigh|optics|Rayleigh limit of resolution|theta=1.22*lambda/D|theta~rad~smallest angle resolved;lambda~m~wavelength;D~m~diameter of the aperture|a circular aperture and a small angle|OpenStax University Physics Volume 3, section 4.5 Circular Apertures and Resolution
 wv-speed|waves|Wave speed|v=f*lambda|v~m/s~wave speed;f~Hz~frequency;lambda~m~wavelength|a periodic wave|OpenStax University Physics Volume 1, section 16.1 Traveling Waves
 wv-angular|waves|Angular frequency|omega=2*pi*f|omega~rad/s~angular frequency;f~Hz~frequency|a periodic motion|OpenStax University Physics Volume 1, section 15.1 Simple Harmonic Motion
 wv-pendulum|waves|Simple pendulum|Tp=2*pi*sqrt(L/g)|Tp~s~period;L~m~length of the pendulum;g~m/s^2~acceleration of free fall~g_n|small swings of a point mass on a light string|OpenStax University Physics Volume 1, section 15.4 Pendulums
@@ -106,7 +106,7 @@ th-first-law|gases-thermodynamics|First law of thermodynamics|dU=Q-W|dU~J~change
 th-isothermal|gases-thermodynamics|Work of an isothermal expansion|W=n*R*T*ln(V2/V1)|W~J~work done by the gas;n~mol~amount of gas;R~J/(mol*K)~molar gas constant~R_gas;T~K~absolute temperature;V1~m^3~initial volume;V2~m^3~final volume|a reversible isothermal change of an ideal gas|OpenStax University Physics Volume 2, section 3.4 Thermodynamic Processes
 th-adiabatic|gases-thermodynamics|Adiabatic change of an ideal gas|p1*V1^gamma=p2*V2^gamma|p1~Pa~first pressure;V1~m^3~first volume;p2~Pa~second pressure;V2~m^3~second volume;gamma~1~ratio of the heat capacities|a reversible adiabatic change of an ideal gas|OpenStax University Physics Volume 2, section 3.6 Adiabatic Processes for an Ideal Gas
 th-carnot|gases-thermodynamics|Efficiency of a Carnot engine|eff=1-Tc/Th|eff~1~efficiency;Tc~K~temperature of the cold reservoir;Th~K~temperature of the hot reservoir|a reversible engine between two reservoirs|OpenStax University Physics Volume 2, section 4.5 The Carnot Cycle
-th-wien|gases-thermodynamics|Wien displacement law|lambda=b/T|lambda~m~wavelength of greatest emission;b~m*K~Wien displacement constant;T~K~absolute temperature|a black body; b is about 2.898e-3 m K|OpenStax University Physics Volume 3, section 6.1 Blackbody Radiation
+th-wien|gases-thermodynamics|Wien displacement law|lambda=b/T|lambda~m~wavelength of greatest emission;b~m*K~Wien displacement constant~b_wien;T~K~absolute temperature|a black body|OpenStax University Physics Volume 3, section 6.1 Blackbody Radiation
 geo-circle-area|geometry|Area of a circle|A=pi*r^2|A~m^2~area;r~m~radius|a flat circle|OpenStax Prealgebra 2e, section 9.5 Solve Geometry Applications: Circles and Irregular Figures
 geo-circumference|geometry|Circumference of a circle|Cc=2*pi*r|Cc~m~circumference;r~m~radius|a flat circle|OpenStax Prealgebra 2e, section 9.5 Solve Geometry Applications: Circles and Irregular Figures
 geo-sphere-volume|geometry|Volume of a sphere|V=4*pi*r^3/3|V~m^3~volume;r~m~radius|a sphere|OpenStax Prealgebra 2e, section 9.6 Solve Geometry Applications: Volume and Surface Area
@@ -219,7 +219,7 @@ META: show
 \ ---- solving ----
 
 : solve ( id:str var:str -- str )
-  "An equation of the library solved for one of its variables, by solving:isolate: every branch, one to a line, with the conditions it needs after 'if', then the conditions under which the equation holds. An unknown id or variable is E_RANGE, as is a form solving:isolate cannot invert. With math.angle deg solving:isolate does not solve for an angle inside a sine, cosine or tangent (E_RANGE); eqlib:evaluate does." doc
+  "An equation of the library solved for one of its variables, by solving:isolate: every branch, one to a line, with the conditions it needs after 'if', then the conditions under which the equation holds. An unknown id or variable is E_RANGE, as is a form solving:isolate cannot invert." doc
   "Equations" category
   id _find :> row
   row var _variable 0 nth :> v
@@ -249,6 +249,17 @@ META: solve
 : _offset? ( t:str -- bool )
   t "[degC]" _has? t "[degF]" _has? or ;
 
+\ The base units and the constants of the constants pack, which are units too (eV, m_e).
+MEMO: _lib ( -- ext{unitlib} )
+  unitlib:base constants:lib unitlib:merge ;
+
+\ The quantity that a value text writes, its unit read in _lib: the number is read by itself, then given the unit.
+: _quantity-in ( t:str -- any )
+  t "[" index-of :> at
+  at 0 >= t "]" ends-with? and [
+    t 0 at slice "[1]" cat _qty-in qty:value t at 1 + t len 1 - slice _lib qty:make-with
+  ] [ t _qty-in ] if ;
+
 \ The number of the value text in the unit of the variable v. A temperature difference takes no offset unit.
 : _number-in ( t:str v:list -- num )
   v 0 nth :> name
@@ -260,10 +271,10 @@ META: solve
   v 2 nth "change of" _has? v 2 nth "difference" _has? or t _offset? and [
     name " is a difference of temperatures: give it in K" cat fail-range
   ] when
-  bracket [ t ] [ t "[1]" cat ] if _qty-in unit qty:convert qty:value math:>num ;
+  bracket [ t ] [ t "[1]" cat ] if _quantity-in unit _lib qty:convert-with qty:value math:>num ;
 
 : _constant-number ( name:str unit:str -- num )
-  name unitlib:base unitlib:constants unitlib:merge qty:const unit qty:convert qty:value math:>num ;
+  name _lib qty:const unit _lib qty:convert-with qty:value math:>num ;
 
 \ One name=value item added to the record of given texts.
 : _given ( acc:record item:str row:list var:str -- record )
@@ -333,7 +344,7 @@ META: solve
   to len 0 = [
     value _number-text cat unit "1" = [ ] [ "[" cat unit cat "]" cat ] if
   ] [
-    value unit qty:make to qty:convert :> q
+    value unit _lib qty:make-with to _lib qty:convert-with :> q
     q qty:value math:>num _number-text cat
     q qty:unit :> u
     u "1" = [ ] [ "[" cat u cat "]" cat ] if
@@ -398,7 +409,7 @@ META: solve
   unit "rad" = row 3 nth _trig? and [ x _turn / ] [ x ] if ;
 
 : evaluate ( values:str id:str var:str to:str="" -- str )
-  "The value of one variable of an equation from the others, given as name=value with units, separated by commas, semicolons or lines: v0=3[m/s], a=2[m/s^2], t=4[s]. A constant of the equation (g, G, c, h, R) takes its standard value unless it is given. Units are converted and checked (E_UNITS); a value without a unit, a missing or unknown name, or a case with no real solution is E_RANGE. Each real solution is put back into the equation and listed, one to a line, in the unit of the variable or in the unit `to`; results are decimals. For an equation with a sine or cosine only the principal angles are given." doc
+  "The value of one variable of an equation from the others, given as name=value with units, separated by commas, semicolons or lines: v0=3[m/s], a=2[m/s^2], t=4[s]. A constant of the equation (g, G, c, h, R, b) takes its standard value unless it is given. A unit may be any of the base library or a constant of constants:lib, such as eV. Units are converted and checked (E_UNITS); a value without a unit, a missing or unknown name, or a case with no real solution is E_RANGE. Each real solution is put back into the equation and listed, one to a line, in the unit of the variable or in the unit `to`; results are decimals. For an equation with a sine or cosine only the principal angles are given." doc
   "Equations" category
   id _find :> row
   row var _variable :> target

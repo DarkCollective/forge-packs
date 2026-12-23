@@ -128,11 +128,12 @@ beforeAll(async () => {
       qty: entry(manifest("qty"), () => import("@forge/pack-qty/worker")),
       symbolic: entry(manifest("symbolic"), () => import("@forge/pack-symbolic/worker")),
       solving: entry(manifest("solving"), () => import("@forge/pack-solving/worker")),
+      constants: entry(manifest("constants"), () => import("@forge/pack-constants/worker")),
       eqlib: entry(manifest("eqlib"), () => import("../src/worker.js")),
     },
   });
   rt = assembleRuntime(
-    await loader.loadBundle("all", ["math", "qty", "symbolic", "solving", "eqlib"]),
+    await loader.loadBundle("all", ["math", "qty", "symbolic", "solving", "constants", "eqlib"]),
   );
 }, 60_000);
 
@@ -305,37 +306,43 @@ describe("the table", () => {
     }
   });
 
-  test("every constant default is a constant of qty in the unit of its variable", async () => {
+  test("every constant default is a constant of constants:lib in the unit of its variable", async () => {
     for (const e of equations) {
       for (const v of e.variables.filter((x) => x.constant !== "" && x.constant !== "acute")) {
         const r = await run(
-          `${lit(v.constant)} unitlib:base unitlib:constants unitlib:merge qty:const ${lit(v.unit)} qty:convert`,
+          `${lit(v.constant)} unitlib:base constants:lib unitlib:merge qty:const ${lit(v.unit)} unitlib:base constants:lib unitlib:merge qty:convert-with`,
         );
-        expect(r.ok, `${e.id} ${v.name}`).toBe(true);
+        expect(r.ok ? "ok" : r.error.message, `${e.id} ${v.name}`).toBe("ok");
       }
     }
   });
 });
 
 describe("solving for each variable", () => {
-  test("the symbolic solution exists for every variable not listed as unsolvable", async () => {
-    const failed: string[] = [];
-    for (const e of equations) {
-      for (const v of e.variables) {
-        const r = await run(`${lit(e.id)} ${lit(v.name)} eqlib:solve`);
-        failed.push(...unexpected(`${e.id} ${v.name}`, r));
+  test.each(["rad", "deg"])(
+    "the symbolic solution exists for every variable not listed as unsolvable (math.angle %s)",
+    async (angle) => {
+      const failed: string[] = [];
+      for (const e of equations) {
+        for (const v of e.variables) {
+          const r = await run(`${lit(e.id)} ${lit(v.name)} eqlib:solve`, { "math.angle": angle });
+          failed.push(...unexpected(`${e.id} ${v.name}`, r));
+        }
       }
-    }
-    expect(failed).toEqual([]);
-  }, 300_000);
+      expect(failed).toEqual([]);
+    },
+    300_000,
+  );
 
-  test("with math.angle deg an angle is found by evaluate, not by solve", async () => {
-    const solve = await run(`"op-critical" "thetac" eqlib:solve`, { "math.angle": "deg" });
-    expect(solve.ok ? "ok" : solve.error.code).toBe("E_RANGE");
-    const text = await str(`"n1=2, n2=1" "op-critical" "thetac" "deg" eqlib:evaluate`, {
+  test("with math.angle deg an angle is solved for, with 180 for pi", async () => {
+    const text = await str(`"op-critical" "thetac" eqlib:solve`, { "math.angle": "deg" });
+    expect(text).toContain("thetac = asin(n2*n1^-1)");
+    expect(text).toContain("thetac = 180-asin(n2*n1^-1)");
+    expect(text).toContain("+ 360*k");
+    const degrees = await str(`"n1=2, n2=1" "op-critical" "thetac" "deg" eqlib:evaluate`, {
       "math.angle": "deg",
     });
-    expect(results(text)[0]).toBeCloseTo(30, 9);
+    expect(results(degrees)[0]).toBeCloseTo(30, 9);
   });
 
   test.each(["rad", "deg"])(
@@ -361,4 +368,34 @@ describe("solving for each variable", () => {
     },
     300_000,
   );
+});
+
+describe("units and defaults of the constants pack", () => {
+  const h = 6.62607015e-34;
+  const e = 1.602176634e-19;
+
+  test("evaluate reads eV for a value and for the result", async () => {
+    const energy = await str(`"f=5e14[Hz]" "wv-photon" "E" "eV" eqlib:evaluate`);
+    expect(energy).toContain("[eV]");
+    expect(results(energy)[0]).toBeCloseTo((h * 5e14) / e, 12);
+    const f = await str(`"E=2[eV]" "wv-photon" "f" "" eqlib:evaluate`);
+    expect(results(f)[0]! / ((2 * e) / h)).toBeCloseTo(1, 12);
+  });
+
+  test("a unit nothing defines is still refused", async () => {
+    const r = await run(`"f=5[zz]" "wv-photon" "E" "" eqlib:evaluate`);
+    expect(r.ok ? "ok" : r.error.message).toContain("unknown unit 'zz'");
+  });
+
+  test("the Wien constant has its default, and a given value overrides it", async () => {
+    const got = await str(`"T=5772[K]" "th-wien" "lambda" "" eqlib:evaluate`);
+    expect(results(got)[0]! / (2.897771955e-3 / 5772)).toBeCloseTo(1, 12);
+    const given = await str(`"T=2[K], b=6[m*K]" "th-wien" "lambda" "" eqlib:evaluate`);
+    expect(results(given)[0]).toBe(3);
+  });
+
+  test("the Rayleigh limit is 1.22 lambda / D", async () => {
+    const got = await str(`"lambda=550[nm], D=0.1[m]" "op-rayleigh" "theta" "" eqlib:evaluate`);
+    expect(results(got)[0]! / ((1.22 * 550e-9) / 0.1)).toBeCloseTo(1, 12);
+  });
 });

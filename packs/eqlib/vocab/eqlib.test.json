@@ -23,7 +23,7 @@
       "enc": "utf8"
     },
     "expect": {
-      "value": "op-index  Refractive index: n=c/v\nop-snell  Snell law: n1*sin(theta1)=n2*sin(theta2)\nop-critical  Critical angle: sin(thetac)=n2/n1\nop-brewster  Brewster angle: tan(thetab)=n2/n1\nop-malus  Malus law: Ip=I0*cos(theta)^2\nop-lens  Thin lens equation: 1/f=1/do+1/di\nop-magnification  Magnification: mag=-di/do\nop-lensmaker  Lens maker equation: 1/f=(n-1)*(1/R1-1/R2)\nop-double-slit  Bright fringes of two slits: d*sin(theta)=m*lambda\nop-rayleigh  Rayleigh limit of resolution: theta=122*lambda/(100*D)",
+      "value": "op-index  Refractive index: n=c/v\nop-snell  Snell law: n1*sin(theta1)=n2*sin(theta2)\nop-critical  Critical angle: sin(thetac)=n2/n1\nop-brewster  Brewster angle: tan(thetab)=n2/n1\nop-malus  Malus law: Ip=I0*cos(theta)^2\nop-lens  Thin lens equation: 1/f=1/do+1/di\nop-magnification  Magnification: mag=-di/do\nop-lensmaker  Lens maker equation: 1/f=(n-1)*(1/R1-1/R2)\nop-double-slit  Bright fringes of two slits: d*sin(theta)=m*lambda\nop-rayleigh  Rayleigh limit of resolution: theta=1.22*lambda/D",
       "enc": "utf8"
     }
   },
@@ -37,7 +37,7 @@
       "enc": "utf8"
     },
     "expect": {
-      "value": "op-index  Refractive index: n=c/v\nop-snell  Snell law: n1*sin(theta1)=n2*sin(theta2)\nop-critical  Critical angle: sin(thetac)=n2/n1\nop-brewster  Brewster angle: tan(thetab)=n2/n1\nop-malus  Malus law: Ip=I0*cos(theta)^2\nop-lens  Thin lens equation: 1/f=1/do+1/di\nop-magnification  Magnification: mag=-di/do\nop-lensmaker  Lens maker equation: 1/f=(n-1)*(1/R1-1/R2)\nop-double-slit  Bright fringes of two slits: d*sin(theta)=m*lambda\nop-rayleigh  Rayleigh limit of resolution: theta=122*lambda/(100*D)",
+      "value": "op-index  Refractive index: n=c/v\nop-snell  Snell law: n1*sin(theta1)=n2*sin(theta2)\nop-critical  Critical angle: sin(thetac)=n2/n1\nop-brewster  Brewster angle: tan(thetab)=n2/n1\nop-malus  Malus law: Ip=I0*cos(theta)^2\nop-lens  Thin lens equation: 1/f=1/do+1/di\nop-magnification  Magnification: mag=-di/do\nop-lensmaker  Lens maker equation: 1/f=(n-1)*(1/R1-1/R2)\nop-double-slit  Bright fringes of two slits: d*sin(theta)=m*lambda\nop-rayleigh  Rayleigh limit of resolution: theta=1.22*lambda/D",
       "enc": "utf8"
     }
   },
@@ -617,7 +617,7 @@
       "enc": "utf8"
     },
     "expect": {
-      "error": "E_COERCE"
+      "error": "E_RANGE"
     }
   },
   {
@@ -762,6 +762,91 @@
     },
     "expect": {
       "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an energy in electronvolts",
+    "ref": "SI 2019: h*f/e = 6.62607015e-34*5e14/1.602176634e-19",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "wv-photon",
+      "var": "E",
+      "to": "eV"
+    },
+    "input": {
+      "value": "f=5e14[Hz]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "E = 2.0678338484619294[eV]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a value given in electronvolts",
+    "ref": "SI 2019: f = 2*1.602176634e-19/6.62607015e-34",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "wv-photon",
+      "var": "f"
+    },
+    "input": {
+      "value": "E=2[eV]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "f = 483597848416983.56[Hz]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the Wien constant by default",
+    "ref": "CODATA 2022: b = 2.897771955e-3 m K, divided by 5772 K",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "th-wien",
+      "var": "lambda"
+    },
+    "input": {
+      "value": "T=5772[K]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "lambda = 5.020394932432432e-7[m]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the Rayleigh limit",
+    "ref": "hand: 1.22*550e-9/0.1",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "op-rayleigh",
+      "var": "theta"
+    },
+    "input": {
+      "value": "lambda=550[nm], D=0.1[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "theta = 0.00000671[rad]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "solve the Rayleigh limit",
+    "ref": "hand: D = 1.22*lambda/theta",
+    "op": "eqlib:solve",
+    "params": {
+      "var": "D"
+    },
+    "input": {
+      "value": "op-rayleigh",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "D ~= (theta*(1.22*lambda)^-1)^-1  if lambda != 0 and theta*(1.22*lambda)^-1 != 0\nholds when: a circular aperture and a small angle",
+      "enc": "utf8"
     }
   }
 ]

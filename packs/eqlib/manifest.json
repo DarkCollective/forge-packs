@@ -3,14 +3,14 @@
   "format": 1,
   "id": "eqlib",
   "name": "Equation library",
-  "summary": "A starting point for a topic pack: one op on exact fractions.",
-  "description": "A template for topic packs: vocabularies written in FL over the words of the kernel packs, with vectors and a guide. No kinds, no primitives, no capabilities.",
+  "summary": "Named equations with their units: find one, rearrange it, or compute a value.",
+  "description": "A library of textbook equations in nine topics, written in FL over the math, qty, symbolic, solving and constants packs: list and search them, solve one for a variable, or evaluate it with units. No kinds, no primitives, no capabilities.",
   "version": "0.1.0",
   "channel": "internal",
   "licence": "Apache-2.0",
   "requires": {
     "packApi": 1,
-    "packs": ["math", "qty", "symbolic", "solving"]
+    "packs": ["math", "qty", "symbolic", "solving", "constants"]
   },
   "vocabularies": [
     {
