@@ -1,0 +1,2494 @@
+[
+  {
+    "name": "two periods",
+    "ref": "hand computation: 1000/1.1^2 = 100000/121",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "2"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-100000/121",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "to two places",
+    "ref": "hand computation: -826.4462... rounded",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "2",
+      "places": "2"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-826.45",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "annuity in advance",
+    "ref": "PV annuity-due formula, computed by hand with fractions",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "5%",
+      "nper": "3",
+      "pmt": "-100",
+      "timing": "begin"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "126100/441",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero rate",
+    "ref": "hand computation: -(500 + 3*100)",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0",
+      "nper": "3",
+      "pmt": "100"
+    },
+    "input": {
+      "value": "500",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-800",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero periods",
+    "ref": "hand computation: no time passes",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "7%",
+      "nper": "0",
+      "pmt": "5"
+    },
+    "input": {
+      "value": "250",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-250",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative rate",
+    "ref": "hand computation: -100/0.5",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "-50%",
+      "nper": "1"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-200",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "rate of -100%",
+    "ref": "the rate must be above -100%",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "-1",
+      "nper": "1"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "negative periods",
+    "ref": "nper is 0 to 1200",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "-1"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many periods",
+    "ref": "nper is 0 to 1200",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "1201"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "fractional periods",
+    "ref": "nper is a whole number",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "1.5"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "places over 20",
+    "ref": "places is 0 to 20",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "1",
+      "places": "21"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "2"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:present-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "2"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "ten years at 5%",
+    "ref": "hand computation: 1000*1.05^10, a terminating decimal",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "5%",
+      "nper": "10"
+    },
+    "input": {
+      "value": "-1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1628.89462677744140625",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "monthly savings",
+    "ref": "FV annuity formula, computed with fractions",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "6%/12",
+      "nper": "12",
+      "pmt": "-100",
+      "places": "2"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1233.56",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "payments in advance",
+    "ref": "annuity-due formula, computed with fractions",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "0.1",
+      "nper": "2",
+      "pmt": "-100",
+      "timing": "begin"
+    },
+    "input": {
+      "value": "-1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1441",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero rate",
+    "ref": "hand computation: -(-10 + -5*4)",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "0",
+      "nper": "4",
+      "pmt": "-5"
+    },
+    "input": {
+      "value": "-10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "30",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero periods",
+    "ref": "hand computation: the present value with the sign changed",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "0.2",
+      "nper": "0",
+      "pmt": "-5"
+    },
+    "input": {
+      "value": "-10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "10",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "rate as a fraction",
+    "ref": "hand computation: 9*(4/3)^2 = 16",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "1/3",
+      "nper": "2"
+    },
+    "input": {
+      "value": "-9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "16",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "5%",
+      "nper": "10"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:future-value",
+    "params": {
+      "rate": "5%",
+      "nper": "10"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "30 year loan at 6%",
+    "ref": "standard annuity formula; 200000 at 0.5% over 360 is 1199.10 a month",
+    "op": "finance:payment",
+    "params": {
+      "rate": "6%/12",
+      "nper": "360",
+      "places": "2"
+    },
+    "input": {
+      "value": "200000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1199.10",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "exact over two periods",
+    "ref": "hand computation: 100*1.1^2 * 0.1/(1.1^2-1) = 1210/21",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0.1",
+      "nper": "2"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1210/21",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero rate",
+    "ref": "hand computation: -1200/12",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0",
+      "nper": "12"
+    },
+    "input": {
+      "value": "1200",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-100",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "savings goal",
+    "ref": "hand computation: -1210/(1+1.1)",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0.1",
+      "nper": "2",
+      "fv": "1210"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-12100/21",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "in advance",
+    "ref": "annuity-due formula with fractions",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0.1",
+      "nper": "2",
+      "timing": "begin"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1100/21",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no periods",
+    "ref": "there is no payment with no periods",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0.1",
+      "nper": "0"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "integers past the limit",
+    "ref": "1+r to the 1200th has more bits than the run allows",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0.000000001",
+      "nper": "1200"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_LIMIT_VALUE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0.1",
+      "nper": "2"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:payment",
+    "params": {
+      "rate": "0.1",
+      "nper": "2"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "two periods, proved",
+    "ref": "hand computation: 1000*1.1^2 = 1210",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "0",
+      "fv": "1210"
+    },
+    "input": {
+      "value": "-1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "half a period, proved",
+    "ref": "hand computation: (1+3)^(1/2) = 2",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "3",
+      "pmt": "0",
+      "fv": "2000"
+    },
+    "input": {
+      "value": "-1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no exact result",
+    "ref": "ln 2 / ln 1.1 is irrational (MD10)",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "0",
+      "fv": "2000"
+    },
+    "input": {
+      "value": "-1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "zero rate",
+    "ref": "hand computation: 1000/300",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0",
+      "pmt": "-300"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "10/3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "already there",
+    "ref": "hand computation: the present value is the future value",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "0",
+      "fv": "100"
+    },
+    "input": {
+      "value": "-100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "never repaid",
+    "ref": "the payment equals the interest, so the loan never ends",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "-100"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "wrong direction",
+    "ref": "a borrower who also receives payments never ends",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "100"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "zero rate and no payment",
+    "ref": "no number of periods",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0",
+      "pmt": "0"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "all zero",
+    "ref": "every number of periods",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "0"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "1"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:number-of-periods",
+    "params": {
+      "rate": "0.1",
+      "pmt": "1"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "ten per cent, proved",
+    "ref": "hand computation: 1000*1.1^2 = 1210",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "2",
+      "pmt": "0",
+      "fv": "1210"
+    },
+    "input": {
+      "value": "-1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero rate",
+    "ref": "hand computation: 4 payments of 250 repay 1000",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "4",
+      "pmt": "-250"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative rate",
+    "ref": "hand computation: 100*0.9 = 90",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "1",
+      "pmt": "0",
+      "fv": "90"
+    },
+    "input": {
+      "value": "-100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-0.1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "in advance",
+    "ref": "hand computation: 210 = 100*1.1*(1+1.1)... with fractions",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "2",
+      "pmt": "-100",
+      "fv": "231",
+      "timing": "begin"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no exact result",
+    "ref": "the square root of 2, minus 1 (MD10)",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "2",
+      "pmt": "0",
+      "fv": "2"
+    },
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no rate",
+    "ref": "all flows paid out",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "2",
+      "pmt": "-10"
+    },
+    "input": {
+      "value": "-100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no periods",
+    "ref": "no rate with no periods",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "0",
+      "pmt": "0",
+      "fv": "100"
+    },
+    "input": {
+      "value": "-100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "every rate",
+    "ref": "all zero",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "2",
+      "pmt": "0"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many to count",
+    "ref": "signs change twice over 40 periods",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "40",
+      "pmt": "100",
+      "fv": "-2500"
+    },
+    "input": {
+      "value": "-1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "2",
+      "pmt": "1"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:rate-per-period",
+    "params": {
+      "nper": "2",
+      "pmt": "1"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "6% half-yearly",
+    "ref": "hand computation: 1.03^2 - 1",
+    "op": "finance:effective-rate",
+    "params": {
+      "compounds": "2"
+    },
+    "input": {
+      "value": "6%",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.0609",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "yearly",
+    "ref": "one compounding changes nothing",
+    "op": "finance:effective-rate",
+    "params": {
+      "compounds": "1"
+    },
+    "input": {
+      "value": "0.07",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.07",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "monthly to six places",
+    "ref": "(1.01)^12 - 1 = 0.126825030...",
+    "op": "finance:effective-rate",
+    "params": {
+      "places": "6"
+    },
+    "input": {
+      "value": "12%",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.126825",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "zero rate",
+    "op": "finance:effective-rate",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative",
+    "ref": "hand computation: 0.95^2 - 1",
+    "op": "finance:effective-rate",
+    "params": {
+      "compounds": "2"
+    },
+    "input": {
+      "value": "-10%",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-0.0975",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "too low",
+    "ref": "j/m must be above -100%",
+    "op": "finance:effective-rate",
+    "params": {
+      "compounds": "2"
+    },
+    "input": {
+      "value": "-200%",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no compoundings",
+    "ref": "compounds is 1 to 1000",
+    "op": "finance:effective-rate",
+    "params": {
+      "compounds": "0"
+    },
+    "input": {
+      "value": "0.1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many compoundings",
+    "ref": "compounds is 1 to 1000",
+    "op": "finance:effective-rate",
+    "params": {
+      "compounds": "1001"
+    },
+    "input": {
+      "value": "0.1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:effective-rate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:effective-rate",
+    "params": {},
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "proved square",
+    "ref": "hand computation: 1.21 = 1.1^2",
+    "op": "finance:nominal-rate",
+    "params": {
+      "compounds": "2"
+    },
+    "input": {
+      "value": "21%",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "yearly",
+    "ref": "one compounding changes nothing",
+    "op": "finance:nominal-rate",
+    "params": {
+      "compounds": "1"
+    },
+    "input": {
+      "value": "0.07",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.07",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "zero rate",
+    "op": "finance:nominal-rate",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative",
+    "ref": "hand computation: 0.81 = 0.9^2",
+    "op": "finance:nominal-rate",
+    "params": {
+      "compounds": "2"
+    },
+    "input": {
+      "value": "-19%",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-0.2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no exact result",
+    "ref": "the square root of 2 (MD10)",
+    "op": "finance:nominal-rate",
+    "params": {
+      "compounds": "2"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "-100%",
+    "ref": "the rate must be above -100%",
+    "op": "finance:nominal-rate",
+    "params": {},
+    "input": {
+      "value": "-100%",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many compoundings",
+    "ref": "compounds is 1 to 1000",
+    "op": "finance:nominal-rate",
+    "params": {
+      "compounds": "1001"
+    },
+    "input": {
+      "value": "0.1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:nominal-rate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:nominal-rate",
+    "params": {},
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "decay",
+    "ref": "hand computation: 100*0.95^3",
+    "op": "finance:compound",
+    "params": {
+      "rate": "-5%",
+      "nper": "3"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "85.7375",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "keeps the sign",
+    "ref": "hand computation: -100*1.1^2",
+    "op": "finance:compound",
+    "params": {
+      "rate": "10%",
+      "nper": "2"
+    },
+    "input": {
+      "value": "-100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-121",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero periods",
+    "ref": "hand computation",
+    "op": "finance:compound",
+    "params": {
+      "rate": "0.5",
+      "nper": "0"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "100",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero amount",
+    "ref": "hand computation",
+    "op": "finance:compound",
+    "params": {
+      "rate": "0.5",
+      "nper": "9"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "rate of -100%",
+    "ref": "rate above -100%",
+    "op": "finance:compound",
+    "params": {
+      "rate": "-100%",
+      "nper": "1"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:compound",
+    "params": {
+      "rate": "-5%",
+      "nper": "3"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:compound",
+    "params": {
+      "rate": "-5%",
+      "nper": "3"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "90 days of 365",
+    "ref": "hand computation: 1000*0.05*90/365 = 12.328...",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "5%",
+      "time": "90/365",
+      "places": "2"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "interest: 12.33\ntotal: 1012.33",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "exact",
+    "ref": "hand computation",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "0.1",
+      "time": "3"
+    },
+    "input": {
+      "value": "200",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "interest: 60\ntotal: 260",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero time",
+    "ref": "hand computation",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "0.1",
+      "time": "0"
+    },
+    "input": {
+      "value": "200",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "interest: 0\ntotal: 200",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative time",
+    "ref": "time is 0 or more",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "0.1",
+      "time": "-1"
+    },
+    "input": {
+      "value": "200",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "5%",
+      "time": "90/365",
+      "places": "2"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "5%",
+      "time": "90/365",
+      "places": "2"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "three flows",
+    "ref": "hand computation: -1000 + 500/1.1 + 700/1.21",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "0.1"
+    },
+    "input": {
+      "value": "-1000, 500, 700",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4000/121",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lines and semicolons",
+    "ref": "hand computation: zero rate adds the flows",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "0"
+    },
+    "input": {
+      "value": "-5;2\n3\t4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero at the IRR",
+    "ref": "definition of the IRR",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "10%"
+    },
+    "input": {
+      "value": "-100 110",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one flow",
+    "ref": "the first flow is not discounted",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "0.5"
+    },
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative rate",
+    "ref": "hand computation: 1/0.5",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "-50%"
+    },
+    "input": {
+      "value": "0 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no flows",
+    "ref": "empty input",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "0.1"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed flow",
+    "ref": "a word is not a number",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "0.1"
+    },
+    "input": {
+      "value": "1 two",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "too many flows",
+    "ref": "at most 600",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "0.1"
+    },
+    "input": {
+      "value": "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "rate of -100%",
+    "ref": "rate above -100%",
+    "op": "finance:net-present-value",
+    "params": {
+      "rate": "-1"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "one period",
+    "ref": "hand computation: 110/100 - 1",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-100 110",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two rates",
+    "ref": "-100 + 230/x - 132/x^2 = 0 at x = 1.1 and 1.2",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-100 230 -132",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "several internal rates of return (2):\n0.1\n0.2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "three rates",
+    "ref": "(x - 1)(x - 2)(x - 3) = x^3 - 6x^2 + 11x - 6",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "1 -6 11 -6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "several internal rates of return (3):\n0\n1\n2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a double rate",
+    "ref": "-(x - 1)^2: one distinct rate",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-1 2 -1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative",
+    "ref": "hand computation",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-100 50",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-0.5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zeros at the ends",
+    "ref": "zero flows at the ends do not change the rate",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "0 -100 110 0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "tiny rate",
+    "ref": "hand computation",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-1 1.0000000001",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.0000000001",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no sign change",
+    "ref": "no rate",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "100 100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no real rate",
+    "ref": "x^2 - 2x + 2 has no real root",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "1 -2 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "one flow",
+    "ref": "no rate",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "all zero",
+    "ref": "every rate",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "0 0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "irrational",
+    "ref": "MD10",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-1000 500 700",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "empty input",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "not a number",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-1 x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "too many to count",
+    "ref": "several sign changes over more than 31 flows",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "-1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 -1 2 -1 ",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "two irrational rates",
+    "ref": "x^2 - 4x + 2 = 0 at 2 +/- the square root of 2 (MD10)",
+    "op": "finance:internal-rate",
+    "params": {},
+    "input": {
+      "value": "1 -4 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "four periods",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "period payment interest principal balance\n1 256.28 10.00 246.28 753.72\n2 256.28 7.54 248.74 504.98\n3 256.28 5.05 251.23 253.75\n4 256.29 2.54 253.75 0.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero rate",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "0",
+      "nper": "3"
+    },
+    "input": {
+      "value": "10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "period payment interest principal balance\n1 3.33 0.00 3.33 6.67\n2 3.33 0.00 3.33 3.34\n3 3.34 0.00 3.34 0.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "paid off early",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero: the payment rounds up",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "0",
+      "nper": "8"
+    },
+    "input": {
+      "value": "0.05",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "period payment interest principal balance\n1 0.01 0.00 0.01 0.04\n2 0.01 0.00 0.01 0.03\n3 0.01 0.00 0.01 0.02\n4 0.01 0.00 0.01 0.01\n5 0.01 0.00 0.01 0.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative rate",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "-10%",
+      "nper": "3"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "period payment interest principal balance\n1 26.90 -10.00 36.90 63.10\n2 26.90 -6.31 33.21 29.89\n3 26.90 -2.99 29.89 0.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no places",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "5%/12",
+      "nper": "6",
+      "places": "0"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "period payment interest principal balance\n1 169 4 165 835\n2 169 3 166 669\n3 169 3 166 503\n4 169 2 167 336\n5 169 1 168 168\n6 169 1 168 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one period",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "2%",
+      "nper": "1"
+    },
+    "input": {
+      "value": "500",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "period payment interest principal balance\n1 510.00 10.00 500.00 0.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "payment below the rounding",
+    "ref": "the payment rounds to 0",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "0",
+      "nper": "600",
+      "places": "0"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no periods",
+    "ref": "nper is 1 to 600",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "0",
+      "nper": "0"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many periods",
+    "ref": "nper is 1 to 600",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "0",
+      "nper": "601"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "zero amount",
+    "ref": "the amount is above 0",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "negative amount",
+    "ref": "the amount is above 0",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "-5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many decimals",
+    "ref": "the amount has more places than the schedule",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "1.005",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "places over 10",
+    "ref": "places is 0 to 10",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "1%",
+      "nper": "4",
+      "places": "11"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:amortisation",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "four periods",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "periods: 4\npayment: 256.28\nlast payment: 256.29\ntotal paid: 1025.13\ntotal interest: 25.13\ntotal principal: 1000.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero rate",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "0",
+      "nper": "3"
+    },
+    "input": {
+      "value": "10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "periods: 3\npayment: 3.33\nlast payment: 3.34\ntotal paid: 10.00\ntotal interest: 0.00\ntotal principal: 10.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "paid off early",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero: the payment rounds up",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "0",
+      "nper": "8"
+    },
+    "input": {
+      "value": "0.05",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "periods: 5\npayment: 0.01\nlast payment: 0.01\ntotal paid: 0.05\ntotal interest: 0.00\ntotal principal: 0.05",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative rate",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "-10%",
+      "nper": "3"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "periods: 3\npayment: 26.90\nlast payment: 26.90\ntotal paid: 80.70\ntotal interest: -19.30\ntotal principal: 100.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no places",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "5%/12",
+      "nper": "6",
+      "places": "0"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "periods: 6\npayment: 169\nlast payment: 169\ntotal paid: 1014\ntotal interest: 14\ntotal principal: 1000",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one period",
+    "ref": "schedule computed apart with exact fractions, rounding halves away from zero",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "2%",
+      "nper": "1"
+    },
+    "input": {
+      "value": "500",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "periods: 1\npayment: 510.00\nlast payment: 510.00\ntotal paid: 510.00\ntotal interest: 10.00\ntotal principal: 500.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "payment below the rounding",
+    "ref": "the payment rounds to 0",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "0",
+      "nper": "600",
+      "places": "0"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no periods",
+    "ref": "nper is 1 to 600",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "0",
+      "nper": "0"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many periods",
+    "ref": "nper is 1 to 600",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "0",
+      "nper": "601"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "zero amount",
+    "ref": "the amount is above 0",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "negative amount",
+    "ref": "the amount is above 0",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "-5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too many decimals",
+    "ref": "the amount has more places than the schedule",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "1.005",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "places over 10",
+    "ref": "places is 0 to 10",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "1%",
+      "nper": "4",
+      "places": "11"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "1%",
+      "nper": "4"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "30 year loan",
+    "ref": "the textbook 200000 at 6% over 30 years",
+    "op": "finance:amortisation-totals",
+    "params": {
+      "rate": "6%/12",
+      "nper": "360"
+    },
+    "input": {
+      "value": "200000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "periods: 360\npayment: 1199.10\nlast payment: 1200.14\ntotal paid: 431677.04\ntotal interest: 231677.04\ntotal principal: 200000.00",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "up",
+    "ref": "hand computation",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "100"
+    },
+    "input": {
+      "value": "80",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "25%",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "down",
+    "ref": "hand computation",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "80"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-20%",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "from below zero",
+    "ref": "measured against the size of the old value",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "-25"
+    },
+    "input": {
+      "value": "-50",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "50%",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a third",
+    "ref": "hand computation",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "4",
+      "places": "2"
+    },
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "33.33%",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "unchanged",
+    "ref": "hand computation",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "7"
+    },
+    "input": {
+      "value": "7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0%",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "from zero",
+    "ref": "no percentage change from 0",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "5"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "1"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:percent-change",
+    "params": {
+      "new": "1"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "units",
+    "ref": "hand computation: 5000/10",
+    "op": "finance:break-even",
+    "params": {
+      "price": "25",
+      "variable": "15"
+    },
+    "input": {
+      "value": "5000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "500",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "not whole",
+    "ref": "hand computation: 100/3",
+    "op": "finance:break-even",
+    "params": {
+      "price": "5",
+      "variable": "2"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "100/3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no fixed costs",
+    "ref": "hand computation",
+    "op": "finance:break-even",
+    "params": {
+      "price": "25",
+      "variable": "15"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "price too low",
+    "ref": "price above variable cost",
+    "op": "finance:break-even",
+    "params": {
+      "price": "2",
+      "variable": "2"
+    },
+    "input": {
+      "value": "10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "negative costs",
+    "ref": "fixed costs 0 or more",
+    "op": "finance:break-even",
+    "params": {
+      "price": "25",
+      "variable": "15"
+    },
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number: every number is required",
+    "op": "finance:break-even",
+    "params": {
+      "price": "25",
+      "variable": "15"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "1.2.3 is not a number",
+    "op": "finance:break-even",
+    "params": {
+      "price": "25",
+      "variable": "15"
+    },
+    "input": {
+      "value": "1.2.3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

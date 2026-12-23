@@ -1,0 +1,59 @@
+{
+  "title": "What will this loan cost me?",
+  "summary": "Find the monthly payment of a loan, the total interest, and what a shorter term saves.",
+  "order": 10,
+  "packs": ["finance"],
+  "stages": [
+    {
+      "question": "What is the monthly payment?",
+      "input": {
+        "file": "loan.txt",
+        "format": "text",
+        "caption": "The amount borrowed"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The payment, negative because you pay it"
+      },
+      "next": [
+        {
+          "when": "You want to know what the loan costs in interest",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "How much interest is paid in all?",
+      "input": {
+        "file": "loan.txt",
+        "format": "text",
+        "caption": "The same loan"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "Totals of the repayment schedule"
+      },
+      "next": [
+        {
+          "when": "You want to compare a term half as long",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "What does a shorter term save?",
+      "input": {
+        "file": "loan.txt",
+        "format": "text",
+        "caption": "The same loan"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "Totals over 180 months"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "finance",
+  "name": "Finance",
+  "summary": "Time value of money, cash flows, loan schedules and rates.",
+  "description": "Present and future value, payments, periods and rates, net present value and internal rate of return, amortisation schedules, simple interest, percentage change and break-even, exact over fractions, with the relations as a rule library. A calculation aid, not financial advice. In FL over the math and symbolic packs.",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": {
+    "packApi": 1,
+    "packs": ["math", "symbolic"]
+  },
+  "vocabularies": [
+    {
+      "name": "finance"
+    }
+  ],
+  "entries": {
+    "worker": "src/worker.ts"
+  },
+  "capabilities": {
+    "effects": []
+  },
+  "budget": {
+    "total": 23000,
+    "worker": 23000
+  }
+}

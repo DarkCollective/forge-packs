@@ -1,0 +1,10 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "finance:amortisation-totals",
+      "params": { "rate": "6%/12", "nper": "180" }
+    }
+  ]
+}

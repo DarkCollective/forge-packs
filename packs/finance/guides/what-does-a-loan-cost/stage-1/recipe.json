@@ -1,0 +1,10 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "finance:payment",
+      "params": { "rate": "6%/12", "nper": "360", "places": "2" }
+    }
+  ]
+}
