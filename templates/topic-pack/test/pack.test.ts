@@ -41,7 +41,10 @@ const readManifest = (dir: string): PackManifest =>
   JSON.parse(readFileSync(`${dir}/manifest.json`, "utf8")) as PackManifest;
 const manifestJson = readManifest(root);
 const id = manifestJson.id;
-const vocabularies = manifestJson.vocabularies.map((v) => v.name);
+// The internal vocabularies hold words for FL, not ops.
+const vocabularies = manifestJson.vocabularies
+  .filter((v) => v.internal !== true)
+  .map((v) => v.name);
 
 /** The registry entry of a pack as the generator writes it. */
 function entryOf(m: PackManifest, load: WorkerPackEntry["load"]): WorkerPackEntry {
