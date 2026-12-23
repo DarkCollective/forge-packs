@@ -1,0 +1,15 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "finance:future-value",
+      "params": {
+        "rate": "5%/12",
+        "nper": "120",
+        "pmt": "-200",
+        "places": "2"
+      }
+    }
+  ]
+}

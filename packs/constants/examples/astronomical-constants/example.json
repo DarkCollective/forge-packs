@@ -1,0 +1,15 @@
+{
+  "title": "Which astronomical constants are there?",
+  "summary": "List one group of the constants with their symbols.",
+  "order": 20,
+  "tags": ["Forge", "Physical constants"],
+  "input": {
+    "file": "group.txt",
+    "format": "text",
+    "caption": "The name of a group"
+  },
+  "result": {
+    "view": "text",
+    "caption": "Symbol and name, one to a line"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "What does a monthly rate really cost in a year?",
+  "summary": "Turn a nominal yearly rate, compounded monthly, into the effective rate.",
+  "order": 20,
+  "tags": ["Forge", "Finance"],
+  "input": {
+    "file": "rate.txt",
+    "format": "text",
+    "caption": "The nominal yearly rate"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The effective yearly rate"
+  }
+}

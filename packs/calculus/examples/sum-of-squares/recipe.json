@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "calculus:summation",
+      "params": {
+        "var": "k",
+        "from": "1",
+        "to": "n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "What will monthly savings grow to?",
+  "summary": "Find the future value of a payment made every month.",
+  "order": 10,
+  "tags": ["Forge", "Finance"],
+  "input": {
+    "file": "saved.txt",
+    "format": "text",
+    "caption": "The amount already saved"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The balance after 120 months"
+  }
+}

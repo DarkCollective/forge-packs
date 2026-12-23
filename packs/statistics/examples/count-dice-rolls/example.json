@@ -1,0 +1,15 @@
+{
+  "title": "How often did each face of a die come up?",
+  "summary": "Turn a list of rolls into a frequency table.",
+  "order": 20,
+  "tags": ["Forge", "Statistics"],
+  "input": {
+    "file": "rolls.txt",
+    "format": "text",
+    "caption": "Ten rolls of a die"
+  },
+  "result": {
+    "view": "text",
+    "caption": "Value, count and share of the total"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "What is the sum of the first n squares?",
+  "summary": "Get a closed formula for 1 + 4 + 9 and so on up to n squared.",
+  "order": 10,
+  "tags": ["Forge", "Calculus"],
+  "input": {
+    "file": "term.txt",
+    "format": "text",
+    "caption": "The term to add up"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The sum as a formula in n"
+  }
+}

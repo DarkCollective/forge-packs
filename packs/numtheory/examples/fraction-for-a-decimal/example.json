@@ -1,0 +1,15 @@
+{
+  "title": "Which simple fraction is closest to this decimal?",
+  "summary": "Find the best fraction whose denominator stays small.",
+  "order": 10,
+  "tags": ["Forge", "Number theory"],
+  "input": {
+    "file": "value.txt",
+    "format": "text",
+    "caption": "A decimal"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The closest fraction"
+  }
+}

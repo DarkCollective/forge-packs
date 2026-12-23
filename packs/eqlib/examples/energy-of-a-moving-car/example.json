@@ -1,0 +1,15 @@
+{
+  "title": "How much energy does a moving car carry?",
+  "summary": "Evaluate the kinetic energy equation with units.",
+  "order": 10,
+  "tags": ["Forge", "Equation library"],
+  "input": {
+    "file": "car.txt",
+    "format": "text",
+    "caption": "Mass and speed with units"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The kinetic energy"
+  }
+}

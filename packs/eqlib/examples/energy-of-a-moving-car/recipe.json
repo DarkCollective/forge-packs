@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "eqlib:evaluate",
+      "params": {
+        "id": "en-kinetic",
+        "var": "K",
+        "to": "kJ"
+      }
+    }
+  ]
+}

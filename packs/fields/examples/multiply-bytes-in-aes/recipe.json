@@ -1,0 +1,14 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "fields:gfpn",
+      "params": {
+        "p": "2",
+        "n": 8,
+        "modulus": "x^8+x^4+x^3+x+1"
+      }
+    }
+  ]
+}

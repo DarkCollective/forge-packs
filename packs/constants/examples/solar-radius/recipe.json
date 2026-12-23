@@ -1,0 +1,16 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "constants:value"
+    },
+    {
+      "kind": "op",
+      "op": "quantity:convert",
+      "params": {
+        "to": "km"
+      }
+    }
+  ]
+}

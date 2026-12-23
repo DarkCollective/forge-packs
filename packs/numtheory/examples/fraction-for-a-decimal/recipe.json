@@ -1,0 +1,12 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "numtheory:best-approximation",
+      "params": {
+        "max-denominator": "1000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "How does AES multiply two bytes?",
+  "summary": "Multiply two elements of the field with 256 elements that AES uses.",
+  "order": 10,
+  "tags": ["Forge", "Finite fields"],
+  "input": {
+    "file": "bytes.txt",
+    "format": "text",
+    "caption": "Two bytes in hex, in braces"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The product, a byte"
+  }
+}

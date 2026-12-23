@@ -1,0 +1,22 @@
+<!--prose:intro-->
+<p>
+  Inside AES a byte is a polynomial with the coefficients 0 and 1, and bytes are multiplied as
+  polynomials. FIPS 197 works this product as its example.
+</p>
+
+<!--prose:inputs-->
+<p>The input is the product to work out, with each byte in hex between braces.</p>
+
+<!--prose:steps-->
+<ol class="steps">
+  <li>
+    Multiply in the field with two to the power 8 elements, reducing by the polynomial that AES
+    uses.
+  </li>
+</ol>
+
+<!--prose:result-->
+<p>
+  The product is <code>{c1}</code>, the value that FIPS 197 gives. It is not the product of the two
+  bytes as whole numbers. This is for study: it is not for protecting keys.
+</p>

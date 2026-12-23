@@ -1,0 +1,15 @@
+{
+  "title": "How do I summarise a set of timings?",
+  "summary": "Get the count, mean, median, quartiles and variance of some numbers, exactly.",
+  "order": 10,
+  "tags": ["Forge", "Statistics"],
+  "input": {
+    "file": "timings.txt",
+    "format": "text",
+    "caption": "Six timings in seconds"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The summary, as exact fractions"
+  }
+}

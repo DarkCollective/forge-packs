@@ -1,0 +1,15 @@
+{
+  "title": "What did each ticket cost?",
+  "summary": "Solve two equations with two unknowns, exactly.",
+  "order": 10,
+  "tags": ["Forge", "Solving"],
+  "input": {
+    "file": "tickets.txt",
+    "format": "text",
+    "caption": "Two equations, one to a line"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The price of each ticket"
+  }
+}

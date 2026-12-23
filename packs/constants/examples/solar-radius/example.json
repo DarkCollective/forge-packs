@@ -1,0 +1,15 @@
+{
+  "title": "How big is the Sun in kilometres?",
+  "summary": "Take a named astronomical constant and change its unit.",
+  "order": 10,
+  "tags": ["Forge", "Physical constants", "Quantities"],
+  "input": {
+    "file": "symbol.txt",
+    "format": "text",
+    "caption": "The symbol of a constant"
+  },
+  "result": {
+    "view": "text",
+    "caption": "The radius in kilometres"
+  }
+}
