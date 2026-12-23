@@ -7,7 +7,7 @@
 \   solving:quadratic  ( x:str var:str -- str )                          the two roots of a quadratic
 \   solving:polynomial ( x:str var:str -- str )                          exact roots with multiplicities
 \   solving:roots      ( x:str var:str sweeps:int -- str )               all complex roots, numeric
-\   solving:root       ( x:str lo:str hi:str var:str steps:int -- str )  one real root in a bracket, numeric
+\   solving:root       ( x:str lo:ext{sym} hi:ext{sym} var:str steps:int -- str )  one real root in a bracket, numeric
 \   solving:linear     ( x:str vars:str -- str )                         a small linear system
 IN: solving
 
@@ -168,11 +168,11 @@ META: roots
   see-also polynomial root ;
 ;
 
-: root ( x:str lo:str="0" hi:str="1" var:str="x" steps:int[1..200]=200 -- str )
+: root ( x:str lo:ext{sym}="0" hi:ext{sym}="1" var:str="x" steps:int[1..200]=200 -- str )
   "One real root between lo and hi, where the difference of the two sides changes sign, by Newton's method kept inside the bracket by bisection. The root is given as a decimal and checked: the difference there is at most 1e-6 of its smaller size at the ends, so a pole or a jump is E_RANGE. No sign change, or no convergence in the step limit, is E_RANGE." doc
   "Solving" category
   var sym:var sym:>str :> v
-  x _in v lo _in hi _in steps solve:root :> found
+  x _in v lo hi steps solve:root :> found
   v " ~= " cat found sym:>str cat ;
 
 META: root

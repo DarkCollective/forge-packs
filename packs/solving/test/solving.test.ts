@@ -726,3 +726,34 @@ describe("symbolic angles in degrees", () => {
     expect(await check("pi-asin(y)", {})).toBe("accepted");
   });
 });
+
+describe("the ends of the interval of root are expression parameters", () => {
+  const root = async (lo: string, hi: string): Promise<string> => {
+    const r = await rt.run(
+      `"x^2=2" ${JSON.stringify(lo)} ${JSON.stringify(hi)} "x" 200 solving:root`,
+    );
+    return r.ok ? String((r.stack[0] as { v: unknown }).v) : r.error.code;
+  };
+
+  test("spaces, decimals and constants keep their meaning", async () => {
+    const plain = await root("1", "2");
+    expect(plain).toMatch(/^x ~= 1\.41421356/);
+    for (const [lo, hi] of [
+      [" 1\n", "2\t"],
+      ["1.0", "2.0"],
+      ["1", "pi/2"],
+      ["0.5", "2.5e0"],
+    ] as const) {
+      expect((await root(lo, hi)).slice(0, 12), `${lo} ${hi}`).toBe(plain.slice(0, 12));
+    }
+  });
+
+  test("form feed and vertical tab around an end are white space", async () => {
+    const r = await rt.run('"x^2=2" 12 cp>str "1" cat "2" 11 cp>str cat "x" 200 solving:root');
+    expect(r.ok && String((r.stack[0] as { v: unknown }).v)).toMatch(/^x ~= 1\.41421356/);
+  });
+
+  test("a bad end is E_COERCE", async () => {
+    for (const bad of ["", "2x", "1+"]) expect(await root(bad, "2"), bad).toBe("E_COERCE");
+  });
+});

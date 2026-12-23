@@ -536,3 +536,41 @@ describe("the guides run as written", () => {
 });
 
 const GUIDE_RESULTS = ["cos(x)+x*sin(x)", "x*cos(x)", "0.746824132812427\n7.887024366937112e-13"];
+
+describe("limits and points are expression parameters", () => {
+  const integral = (to: string): Promise<string> => op("definite-integral", ["x", "x", "0", to]);
+
+  test.each([
+    ["1", "1/2"],
+    [" \t1\n ", "1/2"],
+    ["1.5", "1.125"],
+    ["pi/2", "1/2*(1/2*pi)^2"],
+  ])("the upper limit %j", async (to, expected) => {
+    expect(await integral(to)).toBe(expected);
+  });
+
+  test("form feed and vertical tab around a limit are white space", async () => {
+    const out = await r.text(
+      '"x" "x" "0" 12 cp>str "1" cat 11 cp>str cat calculus:definite-integral',
+    );
+    expect(out).toBe("str:1/2");
+  });
+
+  test("a limit with a unit is read as a quantity, which this integral refuses", async () => {
+    expect(await integral("2[m]")).toMatch(/^error E_RANGE/);
+  });
+
+  test("a register supplies a limit as text", async () => {
+    const out = await r.text(
+      ': f ( -- str ) "1" :> top "x" "x" "0" top calculus:definite-integral ; f',
+    );
+    expect(out).toBe("str:1/2");
+  });
+
+  test("a bad limit or point is E_COERCE", async () => {
+    for (const bad of ["", "  ", "2x", "1+", "\u00a01"]) {
+      expect(await integral(bad), JSON.stringify(bad)).toMatch(/^error E_COERCE/);
+    }
+    expect(await op("taylor", ["exp(x)", "x", "2x", 2])).toMatch(/^error E_COERCE/);
+  });
+});
