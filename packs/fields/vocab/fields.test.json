@@ -1,0 +1,2346 @@
+[
+  {
+    "name": "division",
+    "ref": "hand computation: 5*3 = 15 = 1 mod 7, so 3/5 = 3*3 = 9 = 2",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "3 / 5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative value",
+    "ref": "hand computation",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "unreduced operands",
+    "ref": "hand computation: 100 mod 7",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "10 * 10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "precedence and parentheses",
+    "ref": "hand computation: -4 + 9",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "-2^2 + (1 + 2) * 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative power",
+    "ref": "hand computation: 2*4 = 8 = 1 mod 7",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "2^-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero to the zero",
+    "ref": "convention of the core powmod",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "0^0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hex modulus and a unicode times sign",
+    "ref": "hand computation: 32 mod 13",
+    "op": "fields:gfp",
+    "params": {
+      "p": "0xd"
+    },
+    "input": {
+      "value": "0x10 × 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no expression",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "ends too soon",
+    "ref": "malformed",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "3 +",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "no x modulo p",
+    "ref": "x is not a number",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "division by zero",
+    "ref": "0 has no inverse",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "1 / 0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "negative power of zero",
+    "ref": "7 is 0 mod 7",
+    "op": "fields:gfp",
+    "params": {},
+    "input": {
+      "value": "7^-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "composite modulus",
+    "ref": "15 = 3*5",
+    "op": "fields:gfp",
+    "params": {
+      "p": "15"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "Carmichael number",
+    "ref": "561 = 3*11*17",
+    "op": "fields:gfp",
+    "params": {
+      "p": "561"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "strong pseudoprime to the bases up to 37",
+    "ref": "Sorenson and Webster 2015: 318665857834031151167461 = 399165290221 * 798330580441",
+    "op": "fields:gfp",
+    "params": {
+      "p": "318665857834031151167461"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "modulus one",
+    "ref": "not a prime",
+    "op": "fields:gfp",
+    "params": {
+      "p": "1"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "negative modulus",
+    "ref": "not a prime",
+    "op": "fields:gfp",
+    "params": {
+      "p": "-7"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "modulus not a number",
+    "ref": "malformed",
+    "op": "fields:gfp",
+    "params": {
+      "p": "seven"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "add",
+    "ref": "hand computation modulo 7",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "add"
+    },
+    "input": {
+      "value": "5 4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "subtract",
+    "ref": "hand computation modulo 7",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "sub"
+    },
+    "input": {
+      "value": "3, 5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multiply",
+    "ref": "hand computation modulo 7",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "mul"
+    },
+    "input": {
+      "value": "3\n5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "divide",
+    "ref": "hand computation modulo 7",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "div"
+    },
+    "input": {
+      "value": "3 5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "inverse",
+    "ref": "hand computation modulo 7",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "inverse"
+    },
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "power",
+    "ref": "hand computation modulo 7",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "power"
+    },
+    "input": {
+      "value": "3 6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative exponent",
+    "ref": "hand computation modulo 7",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "power"
+    },
+    "input": {
+      "value": "3 -1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no operands",
+    "op": "fields:gfp-calc",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "one operand short",
+    "ref": "two are needed",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "add"
+    },
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed operand",
+    "ref": "b is not a number",
+    "op": "fields:gfp-calc",
+    "params": {},
+    "input": {
+      "value": "3 b",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "inverse of zero",
+    "ref": "0 has no inverse",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "inverse"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "division by zero",
+    "ref": "0 has no inverse",
+    "op": "fields:gfp-calc",
+    "params": {
+      "op": "div"
+    },
+    "input": {
+      "value": "1 0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "composite modulus",
+    "ref": "4 = 2*2",
+    "op": "fields:gfp-calc",
+    "params": {
+      "p": "4"
+    },
+    "input": {
+      "value": "1 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "AES multiplication",
+    "ref": "FIPS 197 section 4.2",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "{57} * {83}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "{c1}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "AES multiplication by 0x13",
+    "ref": "FIPS 197 section 4.2.1",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "{57} · {13}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "{fe}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "xtime",
+    "ref": "FIPS 197 section 4.2.1",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "{57} * {02}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "{ae}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "AES addition",
+    "ref": "FIPS 197 section 4.1",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "{57} + {83}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "{d4}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "inverse used by the S-box",
+    "ref": "FIPS 197 section 5.1.1: {53} and {ca} are inverses",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "1 / {53}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "{ca}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "0x spelling and polynomial output",
+    "ref": "FIPS 197 section 4: {57}",
+    "op": "fields:gfpn",
+    "params": {
+      "format": "poly"
+    },
+    "input": {
+      "value": "0x57",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^6 + x^4 + x^2 + x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "default modulus of GF(9)",
+    "ref": "hand computation: the modulus is x^2 + 1",
+    "op": "fields:gfpn",
+    "params": {
+      "p": "3"
+    },
+    "input": {
+      "value": "x * x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a square in GF(9)",
+    "ref": "hand computation: x^2 + 2x + 1 = 2x",
+    "op": "fields:gfpn",
+    "params": {
+      "p": "3"
+    },
+    "input": {
+      "value": "(x + 1)^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2x",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "inverse in GF(9) as a list",
+    "ref": "hand computation: x * 2x = 2x^2 = -2 = 1",
+    "op": "fields:gfpn",
+    "params": {
+      "p": "3",
+      "format": "list"
+    },
+    "input": {
+      "value": "1 / x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[2 0]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "reduction in GF(16)",
+    "ref": "hand computation: the modulus is x^4 + x + 1",
+    "op": "fields:gfpn",
+    "params": {
+      "n": "4"
+    },
+    "input": {
+      "value": "x^4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "coefficient list input",
+    "ref": "hand computation",
+    "op": "fields:gfpn",
+    "params": {
+      "n": "4"
+    },
+    "input": {
+      "value": "[1 0 0 0 0]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "given modulus",
+    "ref": "hand computation: x^3 = x^2 + 1 mod x^3 + x^2 + 1",
+    "op": "fields:gfpn",
+    "params": {
+      "modulus": "x^3 + x^2 + 1"
+    },
+    "input": {
+      "value": "x^3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^2 + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative exponent",
+    "ref": "a * a^-1 = 1",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "x^-1 * x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "characteristic 2",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "{57} + {57}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "{00}",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no expression",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "unclosed brace",
+    "ref": "malformed",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "{57",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "not hex",
+    "ref": "malformed",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "{zz}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "bytes outside characteristic 2",
+    "ref": "bytes are for p = 2",
+    "op": "fields:gfpn",
+    "params": {
+      "p": "3"
+    },
+    "input": {
+      "value": "{57}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "hex output outside characteristic 2",
+    "ref": "hex is for p = 2",
+    "op": "fields:gfpn",
+    "params": {
+      "p": "3",
+      "format": "hex"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "division by zero",
+    "ref": "0 has no inverse",
+    "op": "fields:gfpn",
+    "params": {},
+    "input": {
+      "value": "1 / 0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "reducible modulus",
+    "ref": "x^2 + 1 = (x + 1)^2 over GF(2)",
+    "op": "fields:gfpn",
+    "params": {
+      "modulus": "x^2 + 1"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "degree and modulus disagree",
+    "ref": "degree 3 against n = 4",
+    "op": "fields:gfpn",
+    "params": {
+      "modulus": "x^3 + x + 1",
+      "n": "4"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "composite characteristic",
+    "ref": "4 = 2*2",
+    "op": "fields:gfpn",
+    "params": {
+      "p": "4"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "field too large",
+    "ref": "n times the bit length of p is above 64",
+    "op": "fields:gfpn",
+    "params": {
+      "p": "65521",
+      "n": "5"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the AES field",
+    "ref": "FIPS 197 section 4.2: m(x), the smallest irreducible of degree 8",
+    "op": "fields:gfpn-field",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "field: GF(2^8)\nelements: 256\nreducing polynomial: x^8 + x^4 + x^3 + x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "given polynomial",
+    "ref": "x^4 + x + 1 is primitive (standard tables)",
+    "op": "fields:gfpn-field",
+    "params": {},
+    "input": {
+      "value": "x^4 + x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "field: GF(2^4)\nelements: 16\nreducing polynomial: x^4 + x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "hex polynomial",
+    "ref": "FIPS 197 section 4.2",
+    "op": "fields:gfpn-field",
+    "params": {},
+    "input": {
+      "value": "0x11b",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "field: GF(2^8)\nelements: 256\nreducing polynomial: x^8 + x^4 + x^3 + x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "made monic",
+    "ref": "hand computation",
+    "op": "fields:gfpn-field",
+    "params": {
+      "p": "3"
+    },
+    "input": {
+      "value": "2x^2 + 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "field: GF(3^2)\nelements: 9\nreducing polynomial: x^2 + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "reducible",
+    "ref": "(x^2 + x + 1)^2",
+    "op": "fields:gfpn-field",
+    "params": {},
+    "input": {
+      "value": "x^4 + x^2 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "zero polynomial",
+    "ref": "not a modulus",
+    "op": "fields:gfpn-field",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:gfpn-field",
+    "params": {},
+    "input": {
+      "value": "x +",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "degree one",
+    "ref": "the degree is 2 to 16",
+    "op": "fields:gfpn-field",
+    "params": {},
+    "input": {
+      "value": "x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "order of x in the AES field",
+    "ref": "known: x is not a generator of the AES field, its order is 51; checked by repeated multiplication",
+    "op": "fields:gfpn-order",
+    "params": {},
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "51",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a generator of the AES field",
+    "ref": "known: {03} generates the multiplicative group of the AES field",
+    "op": "fields:gfpn-order",
+    "params": {},
+    "input": {
+      "value": "{03}",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "255",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "order of one",
+    "ref": "definition",
+    "op": "fields:gfpn-order",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero has none",
+    "ref": "definition",
+    "op": "fields:gfpn-order",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no element",
+    "op": "fields:gfpn-order",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:gfpn-order",
+    "params": {},
+    "input": {
+      "value": "x +",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "more than 2^32 elements",
+    "ref": "65537^2 is above 2^32",
+    "op": "fields:gfpn-order",
+    "params": {
+      "p": "65537",
+      "n": "2"
+    },
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "multiplication in GF(4)",
+    "ref": "hand computation: x^2 = x + 1",
+    "op": "fields:gfpn-table",
+    "params": {
+      "n": "2"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "GF(2^2), reducing polynomial x^2 + x + 1\n* | 0 1 2 3\n0 | 0 0 0 0\n1 | 0 1 2 3\n2 | 0 2 3 1\n3 | 0 3 1 2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "addition in GF(4)",
+    "ref": "hand computation: exclusive or",
+    "op": "fields:gfpn-table",
+    "params": {
+      "op": "add",
+      "n": "0"
+    },
+    "input": {
+      "value": "x^2 + x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "GF(2^2), reducing polynomial x^2 + x + 1\n+ | 0 1 2 3\n0 | 0 1 2 3\n1 | 1 0 3 2\n2 | 2 3 0 1\n3 | 3 2 1 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "more than 64 elements",
+    "ref": "GF(2^8) has 256",
+    "op": "fields:gfpn-table",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "reducible",
+    "ref": "x * x",
+    "op": "fields:gfpn-table",
+    "params": {},
+    "input": {
+      "value": "x^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:gfpn-table",
+    "params": {},
+    "input": {
+      "value": "x^",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "square over GF(2)",
+    "ref": "hand computation",
+    "op": "fields:poly",
+    "params": {},
+    "input": {
+      "value": "(x + 1)^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^2 + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "product over GF(5)",
+    "ref": "hand computation: x^3 + 5x^2 + 8x + 4",
+    "op": "fields:poly",
+    "params": {
+      "p": "5"
+    },
+    "input": {
+      "value": "(x + 1)(x + 2)^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^3 + 3x + 4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "hand computation",
+    "op": "fields:poly",
+    "params": {},
+    "input": {
+      "value": "x - x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "division by a constant",
+    "ref": "hand computation",
+    "op": "fields:poly",
+    "params": {
+      "p": "5"
+    },
+    "input": {
+      "value": "(2x + 4) / 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x + 2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no expression",
+    "op": "fields:poly",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "y is not read",
+    "op": "fields:poly",
+    "params": {},
+    "input": {
+      "value": "x y",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "division by a polynomial",
+    "ref": "use poly-divmod",
+    "op": "fields:poly",
+    "params": {},
+    "input": {
+      "value": "x / (x + 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "degree too large",
+    "ref": "the limit is 64",
+    "op": "fields:poly",
+    "params": {},
+    "input": {
+      "value": "x^65",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "composite modulus",
+    "ref": "6 = 2*3",
+    "op": "fields:poly",
+    "params": {
+      "p": "6"
+    },
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "over GF(5)",
+    "ref": "hand computation: (x + 1)(x^2 + 4x + 3) + 3 = x^3 + 5x^2 + 7x + 6",
+    "op": "fields:poly-divmod",
+    "params": {
+      "p": "5"
+    },
+    "input": {
+      "value": "x^3 + 2x + 1\nx + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "quotient: x^2 + 4x + 3\nremainder: 3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "dividend of lower degree",
+    "ref": "hand computation",
+    "op": "fields:poly-divmod",
+    "params": {},
+    "input": {
+      "value": "1\nx",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "quotient: 0\nremainder: 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "lists",
+    "ref": "hand computation: (x + 1)^2 = x^2 + 1 over GF(2)",
+    "op": "fields:poly-divmod",
+    "params": {},
+    "input": {
+      "value": "[1 0 1]\n[1 1]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "quotient: x + 1\nremainder: 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero divisor",
+    "ref": "division by zero",
+    "op": "fields:poly-divmod",
+    "params": {},
+    "input": {
+      "value": "x\n0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "two lines are needed",
+    "op": "fields:poly-divmod",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:poly-divmod",
+    "params": {},
+    "input": {
+      "value": "x\n[1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "common factor",
+    "ref": "hand computation",
+    "op": "fields:poly-gcd",
+    "params": {
+      "p": "5"
+    },
+    "input": {
+      "value": "x^2 - 1\nx^2 + 2x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "both zero",
+    "ref": "convention",
+    "op": "fields:poly-gcd",
+    "params": {},
+    "input": {
+      "value": "0\n0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "monic result",
+    "ref": "hand computation",
+    "op": "fields:poly-gcd",
+    "params": {
+      "p": "5"
+    },
+    "input": {
+      "value": "2x + 2\n0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x + 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "two lines are needed",
+    "op": "fields:poly-gcd",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:poly-gcd",
+    "params": {},
+    "input": {
+      "value": "x\n)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "AES polynomial",
+    "ref": "FIPS 197 section 4.2",
+    "op": "fields:poly-irreducible",
+    "params": {},
+    "input": {
+      "value": "0x11b",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "irreducible",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a square",
+    "ref": "(x + 1)^2 over GF(2)",
+    "op": "fields:poly-irreducible",
+    "params": {},
+    "input": {
+      "value": "x^2 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "reducible",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "same over GF(3)",
+    "ref": "-1 is not a square mod 3",
+    "op": "fields:poly-irreducible",
+    "params": {
+      "p": "3"
+    },
+    "input": {
+      "value": "x^2 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "irreducible",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "product of two quadratics",
+    "ref": "(x^2 + x + 1)^2, which has no root",
+    "op": "fields:poly-irreducible",
+    "params": {},
+    "input": {
+      "value": "x^4 + x^2 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "reducible",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "constant",
+    "ref": "degree 0",
+    "op": "fields:poly-irreducible",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too high a degree",
+    "ref": "the limit is 32",
+    "op": "fields:poly-irreducible",
+    "params": {},
+    "input": {
+      "value": "x^33 + x + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no polynomial",
+    "op": "fields:poly-irreducible",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:poly-irreducible",
+    "params": {},
+    "input": {
+      "value": "x^x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "two roots",
+    "ref": "hand computation: 4 and 9 are -1 mod 5",
+    "op": "fields:poly-roots",
+    "params": {
+      "p": "5"
+    },
+    "input": {
+      "value": "x^2 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2, 3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "none",
+    "ref": "-1 is not a square mod 3",
+    "op": "fields:poly-roots",
+    "params": {
+      "p": "3"
+    },
+    "input": {
+      "value": "x^2 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "none",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "double root listed once",
+    "ref": "hand computation",
+    "op": "fields:poly-roots",
+    "params": {},
+    "input": {
+      "value": "x^2 + 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero polynomial",
+    "ref": "every value is a root",
+    "op": "fields:poly-roots",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too large a search",
+    "ref": "p times (degree + 1) is at most 100000",
+    "op": "fields:poly-roots",
+    "params": {
+      "p": "65521"
+    },
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no polynomial",
+    "op": "fields:poly-roots",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:poly-roots",
+    "params": {},
+    "input": {
+      "value": "[x]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "curve",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-check",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "y^2 = x^3 + 2x + 2 over GF(17) is non-singular",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "on the curve",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-check",
+    "params": {},
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "true",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "off the curve",
+    "ref": "hand computation: 4 is not 1",
+    "op": "fields:ec-check",
+    "params": {},
+    "input": {
+      "value": "5, 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "false",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "unreduced coordinates",
+    "ref": "hand computation: (5, 1) mod 17",
+    "op": "fields:ec-check",
+    "params": {},
+    "input": {
+      "value": "(22, -16)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "true",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "infinity",
+    "ref": "definition",
+    "op": "fields:ec-check",
+    "params": {},
+    "input": {
+      "value": "O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "true",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "singular curve",
+    "ref": "a = b = 0",
+    "op": "fields:ec-check",
+    "params": {
+      "a": "0",
+      "b": "0"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "characteristic 3",
+    "ref": "p must be above 3",
+    "op": "fields:ec-check",
+    "params": {
+      "p": "3"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "composite modulus",
+    "ref": "15 = 3*5",
+    "op": "fields:ec-check",
+    "params": {
+      "p": "15"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:ec-check",
+    "params": {},
+    "input": {
+      "value": "(5 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "two points",
+    "ref": "one point is needed",
+    "op": "fields:ec-check",
+    "params": {},
+    "input": {
+      "value": "O O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a point",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-negate",
+    "params": {},
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(5, 16)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "infinity",
+    "ref": "definition",
+    "op": "fields:ec-negate",
+    "params": {},
+    "input": {
+      "value": "O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no point",
+    "op": "fields:ec-negate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:ec-negate",
+    "params": {},
+    "input": {
+      "value": "(5, x)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "off the curve",
+    "ref": "hand computation: (5, 2) is not on the curve",
+    "op": "fields:ec-negate",
+    "params": {},
+    "input": {
+      "value": "(5, 2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "same point",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-add",
+    "params": {},
+    "input": {
+      "value": "(5, 1) (5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(6, 3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two points",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-add",
+    "params": {},
+    "input": {
+      "value": "(5, 1)\n(6, 3)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(10, 6)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "opposite points",
+    "ref": "definition",
+    "op": "fields:ec-add",
+    "params": {},
+    "input": {
+      "value": "(5, 1) (5, 16)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "neutral element",
+    "ref": "definition",
+    "op": "fields:ec-add",
+    "params": {},
+    "input": {
+      "value": "O (5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no point",
+    "op": "fields:ec-add",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:ec-add",
+    "params": {},
+    "input": {
+      "value": "(5, x)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "off the curve",
+    "ref": "hand computation: (5, 2) is not on the curve",
+    "op": "fields:ec-add",
+    "params": {},
+    "input": {
+      "value": "(5, 2) O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a point",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-double",
+    "params": {},
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(6, 3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "infinity",
+    "ref": "definition",
+    "op": "fields:ec-double",
+    "params": {},
+    "input": {
+      "value": "O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a point with y = 0",
+    "ref": "hand computation: the tangent is vertical",
+    "op": "fields:ec-double",
+    "params": {
+      "p": "5",
+      "a": "1",
+      "b": "0"
+    },
+    "input": {
+      "value": "(0, 0)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no point",
+    "op": "fields:ec-double",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:ec-double",
+    "params": {},
+    "input": {
+      "value": "(5, x)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "off the curve",
+    "ref": "hand computation: (5, 2) is not on the curve",
+    "op": "fields:ec-double",
+    "params": {},
+    "input": {
+      "value": "(5, 2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "twice",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-multiply",
+    "params": {},
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(6, 3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "nine times",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-multiply",
+    "params": {
+      "k": "9"
+    },
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(7, 6)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the order",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-multiply",
+    "params": {
+      "k": "19"
+    },
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "definition",
+    "op": "fields:ec-multiply",
+    "params": {
+      "k": "0"
+    },
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "negative",
+    "ref": "-1P",
+    "op": "fields:ec-multiply",
+    "params": {
+      "k": "-1"
+    },
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(5, 16)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "beyond the order",
+    "ref": "20 = 1 mod 19",
+    "op": "fields:ec-multiply",
+    "params": {
+      "k": "20"
+    },
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "malformed scalar",
+    "ref": "malformed",
+    "op": "fields:ec-multiply",
+    "params": {
+      "k": "two"
+    },
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no point",
+    "op": "fields:ec-multiply",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:ec-multiply",
+    "params": {},
+    "input": {
+      "value": "(5, x)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "off the curve",
+    "ref": "hand computation: (5, 2) is not on the curve",
+    "op": "fields:ec-multiply",
+    "params": {},
+    "input": {
+      "value": "(5, 2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "generator",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-order",
+    "params": {},
+    "input": {
+      "value": "(5, 1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "19",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "infinity",
+    "ref": "definition",
+    "op": "fields:ec-order",
+    "params": {},
+    "input": {
+      "value": "O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty",
+    "ref": "no point",
+    "op": "fields:ec-order",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed",
+    "ref": "malformed",
+    "op": "fields:ec-order",
+    "params": {},
+    "input": {
+      "value": "(5, x)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "off the curve",
+    "ref": "hand computation: (5, 2) is not on the curve",
+    "op": "fields:ec-order",
+    "params": {},
+    "input": {
+      "value": "(5, 2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "prime too large",
+    "ref": "p is at most 50000",
+    "op": "fields:ec-order",
+    "params": {
+      "p": "65521"
+    },
+    "input": {
+      "value": "O",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "textbook curve",
+    "ref": "Paar and Pelzl, Understanding Cryptography, the curve y^2 = x^3 + 2x + 2 over GF(17) with generator (5, 1) of order 19; checked by hand",
+    "op": "fields:ec-count",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "19",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input, another curve",
+    "ref": "hand computation: y^2 = x^3 + x over GF(5) has O, (0, 0), (2, 0), (3, 0)",
+    "op": "fields:ec-count",
+    "params": {
+      "p": "5",
+      "a": "1",
+      "b": "0"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "prime too large",
+    "ref": "p is at most 50000",
+    "op": "fields:ec-count",
+    "params": {
+      "p": "65521"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "singular",
+    "ref": "a = b = 0",
+    "op": "fields:ec-count",
+    "params": {
+      "a": "0",
+      "b": "0"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "malformed parameter",
+    "ref": "malformed",
+    "op": "fields:ec-count",
+    "params": {
+      "a": "1.5"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "small curve",
+    "ref": "hand computation",
+    "op": "fields:ec-points",
+    "params": {
+      "p": "5",
+      "a": "1",
+      "b": "0"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O\n(0, 0)\n(2, 0)\n(3, 0)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two values of y",
+    "ref": "hand computation: y^2 = x^3 + x + 1 over GF(5) has nine points",
+    "op": "fields:ec-points",
+    "params": {
+      "p": "5",
+      "a": "1",
+      "b": "1"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "O\n(0, 1)\n(0, 4)\n(2, 1)\n(2, 4)\n(3, 1)\n(3, 4)\n(4, 2)\n(4, 3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "prime too large",
+    "ref": "p is at most 1000",
+    "op": "fields:ec-points",
+    "params": {
+      "p": "1009"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "singular",
+    "ref": "a = b = 0",
+    "op": "fields:ec-points",
+    "params": {
+      "a": "0",
+      "b": "0"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]

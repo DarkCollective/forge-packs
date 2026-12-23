@@ -1,0 +1,40 @@
+<!--prose:intro-->
+<p>
+  The points of an elliptic curve over a prime field can be added, and they form a group. This guide
+  takes one point of a small curve, adds it to itself and then finds how many copies of it add up to
+  O, the point at infinity. The curve is small so that everything can be checked by hand, and it
+  protects nothing.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  The point is written as x and y. To add it to itself, take the tangent to the curve there, find
+  where that line meets the curve again and mirror the result.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The result is another point of the same curve, (6, 3). All the arithmetic is done modulo the prime
+  of the field, so a division is a multiplication by an inverse.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>To add two different points use ec-add, and to see every point of the curve use ec-points.</p>
+
+<!--prose:stage-2:question-->
+<p>
+  Adding the point again and again must in the end give O, because the curve has finitely many
+  points.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The order is 19: that many copies of the point add up to O. The order of a point always divides
+  the number of points of the curve.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  On a curve used in practice the order is a prime of hundreds of bits, and finding k from kP is out
+  of reach. Here k can be found by trying. These ops are for study: they are not constant time.
+</p>

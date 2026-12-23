@@ -1,0 +1,46 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "fields",
+  "name": "Finite fields",
+  "summary": "Arithmetic in GF(p) and small GF(p^n), polynomials over GF(p) and elliptic curves, for study.",
+  "description": "Teaching tools for finite fields: expressions modulo a prime and in small extension fields (including the AES field), polynomial division, gcd, irreducibility and roots, and the group of an elliptic curve over GF(p). FL over the math pack. Not constant time: not for protecting real keys.",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": {
+    "packApi": 1,
+    "packs": ["math"]
+  },
+  "vocabularies": [
+    {
+      "name": "fieldnum",
+      "internal": true
+    },
+    {
+      "name": "fieldpoly",
+      "internal": true
+    },
+    {
+      "name": "fieldexpr",
+      "internal": true
+    },
+    {
+      "name": "fieldcurve",
+      "internal": true
+    },
+    {
+      "name": "fields"
+    }
+  ],
+  "entries": {
+    "worker": "src/worker.ts"
+  },
+  "capabilities": {
+    "effects": []
+  },
+  "budget": {
+    "total": 36000,
+    "worker": 36000
+  }
+}
