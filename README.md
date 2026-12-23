@@ -21,6 +21,7 @@ Licensed under the Apache License 2.0 (see LICENSE.txt and NOTICE).
 | `cryptanalysis`   | ciphers and generators broken from ciphertext or a known plaintext: `keylength`, `crib`, `lfsr`, `reedsolomon`, `bch`, `crcsearch`, `basen` and `subsolve` (FL over two private TypeScript primitives, `crcsearch` and `subsolve`, and a quadgram table)                 | stable |
 | `statistics`      | a topic pack over `math` (channel `internal`): descriptive statistics, quantiles (Hyndman and Fan type 7), covariance, correlation and least-squares regression, exact over fractions; the normal, Student t, chi-square, binomial and Poisson distributions and confidence intervals (decimals need `math.mode` = `approx`); FL only, no kinds, no primitives | internal |
 | `calculus`        | topic pack (FL only): `calculus:derivative`, `taylor`, `summation`, `antiderivative`, `definite-integral` and `numeric-integral` (adaptive G7/K15), the rule library `calculus:lib` (sections `d` and `int`) and the words `deriv`, `integrate` and others on expressions | internal |
+| `solving`         | equation solving (a topic pack over `math` and `symbolic`): `solving:isolate` (one letter, all branches, with conditions), `solving:quadratic` and `solving:polynomial` (exact roots with multiplicities), `solving:roots` (all complex roots, Durand-Kerner) and `solving:root` (one real root in a bracket), and `solving:linear` (small systems); every solution is checked by substitution (FL only, no kinds, no primitives) | internal |
 
 ## Layout
 

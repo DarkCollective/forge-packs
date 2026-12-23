@@ -1,0 +1,34 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "solving",
+  "name": "Solving",
+  "summary": "Solve equations: isolate a letter, polynomial roots, numeric roots and linear systems.",
+  "description": "Text operations that solve equations, written in FL over the math and symbolic packs: isolating a letter with all branches and conditions, exact quadratic and polynomial roots with multiplicities, numeric roots, and small linear systems. Every solution is checked by substitution. No kinds, no primitives, no capabilities.",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": {
+    "packApi": 1,
+    "packs": ["math", "symbolic"]
+  },
+  "vocabularies": [
+    {
+      "name": "solve",
+      "internal": true
+    },
+    {
+      "name": "solving"
+    }
+  ],
+  "entries": {
+    "worker": "src/worker.ts"
+  },
+  "capabilities": {
+    "effects": []
+  },
+  "budget": {
+    "total": 42000,
+    "worker": 42000
+  }
+}

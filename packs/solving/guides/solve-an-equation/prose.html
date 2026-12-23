@@ -1,0 +1,48 @@
+<!--prose:intro-->
+<p>
+  Solving an equation can mean rearranging a formula, finding exact roots, or finding decimals. This
+  guide does one of each. Every solution is put back into the equation before it is shown, and a
+  solution that fails that check is an error instead of an answer.
+</p>
+
+<!--prose:stage-1:question-->
+<p>The input is a formula, and the parameter names the letter to solve for.</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The line gives t in terms of the other letters. The text after <code>if</code> is a condition: the
+  formula divides by a, so it holds only when a is not zero.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A condition is part of the answer and is worth reading before the formula is used. An equation in
+  one unknown with number coefficients can go to the next stage.
+</p>
+
+<!--prose:stage-2:question-->
+<p>The polynomial operation looks for every root of a polynomial, exactly.</p>
+
+<!--prose:stage-2:read-->
+<p>There are three roots, one on each line. A repeated root would say how often it repeats.</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A list from this operation is complete. When a factor has no exact root that the operation can
+  find, it gives an error that names the factor and never a shorter list.
+</p>
+
+<!--prose:stage-3:question-->
+<p>The same kind of equation, but no whole number or fraction solves it.</p>
+
+<!--prose:stage-3:read-->
+<p>
+  Each line starts with <code>~=</code>, which marks a decimal value that is close and not exact.
+  One root is real and the other two are a complex pair.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  Decimals are enough for most measurements. For one real root of an equation that is not a
+  polynomial, such as cos(x)=x, the root operation searches between two ends that you give.
+</p>

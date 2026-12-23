@@ -1,0 +1,1345 @@
+\ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
+\ solve: the engine of the solving topic pack (MATH.md M5.2), in FL over the words of sym, matrix, rat, cplx and math.
+\ Internal: a pipeline reaches it through solving:*. An equation is an ext{sym} (an expression alone means expression = 0)
+\ and an unknown is named by a str.
+\
+\   solve:isolate    ( eq:ext{sym} v:str -- record )       { status solutions reason conditions notes }
+\   solve:quadratic  ( eq:ext{sym} v:str -- record )       the same shape, degree exactly 2
+\   solve:polynomial ( eq:ext{sym} v:str -- record )       the same shape, exact rational coefficients
+\   solve:roots      ( eq:ext{sym} v:str sweeps:int -- record )  all complex roots, numeric (Durand-Kerner)
+\   solve:root       ( eq:ext{sym} v:str lo:any hi:any steps:int -- num )  one real root in a bracket
+\   solve:linear     ( eqs:list vars:list -- record )      a linear system
+\
+\ A solution is a record { value conditions multiplicity notes }: value is an expression, conditions a list of sym
+\ predicates that must hold for it (MATH.md MD9: neq(a,b) means a is not equal to b; principal_sqrt(r) and its kin mean r
+\ lies in the range of that principal function), notes a list of str naming solutions that are not listed (the other
+\ periods of a periodic function). status is "solutions", "none" (reason says why) or "all" (every value, under
+\ conditions). Every solution is checked by substitution before it is returned: exactly with sym:zero?, else numerically
+\ (at fixed sample values of the other letters) to a relative residual of 1e-8; one that fails is E_RANGE.
+IN: solve
+
+\ ---- small helpers ----
+
+: _s ( x:any -- any )
+  x sym:>sym ;
+
+: _str ( x:any -- str )
+  x sym:>str ;
+
+: _p ( t:str -- any )
+  t sym:parse ;
+
+: _add ( a:any b:any -- any )
+  a _s b + ;
+
+: _sub ( a:any b:any -- any )
+  a _s b - ;
+
+: _mul ( a:any b:any -- any )
+  a _s b * ;
+
+: _div ( a:any b:any -- any )
+  a _s b / ;
+
+: _neg ( a:any -- any )
+  -1 a _mul ;
+
+: _nothing ( -- record )
+  { } >record ;
+
+: _bind ( env:record name:str value:any -- record )
+  env name value put ;
+
+: _rat? ( x:any -- bool )
+  [ x rat:num drop true ] [ drop false ] try ;
+
+: _zero-int? ( x:any -- bool )
+  x type "int" = [ x 0 = ] [ false ] if ;
+
+\ ---- the text of an expression ----
+
+: _letter? ( c:int -- bool )
+  { [ c 97 122 between? ] [ true ] [ c 65 90 between? ] [ true ] [ c 95 = ] [ true ] [ c 127 > ] } cond ;
+
+\ One character of the scan for names: the state is { token depth names }.
+: _keep-name? ( tok:str depth:int c:int acc:list -- bool )
+  tok len 0 > [
+    tok 0 1 slice str>codes first dec-digit? not depth 0 = and c 40 <> and
+    acc tok contains? not and
+    tok "pi" <> and tok "e" <> and tok "i" <> and
+  ] [ false ] if ;
+
+: _end-name ( tok:str depth:int c:int acc:list -- list )
+  tok depth c acc _keep-name? [ acc tok append ] [ acc ] if :> names
+  { [ c 91 = ] [ depth 1 + ] [ c 93 = ] [ depth 1 - ] [ depth ] } cond :> next
+  { "" next names } ;
+
+: _name-step ( st:list c:int -- list )
+  c _letter? c dec-digit? or
+  [ { st first c cp>str cat st second st 2 nth } ] [ st first st second c st 2 nth _end-name ] if ;
+
+\ The names of the unknowns in the text of an expression, in the order of their first occurrence: a name followed by ( is a
+\ function, pi e i are constants and the inside of [ ] is a unit.
+: _names ( t:str -- list )
+  t " " cat str>codes { "" 0 { } } [ _name-step ] reduce 2 nth ;
+
+: _constant? ( x:any -- bool )
+  x _str _names len 0 = ;
+
+\ How often the name v stands in the text t as an unknown.
+: _occurrences ( t:str v:str -- int )
+  t " " cat str>codes { "" 0 } [
+    :> c
+    :> st
+    st first :> tok
+    { [ c _letter? c dec-digit? or ] [ { tok c cp>str cat st second } ]
+      [ { "" st second tok v = c 40 <> and [ 1 + ] when } ]
+    } cond
+  ] reduce second ;
+
+\ The indexes of the characters of codes that stand at bracket depth 0 and are one of the codes in ops.
+: _top ( codes:list ops:str -- list )
+  ops str>codes :> set
+  0 codes len range { 0 { } } [
+    :> i
+    :> st
+    codes i nth :> c
+    st first :> d
+    { [ c 40 = c 91 = or ] [ { d 1 + st second } ]
+      [ c 41 = c 93 = or ] [ { d 1 - st second } ]
+      [ d 0 = set c contains? and ] [ { d st second i append } ]
+      [ st ]
+    } cond
+  ] reduce second ;
+
+\ Whether the + or - at index i separates two terms: it does not at the start, after an operator or in 1e+22.
+: _binary-sign? ( codes:list i:int -- bool )
+  i 0 = [ false ] [
+    codes i 1 - nth :> prev
+    "^*(+-,=[" str>codes prev contains? [ false ] [
+      prev 101 = i 2 >= and [ codes i 2 - nth dec-digit? not ] [ true ] if
+    ] if
+  ] if ;
+
+: _cuts ( t:str at:list skip:int -- list )
+  at { 0 } [ append ] reduce :> froms
+  at t len append :> tos
+  0 froms len range [
+    :> k
+    froms k nth k 0 > [ skip + ] when :> from
+    t from tos k nth slice
+  ] map ;
+
+\ The terms of the sum that a canonical text writes, each with its sign; one term when it is not a sum.
+: _terms ( t:str -- list )
+  t str>codes :> codes
+  codes "+-" _top [ :> i codes i _binary-sign? ] filter :> at
+  at { 0 } [ append ] reduce :> froms
+  at t len append :> tos
+  0 froms len range [
+    :> k
+    t froms k nth tos k nth slice :> piece
+    piece "+" starts-with? [ piece 1 piece len slice ] [ piece ] if
+  ] map ;
+
+: _factors ( t:str -- list )
+  t t str>codes "*" _top 1 _cuts ;
+
+: _wrapped? ( t:str -- bool )
+  t "(" starts-with? [
+    t str>codes :> codes
+    codes ")" _top len 0 = [
+      \ no ) at depth 0 other than the one that closes the first (: check the depth never returns to 0 before the end
+      1 codes len 1 - range { 1 true } [
+        :> i
+        :> st
+        codes i nth :> c
+        c 40 = [ st first 1 + ] [ c 41 = [ st first 1 - ] [ st first ] if ] if :> d
+        { d st second d 0 > and }
+      ] reduce second
+    ] [ false ] if
+  ] [ false ] if ;
+
+: _equation-sides ( t:str -- list )
+  t "=" index-of :> at
+  at 0 < [ { t "0" } ] [ { t 0 at slice t at 1 + t len slice } ] if ;
+
+: _pow-split ( t:str -- list )
+  t str>codes "^" _top :> at
+  at len 0 = [ { t } ] [ at first :> i { t 0 i slice t i 1 + t len slice } ] if ;
+
+\ ---- input ----
+
+: _trig? ( t:str -- bool )
+  { "sin(" "cos(" "tan(" } [ t swap index-of 0 >= ] any? ;
+
+\ In degree mode a function of a float is still taken in radians by the math kinds, so a float beside a trigonometric
+\ function, and the approx mode, would give wrong angles: refused.
+: _check-degrees ( eq:ext{sym} t:str -- )
+  math:angle "deg" = t _trig? and [
+    math:mode "exact" = eq math:exact? and
+    [ ] [ "with math.angle deg, trigonometric equations need math.mode exact and no decimal numbers" fail-range ] if
+  ] when ;
+
+: _sides ( eq:ext{sym} -- any any )
+  eq _str :> t
+  t len 2000 > [ "the equation is over 2000 characters" fail-range ] when
+  t "[" index-of 0 >= [ "quantities with units are not supported" fail-range ] when
+  eq t _check-degrees
+  t _equation-sides :> p
+  p first _p p second _p ;
+
+: _unknown ( v:str -- str )
+  v sym:var _str ;
+
+\ ---- conditions ----
+
+\ u^-n is not zero exactly when u is not.
+: _unpowered ( x:any -- any )
+  x
+  [
+    :> y y _str _pow-split :> pw
+    pw len 2 = pw first _wrapped? pw first _names len 1 = or and y _str _terms len 1 = and
+    y _str _factors len 1 = and y _str "-" starts-with? not and
+    [ pw second "-" starts-with? ] [ false ] if
+    [ pw first _p true ] [ y false ] if
+  ] loop ;
+
+\ k*a is not zero exactly when a is not zero, for a number k other than 0: the other factors of a product.
+: _nonzero-core ( x:any -- any )
+  x _str :> t
+  t _terms len 1 > [ x ] [
+    t "-" starts-with? [ t 1 t len slice ] [ t ] if _factors :> fs
+    fs [ _p _constant? not ] filter :> letters
+    letters len 0 = fs len 1 = t "-" starts-with? not and or [ x ] [ letters 1 [ _p _mul ] reduce ] if
+  ] if ;
+
+: _cond ( name:str arg:any extra:str -- record )
+  { { "name" name } { "arg" arg } { "extra" extra } } >record ;
+
+: _neq0 ( arg:any -- record )
+  "neq" arg _nonzero-core _unpowered "0" _cond ;
+
+: _pred ( name:str arg:any -- record )
+  name arg "" _cond ;
+
+: _half-turn ( -- any )
+  math:angle "deg" = [ 180 ] [ "pi" _p ] if ;
+
+\ The turn of the angle unit as a number.
+: _half-num ( -- num )
+  math:angle "deg" = [ 180.0 ] [ pi ] if ;
+
+: _value ( x:any env:record -- any )
+  x _s env sym:eval math:>num ;
+
+: _close ( a:num b:num -- bool )
+  a b - abs 1.0e-9 <= ;
+
+: _re ( z:any -- num )
+  z math:re math:>num ;
+
+: _im ( z:any -- num )
+  z math:im math:>num ;
+
+: _strip-re? ( re:num im:num lo:num hi:num -- bool )
+  re lo _close [ im -1.0e-9 >= ] [
+    re hi _close [ im 1.0e-9 <= ] [ re lo > re hi < and ] if
+  ] if ;
+
+\ Whether z is a principal n-th root: its argument lies in (-pi/n, pi/n].
+: _principal-root? ( z:any n:int -- bool )
+  z abs 0.0 = [ true ] [
+    z _im z _re atan2 :> th
+    pi n int>num / :> w
+    th w neg 1.0e-12 + > th w 1.0e-12 + <= and
+  ] if ;
+
+\ Whether the numeric value z satisfies the predicate of this name (extra is the root order of principal_root).
+: _holds? ( name:str z:any extra:str -- bool )
+  z _re :> re
+  z _im :> im
+  pi :> p
+  name {
+    "neq" [ z math:exact? [ z _s sym:zero? not ] [ z abs 1.0e-12 > ] if ]
+    "principal_sqrt" [ re 1.0e-12 > re abs 1.0e-12 <= im -1.0e-12 >= and or ]
+    "principal_root" [ z extra str>int _principal-root? ]
+    "principal_ln" [ im p neg 1.0e-12 + > im p 1.0e-12 + <= and ]
+    "principal_asin" [ re im _half-num -2.0 / _half-num 2.0 / _strip-re? ]
+    "principal_acos" [ re im 0.0 _half-num _strip-re? ]
+    "principal_atan" [
+      re abs _half-num 2.0 / 1.0e-12 - < re abs _half-num 2.0 / _close im abs 1.0e-9 > and or
+    ]
+    "principal_asinh" [ im abs p 2.0 / 1.0e-12 + <= ]
+    "principal_acosh" [ re 1.0e-12 > im p neg > and re abs 1.0e-12 <= im -1.0e-12 >= and or im p 1.0e-12 + <= and ]
+    "principal_atanh" [ im abs p 2.0 / 1.0e-12 - < im abs p 2.0 / _close re abs 1.0e-9 > and or ]
+  } case ;
+
+\ A condition as a sym predicate: neq(a,0), principal_sqrt(r), principal_root(r,3).
+: _predicate ( c:record -- any )
+  c "arg" get _str :> a
+  c "extra" get :> x
+  x "" = [ c "name" get "(" cat a cat ")" cat ] [ c "name" get "(" cat a cat "," cat x cat ")" cat ] if _p ;
+
+\ Why a candidate with a false condition is not a solution.
+: _false-reason ( c:record -- str )
+  c "name" get "neq" = [ c "arg" get _str " != 0" cat ] [ c _predicate _str ] if :> what
+  "it needs " what cat ", which is false" cat ;
+
+\ A condition whose argument holds no unknown is decided now; one that does is kept. The result is
+\ { false-reason kept } where false-reason is "" unless a condition is false.
+: _decide-step ( st:list c:record -- list )
+  c "arg" get :> a
+  a _constant? [
+    c "name" get a _nothing _value c "extra" get _holds?
+    [ st ] [ { c _false-reason st second } ] if
+  ] [ { st first st second c _predicate append } ] if ;
+
+: _decide ( conds:list -- list )
+  conds { "" { } } [ _decide-step ] reduce ;
+
+\ The predicates of a list, each once.
+: _unique ( items:list -- list )
+  items { } [ :> x :> acc acc [ _str x _str = ] any? [ acc ] [ acc x append ] if ] reduce ;
+
+\ ---- verification ----
+
+: _z ( re:num im:num -- any )
+  re im cplx:make ;
+
+: _samples ( -- list )
+  { 0.7 0.3 _z 1.3 2.9 -1.1 _z 0.35 5.2 0.8 _z -1.7 0.9 _z 2.6 0.45 -0.25 _z 4.5 1.1 1.7 _z 0.8 -0.6 -0.4 _z } ;
+
+: _sample-env ( params:list k:int -- record )
+  0 params len range _nothing [
+    :> j
+    :> env
+    env params j nth _samples k j 5 * + _samples len mod nth _bind
+  ] reduce ;
+
+: _cond-holds? ( c:record env:record -- bool )
+  c "name" get c "arg" get env _value c "extra" get _holds? ;
+
+\ One sample: "skip" when a condition is false there or a side has no value, else "pass" or "fail".
+: _try-sample ( l:any r:any v:str value:any conds:list env:record -- str )
+  [
+    conds [ env _cond-holds? ] all? [
+      value env _value :> x
+      env v x _bind :> env2
+      l env2 _value :> a
+      r env2 _value :> b
+      a _s b - _nothing _value abs
+      a abs b abs max 1.0 max 1.0e-8 * <= [ "pass" ] [ "fail" ] if
+    ] [ "skip" ] if
+  ] [ drop "skip" ] try ;
+
+: _exact-zero? ( l:any r:any v:str value:any -- bool )
+  [
+    _nothing v value _bind :> env
+    l _s env sym:where r _s env sym:where _sub :> d
+    d sym:zero? [ true ] [ d _nothing sym:eval _s sym:zero? ] if
+  ] [ drop false ] try ;
+
+: _others ( l:any r:any value:any v:str -- list )
+  l _str " " cat r _str cat " " cat value _str cat _names [ v <> ] filter ;
+
+: _fail-check ( v:str value:any why:str -- )
+  "cannot return " v cat " = " cat value _str cat ": " cat why cat fail-range ;
+
+: _verify ( l:any r:any v:str value:any conds:list -- )
+  l r v value _exact-zero? [ ] [
+    l r value v _others :> params
+    params len 0 = [ 1 ] [ 12 ] if :> n
+    0 n range [ :> k l r v value conds params k _sample-env _try-sample ] map :> results
+    results "fail" contains? [ v value "it does not satisfy the equation" _fail-check ] when
+    results "pass" contains? not [ v value "it could not be checked by substitution" _fail-check ] when
+  ] if ;
+
+\ ---- denominators: conditions from powers with a negative exponent ----
+
+: _call? ( t:str -- bool )
+  t "(" index-of 0 > t ")" ends-with? and [
+    t 0 t "(" index-of slice str>codes [ :> c c _letter? c dec-digit? or ] all?
+    t t "(" index-of t len slice _wrapped? and
+  ] [ false ] if ;
+
+: _inner ( t:str -- str )
+  t 1 t len 1 - slice ;
+
+: _args ( t:str -- list )
+  t "(" index-of :> at
+  t at 1 + t len 1 - slice :> body
+  body body str>codes "," _top 1 _cuts ;
+
+\ The text of a base raised to a negative number, as a list of none or one.
+: _pole-base ( base:str e:str -- list )
+  e "-" starts-with? e "(-" starts-with? or [ { base } ] [ { } ] if ;
+
+\ The expressions directly inside the text t: the terms, factors, base and exponent or arguments. A second list holds the
+\ pole bases that t itself writes.
+: _parts ( t:str -- list list )
+  t _terms :> terms
+  t "-" starts-with? terms len 1 = and [ { t 1 t len slice } ] [ t _factors ] if :> fs
+  t _pow-split :> pw
+  {
+    [ terms len 1 > ] [ terms { } ]
+    [ t "-" starts-with? fs len 1 > or ] [ fs { } ]
+    [ pw len 2 = ] [ pw pw first pw second _pole-base ]
+    [ t _wrapped? ] [ { t _inner } { } ]
+    [ t _call? ] [ t _args { } ]
+    [ { } { } ]
+  } cond ;
+
+\ The bases raised to a negative number anywhere in the expression text t.
+: _denominators ( t:str -- list )
+  { t } { }
+  [
+    :> found :> todo
+    todo len 0 > [
+      todo first _parts :> here :> below
+      todo 1 todo len slice below cat found here cat true
+    ] [ todo found false ] if
+  ] loop nip ;
+
+: _dens ( l:any r:any -- list )
+  l _str _denominators r _str _denominators cat ;
+
+\ Each denominator, with the unknown replaced by value, as a condition; the pair { bad conds }.
+: _den-conds ( dens:list v:str value:any -- list )
+  _nothing v value _bind :> env
+  dens { "" { } } [
+    :> d
+    :> st
+    [
+      d _p env sym:where :> z
+      z _s sym:zero? [ { "the denominator " d cat " is zero" cat st second } ]
+      [ { st first st second z _neq0 append } ] if
+    ] [ drop { "the denominator " d cat " is zero" cat st second } ] try
+  ] reduce ;
+
+\ ---- exact square and n-th roots of a rational ----
+
+: _isqrt ( n:int -- int )
+  n 2 < [ n ] [
+    n
+    [ :> g g n g div + 2 div :> h h g < [ h true ] [ g false ] if ] loop
+  ] if ;
+
+\ The pair { s m } with n = s*s*m, the square factors up to 10000 and a final whole square taken out.
+: _square-part ( n:int -- list )
+  n 1 <= [ { 1 n } ] [
+    { 2 1 n }
+    [
+      :> st
+      st first :> k
+      st 2 nth :> m
+      k k * m <= k 10000 <= and [
+        m k k * mod 0 = [ { k st second k * m k k * div } ] [ { k 1 + st second m } ] if true
+      ] [ st false ] if
+    ] loop :> st
+    st 2 nth :> m
+    m _isqrt :> root
+    root root * m = [ { st second root * 1 } ] [ { st second m } ] if
+  ] if ;
+
+\ The square root of an int or a rat as an expression: 2*sqrt(2), 1/2*i*sqrt(3), 3/4.
+: _sqrt-q ( x:any -- any )
+  x rat:num :> n
+  x rat:den :> d
+  n d * abs _square-part :> sq
+  sq first d rat:ratio _s
+  sq second 1 = [ ] [ "sqrt(" sq second int>str cat ")" cat _p * ] if
+  n 0 < [ "i" _p * ] when ;
+
+\ The integer n-th root of a non-negative integer, or -1 when there is none.
+: _iroot ( x:int n:int -- int )
+  x 2 < [ x ] [
+    { 0 x 1 + }
+    [
+      :> st
+      st first :> lo
+      st second :> hi
+      hi lo - 1 > [
+        lo hi + 2 div :> mid
+        mid n pow x <= [ { mid hi } ] [ { lo mid } ] if true
+      ] [ st false ] if
+    ] loop
+    first :> r
+    r n pow x = [ r ] [ -1 ] if
+  ] if ;
+
+\ ---- the n n-th roots ----
+
+: _unity-exp ( n:int k:int -- str )
+  "exp(" k 2 * int>str cat "*pi*i/" cat n int>str cat ")" cat ;
+
+: _unity-general ( n:int -- list )
+  0 n range [ n swap _unity-exp ] map ;
+
+: _unity ( n:int -- list )
+  n {
+    1 [ { "1" } ]
+    2 [ { "1" "-1" } ]
+    3 [ { "1" "-1/2+1/2*i*sqrt(3)" "-1/2-1/2*i*sqrt(3)" } ]
+    4 [ { "1" "-1" "i" "-i" } ]
+    6 [
+      { "1" "-1" "1/2+1/2*i*sqrt(3)" "1/2-1/2*i*sqrt(3)" "-1/2+1/2*i*sqrt(3)" "-1/2-1/2*i*sqrt(3)" }
+    ]
+    [ n _unity-general ]
+  } case [ _p ] map ;
+
+\ Whether r is a constant real below zero.
+: _negative? ( r:any -- bool )
+  r _constant? [
+    r _nothing _value :> z
+    z _im 0.0 = [ z _re 0.0 < ] [ false ] if
+  ] [ false ] if ;
+
+\ One n-th root of r: exact when r is an exact perfect power, else r^(1/n), rotated for a negative real r.
+: _principal-root ( r:any n:int -- any )
+  r _rat? [
+    r rat:num :> p
+    r rat:den :> q
+    p abs n _iroot :> a
+    q n _iroot :> b
+    a 0 >= b 0 > and p 0 >= n 2 mod 1 = or and [ a b rat:ratio p 0 < [ _neg ] when _s ] [ false ] if
+  ] [ false ] if
+  :> exact
+  exact type "bool" = [
+    r _negative? [
+      "(" r _neg _str cat ")^(1/" cat n int>str cat ")" cat _p :> mag
+      n 2 mod 1 = [ mag _neg ] [ mag "exp(i*pi/" n int>str cat ")" cat _p _mul ] if
+    ] [ "(" r _str cat ")^(1/" cat n int>str cat ")" cat _p ] if
+  ] [ exact ] if ;
+
+: _roots-of ( x:any n:int -- list )
+  x _s _nothing sym:eval :> r
+  r _s sym:zero? [ { 0 } ] [
+    n 2 = r _rat? and [ r _sqrt-q :> s { s s _neg } ] [
+      n 2 = [ "sqrt(" r _str cat ")" cat _p :> s { s s _neg } ] [
+        r n _principal-root :> base
+        n _unity [ :> w w base _mul ] map
+      ] if
+    ] if
+  ] if ;
+
+\ ---- branches: { value conditions multiplicity notes dead } ----
+
+: _branch ( value:any conds:list notes:list dead:str -- record )
+  { { "value" value } { "conditions" conds } { "multiplicity" 1 } { "notes" notes } { "dead" dead } } >record ;
+
+: _dead ( why:str conds:list notes:list -- record )
+  0 conds notes why _branch ;
+
+: _periodic ( u:str value:any period:str v:str -- str )
+  u " = " cat value _str cat " + " cat period cat "*k" cat :> family
+  u v = [ "for every integer k, " family cat " is also a solution (not listed)" cat ] [
+    "not listed: the other periods, " family cat " for integer k (solutions only where this has one)" cat
+  ] if ;
+
+: _turns ( halves:int -- str )
+  math:angle "deg" = [ halves 180 * int>str ] [ halves 1 = [ "pi" ] [ halves int>str "*pi" cat ] if ] if ;
+
+\ The inverse of a function of one argument: a list of { value conditions period } for f(u) = r.
+: _way ( value:any conds:list period:str -- record )
+  { { "value" value } { "conditions" conds } { "period" period } } >record ;
+
+: _app ( f:str x:any -- any )
+  f "(" cat x _str cat ")" cat _p ;
+
+\ A range condition on a right side. A letter may be complex, so the condition is kept for it.
+: _ranged ( name:str r:any -- list )
+  { name r _pred } ;
+
+: _plain-way ( value:any period:str -- record )
+  value { } period _way ;
+
+: _ranged-way ( f:str name:str r:any -- record )
+  f r _app name r _ranged "" _way ;
+
+: _sin-ways ( r:any -- list )
+  "asin" r _app :> a
+  { a 2 _turns _plain-way _half-turn a _sub 2 _turns _plain-way } ;
+
+: _sinh-ways ( r:any -- list )
+  "asinh" r _app :> a
+  { a "2*pi*i" _plain-way "i*pi" _p a _sub "2*pi*i" _plain-way } ;
+
+: _even-ways ( f:str r:any period:str -- list )
+  f r _app :> a
+  { a period _plain-way a _neg period _plain-way } ;
+
+: _inverses ( f:str r:any -- list )
+  f {
+    "sqrt" [ { r _s 2 pow "principal_sqrt" r _ranged "" _way } ]
+    "exp" [ { "ln" r _app { r _neq0 } "2*pi*i" _way } ]
+    "ln" [ { "exp" "principal_ln" r _ranged-way } ]
+    "log10" [ { "10" _p r _s pow "principal_ln" r "ln(10)" _p _mul _ranged "" _way } ]
+    "sin" [ r _sin-ways ]
+    "cos" [ "acos" r 2 _turns _even-ways ]
+    "tan" [ { "atan" r _app { r _s 2 pow 1 _add _neq0 } 1 _turns _way } ]
+    "asin" [ { "sin" "principal_asin" r _ranged-way } ]
+    "acos" [ { "cos" "principal_acos" r _ranged-way } ]
+    "atan" [ { "tan" "principal_atan" r _ranged-way } ]
+    "sinh" [ r _sinh-ways ]
+    "cosh" [ "acosh" r "2*pi*i" _even-ways ]
+    "tanh" [ { "atanh" r _app { r _s 2 pow 1 _sub _neq0 } "pi*i" _way } ]
+    "asinh" [ { "sinh" "principal_asinh" r _ranged-way } ]
+    "acosh" [ { "cosh" "principal_acosh" r _ranged-way } ]
+    "atanh" [ { "tanh" "principal_atanh" r _ranged-way } ]
+    [ "cannot invert the function " f cat ", so the unknown cannot be isolated" cat fail-range { } ]
+  } case ;
+
+\ Two ways with the same value are one (sin(u) = 1 has one principal angle).
+: _distinct-ways ( ways:list -- list )
+  ways { } [
+    :> w
+    :> acc
+    acc [ "value" get w "value" get _sub sym:zero? ] any? [ acc ] [ acc w append ] if
+  ] reduce ;
+
+: _no-inverse ( what:str -- )
+  "cannot isolate the unknown: " what cat fail-range ;
+
+: _product ( items:list -- any )
+  items 1 [ _p _mul ] reduce ;
+
+\ A goal is an equation u = r still to be undone: u a text that holds the unknown, r an expression.
+: _goal ( u:str r:any conds:list notes:list -- record )
+  { { "u" u } { "r" r } { "conditions" conds } { "notes" notes } } >record ;
+
+: _free? ( t:str v:str -- bool )
+  t _p v sym:free-of ;
+
+: _sum-step ( terms:list r:any v:str conds:list notes:list -- list )
+  terms [ v _free? not ] filter :> with
+  with len 1 = [ ] [ "it stands in more than one term" _no-inverse ] if
+  terms [ v _free? ] filter 0 [ _p _add ] reduce :> others
+  { with first r others _sub sym:collect conds notes _goal } ;
+
+: _product-step ( fs:list r:any v:str conds:list notes:list -- list )
+  fs [ v _free? not ] filter :> with
+  with len 1 = [ ] [ "it stands in more than one factor" _no-inverse ] if
+  fs [ v _free? ] filter _product sym:collect :> k
+  k _s sym:zero? [ "its coefficient is 0" _no-inverse ] when
+  { with first r k _div sym:collect conds k _neq0 append notes _goal } ;
+
+\ Whether none of the conditions is already false.
+: _possible? ( conds:list -- bool )
+  conds _decide first "" = ;
+
+\ b^e = r with the unknown in the exponent e: the principal logarithm, and the other periods as a note.
+: _exponent-step ( b:str e:str r:any v:str conds:list notes:list -- list )
+  "ln" r _app :> top
+  b "e" = [ top ] [ top "ln" b _p _app _div ] if :> y
+  b "e" = [ "2*pi*i" ] [ "2*pi*i/ln(" b cat ")" cat ] if :> period
+  b "e" = [ { r _neq0 } ] [ { r _neq0 b _p _neq0 b _p 1 _sub _neq0 } ] if :> extra
+  conds extra cat _possible? [ notes e y period v _periodic append ] [ notes ] if :> more
+  { e y conds extra cat more _goal } ;
+
+: _integer-power-step ( b:str n:int r:any conds:list notes:list -- list )
+  n 12 > [ "an exponent over 12" _no-inverse ] when
+  r n _roots-of [ :> y b y conds notes _goal ] map ;
+
+: _negative-power-step ( b:str n:int r:any conds:list notes:list -- list )
+  r _s sym:zero? [ { "a power with a negative exponent is never 0" conds notes _dead } ] [
+    n 1 = [ b ] [ "(" b cat ")^" cat n int>str cat ] if :> inner
+    { inner 1 r _div conds r _neq0 append notes _goal }
+  ] if ;
+
+: _root-power-step ( b:str n:int r:any conds:list notes:list -- list )
+  n 2 = [ "principal_sqrt" r _ranged ] [ { "principal_root" r n int>str _cond } ] if :> extra
+  { b r _s n pow conds extra cat notes _goal } ;
+
+: _unwrap ( t:str -- str )
+  t _wrapped? [ t _inner ] [ t ] if ;
+
+\ u = base^exponent with the unknown in the base.
+: _base-step ( b:str e:str r:any conds:list notes:list -- list )
+  e _unwrap _p _nothing sym:eval :> k
+  k _rat? [ ] [ "an exponent that is not a fixed rational number" _no-inverse ] if
+  k rat:num :> kn
+  k rat:den :> kd
+  b _unwrap :> bt
+  {
+    [ kd 1 = kn 0 > and ] [ bt kn r conds notes _integer-power-step ]
+    [ kd 1 = kn 0 < and ] [ bt kn neg r conds notes _negative-power-step ]
+    [ kn 1 = kd 1 > and ] [ bt kd r conds notes _root-power-step ]
+    [ "a fractional power other than 1/n" _no-inverse { } ]
+  } cond ;
+
+: _power-step ( b:str e:str r:any v:str conds:list notes:list -- list )
+  b v _free? :> bfree
+  e v _free? :> efree
+  {
+    [ bfree efree not and ] [ b e r v conds notes _exponent-step ]
+    [ efree ] [ b e r conds notes _base-step ]
+    [ "it stands in both the base and the exponent" _no-inverse { } ]
+  } cond ;
+
+: _way-goal ( a:str w:record v:str conds:list notes:list -- record )
+  w "period" get :> period
+  period "" = conds w "conditions" get cat _possible? not or
+  [ notes ] [ notes a w "value" get period v _periodic append ] if :> more
+  a w "value" get conds w "conditions" get cat more _goal ;
+
+: _call-step ( u:str r:any v:str conds:list notes:list -- list )
+  u 0 u "(" index-of slice :> f
+  u _args :> args
+  args len 1 = [ ] [ "a function of several arguments" _no-inverse ] if
+  args first :> a
+  f r _inverses _distinct-ways [ :> w a w v conds notes _way-goal ] map ;
+
+\ One step of undoing: the list of goals (and dead branches) that u = r leads to.
+: _step ( g:record v:str -- list )
+  g "u" get :> u
+  g "r" get :> r
+  g "conditions" get :> conds
+  g "notes" get :> notes
+  u _terms :> terms
+  u "-" starts-with? [ u 1 u len slice _factors { "-1" } swap cat ] [ u _factors ] if :> fs
+  u _pow-split :> pw
+  {
+    [ terms len 1 > ] [ terms r v conds notes _sum-step ]
+    [ fs len 1 > ] [ fs r v conds notes _product-step ]
+    [ pw len 2 = ] [ pw first pw second r v conds notes _power-step ]
+    [ u _wrapped? ] [ { u _inner r conds notes _goal } ]
+    [ u _call? u "atan2(" starts-with? not and ] [ u r v conds notes _call-step ]
+    [ "the form " u cat " has no inverse here" cat _no-inverse { } ]
+  } cond ;
+
+: _expand-goal ( g:record v:str -- list )
+  g "u" has-key? [
+    g "u" get v = [ { g "r" get g "conditions" get g "notes" get "" _branch } ] [ g v _step ] if
+  ] [ { g } ] if ;
+
+: _open-goal? ( g:record -- bool )
+  g "u" has-key? ;
+
+\ Undo the operations around the unknown in the text u, which equals r. The result is a list of branches.
+: _peel ( u:str r:any v:str conds:list notes:list -- list )
+  { u r conds notes _goal }
+  [ :> goals goals [ _open-goal? ] any? [ goals [ v _expand-goal ] map { } [ cat ] reduce true ] [ goals false ] if ]
+  loop
+  :> done
+  done len 64 > [ "over 64 branches" fail-range ] when
+  done ;
+
+\ ---- results ----
+
+: _result ( status:str solutions:list reason:str conds:list -- record )
+  { { "status" status } { "solutions" solutions } { "reason" reason } { "conditions" conds } { "notes" { } } }
+  >record ;
+
+: _none ( reason:str -- record )
+  "none" { } reason { } _result ;
+
+\ Simplify a candidate, keeping it as it is when simplifying has no value (a pole).
+: _tidy ( x:any -- any )
+  [ x _s _nothing sym:eval sym:simplify ] [ drop x ] try ;
+
+\ Decide the conditions of one branch, add the denominators, check it by substitution.
+: _finish-branch ( b:record l:any r:any v:str dens:list -- record )
+  b "dead" get "" <> [ b ] [
+    b "value" get :> raw
+    dens v raw _den-conds :> dc
+    b "conditions" get dc second cat _decide :> d
+    dc first "" = [ d first ] [ dc first ] if :> bad
+    bad "" <> [ b "dead" bad put ] [
+      raw _tidy :> value
+      d second _unique :> kept
+      l r v raw b "conditions" get dc second cat [ "arg" get _constant? not ] filter _verify
+      b "value" value put "conditions" kept put
+    ] if
+  ] if ;
+
+: _same-branch? ( a:record b:record -- bool )
+  a "value" get _str b "value" get _str =
+  a "conditions" get [ _str ] map b "conditions" get [ _str ] map = and ;
+
+\ Branches with the same value and conditions are one, their multiplicities added.
+: _merge ( items:list -- list )
+  items { } [
+    :> b
+    :> acc
+    acc [ b _same-branch? ] find :> at
+    at 0 < [ acc b append ] [
+      acc at acc at nth "multiplicity" acc at nth "multiplicity" get b "multiplicity" get + put set-nth
+    ] if
+  ] reduce ;
+
+: _strings ( lists:list -- list )
+  lists { } [ cat ] reduce { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce ;
+
+\ A candidate that fails a condition is not dropped silently: the result says which and why.
+: _excluded ( b:record -- str )
+  "rejected branch " b "value" get _str cat ": " cat b "dead" get cat ;
+
+\ Join the branches of one equation. Candidates that are not solutions are named in the notes; when a periodic function
+\ leaves no principal solution the other periods may still hold one, so the status stays "solutions".
+: _finish ( branches:list l:any r:any v:str -- record )
+  l r _dens :> dens
+  branches [ l r v dens _finish-branch ] map :> done
+  done [ "dead" get "" = ] filter :> good
+  done [ "dead" get "" <> ] filter :> bad
+  good _merge :> live
+  done [ "notes" get ] map _strings :> periods
+  live len 0 = periods len 0 = and [
+    bad len 0 = [ "no solution" ] [ bad [ "dead" get ] map { } swap append _strings "; " join ] if _none
+  ] [ "solutions" live "" { } _result "notes" bad [ _excluded ] map periods cat put ] if ;
+
+\ ---- polynomials ----
+
+\ The collected coefficients of l - r in v, constant first, without trailing zeros (an empty list is the zero polynomial).
+: _trim-zeros ( cs:list -- list )
+  cs
+  [ :> a a len 0 > [ a last _s sym:zero? [ a 0 a len 1 - slice true ] [ a false ] if ] [ a false ] if ] loop ;
+
+: _coeffs-of ( x:any v:str -- list )
+  x v sym:coeffs [ sym:collect ] map _trim-zeros ;
+
+: _poly-of ( l:any r:any v:str -- list )
+  l r _sub v _coeffs-of ;
+
+: _cx ( re:num im:num -- any )
+  re im cplx:make ;
+
+: _horner ( cs:list z:any -- any )
+  cs rev 0 [ :> c :> acc acc z * c + ] reduce ;
+
+\ The scale of the backward error at z: the sum of |a_k| |z|^k.
+: _scale ( cs:list z:any -- num )
+  z abs :> m
+  cs rev 0.0 [ :> c :> acc acc m * c abs + ] reduce ;
+
+: _quadratic-exact ( a:any b:any c:any -- list )
+  b _s b _mul 4 a _mul c _mul _sub :> disc0
+  disc0 _nothing sym:eval :> disc
+  b _neg 2 a _mul _div :> mid
+  disc _rat? a _rat? and b _rat? and [
+    disc _sqrt-q 2 a _mul abs _div :> off
+    { mid off _sub mid off _add }
+  ] [
+    "sqrt(" disc _s sym:simplify _str cat ")" cat _p 2 a _mul _div :> off
+    { mid off _sub mid off _add }
+  ] if ;
+
+: _float? ( x:any -- bool )
+  x _constant? [ x math:exact? not ] [ false ] if ;
+
+\ The stable formula for float coefficients: q = -(b + sign*sqrt(D))/2, roots q/a and c/q.
+: _quadratic-float ( a:any b:any c:any -- list )
+  b _s b _mul 4 a _mul c _mul _sub _nothing _value :> d
+  d _re 0.0 < d _im 0.0 = and [ 0.0 d _re neg sqrt cplx:make ] [ d _im 0.0 = [ d _re sqrt ] [ d sqrt ] if ] if :> s
+  b _nothing _value :> bn
+  bn _re s math:re math:>num * bn _im s math:im math:>num * + 0.0 < [ s neg ] [ s ] if :> signed
+  bn signed + neg 2.0 / :> q
+  q abs 0.0 = [ { 0.0 0.0 } ] [
+    { q a _nothing _value / c _nothing _value q / }
+  ] if :> found
+  { c b a } [ _nothing _value ] map :> p
+  found [ :> z p z _horner abs p z _scale 1.0e-10 * <= ] all?
+  [ found ] [ "the roots did not pass the residual bound" fail-range { } ] if ;
+
+: _quadratic-values ( cs:list -- list )
+  cs first :> c
+  cs second :> b
+  cs 2 nth :> a
+  cs [ _float? ] any? cs [ _constant? ] all? and
+  [ a b c _quadratic-float ] [ a b c _quadratic-exact ] if ;
+
+: _lead-conds ( a:any -- list )
+  a _constant? [ { } ] [ { a _neq0 } ] if ;
+
+: _plain ( value:any conds:list -- record )
+  value conds { } "" _branch ;
+
+: _quadratic-branches ( cs:list -- list )
+  cs 2 nth _lead-conds :> conds
+  cs _quadratic-values [ conds _plain ] map ;
+
+\ ---- rational roots ----
+
+: _divisors ( n:int -- list )
+  n 10000000000 > [ "a coefficient is over 10^10: the rational-root search is not attempted, use solving:roots" fail-range ] when
+  1 n _isqrt 1 + range [ :> d n d mod 0 = ] filter :> low
+  low low [ :> d n d div ] map cat ;
+
+: _lcm ( a:int b:int -- int )
+  a b gcd :> g a g div b * ;
+
+\ The value of the integer polynomial cs (constant first) at p/q, times q^degree.
+: _horner-int ( cs:list p:int q:int -- int )
+  cs rev { 0 1 } [
+    :> c
+    :> st
+    { st first p * c st second * + st second q * }
+  ] reduce first ;
+
+: _to-integers ( cs:list -- list )
+  cs 1 [ rat:den _lcm ] reduce :> m
+  cs [ :> c c rat:num m c rat:den div * ] map ;
+
+\ Synthetic division of the rational list cs (constant first) by (x - root): the quotient.
+: _deflate ( cs:list root:any -- list )
+  cs rev { { } 0 } [
+    :> c
+    :> st
+    st second root _mul c _add _nothing sym:eval :> next
+    { st first next append next }
+  ] reduce first :> q
+  q 0 q len 1 - slice rev ;
+
+: _try-root ( st:list p:int q:int -- list )
+  st first :> cs
+  cs len 1 > p abs q gcd 1 = and [
+    cs _to-integers p q _horner-int 0 = [
+      p q rat:ratio :> root
+      { cs root _deflate st second root append }
+    ] [ st ] if
+  ] [ st ] if ;
+
+\ { rest roots } for a square-free polynomial with rational coefficients.
+: _rational-roots ( cs:list -- list )
+  cs first _zero-int? [ { cs 1 cs len slice { 0 } } ] [ { cs { } } ] if :> parts
+  parts first :> f
+  parts second :> found
+  f len 2 < [ { f found } ] [
+    f _to-integers :> ints
+    ints first abs _divisors :> ps
+    ints last abs _divisors :> qs
+    ps len qs len * 2000 > [ "the rational-root search has over 4000 candidates: use solving:roots" fail-range ] when
+    ps [ :> p qs [ :> q { p q } ] map ] map { } [ cat ] reduce :> pairs
+    pairs { f found } [
+      :> pq
+      :> st
+      st pq first pq second _try-root pq first neg pq second _try-root
+    ] reduce
+  ] if ;
+
+: _derivative ( cs:list -- list )
+  1 cs len range [ :> k cs k nth k _mul _nothing sym:eval ] map ;
+
+: _poly ( cs:list v:str -- any )
+  cs v sym:from-coeffs ;
+
+: _degree ( x:any v:str -- int )
+  x v sym:coeffs len 1 - ;
+
+\ Yun's square-free factorisation: a list of { factor multiplicity } with factor of degree at least 1.
+: _square-free ( cs:list v:str -- list )
+  cs v _poly :> f
+  f cs _derivative v _poly v sym:poly-gcd :> g
+  f g v sym:poly-divmod drop :> w
+  { w g 1 { } }
+  [
+    :> st
+    st first :> a
+    st second :> b
+    st 2 nth :> i
+    a v _degree 0 > [
+      a b v sym:poly-gcd :> y
+      a y v sym:poly-divmod drop :> z
+      z v _degree 0 > [ st 3 nth { z i } append ] [ st 3 nth ] if :> acc
+      { y b y v sym:poly-divmod drop i 1 + acc } true
+    ] [ st false ] if
+  ] loop 3 nth ;
+
+\ ---- Durand-Kerner ----
+
+\ The product of (x - z) for each z, constant first, monic.
+: _expand-roots ( zs:list -- list )
+  zs { 1.0 } [
+    :> z
+    :> p
+    0 p len 1 + range [
+      :> k
+      k 0 > [ p k 1 - nth ] [ 0.0 ] if
+      k p len < [ z p k nth * - ] when
+    ] map
+  ] reduce ;
+
+: _dk-sweep ( cs:list zs:list -- list )
+  0 zs len range { zs 0.0 } [
+    :> i
+    :> st
+    st first :> cur
+    cur i nth :> z
+    0 cur len range 1.0 [ :> j :> acc j i = [ acc ] [ acc z cur j nth - * ] if ] reduce :> den
+    den abs 0.0 = [ { cur i z 1.0e-6 0.7e-6 _cx + set-nth st second 1.0 max } ] [
+      cs z _horner den / :> delta
+      { cur i z delta - set-nth st second delta abs z abs 1.0 max / max }
+    ] if
+  ] reduce ;
+
+: _dk-small? ( cs:list zs:list -- bool )
+  zs [ :> z cs z _horner abs cs z _scale 1.0e-15 * <= ] all? ;
+
+: _dk-start ( cs:list -- list )
+  cs len 1 - :> n
+  0 n range 0.0 [
+    :> k
+    :> acc
+    cs k nth abs :> m
+    m 0.0 = [ acc ] [ acc m 1.0 n k - int>num / fpow max ] if
+  ] reduce :> radius
+  0 n range [
+    :> k
+    6.283185307179586 k int>num * n int>num / 0.4 + :> th
+    radius th cos * radius th sin * _cx
+  ] map ;
+
+\ Iterate the monic polynomial cs: stop when the corrections or the backward errors are at rounding level.
+: _dk ( cs:list sweeps:int -- list )
+  { cs _dk-start 0 false }
+  [
+    :> st
+    st second sweeps < st 2 nth not and [
+      cs st first _dk-sweep :> r
+      { r first st second 1 + r second 1.0e-15 <= cs r first _dk-small? or } true
+    ] [ st false ] if
+  ] loop first ;
+
+: _dk-fail ( sweeps:int -- )
+  "Durand-Kerner did not converge in " sweeps int>str cat " sweeps" cat fail-range ;
+
+: _check-roots ( cs:list zs:list sweeps:int -- )
+  zs [ :> z cs z _horner abs cs z _scale 1.0e-10 * <= ] all? [ ] [ sweeps _dk-fail ] if
+  zs _expand-roots :> got
+  zs [ abs neg ] map _expand-roots :> bound
+  0 cs len range [ :> k got k nth cs k nth - abs bound k nth abs 1.0 max 1.0e-4 * <= ] all?
+  [ ] [ sweeps _dk-fail ] if ;
+
+\ A part at rounding level is made exactly zero, when the residual bound still holds.
+: _snap ( cs:list z:any -- any )
+  z _im :> im
+  z _re :> re
+  z abs 1.0 max 1.0e-12 * :> eps
+  im abs eps <= [ re ] [ re abs eps <= [ 0.0 im _cx ] [ z ] if ] if :> w
+  cs w _horner abs cs w _scale 1.0e-10 * <= [ w ] [ z ] if ;
+
+: _by-parts ( zs:list -- list )
+  zs [ _im ] sort-by [ _re ] sort-by ;
+
+\ All roots of a numeric coefficient list (constant first, degree at least 1); zeros first taken out exactly.
+: _numeric-roots ( cs:list sweeps:int -- list )
+  cs [ abs 0.0 = not ] find :> zeros
+  cs zeros cs len slice :> rest
+  0 zeros range [ drop 0.0 ] map :> out
+  rest len 2 < [ out ] [
+    rest last :> lead
+    rest [ lead / ] map :> monic
+    monic sweeps _dk :> zs
+    monic zs sweeps _check-roots
+    out zs [ monic swap _snap ] map cat
+  ] if _by-parts ;
+
+\ The coefficients as numbers, E_TYPE when one holds a letter.
+: _num-coeffs ( cs:list -- list )
+  cs [ :> c c _constant? [ ] [ "the coefficients must be numbers for a numeric root search" fail-range ] if c _nothing _value ] map ;
+
+\ ---- exact polynomial roots ----
+
+: _degree-cap ( n:int -- )
+  n 32 > [ "the degree is over 32" fail-range ] when ;
+
+: _root-branch ( value:any m:int -- record )
+  value { } _plain "multiplicity" m put ;
+
+: _unsolved ( f:list v:str m:int -- )
+  "no exact form: the factor " f v _poly _str cat " (multiplicity " cat m int>str cat
+  ") is not solved by rational roots and the quadratic formula; set math.mode to approx, or use solving:roots" cat
+  fail-range ;
+
+\ The branches of one square-free factor of multiplicity m: rational roots, then the quadratic formula.
+: _factor-branches ( factor:any m:int v:str -- list )
+  factor v sym:coeffs _rational-roots :> parts
+  parts first :> rest
+  parts second [ :> root root _s m _root-branch ] map :> found
+  {
+    [ rest len 2 < ] [ found ]
+    [ rest len 3 = ] [ found rest _quadratic-values [ m _root-branch ] map cat ]
+    [ math:mode "approx" = ] [ found rest _num-coeffs 500 _numeric-roots [ _s m _root-branch ] map cat ]
+    [ rest v m _unsolved { } ]
+  } cond ;
+
+: _rational-solve ( cs:list v:str -- list )
+  cs len 1 - _degree-cap
+  cs v _square-free [ :> fm fm first fm second v _factor-branches ] map { } [ cat ] reduce :> all
+  all 0 [ "multiplicity" get + ] reduce cs len 1 - = [ ] [ "a root was lost" fail-range ] if
+  all ;
+
+\ ---- the unknown is missing from the polynomial ----
+
+\ The two sides differ by d, which does not hold v.
+: _constant-result ( d:any l:any r:any v:str -- record )
+  d _s sym:zero? [
+    "all" { } "" l r _dens [ _p _neq0 _predicate ] map _result
+  ] [
+    d _constant? [ "the two sides differ by " d _str cat " for every " cat v cat _none ] [
+      v " does not occur in the equation: it holds only if " cat d _str cat " = 0" cat fail-range _nothing
+    ] if
+  ] if ;
+
+\ ---- isolate ----
+
+: _linear-branches ( cs:list -- list )
+  cs second :> a
+  { cs first _neg a _div a _lead-conds _plain } ;
+
+\ The same equation with a leading coefficient that is not written with a minus sign.
+: _upright ( cs:list -- list )
+  cs len 0 = [ cs ] [ cs last _str "-" starts-with? [ cs [ _neg ] map ] [ cs ] if ] if ;
+
+\ Check each branch: an exact one by substitution, a numeric one was checked on its factor by the residual bound.
+: _finish-roots ( branches:list l:any r:any v:str -- record )
+  branches [ "value" get math:exact? not ] filter :> numeric
+  branches [ "value" get math:exact? ] filter :> exact
+  exact l r v _finish :> res
+  res "solutions" get numeric cat :> all
+  numeric len 0 = [ res ] [ res "status" "solutions" put "solutions" all put ] if ;
+
+\ x^n = -c0/cn when only the first and the last coefficient are not zero.
+: _binomial? ( cs:list -- bool )
+  cs 1 cs len 1 - slice [ _zero-int? ] all? ;
+
+: _binomial-branches ( cs:list -- list )
+  cs len 1 - :> n
+  n 12 > [ "the degree is over 12: use solving:roots" fail-range ] when
+  cs last :> a
+  cs first _neg a _div n _roots-of [ a _lead-conds _plain ] map ;
+
+: _peel-side ( l:any r:any v:str -- list )
+  l v sym:free-of [ r _str l v { } { } _peel ] [ l _str r v { } { } _peel ] if ;
+
+: _from-coeffs ( cs:list l:any r:any v:str occ:int -- record )
+  cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r v _constant-result ] [
+    cs _upright :> cs2
+    {
+      [ occ 1 = ] [ l r v _peel-side ]
+      [ cs len 2 = ] [ cs2 _linear-branches ]
+      [ cs len 3 = ] [ cs2 _quadratic-branches ]
+      [ cs _binomial? ] [ cs2 _binomial-branches ]
+      [ cs [ _rat? ] all? ] [ cs v _rational-solve ]
+      [ "cannot isolate " v cat ": a polynomial of degree over 2 with letters in its coefficients" cat fail-range { } ]
+    } cond
+    :> found
+    found [ "value" get math:exact? ] all? [ found l r v _finish ] [ found l r v _finish-roots ] if
+  ] if ;
+
+\ Solve the equation for v.
+: isolate ( eq:ext{sym} v:str -- record )
+  "Solve the equation for the unknown named v: a record { status solutions reason conditions notes }. status is solutions, none or all. Each solution is { value conditions multiplicity notes }: conditions is a list of sym predicates that must hold, notes name the solutions of periodic functions that are not listed. A form that cannot be inverted is E_RANGE." doc
+  "Solving" category
+  v _unknown :> x
+  eq _sides :> r :> l
+  l _str "=" cat r _str cat x _occurrences :> occ
+  occ 0 = [ l r _sub sym:collect l r x _constant-result ] [
+    [ l r x _poly-of ] [ drop false ] try :> cs
+    cs type "list" = [ cs l r x occ _from-coeffs ] [
+      occ 1 = l x sym:free-of r x sym:free-of or and [ l r x _peel-side l r x _finish ] [
+        l r _sub sym:collect :> d
+        d x sym:free-of [ d l r x _constant-result ] [ d _str 0 x { } { } _peel l r x _finish ] if
+      ] if
+    ] if
+  ] if ;
+
+META: isolate
+  helper ;
+;
+
+\ The roots of an equation of degree exactly 2 in v.
+: quadratic ( eq:ext{sym} v:str -- record )
+  "The roots of an equation of degree exactly 2 in v, in the record shape of isolate; another degree is E_RANGE." doc
+  "Solving" category
+  v _unknown :> x
+  eq _sides :> r :> l
+  l r x _poly-of :> cs
+  cs len 3 = [ ] [ "not a quadratic in " x cat fail-range ] if
+  cs _upright _quadratic-branches :> found
+  found [ "value" get math:exact? ] all? [ found l r x _finish ] [ found l r x _finish-roots ] if ;
+
+META: quadratic
+  helper ;
+;
+
+\ ---- polynomial ----
+
+\ All roots of a polynomial with exact rational coefficients, exactly, with multiplicities.
+: polynomial ( eq:ext{sym} v:str -- record )
+  "The exact roots, with multiplicities, of a polynomial with integer or fraction coefficients, in the record shape of isolate. A factor with no exact root is E_RANGE (decimals in math.mode approx)." doc
+  "Solving" category
+  v _unknown :> x
+  eq _sides :> r :> l
+  l r x _poly-of :> cs
+  cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r x _constant-result ] [
+    cs [ _rat? ] all? [ cs x _rational-solve l r x _finish-roots ] [
+      math:mode "approx" = [
+        cs _num-coeffs 500 _numeric-roots [ _s 1 _root-branch ] map "solutions" swap "" { } _result
+      ] [
+        "the coefficients must be exact integers or fractions; use solving:roots for numeric roots, or solving:isolate for letters" fail-range
+        _nothing
+      ] if
+    ] if
+  ] if ;
+
+META: polynomial
+  helper ;
+;
+
+\ ---- numeric ----
+
+\ All complex roots of a polynomial, numerically.
+: roots ( eq:ext{sym} v:str sweeps:int -- record )
+  "All complex roots of a polynomial with number coefficients by Durand-Kerner, at most sweeps iterations, in the record shape of isolate; no convergence is E_RANGE." doc
+  "Solving" category
+  v _unknown :> x
+  eq _sides :> r :> l
+  l r x _poly-of :> cs
+  cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r x _constant-result ] [
+    cs len 1 - _degree-cap
+    cs _num-coeffs sweeps _numeric-roots [ { } _plain ] map "solutions" swap "" { } _result
+  ] if ;
+
+META: roots
+  helper ;
+;
+
+\ f at the number t, which has to be real.
+: _at ( f:any v:str t:num -- num )
+  f _nothing v t _bind _value :> z
+  z _constant? [ ] [ "the equation has letters besides the unknown" fail-range ] if
+  z _im 0.0 = [ z _re ] [ "the equation has no real value at " v cat " = " cat t value:to-text cat fail-range 0.0 ] if ;
+
+: _real ( x:any what:str -- num )
+  x _constant? [ ] [ what " must be a number" cat fail-range ] if
+  x _nothing _value :> z
+  z _im 0.0 = [ z _re ] [ what " must be a real number" cat fail-range 0.0 ] if ;
+
+\ One step of safeguarded Newton on the state { a b fa x dxold steps done }, with a < b and f(a), f(b) of opposite sign.
+: _root-step ( f:any v:str st:list -- list )
+  st first :> a
+  st second :> b
+  st 2 nth :> fa
+  st 3 nth :> x
+  st 4 nth :> old
+  st 5 nth 1 + :> count
+  f v x _at :> fx
+  fx 0.0 = [ { a b fa x 0.0 count true } ] [
+    fx 0.0 < fa 0.0 < = :> left
+    left [ x ] [ a ] if :> a2
+    left [ b ] [ x ] if :> b2
+    left [ fx ] [ fa ] if :> fa2
+    x abs 1.0 max :> size
+    size 1.0e-7 * :> h
+    [ f v x h + _at f v x h - _at - h 2.0 * / ] [ drop 0.0 ] try :> slope
+    slope 0.0 = [ a2 ] [ x fx slope / - ] if :> guess
+    slope 0.0 = guess a2 <= or guess b2 >= or fx abs 2.0 * old slope * abs > or
+    [ a2 b2 + 2.0 / ] [ guess ] if :> next
+    next x - :> dx
+    dx abs size 4.0e-16 * <= b2 a2 - size 4.0e-16 * <= or :> done
+    { a2 b2 fa2 done [ x ] [ next ] if dx count done }
+  ] if ;
+
+: _bracket-search ( f:any v:str lo:num hi:num flo:num steps:int -- num )
+  { lo hi flo lo hi + 2.0 / hi lo - 0 false }
+  [
+    :> st
+    st 5 nth steps < st 6 nth not and [ f v st _root-step true ] [ st false ] if
+  ] loop :> end
+  end 6 nth [ end 3 nth ] [ "the root search did not converge in " steps int>str cat " steps" cat fail-range 0.0 ] if ;
+
+\ One real root of the equation in [lo, hi], where the two sides' difference changes sign.
+: root ( eq:ext{sym} v:str lo:any hi:any steps:int -- any )
+  "One real root of the equation between lo and hi, where the difference of the sides changes sign, as a num, by safeguarded Newton with bisection in at most steps steps." doc
+  "Solving" category
+  v _unknown :> x
+  eq _sides :> r :> l
+  l r _sub :> f
+  math:angle "deg" = f _str _trig? and [ "the numeric root search of a trigonometric equation needs math.angle rad" fail-range ] when
+  f _str _names x contains? [ ] [ x " does not occur in the equation" cat fail-range ] if
+  lo "the lower end" _real :> a
+  hi "the upper end" _real :> b
+  a b < [ ] [ "the lower end must be below the upper end" fail-range ] if
+  f x a _at :> fa
+  f x b _at :> fb
+  {
+    [ fa 0.0 = ] [ a ]
+    [ fb 0.0 = ] [ b ]
+    [ fa 0.0 < fb 0.0 < = ] [ "no sign change between the ends of the bracket, so no root is bracketed" fail-range 0.0 ]
+    [ f x a b fa steps _bracket-search ]
+  } cond :> found
+  f x found _at abs fa abs fb abs min 1.0e-6 * <= [ found ] [
+    "the sides do not meet at " found value:to-text cat ": the sign changes across a pole or a jump, not a root" cat
+    fail-range 0.0
+  ] if ;
+
+META: root
+  helper ;
+;
+
+\ ---- linear systems ----
+
+: _not-linear ( -- )
+  "not a linear system with number coefficients" fail-range ;
+
+: _coefficient ( d:any v:str -- any )
+  [ d v sym:coeffs [ sym:collect ] map _trim-zeros ] [ drop false ] try :> cs
+  cs type "list" = [ ] [ _not-linear ] if
+  cs len 2 > [ _not-linear ] when
+  cs len 2 = [ cs second _s _nothing sym:eval ] [ 0 ] if :> c
+  c _constant? [ ] [ _not-linear ] if
+  c math:exact? [ ] [ "decimal coefficients are not accepted in a system: write a fraction such as 1/10" fail-range ] if
+  c ;
+
+: _row ( eq:ext{sym} vars:list -- list )
+  eq _sides :> r :> l
+  l r _sub :> d
+  vars [ d swap _coefficient ] map :> row
+  vars _nothing [ 0 _bind ] reduce :> zeros
+  d zeros sym:where _nothing sym:eval :> k
+  k _constant? [ ] [ _not-linear ] if
+  k math:exact? [ ] [ "decimal numbers are not accepted in a system: write a fraction such as 1/10" fail-range ] if
+  row k _neg append ;
+
+: _solve-matrix ( rows:list n:int -- record )
+  rows len n < [ rows 0 n rows len - range [ drop 0 n 1 + range [ drop 0 ] map ] map cat ] [ rows ] if :> full
+  full [ 0 n slice ] map matrix:from-list :> a
+  full [ n nth ] map matrix:from-list :> b
+  [ "unique" a b matrix:solve matrix:to-list { } >record "x" rot put "status" rot put ]
+  [
+    "detail" get "reason" get :> why
+    why {
+      "singular" [ { { "status" "many" } } >record ]
+      "inconsistent" [ { { "status" "none" } } >record ]
+      [ "the system could not be solved: " why cat fail-range _nothing ]
+    } case
+  ] try ;
+
+: _check-row ( l:any r:any env:record -- )
+  l _s env sym:where r _s env sym:where _sub sym:zero?
+  [ ] [ "a solution of the system failed the check by substitution" fail-range ] if ;
+
+\ Solve the equations eqs (each a sym) for the names vars (all the names used when vars is empty).
+\ The record has status unique (with names and values), many (infinitely many solutions) or none.
+: linear ( eqs:list vars:list -- record )
+  "Solve the linear equations eqs (a list of sym) for the names vars (all names used when empty): a record with status unique (and names and values), many or none." doc
+  "Solving" category
+  eqs len 0 = [ "no equations" fail-range ] when
+  eqs len 32 > [ "over 32 equations" fail-range ] when
+  eqs [ _str _names ] map { } [ cat ] reduce { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce :> used
+  vars len 0 = [ used sort ] [ vars [ _unknown ] map ] if :> names
+  used [ names swap contains? ] all? [ ] [ "the equations use a name that is not among the unknowns" fail-range ] if
+  names len 0 = [ "there is no unknown in the equations" fail-range ] when
+  names len 16 > [ "over 16 unknowns" fail-range ] when
+  eqs [ names _row ] map names len _solve-matrix :> res
+  res "status" get "unique" = [
+    res "x" get :> values
+    0 names len range _nothing [ :> i :> env env names i nth values i nth _bind ] reduce :> env
+    eqs [ :> eq eq _sides :> r :> l l r env _check-row ] each
+    res "names" names put "values" values put
+  ] [ res ] if ;
+
+META: linear
+  helper ;
+;

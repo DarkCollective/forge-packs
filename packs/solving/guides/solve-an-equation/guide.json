@@ -1,0 +1,59 @@
+{
+  "title": "How do I solve an equation, and can I trust the answer?",
+  "summary": "Rearrange a formula for one letter, find the exact roots of a polynomial, and fall back to decimals when there is no exact form.",
+  "order": 10,
+  "packs": ["math", "qty", "symbolic", "solving"],
+  "stages": [
+    {
+      "question": "How is the formula rearranged for t?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "A formula with letters"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: t and its condition"
+      },
+      "next": [
+        {
+          "when": "The equation is a polynomial with whole numbers",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "What are the exact roots of a cubic?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "A cubic with whole coefficients"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the exact roots"
+      },
+      "next": [
+        {
+          "when": "The roots have no exact form",
+          "to": "stage-3"
+        }
+      ]
+    },
+    {
+      "question": "What if there is no simple exact form?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "A cubic with no rational root"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: all roots as decimals"
+      }
+    }
+  ]
+}

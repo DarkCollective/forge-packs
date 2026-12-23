@@ -1,0 +1,364 @@
+/*
+ * Copyright 2026 Darkcollective, LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Property, degenerate-case and limit tests of the solving pack. Randomness is seeded, so a failure repeats. Roots are
+ * checked here against values the test chose or with arithmetic of its own, not by the pack's own substitution.
+ */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createPackLoader } from "@forge/packs";
+import type { PackManifest, WorkerPackEntry } from "@forge/packs";
+import { assembleRuntime } from "@forge/ops";
+import { createNodeProvider } from "@forge/ops/node";
+import { extText } from "@forge/lang";
+import type { ForgeRuntime, Limits, RunResult, Value } from "@forge/lang";
+import { UNTRUSTED_LIMITS } from "@forge/worker";
+import { beforeAll, describe, expect, test } from "vitest";
+
+const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+const manifest = (id: string): PackManifest =>
+  JSON.parse(readFileSync(here(`../../${id}/manifest.json`), "utf8")) as PackManifest;
+const entry = (m: PackManifest, load: WorkerPackEntry["load"]): WorkerPackEntry => ({
+  requires: m.requires.packs ?? [],
+  vocabularies: m.vocabularies.map((v) => v.name),
+  kinds: (m.kinds ?? []).map((k) => k.name),
+  effects: m.capabilities.effects,
+  load,
+});
+
+let rt: ForgeRuntime;
+
+beforeAll(async () => {
+  const loader = createPackLoader({
+    core: createNodeProvider(here("../../../packages/ops").replace(/\/$/, "")),
+    packs: {
+      math: entry(manifest("math"), () => import("@forge/pack-math/worker")),
+      qty: entry(manifest("qty"), () => import("@forge/pack-qty/worker")),
+      symbolic: entry(manifest("symbolic"), () => import("@forge/pack-symbolic/worker")),
+      solving: entry(manifest("solving"), () => import("../src/worker.js")),
+    },
+  });
+  rt = assembleRuntime(await loader.loadBundle("all", ["math", "qty", "symbolic", "solving"]));
+}, 60_000);
+
+/** mulberry32: a seeded generator of integers in [lo, hi]. */
+function rng(seed: number): (lo: number, hi: number) => number {
+  let s = seed >>> 0;
+  return (lo, hi) => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), s | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return lo + Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * (hi - lo + 1));
+  };
+}
+
+interface Opts {
+  options?: Record<string, string>;
+  limits?: Partial<Limits>;
+}
+
+const lit = (s: string | number): string => (typeof s === "number" ? String(s) : JSON.stringify(s));
+
+function run(op: string, args: (string | number)[], o: Opts = {}): Promise<RunResult> {
+  return rt.run(`${args.map(lit).join(" ")} solving:${op}`, {
+    ...(o.options ? { options: o.options } : {}),
+    ...(o.limits ? { limits: o.limits } : {}),
+  });
+}
+
+async function text(op: string, args: (string | number)[], o: Opts = {}): Promise<string> {
+  const r = await run(op, args, o);
+  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.message}`);
+  return (r.stack[0] as Value & { v: string }).v;
+}
+
+async function code(op: string, args: (string | number)[], o: Opts = {}): Promise<string> {
+  const r = await run(op, args, o);
+  return r.ok ? "ok" : r.error.code;
+}
+
+const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+const fraction = (p: number, q: number): string => {
+  const g = gcd(p, q) * Math.sign(q);
+  return q / g === 1 ? String(p / g) : `${p / g}/${q / g}`;
+};
+
+/** A polynomial with chosen rational roots and multiplicities, and the lines the op must give. */
+function known(r: (lo: number, hi: number) => number): { poly: string; lines: string[] } {
+  const roots = new Map<string, { p: number; q: number; m: number }>();
+  let degree = 0;
+  const count = r(1, 3);
+  while (roots.size < count && degree < 6) {
+    const p = r(-9, 9);
+    const q = r(1, 4);
+    const m = r(1, Math.min(3, 6 - degree));
+    const key = fraction(p, q);
+    if (!roots.has(key)) {
+      roots.set(key, { p, q, m });
+      degree += m;
+    }
+  }
+  const scale = r(1, 5) * (r(0, 1) === 0 ? 1 : -1);
+  const factors = [...roots.values()].map((x) => `(${x.q}*x-(${x.p}))^${x.m}`);
+  const lines = [...roots].map(
+    ([key, x]) => `x = ${key}${x.m > 1 ? ` (multiplicity ${x.m})` : ""}`,
+  );
+  return { poly: `${scale}*${factors.join("*")}`, lines };
+}
+
+describe("polynomials with known rational roots", () => {
+  test("are solved back exactly, with their multiplicities (seed 11)", async () => {
+    const r = rng(11);
+    for (let i = 0; i < 40; i++) {
+      const { poly, lines } = known(r);
+      const got = (await text("polynomial", [poly, "x"])).split("\n");
+      expect(got.sort(), poly).toEqual(lines.sort());
+    }
+  }, 60_000);
+
+  test("keep an irrational pair and its multiplicity beside them (seed 12)", async () => {
+    const r = rng(12);
+    for (let i = 0; i < 8; i++) {
+      const k = [2, 3, 5, 7][r(0, 3)] as number;
+      const m = r(1, 2);
+      const a = r(-5, 5);
+      const got = await text("polynomial", [`(x^2-${k})^${m}*(x-(${a}))`, "x"]);
+      const times = m > 1 ? ` (multiplicity ${m})` : "";
+      expect(got.split("\n").sort()).toEqual(
+        [`x = ${a}`, `x = -sqrt(${k})${times}`, `x = sqrt(${k})${times}`].sort(),
+      );
+    }
+  }, 60_000);
+});
+
+/** The value of `side` of an equation with the letters bound, as a complex number. */
+async function evaluate(side: string, env: Record<string, string>): Promise<[number, number]> {
+  const binds = Object.entries(env)
+    .map(([k, v]) => `{ ${lit(k)} ${lit(v)} sym:parse { } >record sym:eval }`)
+    .join(" ");
+  const r = await rt.run(`${lit(side)} sym:parse { ${binds} } >record sym:eval math:>num`);
+  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.message} in ${side}`);
+  const v = r.stack[0] as Value;
+  if (v.tag === "int" || v.tag === "num") return [Number(v.v), 0];
+  if (v.tag !== "ext") throw new Error(`not a number: ${side}`);
+  const t = extText(v.kind, v.v);
+  const m = /^(.*?)([+-](?:[\d.]+(?:e[+-]?\d+)?)?)i$/.exec(t);
+  if (m === null) return [0, Number(t.replace(/i$/, "").replace(/^([+-]?)$/, "$11"))];
+  return [Number(m[1]), Number((m[2] as string).replace(/^([+-])$/, "$11"))];
+}
+
+describe("isolate, checked by substitution at random values of the other letters", () => {
+  const equations = [
+    "a*x+b=c",
+    "a*(x-b)=c*x+d",
+    "a/(x-b)=c",
+    "(x-a)^2=b",
+    "(x+a)^3=b",
+    "x^4-a=b",
+    "x^-2=a",
+    "sqrt(x+a)=b",
+    "exp(2*x)=a",
+    "ln(x-a)=b/10",
+    "a^x=b",
+    "sin(x/a)=b/10",
+    "cos(x)+a=b",
+    "tan(x)*a=b",
+    "a*x^2+b*x+c=d",
+  ];
+  test.each(equations)("%s", async (equation) => {
+    const r = rng(equation.length * 97);
+    const out = await text("isolate", [equation, "x"]);
+    const solutions = out
+      .split("\n")
+      .filter((l) => l.startsWith("x = "))
+      .map((l) => l.slice(4).split("  if ")[0] as string);
+    expect(solutions.length).toBeGreaterThan(0);
+    const [lhs, rhs] = equation.split("=") as [string, string];
+    for (let i = 0; i < 3; i++) {
+      // positive values keep every range condition (sqrt, ln) true
+      const env = Object.fromEntries(
+        ["a", "b", "c", "d"].map((k) => [k, `${r(2, 9)}/${[1, 2, 4][r(0, 2)] as number}`]),
+      );
+      if (env["a"] === env["c"]) env["c"] = "23/2";
+      for (const solution of solutions) {
+        const x = await evaluate(solution, env);
+        const at = { ...env, x: `${x[0]}+(${x[1]})*i` };
+        const l = await evaluate(lhs, at);
+        const rr = await evaluate(rhs, at);
+        const size = Math.max(1, Math.hypot(...l), Math.hypot(...rr));
+        expect(Math.hypot(l[0] - rr[0], l[1] - rr[1]) / size, solution).toBeLessThan(1e-7);
+      }
+    }
+  });
+});
+
+type C = [number, number];
+const mul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const parseRoot = (line: string): C => {
+  const t = line.replace("x ~= ", "").replace(/\*i$/, "i");
+  const m = /^(-?[\d.]+(?:e[+-]?\d+)?)([+-][\d.]+(?:e[+-]?\d+)?)i$/.exec(t);
+  return m === null ? [Number(t), 0] : [Number(m[1]), Number(m[2])];
+};
+
+describe("Durand-Kerner", () => {
+  test("gives every root with a small residual (seed 21)", async () => {
+    const r = rng(21);
+    for (let i = 0; i < 15; i++) {
+      const degree = r(2, 9);
+      const c = Array.from({ length: degree + 1 }, () => r(-20, 20));
+      c[degree] = r(1, 9);
+      const poly = c.map((a, k) => `(${a})*x^${k}`).join("+");
+      const roots = (await text("roots", [poly, "x", 500])).split("\n").map(parseRoot);
+      expect(roots.length, poly).toBe(degree);
+      for (const z of roots) {
+        let p: C = [0, 0];
+        let scale = 0;
+        for (let k = degree; k >= 0; k--) {
+          const t = mul(p, z);
+          p = [t[0] + (c[k] as number), t[1]];
+          scale = scale * Math.hypot(...z) + Math.abs(c[k] as number);
+        }
+        expect(Math.hypot(...p), poly).toBeLessThanOrEqual(1e-10 * scale);
+      }
+      // the sum of the roots is -c[n-1]/c[n], so none is found twice in place of another
+      const sum = roots.reduce((s, z) => s + z[0], 0);
+      expect(sum).toBeCloseTo(-(c[degree - 1] as number) / (c[degree] as number), 6);
+    }
+  }, 60_000);
+
+  test("fails rather than give unconverged roots", async () => {
+    expect(await code("roots", ["x^5-x-1", "x", 1])).toBe("E_RANGE");
+    expect(await code("roots", ["(x-1)^6", "x", 500])).toBe("E_RANGE");
+  });
+});
+
+describe("degenerate cases", () => {
+  const cases: [string, string, string][] = [
+    ["isolate", "0=0", "every x is a solution"],
+    ["isolate", "0=1", "no solution: the two sides differ by -1 for every x"],
+    ["isolate", "a*x-a*x=1", "no solution: the two sides differ by -1 for every x"],
+    ["isolate", "x-x=0", "every x is a solution"],
+    ["isolate", "x/x=1", "every x is a solution  if x != 0"],
+    ["isolate", "x^2/x=0", "no solution: the denominator x is zero"],
+    ["polynomial", "0", "every x is a solution"],
+    ["polynomial", "x=x+1", "no solution: the two sides differ by -1 for every x"],
+    ["roots", "7", "no solution: the two sides differ by 7 for every x"],
+    ["polynomial", "x^4", "x = 0 (multiplicity 4)"],
+  ];
+  test.each(cases)("%s of %s", async (op, equation, expected) => {
+    expect(await text(op, [equation, "x", ...(op === "roots" ? [500] : [])])).toBe(expected);
+  });
+
+  test("no variable where one is needed", async () => {
+    expect(await code("isolate", ["a=1", "x"])).toBe("E_RANGE");
+    expect(await code("root", ["5", "0", "1", "x", 200])).toBe("E_RANGE");
+    expect(await code("linear", ["1=1", ""])).toBe("E_RANGE");
+  });
+
+  test("a failed principal branch of a periodic function is not called no solution", async () => {
+    // asin(-1/2) is negative, so it is no square root; the other periods are still named
+    const out = await text("isolate", ["sin(sqrt(x))=-1/2", "x"]);
+    expect(out).toContain("x = (7/6*pi)^2");
+    expect(out).toContain(
+      "rejected branch asin(-1/2)^2: it needs principal_sqrt(asin(-1/2)), which is false",
+    );
+    expect(out).toContain("sqrt(x) = asin(-1/2) + 2*pi*k");
+  });
+
+  test("no periods are claimed when an outer condition already fails", async () => {
+    expect(await text("isolate", ["sqrt(sin(x))=-2", "x"])).toBe(
+      "no solution: it needs principal_sqrt(-2), which is false",
+    );
+  });
+});
+
+describe("options of the run", () => {
+  test("approx gives decimals where the exact mode refuses (MD10)", async () => {
+    const approx = { options: { "math.mode": "approx" } };
+    expect(await code("polynomial", ["x^5-x-1", "x"])).toBe("E_RANGE");
+    expect(await text("polynomial", ["x^5-x-1", "x"], approx)).toContain("x ~= 1.167303978261418");
+    expect(await text("quadratic", ["x^2-2", "x"], approx)).toContain("x ~= 1.41421356237");
+    expect(await text("isolate", ["2*x=1", "x"], approx)).toBe("x = 1/2");
+  });
+
+  test("degrees: the periods and the second branch of sin follow math.angle", async () => {
+    const deg = { options: { "math.angle": "deg" } };
+    const out = await text("isolate", ["sin(x)=1/2", "x"], deg);
+    expect(out.split("\n").slice(0, 2)).toEqual(["x = 30", "x = 150"]);
+    expect(out).toContain("+ 360*k");
+    expect(await code("isolate", ["sin(x)=0.5", "x"], deg)).toBe("E_RANGE");
+    expect(await code("root", ["sin(x)", "90", "270", "x", 200], deg)).toBe("E_RANGE");
+  });
+});
+
+describe("linear systems with a known solution (seed 31)", () => {
+  test("unique, none and infinitely many are told apart", async () => {
+    const r = rng(31);
+    for (let i = 0; i < 12; i++) {
+      const x = r(-9, 9);
+      const y = r(-9, 9);
+      const [a, b, c, d] = [r(1, 6), r(-6, 6), r(-6, 6), r(1, 6)] as const;
+      const eq = (p: number, q: number, k = 0): string => `(${p})*x+(${q})*y=${p * x + q * y + k}`;
+      const full = await text("linear", [`${eq(a, b)}\n${eq(c, d)}`, ""]);
+      const singular = a * d - b * c === 0;
+      expect(full).toBe(singular ? "infinitely many solutions" : `x = ${x}\ny = ${y}`);
+      expect(await text("linear", [`${eq(a, b)};${eq(2 * a, 2 * b)}`, ""])).toBe(
+        "infinitely many solutions",
+      );
+      expect(await text("linear", [`${eq(a, b)};${eq(2 * a, 2 * b, 1)}`, ""])).toBe(
+        "no solution: the equations contradict each other",
+      );
+      expect(
+        await text("linear", [`${eq(a, b)};${eq(2 * a, 2 * b)};${eq(3 * a, 3 * b, 1)}`, ""]),
+      ).toBe("no solution: the equations contradict each other");
+    }
+  }, 60_000);
+});
+
+describe("limits", () => {
+  test("degree, size of the text, coefficients and unknowns", async () => {
+    expect(await code("polynomial", ["x^32-x", "x"])).toBe("E_RANGE"); // unsolved factor, within the cap
+    expect((await run("polynomial", ["x^33-x", "x"])).ok).toBe(false);
+    expect(await code("roots", ["x^33+1", "x", 500])).toBe("E_RANGE");
+    expect(await code("isolate", [`x+${"a+".repeat(1100)}1=0`, "x"])).toBe("E_RANGE");
+    expect(await code("polynomial", ["x^2-10000000001", "x"])).toBe("E_RANGE");
+    expect(await code("isolate", ["x^13=2", "x"])).toBe("E_RANGE");
+    const many = Array.from({ length: 17 }, (_, i) => `v${i}=1`).join(";");
+    expect(await code("linear", [many, ""])).toBe("E_RANGE");
+    expect(await code("linear", ["x=1;".repeat(33), ""])).toBe("E_RANGE");
+    expect(await code("isolate", ["2[m]*x=4[m]", "x"])).toBe("E_RANGE");
+  });
+
+  const typical: [string, (string | number)[]][] = [
+    ["isolate", ["a*x^2+b*x+c=d", "x"]],
+    ["quadratic", ["x^2-2*x-1", "x"]],
+    ["polynomial", ["(x^2-2)^2*(3*x-1)^3*x", "x"]],
+    ["roots", ["x^12-x-1", "x", 500]],
+    ["root", ["tan(x)-x", "4", "4.6", "x", 200]],
+    ["linear", ["a+b+c+d=10;a-b=1;c-d=1;a+d=5", ""]],
+  ];
+  test.each(typical)("%s runs under the limits of an untrusted run", async (op, args) => {
+    const r = await run(op, args, { limits: UNTRUSTED_LIMITS });
+    expect(r.ok ? "ok" : `${r.error.code} ${r.error.message}`).toBe("ok");
+  });
+
+  test("a run over its step limit ends in E_LIMIT_STEPS", async () => {
+    expect(await code("roots", ["x^32-x-1", "x", 500], { limits: { maxSteps: 20_000 } })).toBe(
+      "E_LIMIT_STEPS",
+    );
+  });
+});

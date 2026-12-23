@@ -1,0 +1,832 @@
+[
+  {
+    "name": "rearrange a formula",
+    "ref": "hand: t = (v-u)/a",
+    "op": "solving:isolate",
+    "params": {
+      "var": "t"
+    },
+    "input": {
+      "value": "v=u+a*t",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "t = a^-1*(v-u)  if a != 0",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Rearrange a formula",
+      "note": "The condition says when the division is allowed."
+    }
+  },
+  {
+    "name": "a linear equation",
+    "ref": "hand: x = 2",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "2*x+3=7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "both square roots",
+    "ref": "hand: x = +-sqrt(y)",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x^2=y",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = sqrt(y)\nx = -sqrt(y)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a square root has a range",
+    "ref": "hand: x = a^2 where a is a principal root",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "sqrt(x)=a",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = a^2  if principal_sqrt(a)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a negative square root",
+    "ref": "a principal square root is never negative",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "sqrt(x)=-2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: it needs principal_sqrt(-2), which is false",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the principal solutions of a sine",
+    "ref": "sin(30) = sin(150) = 1/2 degrees",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "sin(x)=1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1/6*pi\nx = 5/6*pi\nfor every integer k, x = asin(1/2) + 2*pi*k is also a solution (not listed)\nfor every integer k, x = pi-asin(1/2) + 2*pi*k is also a solution (not listed)",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A periodic function",
+      "note": "The principal solutions, and a line for each family that is not listed."
+    }
+  },
+  {
+    "name": "three cube roots",
+    "ref": "the cube roots of 8 are 2 and 2 times the other roots of unity",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x^3=8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 2\nx = 2*(-1/2+1/2*i*sqrt(3))\nx = 2*(-1/2-1/2*i*sqrt(3))",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an exponential",
+    "ref": "hand: x = ln 2, period 2 pi i",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "exp(x)=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = ln(2)\nfor every integer k, x = ln(2) + 2*pi*i*k is also a solution (not listed)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero equals zero",
+    "ref": "an identity",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "0=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "every x is a solution",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero equals one",
+    "ref": "a contradiction",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "0=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the two sides differ by -1 for every x",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a removable singularity is kept as a condition",
+    "ref": "x/x is 1 away from 0",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x/x=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "every x is a solution  if x != 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an extraneous root is excluded",
+    "ref": "x = 0 makes the denominator 0",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x^2/x=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the denominator x is zero",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the unknown is missing",
+    "ref": "x does not occur",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "a=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a function with no inverse",
+    "ref": "abs has infinitely many complex preimages",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "abs(x)=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the unknown twice, not a polynomial",
+    "ref": "no inverse",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x+sin(x)=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "not an expression",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "not an expression",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x=",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a reserved name as the unknown",
+    "ref": "pi is a constant",
+    "op": "solving:isolate",
+    "params": {
+      "var": "pi"
+    },
+    "input": {
+      "value": "x=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "irrational roots",
+    "ref": "quadratic formula: 1 +- sqrt(2)",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "x^2-2*x-1=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1-sqrt(2)\nx = 1+sqrt(2)",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Exact radicals",
+      "note": "Both roots, exactly."
+    }
+  },
+  {
+    "name": "a complex pair",
+    "ref": "cube roots of unity",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "x^2+x+1=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = -1/2-1/2*i*sqrt(3)\nx = -1/2+1/2*i*sqrt(3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a square factor leaves the radical",
+    "ref": "sqrt(12) = 2 sqrt(3)",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "x^2-12=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = -2*sqrt(3)\nx = 2*sqrt(3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a double root",
+    "ref": "(x-2)^2",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "x^2-4*x+4=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 2 (multiplicity 2)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "letters as coefficients",
+    "ref": "hand: (-b -+ sqrt(b^2))/2, which is 0 and -b",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "x^2+b*x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = -1/2*b-1/2*sqrt(b^2)\nx = -1/2*b+1/2*sqrt(b^2)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "not a quadratic",
+    "ref": "the squares cancel",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "x^2+x+1=x^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "not an expression",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "not an expression",
+    "op": "solving:quadratic",
+    "params": {},
+    "input": {
+      "value": "x^^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "three integer roots",
+    "ref": "(x-1)(x-2)(x-3)",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "x^3-6*x^2+11*x-6=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1\nx = 2\nx = 3",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Exact roots of a cubic",
+      "note": "Found by the rational-root theorem."
+    }
+  },
+  {
+    "name": "fractions",
+    "ref": "(x-1)(x+1)(2x-1)(3x+1)",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "6*x^4-x^3-7*x^2+x+1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1\nx = -1\nx = 1/2\nx = -1/3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "multiplicities",
+    "ref": "the factors as written",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "(x^2-2)^2*(3*x-1)^3*x=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 0\nx = -sqrt(2) (multiplicity 2)\nx = sqrt(2) (multiplicity 2)\nx = 1/3 (multiplicity 3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero polynomial",
+    "ref": "an identity",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "every x is a solution",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a constant",
+    "ref": "never zero",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the two sides differ by 1 for every x",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an unsolved factor is not left out",
+    "ref": "x^5-x-1 has no solution in radicals",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "(x-1)*(x^5-x-1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "letters are refused",
+    "ref": "rational coefficients are needed",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "a*x-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not a polynomial",
+    "ref": "a function of x",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "sin(x)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_TYPE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "not an expression",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a complex pair",
+    "ref": "+-i",
+    "op": "solving:roots",
+    "params": {},
+    "input": {
+      "value": "x^2+1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 0.0-1.0*i\nx ~= 0.0+1.0*i",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "All roots, numerically",
+      "note": "Complex roots come in the same list."
+    }
+  },
+  {
+    "name": "zeros are taken out exactly",
+    "ref": "0 three times and 2",
+    "op": "solving:roots",
+    "params": {},
+    "input": {
+      "value": "x^3*(x-2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 0.0\nx ~= 0.0\nx ~= 0.0\nx ~= 2.0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a constant",
+    "ref": "never zero",
+    "op": "solving:roots",
+    "params": {},
+    "input": {
+      "value": "7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the two sides differ by 7 for every x",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no convergence",
+    "ref": "one sweep is not enough",
+    "op": "solving:roots",
+    "params": {
+      "sweeps": 1
+    },
+    "input": {
+      "value": "x^5-x-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "letters are refused",
+    "ref": "numbers are needed",
+    "op": "solving:roots",
+    "params": {},
+    "input": {
+      "value": "a*x+1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "degree over the cap",
+    "ref": "the cap is 32",
+    "op": "solving:roots",
+    "params": {},
+    "input": {
+      "value": "x^33+1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "not an expression",
+    "op": "solving:roots",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the fixed point of cosine",
+    "ref": "the Dottie number 0.739085133215160...",
+    "op": "solving:root",
+    "params": {},
+    "input": {
+      "value": "cos(x)=x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 0.7390851332151607",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A root in a bracket",
+      "note": "The sides differ in sign at 0 and at 1."
+    }
+  },
+  {
+    "name": "the square root of 2",
+    "ref": "sqrt(2) = 1.4142135623730951",
+    "op": "solving:root",
+    "params": {
+      "hi": "2"
+    },
+    "input": {
+      "value": "x^2=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 1.4142135623730951",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no sign change",
+    "ref": "always positive",
+    "op": "solving:root",
+    "params": {},
+    "input": {
+      "value": "x^2+1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a pole is not a root",
+    "ref": "1/x changes sign without a zero",
+    "op": "solving:root",
+    "params": {
+      "lo": "-1",
+      "hi": "2"
+    },
+    "input": {
+      "value": "1/x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the bracket is the wrong way round",
+    "ref": "lo must be below hi",
+    "op": "solving:root",
+    "params": {
+      "lo": "1",
+      "hi": "0"
+    },
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "too few steps",
+    "ref": "one step is not enough",
+    "op": "solving:root",
+    "params": {
+      "steps": 1
+    },
+    "input": {
+      "value": "cos(x)=x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "not an expression",
+    "op": "solving:root",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "two equations",
+    "ref": "hand: x=2, y=1",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "2*x+y=5\nx-y=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 2\ny = 1",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Two equations",
+      "note": "One to a line."
+    }
+  },
+  {
+    "name": "fractions",
+    "ref": "hand: x = y = 21/10",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x/3+y/7=1; x-y=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 21/10\ny = 21/10",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "contradiction",
+    "ref": "parallel lines",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x+y=1\nx+y=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the equations contradict each other",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the same line twice",
+    "ref": "one line",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x+y=1\n2*x+2*y=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "infinitely many solutions",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "fewer equations than unknowns",
+    "ref": "a plane",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x+y+z=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "infinitely many solutions",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a product of unknowns",
+    "ref": "not linear",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x*y=1\nx+y=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "decimals are refused",
+    "ref": "exact numbers are needed",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "0.5*x=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no equations",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "malformed input",
+    "ref": "not an expression",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x+=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]
