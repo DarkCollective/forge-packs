@@ -1,0 +1,381 @@
+\ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
+\ statistics: the public text ops of the pack. Numbers are read exactly from text (integers, fractions n/d and decimals,
+\ separated by commas, spaces or line breaks) and results are written as integers, fractions or, where there is no exact
+\ form and math.mode is approx, decimals. Everything is FL over stat, statdist and statdata.
+\
+\   count total mean median mode minimum maximum data-range quantile variance standard-deviation frequencies summary
+\   covariance correlation regression residuals polynomial-fit multiple-regression
+\   normal student-t chi-square binomial poisson mean-interval proportion-interval
+IN: statistics
+
+USING: statdata ;
+
+\ ---- private: text in, text out ----
+
+: _list ( data:str -- list )
+  data statdata:numbers ;
+
+: _xs ( data:str -- list )
+  data statdata:pairs 0 nth ;
+
+: _ys ( data:str -- list )
+  data statdata:pairs 1 nth ;
+
+: _param ( text:str what:str -- any )
+  text what statdata:one ;
+
+: _whole ( text:str what:str -- int )
+  text what _param :> x
+  x statdata:whole? not [ what " must be a whole number" cat fail-range ] when
+  x statdata:floor-int ;
+
+\ ---- reports ----
+
+: _frequency-line ( entry:list n:int -- str )
+  entry 0 nth statdata:show " " cat entry 1 nth int>str cat " " cat
+  entry 1 nth n statdata:ratio statdata:show cat ;
+
+: _line ( label:str value:any -- str )
+  label ": " cat value statdata:show cat ;
+
+: _sample-line ( xs:list -- str )
+  xs len 2 < [ "sample variance: undefined (needs 2 values)" ]
+  [ "sample variance" xs "sample" stat:variance _line ] if ;
+
+: _summary ( xs:list -- str )
+  xs stat:minimum :> lo
+  xs stat:maximum :> hi
+  { "count" xs len _line
+    "sum" xs stat:total _line
+    "minimum" lo _line
+    "maximum" hi _line
+    "range" hi lo - _line
+    "mean" xs stat:mean _line
+    "median" xs stat:median _line
+    "first quartile" xs 1 4 rat:make stat:quantile _line
+    "third quartile" xs 3 4 rat:make stat:quantile _line
+    "population variance" xs "population" stat:variance _line
+    xs _sample-line
+  } "\n" join ;
+
+: _fit-report ( fit:list -- str )
+  fit 2 nth :> r2
+  { "slope" fit 0 nth _line
+    "intercept" fit 1 nth _line
+    r2 type "str" = [ "r-squared: " r2 cat ] [ "r-squared" r2 _line ] if
+  } "\n" join ;
+
+: _coefficients ( cs:list -- str )
+  cs [ :> i :> c "c" i int>str cat c _line ] mapi "\n" join ;
+
+: _interval ( bounds:list -- str )
+  "lower" bounds 0 nth _line "\n" cat "upper" bounds 1 nth _line cat ;
+
+\ ---- ops ----
+
+: count ( data:str -- str )
+  "How many numbers the input holds (0 for empty input). The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Text that is not a number is E_COERCE." doc
+  "Statistics" category
+  data _list len statdata:show ;
+
+META: count
+  use-when "You want to know how many numbers a list holds." ;
+  expects "Numbers separated by commas, spaces or line breaks" ;
+;
+
+: total ( data:str -- str )
+  "The exact sum of the numbers, as a fraction where needed (0 for empty input): 1/3 and 1/6 give 1/2. Unlike arith:sum it keeps fractions. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Text that is not a number is E_COERCE." doc
+  "Statistics" category
+  data _list stat:total statdata:show ;
+
+META: total
+  use-when "You want the exact sum of numbers that include fractions." ;
+  expects "Numbers separated by commas, spaces or line breaks" ;
+;
+
+: mean ( data:str -- str )
+  "The arithmetic mean, exactly: 1 2 4 give 7/3. Unlike arith:mean, which rounds to 20 decimal places, the result is a fraction. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
+  "Statistics" category
+  data _list stat:mean statdata:show ;
+
+META: mean
+  use-when "You want the exact average of a list of numbers, as a fraction rather than a rounded decimal." ;
+  expects "Numbers separated by commas, spaces or line breaks" ;
+;
+
+: median ( data:str -- str )
+  "The median, exactly: the middle value of the sorted numbers, or the mean of the two middle ones. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
+  "Statistics" category
+  data _list stat:median statdata:show ;
+
+META: median
+  use-when "You want the exact middle value of a list, including fractions." ;
+  expects "Numbers separated by commas, spaces or line breaks" ;
+;
+
+: minimum ( data:str -- str )
+  "The smallest number. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
+  "Statistics" category
+  data _list stat:minimum statdata:show ;
+
+META: minimum
+  use-when "You want the smallest value in a list of numbers." ;
+  expects "Numbers separated by commas, spaces or line breaks" ;
+;
+
+: maximum ( data:str -- str )
+  "The largest number. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
+  "Statistics" category
+  data _list stat:maximum statdata:show ;
+
+META: maximum
+  use-when "You want the largest value in a list of numbers." ;
+  expects "Numbers separated by commas, spaces or line breaks" ;
+;
+
+: data-range ( data:str -- str )
+  "The range, the largest number minus the smallest, exactly. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE." doc
+  "Statistics" category
+  data _list :> xs
+  xs stat:maximum xs stat:minimum - statdata:show ;
+
+META: data-range
+  use-when "You want how far the largest value of a list is from the smallest." ;
+;
+
+: mode ( data:str -- str )
+  "The most frequent value or values, one per line in ascending order. When every value occurs once, all of them are modes. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE." doc
+  "Statistics" category
+  data _list stat:modes statdata:show-lines ;
+
+META: mode
+  use-when "You want the value that occurs most often in a list." ;
+;
+
+: quantile ( data:str p:str="1/2" -- str )
+  "The quantile of order p (0 to 1) by method 7 of Hyndman and Fan (1996): with the values sorted and counted from 0, the value at position (n - 1) p, interpolated linearly between neighbours; the default of R and of spreadsheets' PERCENTILE.INC. Exact: the quartile of 1 2 3 4 at 1/4 is 7/4. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. p outside 0 to 1 or no numbers is E_RANGE." doc
+  "Statistics" category
+  data _list p "p" _param stat:quantile statdata:show ;
+
+META: quantile
+  use-when "You want a percentile or quartile of a list, for example p = 1/4 for the first quartile." ;
+  param p "The order of the quantile, 0 to 1, such as 1/4 or 0.9." ;
+;
+
+: variance ( data:str kind:choice{sample|population}=sample -- str )
+  "The variance, exactly: kind sample (the default) divides the sum of squared deviations by n - 1 and needs two values, population divides by n. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values is E_RANGE." doc
+  "Statistics" category
+  data _list kind stat:variance statdata:show ;
+
+META: variance
+  use-when "You want the exact variance of a list of numbers, as a sample or a population." ;
+  param kind "sample divides by n - 1, population by n." ;
+;
+
+: standard-deviation ( data:str kind:choice{sample|population}=sample -- str )
+  "The standard deviation, the square root of the variance (kind sample divides by n - 1, population by n). It is exact when the variance is the square of a fraction; otherwise it is E_RANGE in exact mode and a decimal when the option math.mode is approx. arith:standard-deviation instead rounds to 20 places. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values is E_RANGE." doc
+  "Statistics" category
+  data _list kind stat:standard-deviation statdata:show ;
+
+META: standard-deviation
+  use-when "You want the spread of a list as a standard deviation (set math.mode to approx for irrational results)." ;
+  param kind "sample divides by n - 1, population by n." ;
+;
+
+: frequencies ( data:str -- str )
+  "A frequency table: one line per distinct value in ascending order, with the value, how often it occurs and the fraction of the total, separated by spaces. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE." doc
+  "Statistics" category
+  data _list :> xs
+  xs stat:frequencies [ xs len _frequency-line ] map "\n" join ;
+
+META: frequencies
+  use-when "You want how often each value occurs in a list, with each share of the total." ;
+;
+
+: summary ( data:str -- str )
+  "A report of count, sum, minimum, maximum, range, mean, median, first and third quartile (method 7 of Hyndman and Fan) and the population and sample variance, all exact. The standard deviation is left to standard-deviation, because it usually has no exact form. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE." doc
+  "Statistics" category
+  data _list _summary ;
+
+META: summary
+  use-when "You want an overview of a list of numbers: centre, spread and extremes in one report." ;
+;
+
+: covariance ( data:str kind:choice{sample|population}=sample -- str )
+  "The covariance of paired values, exactly: kind sample divides by n - 1, population by n. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Too few pairs is E_RANGE." doc
+  "Statistics" category
+  data _xs data _ys kind stat:covariance statdata:show ;
+
+META: covariance
+  use-when "You have paired measurements and want their covariance." ;
+  param kind "sample divides by n - 1, population by n." ;
+;
+
+: correlation ( data:str -- str )
+  "Pearson's correlation coefficient r. It is exact when r squared is the square of a fraction (points on a line give 1 or -1); otherwise it is E_RANGE in exact mode and a decimal when math.mode is approx. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Fewer than two pairs or a constant variable is E_RANGE." doc
+  "Statistics" category
+  data _xs data _ys stat:correlation statdata:show ;
+
+META: correlation
+  use-when "You have paired measurements and want to know how closely they follow a straight line." ;
+;
+
+: regression ( data:str -- str )
+  "The least-squares straight line y = intercept + slope x, as three lines: slope, intercept and r-squared, all exact fractions (r-squared is undefined when y is constant). The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Fewer than two pairs or equal x values is E_RANGE." doc
+  "Statistics" category
+  data _xs data _ys stat:regression _fit-report ;
+
+META: regression
+  use-when "You have x y pairs and want the best-fitting straight line with its r-squared." ;
+;
+
+: residuals ( data:str -- str )
+  "The residuals of the least-squares line, y minus the fitted value, one per pair in the order given, exactly. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Fewer than two pairs or equal x values is E_RANGE." doc
+  "Statistics" category
+  data _xs data _ys stat:residuals statdata:show-lines ;
+
+META: residuals
+  use-when "You want how far each point lies from the fitted straight line." ;
+;
+
+: polynomial-fit ( data:str degree:str="2" -- str )
+  "The least-squares polynomial of degree 1 to 8, as one line per coefficient c0, c1 and so on, lowest power first, exact for exact data (solved through the normal equations). The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Too few different x values is E_RANGE." doc
+  "Statistics" category
+  data _xs data _ys degree "the degree" _whole stat:polyfit _coefficients ;
+
+META: polynomial-fit
+  use-when "You have x y pairs and want the best-fitting parabola or higher polynomial." ;
+  param degree "The degree of the polynomial, 1 to 8." ;
+;
+
+: multiple-regression ( data:str -- str )
+  "Least squares of y on one to eight explanatory variables: each line holds x1 to xk and then y. One line per coefficient, the intercept c0 first, exact for exact data. Lines of unequal width are E_COERCE; collinear variables or too few lines are E_RANGE." doc
+  "Statistics" category
+  data statdata:rows stat:multiple-regression _coefficients ;
+
+META: multiple-regression
+  use-when "You want to fit y from several variables at once by least squares." ;
+;
+
+: normal ( x:str what:choice{cdf|sf|pdf|quantile}=cdf mean:str="0" sd:str="1" -- str )
+  "The normal distribution with the given mean and standard deviation. what is cdf (probability of at most x), sf (probability above x, accurate far into the tail), pdf (the density) or quantile (x is then a probability above 0 and below 1). It needs math.mode approx unless the result has an exact form (the cdf and sf at the mean are 1/2, the quantile of 1/2 is the mean). Measured relative error: cdf, sf and pdf under 1e-14 (z from -30 to 37), quantile under 1e-12 (p from 1e-300). A standard deviation that is not positive, or a probability outside 0 to 1, is E_RANGE." doc
+  "Statistics" category
+  x "the input" _param :> v
+  mean "the mean" _param :> m
+  sd "the standard deviation" _param :> s
+  what {
+    "pdf" [ v m s statdist:normal-pdf ]
+    "cdf" [ v m s statdist:normal-cdf ]
+    "sf" [ v m s statdist:normal-sf ]
+    [ v m s statdist:normal-quantile ]
+  } case statdata:show ;
+
+META: normal
+  use-when "You want a normal probability, density or critical value (set math.mode to approx)." ;
+  param what "cdf, sf, pdf or quantile." ;
+  param mean "The mean of the distribution." ;
+  param sd "The standard deviation, above 0." ;
+;
+
+: student-t ( x:str what:choice{cdf|sf|pdf|quantile}=cdf df:str="1" -- str )
+  "Student's t distribution with df degrees of freedom (1/10 to 1000000, not only whole). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability above 0 and below 1). It needs math.mode approx unless the result has an exact form (the cdf and sf at 0 are 1/2). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 5e-11 up to 1000000, pdf under 1e-13, quantile under 4e-12. Bad df or probability is E_RANGE." doc
+  "Statistics" category
+  x "the input" _param :> v
+  df "the degrees of freedom" _param :> n
+  what {
+    "pdf" [ v n statdist:t-pdf ]
+    "cdf" [ v n statdist:t-cdf ]
+    "sf" [ v n statdist:t-sf ]
+    [ v n statdist:t-quantile ]
+  } case statdata:show ;
+
+META: student-t
+  use-when "You want a t probability or critical value (set math.mode to approx)." ;
+  param what "cdf, sf, pdf or quantile." ;
+  param df "Degrees of freedom." ;
+;
+
+: chi-square ( x:str what:choice{cdf|sf|pdf|quantile}=cdf df:str="1" -- str )
+  "The chi-square distribution with df degrees of freedom (1/10 to 1000000). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability from 0 to below 1). It needs math.mode approx unless the result has an exact form (0 at x of 0 or less). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 1e-12 up to 1000000, pdf under 1e-12, quantile under 1e-13 (tested up to 1000). Bad df or probability, or the density at 0 below 2 degrees of freedom, is E_RANGE." doc
+  "Statistics" category
+  x "the input" _param :> v
+  df "the degrees of freedom" _param :> n
+  what {
+    "pdf" [ v n statdist:chi-square-pdf ]
+    "cdf" [ v n statdist:chi-square-cdf ]
+    "sf" [ v n statdist:chi-square-sf ]
+    [ v n statdist:chi-square-quantile ]
+  } case statdata:show ;
+
+META: chi-square
+  use-when "You want a chi-square probability or critical value, for example for a goodness-of-fit test (approx mode)." ;
+  param what "cdf, sf, pdf or quantile." ;
+  param df "Degrees of freedom." ;
+;
+
+: binomial ( k:str what:choice{pmf|cdf|sf|quantile}=pmf n:str="10" p:str="1/2" -- str )
+  "The binomial distribution of the number of successes in n trials (0 to 1000000) of probability p. what is pmf (exactly k), cdf (at most k), sf (more than k) or quantile (k is then a probability from 0 to 1, and the answer the least count reaching it). For a fraction p and n of at most 1000 every answer is an exact fraction, in either mode; above 1000 it needs math.mode approx and is a decimal (measured relative error under 2e-11 up to 1000000 trials). Bad n or p is E_RANGE." doc
+  "Statistics" category
+  k "the input" _param :> v
+  n "the number of trials" _whole :> m
+  p "the probability" _param :> q
+  what {
+    "pmf" [ v m q statdist:binomial-pmf ]
+    "cdf" [ v m q statdist:binomial-cdf ]
+    "sf" [ v m q statdist:binomial-sf ]
+    [ v m q statdist:binomial-quantile ]
+  } case statdata:show ;
+
+META: binomial
+  use-when "You want the exact probability of k successes in n trials, such as coin tosses or pass rates." ;
+  param what "pmf, cdf, sf or quantile." ;
+  param n "The number of trials." ;
+  param p "The probability of success, such as 1/6." ;
+;
+
+: poisson ( k:str what:choice{pmf|cdf|sf|quantile}=pmf mean:str="1" -- str )
+  "The Poisson distribution of a count of events with the given mean (0 to 1000000). what is pmf (exactly k), cdf (at most k), sf (more than k) or quantile (k is then a probability below 1). There is no exact form, so it needs math.mode approx (except for the mean 0 and values outside the support). Measured relative error under 1e-13 (mean up to 1000000). A negative mean is E_RANGE." doc
+  "Statistics" category
+  k "the input" _param :> v
+  mean "the mean" _param :> m
+  what {
+    "pmf" [ v m statdist:poisson-pmf ]
+    "cdf" [ v m statdist:poisson-cdf ]
+    "sf" [ v m statdist:poisson-sf ]
+    [ v m statdist:poisson-quantile ]
+  } case statdata:show ;
+
+META: poisson
+  use-when "You want the probability of a count of rare events with a known mean rate (approx mode)." ;
+  param what "pmf, cdf, sf or quantile." ;
+  param mean "The mean number of events." ;
+;
+
+: mean-interval ( data:str method:choice{t|z}=t level:str="0.95" sigma:str="1" -- str )
+  "A confidence interval for the mean, as the lines lower and upper (measured relative error under 1e-13). method t (the default) uses the sample standard deviation and Student's t with n - 1 degrees of freedom and needs two values; z uses the known population standard deviation sigma and the normal distribution. level is the confidence, above 0 and below 1. It needs math.mode approx (values with no spread give the mean twice for t). The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values, or a bad level or sigma, is E_RANGE." doc
+  "Statistics" category
+  data _list :> xs
+  level "the confidence level" _param :> c
+  method "z" = [ xs c sigma "sigma" _param statdist:mean-interval-z ] [ xs c statdist:mean-interval-t ] if _interval ;
+
+META: mean-interval
+  use-when "You want a confidence interval for the average of your measurements (approx mode)." ;
+  param method "t: sigma unknown; z: sigma known." ;
+  param level "The confidence level, such as 0.95." ;
+  param sigma "The known standard deviation, used by z only." ;
+;
+
+: proportion-interval ( successes:str trials:str="100" method:choice{wilson|clopper-pearson}=wilson level:str="0.95" -- str )
+  "A confidence interval for a proportion, from the number of successes (the input) in the number of trials, as the lines lower and upper. method wilson (the default) is the score interval of Wilson (1927) without continuity correction; clopper-pearson is the exact binomial interval of Clopper and Pearson (1934), found as beta quantiles. Measured relative error of the bounds under 1e-13. It needs math.mode approx. Bad counts or level are E_RANGE." doc
+  "Statistics" category
+  successes "the number of successes" _whole :> k
+  trials "the number of trials" _whole :> n
+  level "the confidence level" _param :> c
+  k n c method statdist:proportion-interval _interval ;
+
+META: proportion-interval
+  use-when "You observed k successes in n trials and want a confidence interval for the true rate (approx mode)." ;
+  param trials "The number of trials." ;
+  param method "wilson or clopper-pearson." ;
+  param level "The confidence level, such as 0.95." ;
+;

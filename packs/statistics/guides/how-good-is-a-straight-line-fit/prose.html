@@ -1,0 +1,41 @@
+<!--prose:intro-->
+<p>
+  You measured two quantities together and they seem to rise together. This guide draws the
+  least-squares straight line through the points and then shows how far each point is from it. The
+  arithmetic is exact: the answers are fractions and nothing is rounded.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Each line of the input is one point, x and then y. The least-squares line is the one that makes
+  the sum of the squared vertical distances to the points as small as it can be.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The slope is 19/10, so y grows by a little under 2 for each step of x, and the line crosses x = 0
+  at the intercept, 1. An r-squared of 361/375 means that the line accounts for almost all of the
+  spread of y.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  A high r-squared does not show that a straight line is the right shape. Look at the residuals: if
+  they follow a pattern, such as positive at both ends and negative in the middle, try
+  polynomial-fit.
+</p>
+
+<!--prose:stage-2:question-->
+<p>A residual is the measured y minus the y of the line at the same x.</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The third point lies below the line by 7/10 and the others lie above it. The residuals of a
+  least-squares line with an intercept add up to 0.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  A single residual much larger than the rest is worth checking: it may be a slip in measuring or in
+  copying, and one such point can tilt the whole line.
+</p>
