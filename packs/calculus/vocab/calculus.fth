@@ -6,11 +6,11 @@
 \
 \ Public text ops (str in, str out):
 \   calculus:derivative        ( x:str var order -- str )
-\   calculus:taylor            ( x:str var point order -- str )
-\   calculus:summation         ( x:str var from to -- str )
+\   calculus:taylor            ( x:str var point order -- str )            point: ext{sym}
+\   calculus:summation         ( x:str var from to -- str )               from, to: ext{sym}
 \   calculus:antiderivative    ( x:str var -- str )
-\   calculus:definite-integral ( x:str var from to -- str )
-\   calculus:numeric-integral  ( x:str var from to -- str )       value and error estimate on two lines
+\   calculus:definite-integral ( x:str var from to -- str )               from, to: ext{sym}
+\   calculus:numeric-integral  ( x:str var from to -- str )       from, to: ext{sym}; value, then error estimate
 \ Words on expressions (public, marked helper, so not ops): lib, deriv, deriv-with, taylor-of, sum-of, integrate,
 \ integrate-with, integrate-def, integrate-num.
 IN: calculus
@@ -1101,10 +1101,10 @@ META: derivative
   see-also antiderivative taylor ;
 ;
 
-: taylor ( x:str var:str="x" point:str="0" order:int[0..32]=6 -- str )
+: taylor ( x:str var:str="x" point:ext{sym}="0" order:int[0..32]=6 -- str )
   "The Taylor polynomial of an expression about a point, up to the given power: exp(x) about 0 to order 3 gives 1+x+x^2/2+x^3/6. Coefficients are exact where the derivatives are. The point is a number or an expression without the variable. A function that is not analytic at the point (ln(x) at 0) is E_RANGE; a bad text is E_COERCE; high orders of large expressions may pass the limits. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
-  x _in var _var-in point _in order calculus:taylor-of sym:>str ;
+  x _in var _var-in point order calculus:taylor-of sym:>str ;
 
 META: taylor
   use-when "You want a polynomial that approximates a function such as exp(x) or sin(x) near a point." ;
@@ -1115,10 +1115,10 @@ META: taylor
   see-also derivative ;
 ;
 
-: summation ( x:str var:str="k" from:str="1" to:str="n" -- str )
+: summation ( x:str var:str="k" from:ext{sym}="1" to:ext{sym}="n" -- str )
   "The sum of an expression for a variable from one bound to another, both included: k from 1 to n gives n/2+n^2/2. Polynomial and geometric terms have closed forms, which with a symbolic bound assume to >= from - 1 and a common ratio other than 1 (a symbolic ratio with integer bounds is added term by term instead); other summands need integer bounds at most 1000 apart and are added term by term. A numeric to below from is 0. No closed form, or a bound that is not an integer, is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
-  x _in var _var-in from _in to _in calculus:sum-of sym:>str ;
+  x _in var _var-in from to calculus:sum-of sym:>str ;
 
 META: summation
   use-when "You want a formula for a sum such as 1^2 + 2^2 + ... + n^2, or for a geometric series." ;
@@ -1141,10 +1141,10 @@ META: antiderivative
   see-also definite-integral derivative ;
 ;
 
-: definite-integral ( x:str var:str="x" from:str="0" to:str="1" -- str )
+: definite-integral ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" -- str )
   "The exact integral of an expression between two limits, through an antiderivative: x^2 from 0 to 1 gives 1/3. It is returned only when the expression is shown to be continuous on the whole interval, so 1/x from -1 to 1 is refused. Parameters are taken to be generic (a divisor such as a is not 0). Without an exact value the result is E_RANGE in exact mode, and the numeric value in approx mode. Infinite limits are not supported. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. In degrees an exact value is not taken from an antiderivative with such a function (1/(1+x^2)); approx mode gives the numeric value." doc
   "Calculus" category
-  x _in var _var-in from _in to _in calculus:integrate-def sym:>str ;
+  x _in var _var-in from to calculus:integrate-def sym:>str ;
 
 META: definite-integral
   use-when "You want the exact area under a function between two limits, such as sin(x) from 0 to pi." ;
@@ -1155,10 +1155,10 @@ META: definite-integral
   see-also numeric-integral antiderivative ;
 ;
 
-: numeric-integral ( x:str var:str="x" from:str="0" to:str="1" -- str )
+: numeric-integral ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" -- str )
   "The integral of an expression between two limits as a decimal, by adaptive Gauss-Kronrod G7/K15 quadrature: the value on the first line and an estimate of its absolute error on the second. It works where there is no closed form, such as exp(-x^2). The estimate is not a bound: a narrow spike between the sample points can be missed. Every other variable must be absent. A divergent or wild integrand (not converged in 200 intervals) is E_RANGE, as is a value that is not real; 1/x at its zero may be E_DIV_ZERO. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
-  x _in var _var-in from _in to _in calculus:integrate-num :> err :> value
+  x _in var _var-in from to calculus:integrate-num :> err :> value
   value sym:>str "\n" cat err sym:>str cat ;
 
 META: numeric-integral

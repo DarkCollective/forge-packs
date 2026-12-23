@@ -22,9 +22,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPackLoader } from "@forge/packs";
 import type { PackManifest, WorkerPackEntry } from "@forge/packs";
-import { assembleRuntime } from "@forge/ops";
+import { assembleRuntime, buildCatalogue } from "@forge/ops";
 import { createNodeProvider } from "@forge/ops/node";
-import { extText } from "@forge/lang";
+import { extText, valueHelpers } from "@forge/lang";
+import { compileRecipe } from "@forge/recipe";
 import type { ForgeRuntime, Limits, RunResult, Value } from "@forge/lang";
 import { UNTRUSTED_LIMITS } from "@forge/worker";
 import { beforeAll, describe, expect, test } from "vitest";
@@ -42,7 +43,8 @@ const entry = (m: PackManifest, load: WorkerPackEntry["load"]): WorkerPackEntry 
 
 let rt: ForgeRuntime;
 
-beforeAll(async () => {
+/** A runtime of its own: the pipeline tests load compiled text into one. */
+async function loadRuntime(): Promise<ForgeRuntime> {
   const loader = createPackLoader({
     core: createNodeProvider(here("../../../packages/ops").replace(/\/$/, "")),
     packs: {
@@ -52,7 +54,11 @@ beforeAll(async () => {
       solving: entry(manifest("solving"), () => import("../src/worker.js")),
     },
   });
-  rt = assembleRuntime(await loader.loadBundle("all", ["math", "qty", "symbolic", "solving"]));
+  return assembleRuntime(await loader.loadBundle("all", ["math", "qty", "symbolic", "solving"]));
+}
+
+beforeAll(async () => {
+  rt = await loadRuntime();
 }, 60_000);
 
 /** mulberry32: a seeded generator of integers in [lo, hi]. */
@@ -724,5 +730,94 @@ describe("symbolic angles in degrees", () => {
     }
     expect(await check("180-asin(y)", degrees)).toBe("accepted");
     expect(await check("pi-asin(y)", {})).toBe("accepted");
+  });
+});
+
+describe("the ends of the interval of root are expression parameters", () => {
+  const root = async (lo: string, hi: string): Promise<string> => {
+    const r = await rt.run(
+      `"x^2=2" ${JSON.stringify(lo)} ${JSON.stringify(hi)} "x" 200 solving:root`,
+    );
+    return r.ok ? String((r.stack[0] as { v: unknown }).v) : r.error.code;
+  };
+
+  test("spaces, decimals and constants keep their meaning", async () => {
+    const plain = await root("1", "2");
+    expect(plain).toMatch(/^x ~= 1\.41421356/);
+    for (const [lo, hi] of [
+      [" 1\n", "2\t"],
+      ["1.0", "2.0"],
+      ["1", "pi/2"],
+      ["0.5", "2.5e0"],
+    ] as const) {
+      expect((await root(lo, hi)).slice(0, 12), `${lo} ${hi}`).toBe(plain.slice(0, 12));
+    }
+  });
+
+  test("form feed and vertical tab around an end are white space", async () => {
+    const r = await rt.run('"x^2=2" 12 cp>str "1" cat "2" 11 cp>str cat "x" 200 solving:root');
+    expect(r.ok && String((r.stack[0] as { v: unknown }).v)).toMatch(/^x ~= 1\.41421356/);
+  });
+
+  test("a bad end is E_COERCE", async () => {
+    for (const bad of ["", "2x", "1+"]) expect(await root(bad, "2"), bad).toBe("E_COERCE");
+  });
+});
+
+/** A step of a pipeline, as a pipeline stores it. */
+const step = (name: string, params: Record<string, unknown> = {}) => ({
+  kind: "op",
+  op: name,
+  params,
+});
+const register = (...steps: unknown[]) => ({ kind: "register", name: "r", steps });
+const FROM_JSON = step("value:from-json");
+const fromRegister = (path?: string) => (path === undefined ? { ref: "r" } : { ref: "r", path });
+/** Leaves `text` as the data: what stands for the input after a register has taken it. */
+const then = (input: string, text: string) =>
+  step("text:replace", { find: input, replacement: text });
+/** Compiles the pipeline, as the app does, and runs it over `input`: the last value, or the error's code. */
+async function baked(rt: ForgeRuntime, steps: unknown[], input: string): Promise<string> {
+  const compiled = compileRecipe({ forge: 1, steps } as never, buildCatalogue(rt) as never, {
+    pins: "ignore",
+  });
+  if (!compiled.ok) throw new Error(JSON.stringify(compiled.issues));
+  rt.setCurrentVocab("bake");
+  rt.setCurrentVocab("user");
+  rt.load(compiled.text, { unit: "recipe", scope: { current: "bake", using: [] } });
+  const r = await rt.call("bake:main", [valueHelpers.bytes(new TextEncoder().encode(input))]);
+  if (!r.ok) return r.error.code;
+  const top = r.stack[r.stack.length - 1] as { v: unknown };
+  return top.v instanceof Uint8Array ? new TextDecoder().decode(top.v) : String(top.v);
+}
+
+describe("a register supplies an end of the interval of root, in a compiled pipeline", () => {
+  test.each([
+    ["lo", { hi: "3" }, "x^2=5"],
+    ["hi", { lo: "1" }, "x^2=2"],
+  ] as const)("%s", async (param, others, equation) => {
+    const root = (value: unknown) => step("solving:root", { ...others, [param]: value });
+    const typed = await baked(await loadRuntime(), [root("2")], equation);
+    expect(typed).toMatch(/^x ~= /);
+    // The register holds the raw input, as bytes.
+    expect(
+      await baked(
+        await loadRuntime(),
+        [register(), then("2", equation), root(fromRegister())],
+        "2",
+      ),
+    ).toBe(typed);
+    // The register holds a record, and the path reaches a number of it.
+    const record = '{"n":2}';
+    expect(
+      await baked(
+        await loadRuntime(),
+        [register(FROM_JSON), then(record, equation), root(fromRegister("n"))],
+        record,
+      ),
+    ).toBe(typed);
+    // Bytes that are not UTF-8.
+    const bytes = [register(step("hex:decode")), then("ff", equation), root(fromRegister())];
+    expect(await baked(await loadRuntime(), bytes, "ff")).toBe("E_COERCE");
   });
 });
