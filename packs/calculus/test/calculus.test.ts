@@ -480,9 +480,6 @@ describe("limits", () => {
   });
 });
 
-/** The hash of calculus:lib; a change to a rule changes it. */
-const LIB_HASH = "97a99834d421007f600f5d89c7ef3ec052250e0f2ca09f6666df716a5062c415";
-
 describe("the rule library", () => {
   const source = readFileSync(
     fileURLToPath(new URL("../vocab/calculus.fth", import.meta.url)),
@@ -496,12 +493,12 @@ describe("the rule library", () => {
     for (const line of rules) expect(line).toMatch(/#.*\[(DLMF|A&S)[^\]]*\]$/);
   });
 
-  test("has the sections d and int with these rule counts and this hash", async () => {
+  // The content hash is pinned in library-hash.test.ts.
+  test("has the sections d and int with these rule counts", async () => {
     expect(await r.text("calculus:lib symlib:sections")).toBe("[str:d str:int]");
     expect(
       await r.text('calculus:lib "d" symlib:rules len calculus:lib "int" symlib:rules len'),
     ).toBe("int:33 int:45");
-    expect(await r.text("calculus:lib symlib:hash")).toBe(`str:${LIB_HASH}`);
   });
 
   test("the linearity rules of section int split a sum and take out a constant", async () => {

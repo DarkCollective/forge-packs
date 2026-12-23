@@ -33,7 +33,6 @@ const CALCULUS = readFileSync(
   fileURLToPath(new URL("../../calculus/vocab/calculus.fth", import.meta.url)),
   "utf8",
 );
-const HASH = "081255c6a84119ae139c30e045873a8f6096786dca5325e02bf1ef1f192f236f";
 
 // ---- the oracle ----
 
@@ -366,10 +365,6 @@ describe("finance:lib", () => {
     rt.load(CALCULUS, { unit: "calculus.fth", trusted: false });
     rt.load(source, { unit: "finance.fth", trusted: false });
   }, 120_000);
-
-  test("its content hash is pinned", async () => {
-    expect(await fl("finance:lib symlib:hash")).toBe(HASH);
-  });
 
   test("calculus differentiates the future value with respect to the rate: central difference", async () => {
     const value = (r: number): number => -(-1000 * (1 + r) ** 10 - 100 * (((1 + r) ** 10 - 1) / r));
