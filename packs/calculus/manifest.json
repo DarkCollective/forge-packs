@@ -12,5 +12,5 @@
   "vocabularies": [{ "name": "calculus" }],
   "entries": { "worker": "src/worker.ts" },
   "capabilities": { "effects": [] },
-  "budget": { "total": 37000, "worker": 37000 }
+  "budget": { "total": 39000, "worker": 39000 }
 }

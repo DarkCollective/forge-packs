@@ -242,6 +242,65 @@ describe("parameters", () => {
   });
 });
 
+describe("math.angle deg", () => {
+  const deg: Options = { "math.angle": "deg" };
+  const RAD = /^error E_RANGE: calculus needs math\.angle rad/;
+
+  test.each<[string, (string | number)[]]>([
+    ["derivative", ["sin(x)", "x", 1]],
+    ["derivative", ["x*atan(2*x)", "x", 1]],
+    ["derivative", ["atan2(x,1)", "x", 1]],
+    ["derivative", ["f(cos(x))", "x", 1]],
+    ["derivative", ["tan(x)", "x", 0]],
+    ["taylor", ["cos(x)", "x", "0", 3]],
+    ["summation", ["sin(k)", "k", "1", "3"]],
+    ["antiderivative", ["x*cos(x)", "x"]],
+    ["antiderivative", ["exp(x)*csc(x)", "x"]],
+    ["antiderivative", ["1/(1+x^2)", "x"]],
+    ["antiderivative", ["1/sqrt(1-x^2)", "x"]],
+    ["definite-integral", ["sin(x)", "x", "0", "1"]],
+    ["numeric-integral", ["sin(x)", "x", "0", "1"]],
+    ["numeric-integral", ["asin(x)+sec(x)+cot(x+1)+acos(x)", "x", "0", "1"]],
+  ])("%s %j is refused", async (name, args) => {
+    expect(await op(name, args, deg)).toMatch(RAD);
+    expect(await op(name, args, { ...deg, "math.mode": "approx" })).toMatch(RAD);
+  });
+
+  test.each<[string, (string | number)[]]>([
+    ["derivative", ["x^2*sin(a)", "x", 1]],
+    ["derivative", ["sinh(x)", "x", 1]],
+    ["taylor", ["exp(x)", "x", "0", 3]],
+    ["summation", ["k*sin(a)", "k", "1", "n"]],
+    ["antiderivative", ["tanh(x)", "x"]],
+    ["definite-integral", ["x^2", "x", "0", "1"]],
+    ["numeric-integral", ["1/(1+x^2)", "x", "0", "1"]],
+  ])("%s %j is as in radians", async (name, args) => {
+    const out = await op(name, args, deg);
+    expect(out).not.toMatch(/^error/);
+    expect(out).toBe(await op(name, args));
+  });
+
+  test("an exact value is not taken from an inverse trig antiderivative; approx gives the number", async () => {
+    const args = ["1/(1+x^2)", "x", "0", "1"];
+    expect(await op("definite-integral", args, deg)).toMatch(
+      /^error E_RANGE: no exact value.*math\.angle rad/,
+    );
+    close(
+      Number(await op("definite-integral", args, { ...deg, "math.mode": "approx" })),
+      Math.PI / 4,
+      1e-10,
+    );
+  });
+
+  test("a library function whose derivative is trig is refused too", async () => {
+    const mine =
+      "symlib:base calculus:lib symlib:merge " +
+      q("[d]\nd(si(?u), ?x) -> cos(?u)*d(?u, ?x)") +
+      " symlib:parse symlib:merge";
+    expect(await r.text(`sym"si(x)" "x" ${mine} calculus:deriv-with`, deg)).toMatch(RAD);
+  });
+});
+
 const numeric = async (expr: string, a: string, b: string): Promise<[number, number]> => {
   const out = await op("numeric-integral", [expr, "x", a, b]);
   const [v, e] = out.split("\n");
