@@ -294,15 +294,181 @@ describe("options of the run", () => {
     expect(await text("quadratic", ["x^2-2", "x"], approx)).toContain("x ~= 1.41421356237");
     expect(await text("isolate", ["2*x=1", "x"], approx)).toBe("x = 1/2");
   });
+});
 
-  test("degrees: the periods and the second branch of sin follow math.angle", async () => {
-    const deg = { options: { "math.angle": "deg" } };
-    const out = await text("isolate", ["sin(x)=1/2", "x"], deg);
-    expect(out.split("\n").slice(0, 2)).toEqual(["x = 30", "x = 150"]);
-    expect(out).toContain("+ 360*k");
-    expect(await code("isolate", ["sin(x)=0.5", "x"], deg)).toBe("E_RANGE");
-    expect(await code("root", ["sin(x)", "90", "270", "x", 200], deg)).toBe("E_RANGE");
+const degrees = { "math.angle": "deg" };
+const numbers = (out: string): number[] =>
+  out
+    .split("\n")
+    .filter((l) => l.startsWith("x "))
+    .map((l) => Number(l.replace(/^x ~?= /, "")));
+const close = (got: number[], want: number[], label: string): void => {
+  expect(got.length, `${label}: ${got.join(" ")}`).toBe(want.length);
+  got.forEach((g, i) => expect(g, label).toBeCloseTo(want[i] as number, 9));
+};
+
+describe("trigonometric equations in degrees", () => {
+  const deg = (x: number): number => (x * 180) / Math.PI;
+
+  test("exact angles, with their periods", async () => {
+    const out = await text("isolate", ["sin(x)=1/2", "x"], { options: degrees });
+    expect(out.split("\n")).toEqual([
+      "x = 30",
+      "x = 150",
+      "for every integer k, x = asin(1/2) + 360*k is also a solution (not listed)",
+      "for every integer k, x = 180-asin(1/2) + 360*k is also a solution (not listed)",
+    ]);
   });
+
+  test.each<Record<string, string>>([{}, { "math.mode": "approx" }])(
+    "decimals, with options %o (seed 41)",
+    async (mode) => {
+      const r = rng(41);
+      const options: Record<string, string> = { ...degrees, ...mode };
+      for (let i = 0; i < 4; i++) {
+        const v = r(1, 9) / 10;
+        const sine = await text("isolate", [`sin(x)=${v}`, "x"], { options });
+        close(numbers(sine), [deg(Math.asin(v)), 180 - deg(Math.asin(v))], sine);
+        expect(sine).toContain(`x = asin(${v}) + 360*k is also a solution`);
+        const cosine = await text("isolate", [`cos(x)=${v}`, "x"], { options });
+        close(numbers(cosine), [deg(Math.acos(v)), -deg(Math.acos(v))], cosine);
+        expect(cosine).toContain(`x = -acos(${v}) + 360*k is also a solution`);
+        const tangent = await text("isolate", [`tan(x)=${v}`, "x"], { options });
+        close(numbers(tangent), [deg(Math.atan(v))], tangent);
+        expect(tangent).toContain(`x = atan(${v}) + 180*k is also a solution`);
+      }
+    },
+    60_000,
+  );
+
+  test("an argument written with pi is in radians", async () => {
+    const out = await text("isolate", ["sin(pi*x)=1/2", "x"], { options: degrees });
+    expect(out.split("\n").slice(0, 2)).toEqual(["x = 1/6", "x = 5/6"]);
+    expect(out).toContain("+ 2*pi*k");
+    expect(await code("isolate", ["asin(x)=pi/6", "x"], { options: degrees })).toBe("E_RANGE");
+  });
+
+  test("the numeric root of a trigonometric equation", async () => {
+    const root = async (e: string, lo: string, hi: string): Promise<number> =>
+      numbers(await text("root", [e, lo, hi, "x", 200], { options: degrees }))[0] as number;
+    expect(await root("sin(x)=0.5", "0", "90")).toBeCloseTo(30, 9);
+    expect(await root("tan(x)=2.5", "0", "80")).toBeCloseTo(deg(Math.atan(2.5)), 9);
+    expect(await root("sin(pi*x)=0.5", "0", "0.5")).toBeCloseTo(1 / 6, 9);
+    const x = await root("cos(x)=x", "0", "2");
+    expect(Math.cos((x * Math.PI) / 180)).toBeCloseTo(x, 12);
+  });
+});
+
+/** Every line of a polynomial answer as a complex number. */
+async function values(out: string): Promise<C[]> {
+  const found: C[] = [];
+  for (const line of out.split("\n"))
+    found.push(await evaluate(line.slice(4).split(" (multiplicity")[0] as string, {}));
+  return found;
+}
+
+/** Each wanted root is found once. */
+function matches(got: C[], want: C[], label: string): void {
+  expect(got.length, label).toBe(want.length);
+  const left = [...got];
+  for (const w of want) {
+    const at = left.findIndex((z) => Math.hypot(z[0] - w[0], z[1] - w[1]) < 1e-7);
+    expect(at, `${label}: no root ${w.join(", ")}`).toBeGreaterThanOrEqual(0);
+    left.splice(at, 1);
+  }
+}
+
+/** The roots of x^2 + b x + c. */
+const pair = (b: number, c: number): C[] => {
+  const d = b * b - 4 * c;
+  const s = Math.sqrt(Math.abs(d));
+  return d >= 0
+    ? [
+        [(-b - s) / 2, 0],
+        [(-b + s) / 2, 0],
+      ]
+    : [
+        [-b / 2, -s / 2],
+        [-b / 2, s / 2],
+      ];
+};
+const irreducible = (b: number, c: number): boolean => {
+  const d = b * b - 4 * c;
+  return d < 0 || !Number.isInteger(Math.sqrt(d));
+};
+
+describe("factors with no rational root", () => {
+  test("two rational quadratics are found in their product (seed 51)", async () => {
+    const r = rng(51);
+    let done = 0;
+    while (done < 20) {
+      const [b, c, d, e] = [r(-6, 6), r(-9, 9), r(-6, 6), r(-9, 9)] as const;
+      if (!irreducible(b, c) || !irreducible(d, e) || (b === d && c === e)) continue;
+      done++;
+      const poly = `(x^2+(${b})*x+(${c}))*(x^2+(${d})*x+(${e}))`;
+      const out = await text("polynomial", [poly, "x"]);
+      matches(await values(out), [...pair(b, c), ...pair(d, e)], poly);
+    }
+  }, 120_000);
+
+  test("a polynomial in x^k gives every k-th root (seed 52)", async () => {
+    const r = rng(52);
+    const roots = (y: C, k: number): C[] => {
+      const m = Math.hypot(...y) ** (1 / k);
+      const th = Math.atan2(y[1], y[0]) / k;
+      return Array.from({ length: k }, (_, j) => {
+        const a = th + (2 * Math.PI * j) / k;
+        return [m * Math.cos(a), m * Math.sin(a)];
+      });
+    };
+    let done = 0;
+    while (done < 10) {
+      const k = r(2, 6);
+      const [b, c] = [r(-5, 5), r(-9, 9)] as const;
+      if (c === 0 || !irreducible(b, c)) continue;
+      done++;
+      const two = `x^${2 * k}+(${b})*x^${k}+(${c})`;
+      // a quartic may split into two quadratics first; the set of roots is the same
+      matches(
+        await values(await text("polynomial", [two, "x"])),
+        pair(b, c).flatMap((y) => roots(y, k)),
+        two,
+      );
+    }
+    for (const [k, c] of [
+      [3, 2],
+      [3, -5],
+      [4, 7],
+      [5, -3],
+      [12, 2],
+    ] as const) {
+      const one = `x^${k}-(${c})`;
+      matches(await values(await text("polynomial", [one, "x"])), roots([c, 0], k), one);
+    }
+  }, 120_000);
+
+  test("what is still unsolved is not said to have no exact form", async () => {
+    for (const e of ["x^4+x+1", "x^5-x-1", "x^6+x^2+1", "x^24-2"]) {
+      const res = await run("polynomial", [e, "x"]);
+      expect(res.ok ? "ok" : res.error.message, e).toContain("this op cannot find an exact form");
+    }
+  });
+});
+
+describe("a ratio of logarithms that is a fraction (seed 61)", () => {
+  test("is given as the fraction", async () => {
+    const r = rng(61);
+    for (let i = 0; i < 12; i++) {
+      const base = [2, 3, 5, 7][r(0, 3)] as number;
+      const q = r(1, 4);
+      const p = r(-6, 6);
+      const b = base ** q;
+      const value = p >= 0 ? `${base ** p}` : `1/${base ** -p}`;
+      const out = await text("isolate", [`${b}^x=${value}`, "x"]);
+      expect(out.split("\n")[0], `${b}^x=${value}`).toBe(`x = ${fraction(p, q)}`);
+    }
+    expect(await text("isolate", ["2^x=3", "x"])).toContain("x = ln(2)^-1*ln(3)");
+  }, 60_000);
 });
 
 describe("linear systems with a known solution (seed 31)", () => {
@@ -329,6 +495,30 @@ describe("linear systems with a known solution (seed 31)", () => {
   }, 60_000);
 });
 
+describe("decimals in a linear system (seed 71)", () => {
+  test("are the fractions they write", async () => {
+    const r = rng(71);
+    for (let i = 0; i < 10; i++) {
+      // tenths in the coefficients, a solution chosen in hundredths
+      const [x, y] = [r(-99, 99), r(-99, 99)];
+      const [a, b, c, d] = [r(1, 30), r(-30, 30), r(-30, 30), r(1, 30)] as const;
+      if (a * d === b * c) continue;
+      const side = (p: number, q: number): string =>
+        `(${p / 10})*x+(${q / 10})*y=${((p * x + q * y) / 1000).toFixed(3)}`;
+      expect(await text("linear", [`${side(a, b)}\n${side(c, d)}`, ""])).toBe(
+        `x = ${fraction(x, 100)}\ny = ${fraction(y, 100)}`,
+      );
+    }
+  }, 60_000);
+
+  test("malformed numbers stay errors, and very long ones are refused", async () => {
+    for (const bad of ["x=.5", "x=5.", "0.5.5*x=1", "2.5x=1"])
+      expect(await code("linear", [bad, ""]), bad).toBe("E_COERCE");
+    expect(await code("linear", ["x=1e40", ""])).toBe("E_RANGE");
+    expect(await code("linear", [`x=0.${"1".repeat(60)}`, ""])).toBe("E_RANGE");
+  });
+});
+
 describe("limits", () => {
   test("degree, size of the text, coefficients and unknowns", async () => {
     expect(await code("polynomial", ["x^32-x", "x"])).toBe("E_RANGE"); // unsolved factor, within the cap
@@ -347,6 +537,8 @@ describe("limits", () => {
     ["isolate", ["a*x^2+b*x+c=d", "x"]],
     ["quadratic", ["x^2-2*x-1", "x"]],
     ["polynomial", ["(x^2-2)^2*(3*x-1)^3*x", "x"]],
+    ["polynomial", ["x^24-x^12-1", "x"]],
+    ["polynomial", ["x^4+2*x^3+5*x^2+4*x+3", "x"]],
     ["roots", ["x^12-x-1", "x", 500]],
     ["root", ["tan(x)-x", "4", "4.6", "x", 200]],
     ["linear", ["a+b+c+d=10;a-b=1;c-d=1;a+d=5", ""]],

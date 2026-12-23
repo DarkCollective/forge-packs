@@ -45,6 +45,62 @@ IN: solving
     [ "no solution: " res "reason" get cat ]
   } case ;
 
+\ Decimals in a system are the fractions they write: 0.5 is 1/2 and 2.5e-2 is 1/40. The text has been parsed once, so a
+\ number is digits, an optional .digits and an optional exponent, and it does not stand inside a name.
+
+: _digit-at? ( c:list i:int -- bool )
+  i c len < [ c i nth dec-digit? ] [ false ] if ;
+
+: _name-code? ( c:int -- bool )
+  { [ c 97 122 between? ] [ true ] [ c 65 90 between? ] [ true ] [ c dec-digit? ] [ true ] [ c 95 = c 127 > or ] } cond ;
+
+: _digits-end ( c:list i:int -- int )
+  i [ :> j c j _digit-at? [ j 1 + true ] [ j false ] if ] loop ;
+
+\ The index after the number that starts at i.
+: _number-end ( c:list i:int -- int )
+  c i _digits-end :> a
+  a c len < [ c a nth 46 = c a 1 + _digit-at? and ] [ false ] if [ c a 1 + _digits-end ] [ a ] if :> b
+  b c len < [ c b nth 101 = c b nth 69 = or ] [ false ] if [
+    b 1 + c len < [ c b 1 + nth 43 = c b 1 + nth 45 = or ] [ false ] if [ b 2 + ] [ b 1 + ] if :> d
+    c d _digit-at? [ c d _digits-end ] [ b ] if
+  ] [ b ] if ;
+
+\ The fraction text of one number; a whole number stays as written.
+: _fraction-of ( n:str -- str )
+  n "." index-of 0 < n "e" index-of 0 < and n "E" index-of 0 < and [ n ] [
+    n "E" split "e" join :> t
+    t "e" index-of :> at
+    at 0 < [ t ] [ t 0 at slice ] if :> m
+    at 0 < [ "0" ] [ t at 1 + t len slice ] if :> e
+    e "+" starts-with? [ e 1 e len slice ] [ e ] if :> es
+    es len 4 > m len 41 > or [ "a decimal number with too many digits or too large an exponent" fail-range ] when
+    m "." index-of :> dot
+    dot 0 < [ 0 ] [ m len dot - 1 - ] if :> places
+    es str>int places - :> scale
+    es str>int abs 30 > [ "a decimal number with an exponent over 30" fail-range ] when
+    m "." split "" join :> whole
+    scale 0 < [ "(" whole cat "/10^" cat scale neg int>str cat ")" cat ]
+    [ "(" whole cat "*10^" cat scale int>str cat ")" cat ] if
+  ] if ;
+
+\ One step over the codes of a line: the state is { index text }.
+: _rewrite-step ( c:list st:list -- list )
+  st first :> i
+  c i nth dec-digit? i 0 = [ true ] [ c i 1 - nth _name-code? not ] if and [
+    c i _number-end :> j
+    { j st second c i j slice [ cp>str ] map "" join _fraction-of cat }
+  ] [ { i 1 + st second c i nth cp>str cat } ] if ;
+
+: _exact-decimals ( t:str -- str )
+  t str>codes :> c
+  { 0 "" } [ :> st st first c len < [ c st _rewrite-step true ] [ st false ] if ] loop second ;
+
+\ The line is parsed as written first, so malformed text stays an error.
+: _in-exact ( t:str -- any )
+  t sym:parse drop
+  t _exact-decimals sym:parse ;
+
 : _lines ( t:str -- list )
   t _trim "\n" split ";" join ";" split [ _trim ] map [ len 0 > ] filter ;
 
@@ -86,7 +142,7 @@ META: quadratic
 ;
 
 : polynomial ( x:str var:str="x" -- str )
-  "The roots of a polynomial with exact integer or fraction coefficients, degree at most 32, each with its multiplicity: rational roots by the rational-root theorem, then the quadratic formula for factors of degree 2. A factor that neither solves is E_RANGE naming it (set math.mode to approx for decimals, or use solving:roots); no partial list is given. Coefficients over 10^10 are not searched." doc
+  "The roots of a polynomial with exact integer or fraction coefficients, degree at most 32, each with its multiplicity: rational roots by the rational-root theorem, then the quadratic formula, a quartic as two rational quadratics, and a polynomial in x^k (k up to 12) whose polynomial in x^k has degree 1 or 2. A factor these do not solve is E_RANGE naming it (set math.mode to approx for decimals, or use solving:roots); no partial list is given. Coefficients over 10^10 are not searched." doc
   "Solving" category
   var sym:var sym:>str :> v
   x _in v solve:polynomial v _report ;
@@ -130,9 +186,9 @@ META: root
 ;
 
 : linear ( x:str vars:str="" -- str )
-  "Solve a system of linear equations, one to a line or separated by semicolons, with whole or fraction coefficients, exactly. The answer is one line per unknown, or says there is no solution or there are infinitely many. The unknowns are all the letters used, or those of vars (separated by commas). At most 32 equations and 16 unknowns; a product of unknowns or a decimal is E_RANGE." doc
+  "Solve a system of linear equations, one to a line or separated by semicolons, with whole, fraction or decimal coefficients, exactly; a decimal such as 0.5 is read as the fraction it writes. The answer is one line per unknown, or says there is no solution or there are infinitely many. The unknowns are all the letters used, or those of vars (separated by commas). At most 32 equations and 16 unknowns; a product of unknowns is E_RANGE, as is a decimal with over 40 digits or an exponent over 30." doc
   "Solving" category
-  x _lines [ sym:parse ] map vars _names-list solve:linear :> res
+  x _lines [ _in-exact ] map vars _names-list solve:linear :> res
   res "status" get {
     "unique" [ res _assignments ]
     "many" [ "infinitely many solutions" ]

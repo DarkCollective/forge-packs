@@ -170,22 +170,10 @@ IN: solve
 
 \ ---- input ----
 
-: _trig? ( t:str -- bool )
-  { "sin(" "cos(" "tan(" } [ t swap index-of 0 >= ] any? ;
-
-\ In degree mode a function of a float is still taken in radians by the math kinds, so a float beside a trigonometric
-\ function, and the approx mode, would give wrong angles: refused.
-: _check-degrees ( eq:ext{sym} t:str -- )
-  math:angle "deg" = t _trig? and [
-    math:mode "exact" = eq math:exact? and
-    [ ] [ "with math.angle deg, trigonometric equations need math.mode exact and no decimal numbers" fail-range ] if
-  ] when ;
-
 : _sides ( eq:ext{sym} -- any any )
   eq _str :> t
   t len 2000 > [ "the equation is over 2000 characters" fail-range ] when
   t "[" index-of 0 >= [ "quantities with units are not supported" fail-range ] when
-  eq t _check-degrees
   t _equation-sides :> p
   p first _p p second _p ;
 
@@ -537,8 +525,24 @@ IN: solve
     "not listed: the other periods, " family cat " for integer k (solutions only where this has one)" cat
   ] if ;
 
-: _turns ( halves:int -- str )
-  math:angle "deg" = [ halves 180 * int>str ] [ halves 1 = [ "pi" ] [ halves int>str "*pi" cat ] if ] if ;
+\ Whether the text of an angle names pi where the evaluator counts it: in a sum, a product, the base of a power, abs or
+\ sqrt. Such an argument of sin, cos or tan is in radians whatever math.angle says (MATH.md 6.3).
+: _names-pi? ( t:str -- bool )
+  t _terms :> terms
+  t "-" starts-with? terms len 1 = and [ t 1 t len slice ] [ t ] if :> u
+  u _factors :> fs
+  u _pow-split :> pw
+  {
+    [ terms len 1 > ] [ terms [ recurse ] any? ]
+    [ fs len 1 > ] [ fs [ recurse ] any? ]
+    [ pw len 2 = ] [ pw first recurse ]
+    [ u _wrapped? ] [ u _inner recurse ]
+    [ u _call? u "abs(" starts-with? u "sqrt(" starts-with? or and ] [ u _args first recurse ]
+    [ u "pi" = ]
+  } cond ;
+
+: _turns ( halves:int rad:bool -- str )
+  math:angle "deg" = rad not and [ halves 180 * int>str ] [ halves 1 = [ "pi" ] [ halves int>str "*pi" cat ] if ] if ;
 
 \ The inverse of a function of one argument: a list of { value conditions period } for f(u) = r.
 : _way ( value:any conds:list period:str -- record )
@@ -557,9 +561,17 @@ IN: solve
 : _ranged-way ( f:str name:str r:any -- record )
   f r _app name r _ranged "" _way ;
 
-: _sin-ways ( r:any -- list )
-  "asin" r _app :> a
-  { a 2 _turns _plain-way _half-turn a _sub 2 _turns _plain-way } ;
+: _half ( rad:bool -- any )
+  rad [ "pi" _p ] [ _half-turn ] if ;
+
+\ f(r) for an inverse trigonometric f; in radians (in deg mode) for an argument that names pi.
+: _arc ( f:str r:any rad:bool -- any )
+  f r _app :> a
+  math:angle "deg" = rad and [ a "pi/180" _p _mul ] [ a ] if ;
+
+: _sin-ways ( r:any rad:bool -- list )
+  "asin" r rad _arc :> a
+  { a 2 rad _turns _plain-way rad _half a _sub 2 rad _turns _plain-way } ;
 
 : _sinh-ways ( r:any -- list )
   "asinh" r _app :> a
@@ -569,15 +581,33 @@ IN: solve
   f r _app :> a
   { a period _plain-way a _neg period _plain-way } ;
 
-: _inverses ( f:str r:any -- list )
+: _cos-ways ( r:any rad:bool -- list )
+  "acos" r rad _arc :> a
+  2 rad _turns :> period
+  { a period _plain-way a _neg period _plain-way } ;
+
+: _tan-ways ( r:any rad:bool -- list )
+  { "atan" r rad _arc { r _s 2 pow 1 _add _neq0 } 1 rad _turns _way } ;
+
+: _no-inverse ( what:str -- )
+  "cannot isolate the unknown: " what cat fail-range ;
+
+\ In deg mode an inverse function cannot equal an angle written with pi: the sin of it would be read in radians.
+: _degrees-only ( r:any -- )
+  math:angle "deg" = r _str _names-pi? and
+  [ "with math.angle deg, an inverse function that equals an angle written with pi: write the angle in degrees" _no-inverse ]
+  when ;
+
+: _inverses ( f:str r:any rad:bool -- list )
+  f { "asin" "acos" "atan" } swap contains? [ r _degrees-only ] when
   f {
     "sqrt" [ { r _s 2 pow "principal_sqrt" r _ranged "" _way } ]
     "exp" [ { "ln" r _app { r _neq0 } "2*pi*i" _way } ]
     "ln" [ { "exp" "principal_ln" r _ranged-way } ]
     "log10" [ { "10" _p r _s pow "principal_ln" r "ln(10)" _p _mul _ranged "" _way } ]
-    "sin" [ r _sin-ways ]
-    "cos" [ "acos" r 2 _turns _even-ways ]
-    "tan" [ { "atan" r _app { r _s 2 pow 1 _add _neq0 } 1 _turns _way } ]
+    "sin" [ r rad _sin-ways ]
+    "cos" [ r rad _cos-ways ]
+    "tan" [ r rad _tan-ways ]
     "asin" [ { "sin" "principal_asin" r _ranged-way } ]
     "acos" [ { "cos" "principal_acos" r _ranged-way } ]
     "atan" [ { "tan" "principal_atan" r _ranged-way } ]
@@ -597,9 +627,6 @@ IN: solve
     :> acc
     acc [ "value" get w "value" get _sub sym:zero? ] any? [ acc ] [ acc w append ] if
   ] reduce ;
-
-: _no-inverse ( what:str -- )
-  "cannot isolate the unknown: " what cat fail-range ;
 
 : _product ( items:list -- any )
   items 1 [ _p _mul ] reduce ;
@@ -628,10 +655,32 @@ IN: solve
 : _possible? ( conds:list -- bool )
   conds _decide first "" = ;
 
+\ Whether r^q = b^p exactly, for positive rationals r and b.
+: _same-power? ( r:any b:any p:int q:int -- bool )
+  p abs :> m
+  r rat:num q pow b p 0 < [ rat:num ] [ rat:den ] if m pow *
+  r rat:den q pow b p 0 < [ rat:den ] [ rat:num ] if m pow * = ;
+
+\ ln(r)/ln(b) as a fraction p/q with q <= 64 and |p| <= 1024 when it is one, proved by r^q = b^p, else false.
+: _log-ratio ( r:any b:any -- any )
+  r _nothing sym:eval :> x
+  b _nothing sym:eval :> y
+  x _rat? y _rat? and [ x rat:num 0 > y rat:num 0 > and y rat:num y rat:den <> and ] [ false ] if [
+    "ln" x _app _nothing _value "ln" y _app _nothing _value / :> v
+    1 65 range [
+      :> q
+      v q int>num * :> t
+      t t round - abs 1.0e-9 <= t abs 1024.5 < and
+      [ x y t round num>int q _same-power? ] [ false ] if
+    ] find :> at
+    at 0 < [ false ] [ v at 1 + int>num * round num>int at 1 + rat:ratio _s ] if
+  ] [ false ] if ;
+
 \ b^e = r with the unknown in the exponent e: the principal logarithm, and the other periods as a note.
 : _exponent-step ( b:str e:str r:any v:str conds:list notes:list -- list )
   "ln" r _app :> top
-  b "e" = [ top ] [ top "ln" b _p _app _div ] if :> y
+  b "e" = [ false ] [ r b _p _log-ratio ] if :> ratio
+  b "e" = [ top ] [ ratio type "bool" = [ top "ln" b _p _app _div ] [ ratio ] if ] if :> y
   b "e" = [ "2*pi*i" ] [ "2*pi*i/ln(" b cat ")" cat ] if :> period
   b "e" = [ { r _neq0 } ] [ { r _neq0 b _p _neq0 b _p 1 _sub _neq0 } ] if :> extra
   conds extra cat _possible? [ notes e y period v _periodic append ] [ notes ] if :> more
@@ -688,7 +737,8 @@ IN: solve
   u _args :> args
   args len 1 = [ ] [ "a function of several arguments" _no-inverse ] if
   args first :> a
-  f r _inverses _distinct-ways [ :> w a w v conds notes _way-goal ] map ;
+  a _names-pi? :> rad
+  f r rad _inverses _distinct-ways [ :> w a w v conds notes _way-goal ] map ;
 
 \ One step of undoing: the list of goals (and dead branches) that u = r leads to.
 : _step ( g:record v:str -- list )
@@ -1047,11 +1097,99 @@ IN: solve
   value { } _plain "multiplicity" m put ;
 
 : _unsolved ( f:list v:str m:int -- )
-  "no exact form: the factor " f v _poly _str cat " (multiplicity " cat m int>str cat
-  ") is not solved by rational roots and the quadratic formula; set math.mode to approx, or use solving:roots" cat
+  "this op cannot find an exact form for the factor " f v _poly _str cat " (multiplicity " cat m int>str cat
+  "): rational roots, the quadratic formula, two rational quadratics and a substitution y = x^k do not solve it; " cat
+  "set math.mode to approx, or use solving:roots" cat
   fail-range ;
 
-\ The branches of one square-free factor of multiplicity m: rational roots, then the quadratic formula.
+\ The value of the arithmetic text t with the names of env.
+: _calc ( t:str env:record -- any )
+  t _p env sym:where _nothing sym:eval ;
+
+\ The square root of a rational that is a square, else false.
+: _rat-sqrt ( x:any -- any )
+  x rat:num :> n
+  n 0 < [ false ] [
+    n 2 _iroot :> a
+    x rat:den 2 _iroot :> b
+    a 0 >= b 0 >= and [ a b rat:ratio _s ] [ false ] if
+  ] if ;
+
+: _no? ( x:any -- bool )
+  x type "bool" = ;
+
+\ t^4 + p t^2 + r = (t^2 + u t + v)(t^2 - u t + w) with rational u v w, as { u v w }, or { }.
+: _split-even ( p:any r:any -- list )
+  _nothing "p" p _bind "r" r _bind :> env
+  "p^2-4*r" env _calc _rat-sqrt :> d
+  d _no? [
+    r _rat-sqrt :> root
+    root _no? [ { } ] [
+      { root root _neg } [ :> v "2*v-p" env "v" v _bind _calc _rat-sqrt :> u u _no? [ { } ] [ { u v v } ] if ] map
+      [ len 0 > ] filter :> found
+      found len 0 = [ { } ] [ found first ] if
+    ] if
+  ] [
+    env "d" d _bind :> env2
+    { 0 "(p-d)/2" env2 _calc "(p+d)/2" env2 _calc }
+  ] if ;
+
+\ The same with a term q t, q not 0: u^2 is a rational root of the resolvent cubic.
+: _split-general ( p:any q:any r:any -- list )
+  _nothing "p" p _bind "q" q _bind "r" r _bind :> env
+  { "-q^2" "p^2-4*r" "2*p" "1" } [ env _calc ] map :> resolvent
+  [ resolvent _rational-roots second ] [ drop { } ] try
+  [ :> z z rat:num 0 > [ z _rat-sqrt _no? not ] [ false ] if ] filter :> squares
+  squares len 0 = [ { } ] [
+    squares first :> z
+    env "z" z _bind "u" z _rat-sqrt _bind :> env2
+    { "u" env2 _calc "(p+z-q/u)/2" env2 _calc "(p+z+q/u)/2" env2 _calc }
+  ] if ;
+
+\ The two rational quadratics (coefficient lists, constant first) of a quartic, or { } when it has none.
+: _two-quadratics ( cs:list -- list )
+  _nothing "l" cs 4 nth _bind "a0" cs 3 nth _bind "b0" cs 2 nth _bind "c0" cs 1 nth _bind "d0" cs 0 nth _bind :> raw
+  raw "a" "a0/l" raw _calc _bind "b" "b0/l" raw _calc _bind "c" "c0/l" raw _calc _bind "d" "d0/l" raw _calc _bind :> env
+  env "s" "a/4" env _calc _bind :> env2
+  "b-6*s^2" env2 _calc :> p
+  "c-2*b*s+8*s^3" env2 _calc :> q
+  "d-c*s+b*s^2-3*s^4" env2 _calc :> r
+  q rat:num 0 = [ p r _split-even ] [ p q r _split-general ] if :> found
+  found len 0 = [ { } ] [
+    env2 "u" found first _bind "v" found second _bind "w" found 2 nth _bind :> env3
+    {
+      { "s^2+u*s+v" env3 _calc "2*s+u" env3 _calc 1 }
+      { "s^2-u*s+w" env3 _calc "2*s-u" env3 _calc 1 }
+    }
+  ] if ;
+
+\ The roots of a polynomial in x^k (k >= 2) whose polynomial in y = x^k has degree 1 or 2, or { } when it is not one.
+: _power-roots ( cs:list -- list )
+  cs len 1 - :> n
+  0 cs len range [ :> i cs i nth _s sym:zero? not ] filter 0 [ gcd ] reduce :> g
+  g n = [ n ] [ n 2 mod 0 = g n 2 div mod 0 = and [ n 2 div ] [ 1 ] if ] if :> k
+  k 2 >= k 12 <= and [
+    k n = [ { "-c0/c1" _nothing "c0" cs first _bind "c1" cs last _bind _calc } ]
+    [ { cs first cs k nth cs last } _quadratic-values ] if
+    [ k _roots-of ] map { } [ cat ] reduce
+  ] [ { } ] if ;
+
+\ Exact roots of a factor of degree over 2 that has no rational root, or { }.
+: _structured-roots ( cs:list -- list )
+  cs len 5 = [ cs _two-quadratics ] [ { } ] if :> pairs
+  pairs len 0 > [ pairs [ _quadratic-values ] map { } [ cat ] reduce ] [ cs _power-roots ] if ;
+
+\ The branches of the part of a factor that has no rational root and is of degree over 2.
+: _hard-branches ( rest:list m:int v:str -- list )
+  rest _structured-roots :> exact
+  {
+    [ exact len 0 > ] [ exact [ m _root-branch ] map ]
+    [ math:mode "approx" = ] [ rest _num-coeffs 500 _numeric-roots [ _s m _root-branch ] map ]
+    [ rest v m _unsolved { } ]
+  } cond ;
+
+\ The branches of one square-free factor of multiplicity m: rational roots, then the quadratic formula, two rational
+\ quadratics or a substitution y = x^k.
 : _factor-branches ( factor:any m:int v:str -- list )
   factor v sym:coeffs _rational-roots :> parts
   parts first :> rest
@@ -1059,8 +1197,7 @@ IN: solve
   {
     [ rest len 2 < ] [ found ]
     [ rest len 3 = ] [ found rest _quadratic-values [ m _root-branch ] map cat ]
-    [ math:mode "approx" = ] [ found rest _num-coeffs 500 _numeric-roots [ _s m _root-branch ] map cat ]
-    [ rest v m _unsolved { } ]
+    [ found rest m v _hard-branches cat ]
   } cond ;
 
 : _rational-solve ( cs:list v:str -- list )
@@ -1167,7 +1304,7 @@ META: quadratic
 
 \ All roots of a polynomial with exact rational coefficients, exactly, with multiplicities.
 : polynomial ( eq:ext{sym} v:str -- record )
-  "The exact roots, with multiplicities, of a polynomial with integer or fraction coefficients, in the record shape of isolate. A factor with no exact root is E_RANGE (decimals in math.mode approx)." doc
+  "The exact roots, with multiplicities, of a polynomial with integer or fraction coefficients, in the record shape of isolate. A factor this word cannot solve exactly is E_RANGE (decimals in math.mode approx)." doc
   "Solving" category
   v _unknown :> x
   eq _sides :> r :> l
@@ -1256,7 +1393,6 @@ META: roots
   v _unknown :> x
   eq _sides :> r :> l
   l r _sub :> f
-  math:angle "deg" = f _str _trig? and [ "the numeric root search of a trigonometric equation needs math.angle rad" fail-range ] when
   f _str _names x contains? [ ] [ x " does not occur in the equation" cat fail-range ] if
   lo "the lower end" _real :> a
   hi "the upper end" _real :> b
