@@ -1,30 +1,33 @@
 <!--prose:intro-->
 <p>
-  The points of an elliptic curve over a prime field can be added, and they form a group. This guide
-  takes one point of a small curve, adds it to itself and then finds how many copies of it add up to
-  O, the point at infinity. The curve is small so that everything can be checked by hand, and it
-  protects nothing.
+  The points of an elliptic curve over a prime field can be added, and they form a group. This is
+  the arithmetic behind elliptic curve cryptography. Here you follow one point of the small curve
+  <code>y^2 = x^3 + 2x + 2</code>, with all numbers taken modulo 17. The curve is small so that you
+  can check everything by hand. It protects nothing.
 </p>
 
 <!--prose:stage-1:question-->
 <p>
-  The point is written as x and y. To add it to itself, take the tangent to the curve there, find
-  where that line meets the curve again and mirror the result.
+  The point is written as x and y. To add it to itself, take the tangent to the curve at the point,
+  find where that line meets the curve again, and mirror that place. The settings give the prime 17
+  and the two numbers of the curve.
 </p>
 
 <!--prose:stage-1:read-->
 <p>
-  The result is another point of the same curve, (6, 3). All the arithmetic is done modulo the prime
-  of the field, so a division is a multiplication by an inverse.
+  The result is another point of the same curve, <code>(6, 3)</code>. All the arithmetic is done
+  modulo 17, so a division is a multiplication by an inverse.
 </p>
 
 <!--prose:stage-1:decide-->
-<p>To add two different points use ec-add, and to see every point of the curve use ec-points.</p>
+<p>
+  Doubling is one step of a longer walk. Keep adding the same point, and see where the walk ends.
+</p>
 
 <!--prose:stage-2:question-->
 <p>
-  Adding the point again and again must in the end give O, because the curve has finitely many
-  points.
+  Adding the point again and again must in the end give O, the point at infinity, which plays the
+  part of zero. The curve has only finitely many points.
 </p>
 
 <!--prose:stage-2:read-->
@@ -34,7 +37,22 @@
 </p>
 
 <!--prose:stage-2:decide-->
+<p>Count the points of the curve to see how much of it this one point reaches.</p>
+
+<!--prose:stage-3:question-->
 <p>
-  On a curve used in practice the order is a prime of hundreds of bits, and finding k from kP is out
-  of reach. Here k can be found by trying. These ops are for study: they are not constant time.
+  This step counts the points of the curve itself, by trying every x. It does not use the input.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The curve has 19 points, the same number as the order of the point. So adding this one point to
+  itself visits every point of the curve.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  On a curve used in practice the order is a prime of hundreds of bits. Then nobody can find how
+  many times a point was added from the result alone, and that is what protects a key. Here it can
+  be found by trying. These operations are for study: they do not hide how long they take.
 </p>

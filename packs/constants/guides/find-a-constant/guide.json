@@ -2,7 +2,7 @@
   "title": "How do I find a physical constant and calculate with it?",
   "summary": "Search for a constant, read its value, uncertainty and source, and use it as a quantity with units.",
   "order": 10,
-  "packs": ["math", "qty", "constants"],
+  "packs": ["constants", "qty"],
   "stages": [
     {
       "question": "What is the symbol of the constant?",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "question": "What is it times a magnetic field?",
+      "question": "How large an energy is it in a field of 2 tesla?",
       "input": {
         "file": "a.txt",
         "format": "text",

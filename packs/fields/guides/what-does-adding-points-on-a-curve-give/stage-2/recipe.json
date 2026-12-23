@@ -1,4 +1,4 @@
 {
   "forge": 1,
-  "steps": [{ "kind": "op", "op": "fields:ec-order", "params": {} }]
+  "steps": [{ "kind": "op", "op": "fields:ec-order", "params": { "p": "17", "a": "2", "b": "2" } }]
 }

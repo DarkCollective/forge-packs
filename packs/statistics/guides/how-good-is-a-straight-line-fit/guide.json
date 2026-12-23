@@ -1,21 +1,40 @@
 {
   "title": "How well does a straight line fit my measurements?",
-  "summary": "Fit a least-squares line to x y pairs, read r-squared, and look at what each point is off by.",
+  "summary": "Fit a least-squares line to measured pairs, read r-squared, and see how far off each point is.",
   "order": 10,
   "packs": ["statistics"],
   "stages": [
     {
       "question": "What is the best straight line through the points?",
-      "input": { "file": "points.txt", "format": "text", "caption": "One x y pair on each line" },
+      "input": {
+        "file": "points.txt",
+        "format": "text",
+        "caption": "One x y pair on each line"
+      },
       "pipeline": "stage-1/recipe.json",
-      "result": { "view": "text", "caption": "The line and its r-squared" },
-      "next": [{ "when": "You want to see how far each point is from the line", "to": "stage-2" }]
+      "result": {
+        "view": "text",
+        "caption": "The line and its r-squared"
+      },
+      "next": [
+        {
+          "when": "You want to see how far each point is from the line",
+          "to": "stage-2"
+        }
+      ]
     },
     {
       "question": "Which points does the line miss, and by how much?",
-      "input": { "file": "points.txt", "format": "text", "caption": "The same pairs" },
+      "input": {
+        "file": "points.txt",
+        "format": "text",
+        "caption": "The same pairs"
+      },
       "pipeline": "stage-2/recipe.json",
-      "result": { "view": "text", "caption": "The residuals, in the order of the points" }
+      "result": {
+        "view": "text",
+        "caption": "The residuals, in the order of the points"
+      }
     }
   ]
 }

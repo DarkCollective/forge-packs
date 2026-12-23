@@ -1,23 +1,53 @@
 {
-  "title": "What does adding a point of an elliptic curve to itself give?",
-  "summary": "Double a point of a toy curve over a small prime field, then count how often it is added before it returns to O.",
+  "title": "What happens when you keep adding a point of an elliptic curve?",
+  "summary": "Double a point of a toy curve, find how many copies of it add up to O, and count the points of the curve.",
   "order": 10,
-  "packs": ["math", "fields"],
+  "packs": ["fields"],
   "stages": [
     {
       "question": "What is the point added to itself?",
-      "input": { "file": "point.txt", "format": "text", "caption": "A point of the curve" },
+      "input": {
+        "file": "point.txt",
+        "format": "text",
+        "caption": "A point of the curve"
+      },
       "pipeline": "stage-1/recipe.json",
-      "result": { "view": "text", "caption": "The doubled point" },
+      "result": {
+        "view": "text",
+        "caption": "The doubled point"
+      },
       "next": [
-        { "when": "You want to know how many additions lead back to the start", "to": "stage-2" }
+        {
+          "when": "You want to know how many additions lead back to the start",
+          "to": "stage-2"
+        }
       ]
     },
     {
       "question": "After how many additions is the sum O?",
-      "input": { "file": "point.txt", "format": "text", "caption": "The same point" },
+      "input": {
+        "file": "point.txt",
+        "format": "text",
+        "caption": "The same point"
+      },
       "pipeline": "stage-2/recipe.json",
-      "result": { "view": "text", "caption": "The order of the point" }
+      "result": {
+        "view": "text",
+        "caption": "The order of the point"
+      }
+    },
+    {
+      "question": "How many points does the curve have?",
+      "input": {
+        "file": "point.txt",
+        "format": "text",
+        "caption": "The same point; counting the curve does not read it"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The number of points, O included"
+      }
     }
   ]
 }

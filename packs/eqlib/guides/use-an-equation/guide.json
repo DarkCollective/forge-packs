@@ -2,7 +2,7 @@
   "title": "How do I find an equation and work out a value from it?",
   "summary": "Search the equation library, read what an equation means, and evaluate it with units.",
   "order": 10,
-  "packs": ["math", "qty", "symbolic", "solving", "constants", "eqlib"],
+  "packs": ["eqlib"],
   "stages": [
     {
       "question": "Which equations involve a pendulum?",

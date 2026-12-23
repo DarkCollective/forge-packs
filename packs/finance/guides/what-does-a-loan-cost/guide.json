@@ -43,7 +43,7 @@
       ]
     },
     {
-      "question": "What does a shorter term save?",
+      "question": "What does a shorter term change?",
       "input": {
         "file": "loan.txt",
         "format": "text",

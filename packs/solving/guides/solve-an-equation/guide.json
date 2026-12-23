@@ -1,8 +1,8 @@
 {
   "title": "How do I solve an equation, and can I trust the answer?",
-  "summary": "Rearrange a formula for one letter, find the exact roots of a polynomial, and fall back to decimals when there is no exact form.",
+  "summary": "Rearrange a formula for one letter, find the exact roots of a polynomial, and use decimals when there is no exact form.",
   "order": 10,
-  "packs": ["math", "qty", "symbolic", "solving"],
+  "packs": ["solving"],
   "stages": [
     {
       "question": "How is the formula rearranged for t?",
@@ -53,7 +53,8 @@
       "result": {
         "view": "text",
         "caption": "The result: all roots as decimals"
-      }
+      },
+      "next": []
     }
   ]
 }

@@ -1,19 +1,21 @@
 <!--prose:intro-->
 <p>
   You know what is left over when a number is divided by several others, and you want the number.
-  This is the problem that the Chinese remainder theorem solves.
+  Cycles that repeat at different periods pose the same question: when do they next line up? The
+  Chinese remainder theorem answers it.
 </p>
 
 <!--prose:stage-1:question-->
 <p>
-  Each line of the input holds a remainder and then a modulus. These three lines are an old puzzle
-  from the Chinese book of Sunzi.
+  Each line of the input holds a remainder and then a modulus, the number divided by. These three
+  lines are an old puzzle from the Sunzi Suanjing, a Chinese book of mathematics: which number
+  leaves 2 when divided by 3, 3 when divided by 5, and 2 when divided by 7?
 </p>
 
 <!--prose:stage-1:read-->
 <p>
-  The result is x = 23 mod 105. The number 23 fits every line, and so does every number that differs
-  from it by a multiple of 105.
+  The result <code>x = 23 mod 105</code> says that 23 fits every line, and so does every number that
+  differs from 23 by a multiple of 105.
 </p>
 
 <!--prose:stage-1:decide-->
@@ -23,16 +25,17 @@
 </p>
 
 <!--prose:stage-2:question-->
-<p>The moduli 12 and 18 are both multiples of 6, so the two lines could contradict each other.</p>
+<p>Both moduli in this input are multiples of 6, so the two lines could contradict each other.</p>
 
 <!--prose:stage-2:read-->
 <p>
-  The result is x = 29 mod 36. The new modulus 36 is the least common multiple of 12 and 18, not
-  their product.
+  The result is <code>x = 29 mod 36</code>. The new modulus 36 is the least common multiple of the
+  two moduli, not their product.
 </p>
 
 <!--prose:stage-2:decide-->
 <p>
-  A solution exists only when the remainders agree modulo the common factor. When they do not, the
-  operation stops with an error that names the two lines that disagree.
+  A solution exists only when the two remainders leave the same rest when divided by the common
+  factor. When they do not, the operation stops with an error that names the two lines that
+  disagree.
 </p>

@@ -2,16 +2,29 @@
   "title": "How do I integrate a function, and check the answer?",
   "summary": "Find an antiderivative, differentiate it to check it, and fall back to numbers when there is no formula.",
   "order": 10,
-  "packs": ["calculus", "math", "qty", "symbolic"],
+  "packs": ["calculus"],
   "stages": [
     {
       "question": "Is there a formula for the integral?",
-      "input": { "file": "f.txt", "format": "text", "caption": "The integrand" },
+      "input": {
+        "file": "f.txt",
+        "format": "text",
+        "caption": "The integrand"
+      },
       "pipeline": "stage-1/recipe.json",
-      "result": { "view": "text", "caption": "The result: an antiderivative" },
+      "result": {
+        "view": "text",
+        "caption": "The result: an antiderivative"
+      },
       "next": [
-        { "when": "A formula comes back and you want to check it", "to": "stage-2" },
-        { "when": "The result is an error saying that no closed form was found", "to": "stage-3" }
+        {
+          "when": "A formula comes back and you want to check it",
+          "to": "stage-2"
+        },
+        {
+          "when": "The result is an error saying that no closed form was found",
+          "to": "stage-3"
+        }
       ]
     },
     {
@@ -19,10 +32,19 @@
       "input": {
         "file": "big.txt",
         "format": "text",
-        "caption": "The antiderivative of the last stage"
+        "caption": "The formula from the last stage, pasted in"
       },
       "pipeline": "stage-2/recipe.json",
-      "result": { "view": "text", "caption": "The result: the derivative" }
+      "result": {
+        "view": "text",
+        "caption": "The result: the derivative"
+      },
+      "next": [
+        {
+          "when": "Your function has no formula for its integral",
+          "to": "stage-3"
+        }
+      ]
     },
     {
       "question": "What is the value when there is no formula?",
@@ -32,7 +54,10 @@
         "caption": "A function with no elementary antiderivative"
       },
       "pipeline": "stage-3/recipe.json",
-      "result": { "view": "text", "caption": "The result: the value and its error estimate" }
+      "result": {
+        "view": "text",
+        "caption": "The result: the value and its error estimate"
+      }
     }
   ]
 }
