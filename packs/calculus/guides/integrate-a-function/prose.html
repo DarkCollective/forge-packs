@@ -1,0 +1,53 @@
+<!--prose:intro-->
+<p>
+  An integral can often be written as a formula, and sometimes it cannot. This guide asks for the
+  formula first, shows how to check it, and then computes a number for a function that has none.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  The input is the function to integrate. The operation looks for an antiderivative: a function
+  whose derivative is the input. The constant of integration is not written.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  The result is a sum of a cosine and of x times a sine. It was found by parts, and the operation
+  differentiated it and compared it with the input before returning it.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  Check a formula that matters by differentiating it yourself, as the next stage does. If no formula
+  is found, go to the numeric integral.
+</p>
+
+<!--prose:stage-2:question-->
+<p>The antiderivative of the last stage is now the input, and the operation differentiates it.</p>
+
+<!--prose:stage-2:read-->
+<p>The two sine terms cancel, and what is left is the function of the first stage.</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  The formula is right. To get the area between two limits, give the same function to the definite
+  integral operation, which also checks that the function has no break inside the interval.
+</p>
+
+<!--prose:stage-3:question-->
+<p>
+  The bell curve has no antiderivative made of elementary functions. The numeric integral samples
+  the function between the limits, which here are the defaults.
+</p>
+
+<!--prose:stage-3:read-->
+<p>
+  The first line is the value. The second is an estimate of the error: it is very small, so most of
+  the digits of the value can be trusted.
+</p>
+
+<!--prose:stage-3:decide-->
+<p>
+  The estimate is not a guarantee. A very narrow spike can fall between the samples, so look at the
+  function before you trust a number for it.
+</p>

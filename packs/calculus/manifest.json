@@ -1,0 +1,16 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "calculus",
+  "name": "Calculus",
+  "summary": "Derivatives, integrals, Taylor polynomials and sums.",
+  "description": "A topic pack on the symbolic kernel: derivatives, Taylor polynomials, finite sums, antiderivatives, exact definite integrals and Gauss-Kronrod numeric integration, with the rules as a library value. Vocabularies in FL only: no kinds, no primitives, no capabilities.",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": { "packApi": 1, "packs": ["symbolic"] },
+  "vocabularies": [{ "name": "calculus" }],
+  "entries": { "worker": "src/worker.ts" },
+  "capabilities": { "effects": [] },
+  "budget": { "total": 37000, "worker": 37000 }
+}

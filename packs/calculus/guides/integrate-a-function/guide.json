@@ -1,0 +1,38 @@
+{
+  "title": "How do I integrate a function, and check the answer?",
+  "summary": "Find an antiderivative, differentiate it to check it, and fall back to numbers when there is no formula.",
+  "order": 10,
+  "packs": ["calculus", "math", "qty", "symbolic"],
+  "stages": [
+    {
+      "question": "Is there a formula for the integral?",
+      "input": { "file": "f.txt", "format": "text", "caption": "The integrand" },
+      "pipeline": "stage-1/recipe.json",
+      "result": { "view": "text", "caption": "The result: an antiderivative" },
+      "next": [
+        { "when": "A formula comes back and you want to check it", "to": "stage-2" },
+        { "when": "The result is an error saying that no closed form was found", "to": "stage-3" }
+      ]
+    },
+    {
+      "question": "Does the derivative give the integrand back?",
+      "input": {
+        "file": "big.txt",
+        "format": "text",
+        "caption": "The antiderivative of the last stage"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": { "view": "text", "caption": "The result: the derivative" }
+    },
+    {
+      "question": "What is the value when there is no formula?",
+      "input": {
+        "file": "g.txt",
+        "format": "text",
+        "caption": "A function with no elementary antiderivative"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": { "view": "text", "caption": "The result: the value and its error estimate" }
+    }
+  ]
+}
