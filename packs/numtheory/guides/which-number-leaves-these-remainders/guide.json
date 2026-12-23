@@ -1,0 +1,29 @@
+{
+  "title": "Which number leaves these remainders?",
+  "summary": "Solve several congruences at once, including moduli that share a factor.",
+  "order": 10,
+  "packs": ["math", "numtheory"],
+  "stages": [
+    {
+      "question": "Which number has these remainders for moduli with no common factor?",
+      "input": {
+        "file": "remainders.txt",
+        "format": "text",
+        "caption": "A remainder and a modulus on each line"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": { "view": "text", "caption": "Every number that fits" },
+      "next": [{ "when": "Your moduli share a factor", "to": "stage-2" }]
+    },
+    {
+      "question": "What if the moduli share a factor?",
+      "input": {
+        "file": "shared.txt",
+        "format": "text",
+        "caption": "Two moduli with a common factor"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": { "view": "text", "caption": "The numbers that fit both lines" }
+    }
+  ]
+}

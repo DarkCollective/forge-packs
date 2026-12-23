@@ -1,0 +1,46 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "numtheory",
+  "name": "Number theory",
+  "summary": "Primes, factorisation, congruences, continued fractions and Pell's equation.",
+  "description": "Primality and factorisation of integers, divisor functions, the Chinese remainder theorem and linear Diophantine equations, orders, primitive roots and square roots modulo primes, continued fractions, best rational approximation and Pell's equation. Exact integer arithmetic in FL over the math pack.",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": {
+    "packApi": 1,
+    "packs": ["math"]
+  },
+  "vocabularies": [
+    {
+      "name": "ntio",
+      "internal": true
+    },
+    {
+      "name": "ntprime",
+      "internal": true
+    },
+    {
+      "name": "ntmod",
+      "internal": true
+    },
+    {
+      "name": "ntcf",
+      "internal": true
+    },
+    {
+      "name": "numtheory"
+    }
+  ],
+  "entries": {
+    "worker": "src/worker.ts"
+  },
+  "capabilities": {
+    "effects": []
+  },
+  "budget": {
+    "total": 27000,
+    "worker": 27000
+  }
+}

@@ -1,0 +1,2790 @@
+[
+  {
+    "name": "a small prime",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "97",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "prime",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Is it prime?",
+      "note": "The answer below 3.3e24 is proven."
+    }
+  },
+  {
+    "name": "the smallest Carmichael number",
+    "ref": "OEIS A002997: 561 = 3 * 11 * 17",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "561",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "composite",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a strong pseudoprime to the bases 2, 3, 5 and 7",
+    "ref": "OEIS A014233 term 4: 151 * 751 * 28351",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "3215031751",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "composite",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a strong pseudoprime to the first nine prime bases",
+    "ref": "OEIS A014233 term 9: 149491 * 747451 * 34233211",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "3825123056546413051",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "composite",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a strong pseudoprime to the first twelve prime bases",
+    "ref": "Sorenson and Webster, Strong pseudoprimes to twelve prime bases; OEIS A014233 term 12; base 41 rejects it",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "318665857834031151167461",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "composite",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the bound itself passes all 13 bases but is composite",
+    "ref": "Sorenson and Webster, Strong pseudoprimes to twelve prime bases; OEIS A014233 term 13",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "3317044064679887385961981",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "probable prime",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a prime above the bound is only probable",
+    "ref": "2^127 - 1 is a Mersenne prime (Lucas 1876); it is above the proven bound",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "170141183460469231731687303715884105727",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "probable prime",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "definition: a prime is at least 2",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "neither prime nor composite",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one is a unit",
+    "ref": "definition",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "neither prime nor composite",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a negative number",
+    "ref": "definition",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "-7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "neither prime nor composite",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the smallest prime with white space",
+    "ref": "definition",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": " 2\n",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "prime",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule of the op",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a non-integer",
+    "ref": "input rule of the op",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "7.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a word",
+    "ref": "input rule of the op",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "seven",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "two numbers",
+    "ref": "input rule of the op",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "1 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "more than 1000 digits",
+    "ref": "input rule of the op",
+    "op": "numtheory:primality",
+    "params": {},
+    "input": {
+      "value": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "next prime after 100",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:next-prime",
+    "params": {},
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "101",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The next prime",
+      "note": "The first prime above the number."
+    }
+  },
+  {
+    "name": "below 2 the answer is 2",
+    "ref": "definition",
+    "op": "numtheory:next-prime",
+    "params": {},
+    "input": {
+      "value": "-5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "after 2",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:next-prime",
+    "params": {},
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "across a gap of 34",
+    "ref": "maximal prime gap table: 1327 to 1361",
+    "op": "numtheory:next-prime",
+    "params": {},
+    "input": {
+      "value": "1327",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1361",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a result above the bound is marked",
+    "ref": "the first number above it that passes Miller-Rabin with the bases 2 to 97, computed in Python",
+    "op": "numtheory:next-prime",
+    "params": {},
+    "input": {
+      "value": "3317044064679887385961981",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3317044064679887385962123 (probable prime)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:next-prime",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "more than 300 digits",
+    "ref": "limit of the op",
+    "op": "numtheory:next-prime",
+    "params": {},
+    "input": {
+      "value": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "prime before 100",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:prev-prime",
+    "params": {},
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "97",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The previous prime",
+      "note": "The last prime below the number."
+    }
+  },
+  {
+    "name": "before 3",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:prev-prime",
+    "params": {},
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "before 4",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:prev-prime",
+    "params": {},
+    "input": {
+      "value": "4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "nothing before 2",
+    "ref": "definition",
+    "op": "numtheory:prev-prime",
+    "params": {},
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "nothing before 0",
+    "ref": "definition",
+    "op": "numtheory:prev-prime",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not an integer",
+    "ref": "input rule",
+    "op": "numtheory:prev-prime",
+    "params": {},
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "360",
+    "ref": "trial division by hand",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "360",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2^3 * 3^2 * 5",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Factorise",
+      "note": "Powers are written with ^."
+    }
+  },
+  {
+    "name": "a negative number",
+    "ref": "sign taken out",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "-360",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1 * 2^3 * 3^2 * 5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "one",
+    "ref": "the empty product",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "minus one",
+    "ref": "the unit",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a composite from a textbook exercise",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "600851475143",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "71 * 839 * 1471 * 6857",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a strong pseudoprime splits",
+    "ref": "OEIS A014233 term 9",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "3825123056546413051",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "149491 * 747451 * 34233211",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two primes near 10^9",
+    "ref": "1000000007 * 1000000009, both well-known primes",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "1000000016000000063",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1000000007 * 1000000009",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the square of a prime",
+    "ref": "100003^2 by hand",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "10000600009",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "100003^2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a probable prime above the bound",
+    "ref": "Mersenne prime 2^127 - 1",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "170141183460469231731687303715884105727",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "170141183460469231731687303715884105727 (probable prime)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two large primes are beyond the work limit",
+    "ref": "both factors have 31 digits, far beyond the rho bound",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "1000000000000000000000000000156000000000000000000000000005643",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "0 has no factorisation",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a decimal",
+    "ref": "input rule",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "12.0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "more than 100 digits",
+    "ref": "limit of the op",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "divisors of 60",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "60",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1\n2\n3\n4\n5\n6\n10\n12\n15\n20\n30\n60",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "divisors of 60",
+      "note": "Computed from the factorisation."
+    }
+  },
+  {
+    "name": "divisors of 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "divisors of 97",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "97",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1\n97",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "divisors: zero",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "divisors: a negative number",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "-4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "divisors: empty input",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "divisors: a fraction",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "divisor-count of 360",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:divisor-count",
+    "params": {},
+    "input": {
+      "value": "360",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "24",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "divisor-count of 360",
+      "note": "Computed from the factorisation."
+    }
+  },
+  {
+    "name": "divisor-count of 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:divisor-count",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "divisor-count: zero",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-count",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "divisor-count: a negative number",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-count",
+    "params": {},
+    "input": {
+      "value": "-4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "divisor-count: empty input",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-count",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "divisor-count: a fraction",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-count",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "divisor-sum of 28",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:divisor-sum",
+    "params": {},
+    "input": {
+      "value": "28",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "56",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "divisor-sum of 28",
+      "note": "Computed from the factorisation."
+    }
+  },
+  {
+    "name": "divisor-sum of 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:divisor-sum",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "divisor-sum: zero",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-sum",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "divisor-sum: a negative number",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-sum",
+    "params": {},
+    "input": {
+      "value": "-4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "divisor-sum: empty input",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-sum",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "divisor-sum: a fraction",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:divisor-sum",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "totient of 36",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:totient",
+    "params": {},
+    "input": {
+      "value": "36",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "12",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "totient of 36",
+      "note": "Computed from the factorisation."
+    }
+  },
+  {
+    "name": "totient of 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:totient",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "totient of 97",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:totient",
+    "params": {},
+    "input": {
+      "value": "97",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "96",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "totient: zero",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:totient",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "totient: a negative number",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:totient",
+    "params": {},
+    "input": {
+      "value": "-4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "totient: empty input",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:totient",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "totient: a fraction",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:totient",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "carmichael of 561",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:carmichael",
+    "params": {},
+    "input": {
+      "value": "561",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "80",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "carmichael of 561",
+      "note": "Computed from the factorisation."
+    }
+  },
+  {
+    "name": "carmichael of 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:carmichael",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "carmichael of 8",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:carmichael",
+    "params": {},
+    "input": {
+      "value": "8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "carmichael: zero",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:carmichael",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "carmichael: a negative number",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:carmichael",
+    "params": {},
+    "input": {
+      "value": "-4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "carmichael: empty input",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:carmichael",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "carmichael: a fraction",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:carmichael",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "mobius of 30",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "30",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "mobius of 30",
+      "note": "Computed from the factorisation."
+    }
+  },
+  {
+    "name": "mobius of 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mobius of 12",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "12",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mobius of 6",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "mobius: zero",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "mobius: a negative number",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "-4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "mobius: empty input",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "mobius: a fraction",
+    "ref": "the op takes a positive integer",
+    "op": "numtheory:mobius",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "more than 10000 divisors",
+    "ref": "the product of 14 primes has 2^14 = 16384 divisors",
+    "op": "numtheory:divisors",
+    "params": {},
+    "input": {
+      "value": "13082761331670030",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the problem of Sunzi",
+    "ref": "Sunzi Suanjing: the answer is 23 mod 105",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "2 3\n3 5\n2 7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 23 mod 105",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Sunzi's problem",
+      "note": "A remainder and a modulus on each line."
+    }
+  },
+  {
+    "name": "moduli with a common factor",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "1 4\n3 6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 9 mod 12",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a negative remainder and the modulus 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "-1 5\n7 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 4 mod 5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "three moduli that are not coprime",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "5 12\n17 18\n5 8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 53 mod 72",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two moduli that share the factor 6",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "5 12\n11 18",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 29 mod 36",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an inconsistent system",
+    "ref": "1 and 2 differ modulo gcd(4, 6) = 2",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "1 4\n2 6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a modulus of 0",
+    "ref": "the modulus must be 1 or more",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "1 0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no lines",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "three numbers on a line",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "1 2 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "not a number",
+    "ref": "input rule",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "a 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "more than 100 lines",
+    "ref": "limit of the op",
+    "op": "numtheory:crt",
+    "params": {},
+    "input": {
+      "value": "0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a general solution",
+    "ref": "hand: 6(3 + 5t) + 10(-1 - 3t) = 8",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "6 10 8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 3 + 5t\ny = -1 - 3t",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Solve 6x + 10y = 8",
+      "note": "x and y for every integer t."
+    }
+  },
+  {
+    "name": "a negative coefficient",
+    "ref": "hand: 6(3 + 5t) - 10(1 + 3t) = 8",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "6 -10 8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 3 + 5t\ny = 1 + 3t",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "b is 0",
+    "ref": "hand: x = 3, y free",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "3 0 9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 3\ny = t",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a is 0",
+    "ref": "hand: y = 2, x free",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "0 4 8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = t\ny = 2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "every pair",
+    "ref": "0 = 0",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "0 0 0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "every pair of integers x, y is a solution",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no pair",
+    "ref": "0 = 1",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "0 0 1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the gcd does not divide c",
+    "ref": "2 does not divide 7",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "6 10 7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "3 x = 7",
+    "ref": "3 does not divide 7",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "3 0 7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "two numbers",
+    "ref": "input rule",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "1 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:diophantine",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "2 modulo 101",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:order",
+    "params": {
+      "modulus": "101"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Order of 2 modulo 101",
+      "note": "The smallest power that is 1."
+    }
+  },
+  {
+    "name": "-1 modulo 7",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:order",
+    "params": {
+      "modulus": "7"
+    },
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "modulo 1",
+    "ref": "every number is 0 = 1 modulo 1",
+    "op": "numtheory:order",
+    "params": {
+      "modulus": "1"
+    },
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a shared factor",
+    "ref": "gcd(6, 9) = 3",
+    "op": "numtheory:order",
+    "params": {
+      "modulus": "9"
+    },
+    "input": {
+      "value": "6",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "gcd(0, 5) = 5",
+    "op": "numtheory:order",
+    "params": {
+      "modulus": "5"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a modulus of 0",
+    "ref": "the modulus must be 1 or more",
+    "op": "numtheory:order",
+    "params": {
+      "modulus": "0"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:order",
+    "params": {
+      "modulus": "5"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "modulo 41",
+    "ref": "brute force over every candidate; OEIS A046145",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "41",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A primitive root of 41",
+      "note": "The smallest generator."
+    }
+  },
+  {
+    "name": "modulo 1",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "modulo 2",
+    "ref": "brute force over every candidate; OEIS A046145",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "modulo 4",
+    "ref": "brute force over every candidate; OEIS A046145",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "modulo 18",
+    "ref": "brute force over every candidate; OEIS A046145",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "18",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "modulo 50",
+    "ref": "brute force over every candidate; OEIS A046145",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "50",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "modulo 191",
+    "ref": "brute force over every candidate; OEIS A046145",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "191",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "19",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "refused: 8",
+    "ref": "there is a primitive root only for 1, 2, 4, p^k, 2 p^k",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: 15",
+    "ref": "there is a primitive root only for 1, 2, 4, p^k, 2 p^k",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "15",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: 0",
+    "ref": "there is a primitive root only for 1, 2, 4, p^k, 2 p^k",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: -3",
+    "ref": "there is a primitive root only for 1, 2, 4, p^k, 2 p^k",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "-3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: empty",
+    "ref": "there is a primitive root only for 1, 2, 4, p^k, 2 p^k",
+    "op": "numtheory:primitive-root",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "(1001/9907)",
+    "ref": "product of Legendre symbols, each by listing the squares",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "9907"
+    },
+    "input": {
+      "value": "1001",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The symbol (1001/9907)",
+      "note": "A Legendre symbol, as 9907 is prime."
+    }
+  },
+  {
+    "name": "(19/45)",
+    "ref": "product of Legendre symbols, each by listing the squares",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "45"
+    },
+    "input": {
+      "value": "19",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "(8/21)",
+    "ref": "product of Legendre symbols, each by listing the squares",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "21"
+    },
+    "input": {
+      "value": "8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "(15/9)",
+    "ref": "product of Legendre symbols, each by listing the squares",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "9"
+    },
+    "input": {
+      "value": "15",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "(-1/7)",
+    "ref": "product of Legendre symbols, each by listing the squares",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "7"
+    },
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "(5/1)",
+    "ref": "product of Legendre symbols, each by listing the squares",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "1"
+    },
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "n = 8",
+    "ref": "n must be odd and positive",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "8"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "n = -3",
+    "ref": "n must be odd and positive",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "-3"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "n = 0",
+    "ref": "n must be odd and positive",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "0"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "n = x",
+    "ref": "n must be odd and positive",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "x"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:jacobi",
+    "params": {
+      "n": "7"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "10 modulo 13",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "13"
+    },
+    "input": {
+      "value": "10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6, 7",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Square roots of 10 modulo 13",
+      "note": "Both roots."
+    }
+  },
+  {
+    "name": "56 modulo 101",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "101"
+    },
+    "input": {
+      "value": "56",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "37, 64",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "2 modulo 17",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "17"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6, 11",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "0 modulo 7",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "7"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "1 modulo 2",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "2"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "-1 modulo 13",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "13"
+    },
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5, 8",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "5 modulo 41",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "41"
+    },
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "13, 28",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "2 modulo 113",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "113"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "51, 62",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "not a square modulo 7",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "7"
+    },
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a composite modulus",
+    "ref": "15 = 3 * 5",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "15"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a modulus of 1",
+    "ref": "1 is not prime",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "1"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:sqrt-mod",
+    "params": {
+      "p": "7"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "355/113",
+    "ref": "Euclid's algorithm by hand",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "355/113",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[3; 7, 16]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "355/113 as a continued fraction",
+      "note": "The partial quotients."
+    }
+  },
+  {
+    "name": "a negative decimal",
+    "ref": "Euclid's algorithm with floor division",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "-3.14159",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[-4; 1, 6, 15, 1, 25, 1, 7, 4]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an integer",
+    "ref": "definition",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[5]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "zero",
+    "ref": "definition",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[0]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "refused: 1/0",
+    "ref": "input rule",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "1/0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: 1/-2",
+    "ref": "input rule",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "1/-2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: empty",
+    "ref": "input rule",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "refused: 1/2/3",
+    "ref": "input rule",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "1/2/3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "refused: pi",
+    "ref": "input rule",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "pi",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "refused: 1.",
+    "ref": "input rule",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "1.",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "sqrt(2)",
+    "ref": "table of continued fractions of square roots (OEIS A003285 gives the period lengths)",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[1; (2)]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "sqrt(7)",
+    "ref": "table of continued fractions of square roots (OEIS A003285 gives the period lengths)",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[2; (1, 1, 1, 4)]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "sqrt(7)",
+      "note": "The period is in parentheses."
+    }
+  },
+  {
+    "name": "sqrt(61)",
+    "ref": "table of continued fractions of square roots (OEIS A003285 gives the period lengths)",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "61",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[7; (1, 4, 3, 1, 2, 2, 1, 3, 4, 1, 14)]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "sqrt(16)",
+    "ref": "table of continued fractions of square roots (OEIS A003285 gives the period lengths)",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "16",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[4]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "sqrt(0)",
+    "ref": "table of continued fractions of square roots (OEIS A003285 gives the period lengths)",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[0]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "sqrt(1)",
+    "ref": "table of continued fractions of square roots (OEIS A003285 gives the period lengths)",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[1]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a negative number",
+    "ref": "no real square root",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "-2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "more than 30 digits",
+    "ref": "limit of the op",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "1000000000000000000000000000057",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a period over 10000 terms",
+    "ref": "a 29-digit non-square with a period of more than 10000 terms",
+    "op": "numtheory:sqrt-continued-fraction",
+    "params": {},
+    "input": {
+      "value": "12345678901234567890123456789",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "of 355/113",
+    "ref": "hand computation of the recurrence",
+    "op": "numtheory:convergents",
+    "params": {},
+    "input": {
+      "value": "355/113",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3/1\n22/7\n355/113",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Convergents of 355/113",
+      "note": "Each is a best approximation."
+    }
+  },
+  {
+    "name": "of sqrt(2)",
+    "ref": "OEIS A001333 over A000129",
+    "op": "numtheory:convergents",
+    "params": {
+      "count": "5"
+    },
+    "input": {
+      "value": "sqrt(2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1/1\n3/2\n7/5\n17/12\n41/29",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "of a perfect square",
+    "ref": "sqrt(9) = 3",
+    "op": "numtheory:convergents",
+    "params": {},
+    "input": {
+      "value": "sqrt(9)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3/1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the first two only",
+    "ref": "convergents of pi",
+    "op": "numtheory:convergents",
+    "params": {
+      "count": "2"
+    },
+    "input": {
+      "value": "3.14159265",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3/1\n22/7",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:convergents",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "not a number in sqrt",
+    "ref": "input rule",
+    "op": "numtheory:convergents",
+    "params": {},
+    "input": {
+      "value": "sqrt(x)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a negative radicand",
+    "ref": "input rule",
+    "op": "numtheory:convergents",
+    "params": {},
+    "input": {
+      "value": "sqrt(-1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "3.14159265358979 with denominators up to 1000",
+    "ref": "brute force over every candidate denominators",
+    "op": "numtheory:best-approximation",
+    "params": {
+      "max-denominator": "1000"
+    },
+    "input": {
+      "value": "3.14159265358979",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "355/113",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Approximate pi",
+      "note": "With a denominator of at most 1000."
+    }
+  },
+  {
+    "name": "3.14159265358979 with denominators up to 100",
+    "ref": "brute force over every candidate denominators",
+    "op": "numtheory:best-approximation",
+    "params": {
+      "max-denominator": "100"
+    },
+    "input": {
+      "value": "3.14159265358979",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "311/99",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "0.5 with denominators up to 1",
+    "ref": "brute force over every candidate denominators",
+    "op": "numtheory:best-approximation",
+    "params": {
+      "max-denominator": "1"
+    },
+    "input": {
+      "value": "0.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0/1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "-2.718281828 with denominators up to 50",
+    "ref": "brute force over every candidate denominators",
+    "op": "numtheory:best-approximation",
+    "params": {
+      "max-denominator": "50"
+    },
+    "input": {
+      "value": "-2.718281828",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-106/39",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "7/9 with denominators up to 100",
+    "ref": "brute force over every candidate denominators",
+    "op": "numtheory:best-approximation",
+    "params": {
+      "max-denominator": "100"
+    },
+    "input": {
+      "value": "7/9",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7/9",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "1/3 with denominators up to 2",
+    "ref": "brute force over every candidate denominators",
+    "op": "numtheory:best-approximation",
+    "params": {
+      "max-denominator": "2"
+    },
+    "input": {
+      "value": "1/3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1/2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a max-denominator of 0",
+    "ref": "must be 1 or more",
+    "op": "numtheory:best-approximation",
+    "params": {
+      "max-denominator": "0"
+    },
+    "input": {
+      "value": "0.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule",
+    "op": "numtheory:best-approximation",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "n = 2",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 3\ny = 2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "n = 13",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "13",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 649\ny = 180",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Pell's equation for 13",
+      "note": "x^2 - 13 y^2 = 1."
+    }
+  },
+  {
+    "name": "n = 5",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 9\ny = 4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "n = 3",
+    "ref": "brute force over every candidate",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 2\ny = 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "n = 61, Fermat's challenge",
+    "ref": "Fermat's challenge of 1657; OEIS A002350 and A002349",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "61",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1766319049\ny = 226153980",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "refused: 4",
+    "ref": "there is a solution with y above 0 only for a non-square above 1",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: 1",
+    "ref": "there is a solution with y above 0 only for a non-square above 1",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: 0",
+    "ref": "there is a solution with y above 0 only for a non-square above 1",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: -5",
+    "ref": "there is a solution with y above 0 only for a non-square above 1",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "-5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "refused: empty",
+    "ref": "there is a solution with y above 0 only for a non-square above 1",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "refused: 2.5",
+    "ref": "there is a solution with y above 0 only for a non-square above 1",
+    "op": "numtheory:pell",
+    "params": {},
+    "input": {
+      "value": "2.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]
