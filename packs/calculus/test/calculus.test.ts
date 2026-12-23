@@ -21,10 +21,14 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { valueHelpers } from "@forge/lang";
+import type { ForgeRuntime } from "@forge/lang";
+import { buildCatalogue } from "@forge/ops";
+import { compileRecipe } from "@forge/recipe";
 import { UNTRUSTED_LIMITS } from "@forge/worker";
 import { beforeAll, describe, expect, test } from "vitest";
 import { createRng } from "./helpers/rng.js";
-import { makeRunner } from "./helpers/runtime.js";
+import { loadRuntime, makeRunner } from "./helpers/runtime.js";
 import type { Options, Runner } from "./helpers/runtime.js";
 
 let r: Runner;
@@ -572,5 +576,73 @@ describe("limits and points are expression parameters", () => {
       expect(await integral(bad), JSON.stringify(bad)).toMatch(/^error E_COERCE/);
     }
     expect(await op("taylor", ["exp(x)", "x", "2x", 2])).toMatch(/^error E_COERCE/);
+  });
+});
+
+/** A step of a pipeline, as a pipeline stores it. */
+const step = (name: string, params: Record<string, unknown> = {}) => ({
+  kind: "op",
+  op: name,
+  params,
+});
+const register = (...steps: unknown[]) => ({ kind: "register", name: "r", steps });
+const FROM_JSON = step("value:from-json");
+const fromRegister = (path?: string) => (path === undefined ? { ref: "r" } : { ref: "r", path });
+/** Leaves `text` as the data: what stands for the input after a register has taken it. */
+const then = (input: string, text: string) =>
+  step("text:replace", { find: input, replacement: text });
+/** Compiles the pipeline, as the app does, and runs it over `input`: the last value, or the error's code. */
+async function baked(rt: ForgeRuntime, steps: unknown[], input: string): Promise<string> {
+  const compiled = compileRecipe({ forge: 1, steps } as never, buildCatalogue(rt) as never, {
+    pins: "ignore",
+  });
+  if (!compiled.ok) throw new Error(JSON.stringify(compiled.issues));
+  rt.setCurrentVocab("bake");
+  rt.setCurrentVocab("user");
+  rt.load(compiled.text, { unit: "recipe", scope: { current: "bake", using: [] } });
+  const r = await rt.call("bake:main", [valueHelpers.bytes(new TextEncoder().encode(input))]);
+  if (!r.ok) return r.error.code;
+  const top = r.stack[r.stack.length - 1] as { v: unknown };
+  return top.v instanceof Uint8Array ? new TextDecoder().decode(top.v) : String(top.v);
+}
+
+describe("a register supplies a limit or a point, in a compiled pipeline", () => {
+  const places = [
+    ["taylor point", "calculus:taylor", "point", "x^3", { order: 3 }],
+    ["summation from", "calculus:summation", "from", "k", { to: "5" }],
+    ["summation to", "calculus:summation", "to", "k", {}],
+    ["definite-integral from", "calculus:definite-integral", "from", "x", { to: "3" }],
+    ["definite-integral to", "calculus:definite-integral", "to", "x", {}],
+    ["numeric-integral from", "calculus:numeric-integral", "from", "x", { to: "3" }],
+    ["numeric-integral to", "calculus:numeric-integral", "to", "x", {}],
+  ] as const;
+
+  test.each(places)("%s", async (_name, name, param, integrand, others) => {
+    const rt = await loadRuntime();
+    const typed = await baked(rt, [step(name, { ...others, [param]: "2" })], integrand);
+    expect(typed).not.toMatch(/^E_/);
+    const use = step(name, { ...others, [param]: fromRegister() });
+    // The register holds the raw input, as bytes.
+    expect(await baked(await loadRuntime(), [register(), then("2", integrand), use], "2")).toBe(
+      typed,
+    );
+    // The register holds a record, and the path reaches a number of it.
+    const record = '{"n":2}';
+    const field = step(name, { ...others, [param]: fromRegister("n") });
+    expect(
+      await baked(
+        await loadRuntime(),
+        [register(FROM_JSON), then(record, integrand), field],
+        record,
+      ),
+    ).toBe(typed);
+    // Bytes that are not UTF-8.
+    expect(
+      await baked(
+        await loadRuntime(),
+        [register(step("hex:decode")), then("ff", integrand), use],
+        "ff",
+      ),
+    ).toBe("E_COERCE");
   });
 });
