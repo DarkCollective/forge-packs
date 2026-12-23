@@ -510,7 +510,7 @@
   },
   {
     "name": "inverse used by the S-box",
-    "ref": "FIPS 197 section 5.1.1: {53} and {ca} are inverses",
+    "ref": "hand computation: {53} * {ca} = {01}",
     "op": "fields:gfpn",
     "params": {},
     "input": {
@@ -810,7 +810,7 @@
   },
   {
     "name": "the AES field",
-    "ref": "FIPS 197 section 4.2: m(x), the smallest irreducible of degree 8",
+    "ref": "FIPS 197 section 4.2: m(x); no smaller polynomial of degree 8 is irreducible (hand computation)",
     "op": "fields:gfpn-field",
     "params": {},
     "input": {
