@@ -102,7 +102,7 @@ USING: statdata ;
   xs xs _co xs len kind _divisor statdata:ratio ;
 
 : standard-deviation ( xs:list kind:str -- any )
-  "The square root of the variance; exact when the variance is the square of a fraction, else as math.mode says." doc
+  "The square root of the variance; exact when the variance is the square of a fraction, else as the option \"Exact or approximate\" (math.mode) says." doc
   "Statistics" category
   xs kind variance "the standard deviation" root ;
 
@@ -120,7 +120,7 @@ USING: statdata ;
   r2 "the correlation coefficient" root sxy 0 < [ neg ] when ;
 
 : correlation ( xs:list ys:list -- any )
-  "Pearson's correlation coefficient. It is exact when its square is the square of a fraction, else as math.mode says. E_RANGE for fewer than two pairs or a constant variable." doc
+  "Pearson's correlation coefficient. It is exact when its square is the square of a fraction, else as the option \"Exact or approximate\" (math.mode) says. E_RANGE for fewer than two pairs or a constant variable." doc
   "Statistics" category
   xs ys _paired
   xs 2 _need

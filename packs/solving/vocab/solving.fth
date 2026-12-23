@@ -142,7 +142,7 @@ META: quadratic
 ;
 
 : polynomial ( x:str var:str="x" -- str )
-  "The roots of a polynomial with exact integer or fraction coefficients, degree at most 32, each with its multiplicity: rational roots by the rational-root theorem, then the quadratic formula, a quartic as two rational quadratics, and a polynomial in x^k (k up to 12) whose polynomial in x^k has degree 1 or 2. A factor these do not solve is E_RANGE naming it (set math.mode to approx for decimals, or use solving:roots); no partial list is given. Coefficients over 10^10 are not searched." doc
+  "The roots of a polynomial with exact integer or fraction coefficients, degree at most 32, each with its multiplicity: rational roots by the rational-root theorem, then the quadratic formula, a quartic as two rational quadratics, and a polynomial in x^k (k up to 12) whose polynomial in x^k has degree 1 or 2. A factor these do not solve is E_RANGE naming it (set the option \"Exact or approximate\" (math.mode) to approx for decimals, or use solving:roots); no partial list is given. Coefficients over 10^10 are not searched." doc
   "Solving" category
   var sym:var sym:>str :> v
   x _in v solve:polynomial v _report ;

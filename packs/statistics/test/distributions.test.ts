@@ -237,7 +237,7 @@ describe("the exactness rule and the untrusted limits", () => {
       expect(r.ok).toBe(false);
       if (!r.ok) {
         expect(r.error.code).toBe("E_RANGE");
-        expect(r.error.message).toContain("math.mode to approx");
+        expect(r.error.message).toContain('"Exact or approximate" (math.mode) to approx');
       }
     }
   });

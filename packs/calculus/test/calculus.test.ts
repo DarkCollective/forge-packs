@@ -244,7 +244,7 @@ describe("parameters", () => {
 
 describe("math.angle deg", () => {
   const deg: Options = { "math.angle": "deg" };
-  const RAD = /^error E_RANGE: calculus needs math\.angle rad/;
+  const RAD = /^error E_RANGE: calculus needs the option "Angle unit" \(math\.angle\) set to rad/;
 
   test.each<[string, (string | number)[]]>([
     ["derivative", ["sin(x)", "x", 1]],
@@ -283,7 +283,7 @@ describe("math.angle deg", () => {
   test("an exact value is not taken from an inverse trig antiderivative; approx gives the number", async () => {
     const args = ["1/(1+x^2)", "x", "0", "1"];
     expect(await op("definite-integral", args, deg)).toMatch(
-      /^error E_RANGE: no exact value.*math\.angle rad/,
+      /^error E_RANGE: no exact value.*\(math\.angle\) set to rad/,
     );
     close(
       Number(await op("definite-integral", args, { ...deg, "math.mode": "approx" })),
@@ -372,7 +372,7 @@ describe("the exact definite integral is given only where it is shown valid", ()
   test("math.mode approx gives a num where there is no exact value, and exact mode never does", async () => {
     const approx: Options = { "math.mode": "approx" };
     close(Number(await di("exp(-x^2)", "0", "1", approx)), 0.7468241328124271, 1e-10);
-    expect(await di("exp(-x^2)", "0", "1")).toMatch(/math\.mode to approx/);
+    expect(await di("exp(-x^2)", "0", "1")).toMatch(/\(math\.mode\) to approx/);
     expect(await di("1/x", "-1", "1", approx)).toMatch(/^error/);
   });
 });

@@ -4,7 +4,7 @@
   "id": "statistics",
   "name": "Statistics",
   "summary": "Descriptive statistics, regression, distributions and confidence intervals.",
-  "description": "Exact descriptive statistics and least-squares regression over fractions, the normal, Student t, chi-square, binomial and Poisson distributions, and confidence intervals, in FL over the math pack. Results with no exact form need the option math.mode set to approx.",
+  "description": "Exact descriptive statistics and least-squares regression over fractions, the normal, Student t, chi-square, binomial and Poisson distributions, and confidence intervals, in FL over the math pack. Results with no exact form need the option \"Exact or approximate\" (math.mode) set to approx.",
   "version": "0.1.0",
   "channel": "internal",
   "licence": "Apache-2.0",

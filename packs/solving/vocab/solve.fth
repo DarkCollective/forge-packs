@@ -625,7 +625,7 @@ IN: solve
 \ In deg mode an inverse function cannot equal an angle written with pi: the sin of it would be read in radians.
 : _degrees-only ( r:any -- )
   math:angle "deg" = r _str _names-pi? and
-  [ "with math.angle deg, an inverse function that equals an angle written with pi: write the angle in degrees" _no-inverse ]
+  [ "with the option \"Angle unit\" (math.angle) deg, an inverse function that equals an angle written with pi: write the angle in degrees" _no-inverse ]
   when ;
 
 : _inverses ( f:str r:any rad:bool -- list )
@@ -1146,7 +1146,7 @@ IN: solve
 : _unsolved ( f:list v:str m:int -- )
   "this op cannot find an exact form for the factor " f v _poly _str cat " (multiplicity " cat m int>str cat
   "): rational roots, the quadratic formula, two rational quadratics and a substitution y = x^k do not solve it; " cat
-  "set math.mode to approx, or use solving:roots" cat
+  "set the option \"Exact or approximate\" (math.mode) to approx, or use solving:roots" cat
   fail-range ;
 
 \ The value of the arithmetic text t with the names of env.
@@ -1300,7 +1300,7 @@ IN: solve
   cs len 1 - _degree-cap
   math:mode "approx" = [ cs _num-coeffs 500 _numeric-roots [ _s 1 _root-branch _numeric-branch ] map ] [
     "cannot isolate " v cat
-    ": a polynomial of degree over 2 with decimal coefficients: set math.mode to approx, or use solving:roots" cat
+    ": a polynomial of degree over 2 with decimal coefficients: set the option \"Exact or approximate\" (math.mode) to approx, or use solving:roots" cat
     fail-range { }
   ] if ;
 
@@ -1360,7 +1360,7 @@ META: quadratic
 
 \ All roots of a polynomial with exact rational coefficients, exactly, with multiplicities.
 : polynomial ( eq:ext{sym} v:str -- record )
-  "The exact roots, with multiplicities, of a polynomial with integer or fraction coefficients, in the record shape of isolate. A factor this word cannot solve exactly is E_RANGE (decimals in math.mode approx)." doc
+  "The exact roots, with multiplicities, of a polynomial with integer or fraction coefficients, in the record shape of isolate. A factor this word cannot solve exactly is E_RANGE (decimals with the option \"Exact or approximate\" (math.mode) set to approx)." doc
   "Solving" category
   v _unknown :> x
   eq _sides :> r :> l

@@ -124,7 +124,7 @@ IN: finance
 : _inexact ( x:num what:str -- str )
   math:mode "approx" =
   [ x 0 value>json "~" swap cat ]
-  [ what " has no exact result: set the option math.mode to approx" cat fail-range "" ] if ;
+  [ what " has no exact result: set the option \"Exact or approximate\" (math.mode) to approx" cat fail-range "" ] if ;
 
 \ ---- private: level payments ----
 
@@ -481,7 +481,7 @@ META: payment
 ;
 
 : number-of-periods ( pv:str rate:str pmt:str fv:str="0" timing:choice{end|begin}=end places:str="" -- str )
-  "How many periods take the present value (the input) to the future value with the given payment and rate per period. Sign convention: money received is positive, money paid negative. The answer need not be a whole number: it is exact when it can be proved by substitution (always for a rate of 0); otherwise it is E_RANGE in exact mode and a decimal marked with ~ when math.mode is approx. No solution of 0 or more periods, or every number solving it, is E_RANGE. places rounds exact results only." doc
+  "How many periods take the present value (the input) to the future value with the given payment and rate per period. Sign convention: money received is positive, money paid negative. The answer need not be a whole number: it is exact when it can be proved by substitution (always for a rate of 0); otherwise it is E_RANGE in exact mode and a decimal marked with ~ when the option \"Exact or approximate\" (math.mode) is approx. No solution of 0 or more periods, or every number solving it, is E_RANGE. places rounds exact results only." doc
   "Finance" category
   pv _number :> v
   pmt _number :> p

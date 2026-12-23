@@ -13,10 +13,10 @@ IN: statdata
   xs [ math:exact? ] all? ;
 
 : need-approx ( what:str args:list -- )
-  "For a result with no exact form: E_RANGE, naming math.mode, unless the mode is approx or an argument is a num." doc
+  "For a result with no exact form: E_RANGE, naming the option \"Exact or approximate\" (math.mode), unless the mode is approx or an argument is a num." doc
   "Statistics" category
   math:mode "approx" = not args exact-all? and
-  [ what " has no exact result: set the option math.mode to approx" cat fail-range ] when ;
+  [ what " has no exact result: set the option \"Exact or approximate\" (math.mode) to approx" cat fail-range ] when ;
 
 : ratio ( a:any b:any -- any )
   "a / b: the exact quotient of two exact numbers, else the float one." doc
@@ -46,7 +46,7 @@ IN: statdata
   x math:>num sqrt ;
 
 : root ( x:any what:str -- any )
-  "The square root of a number of 0 or more: exact when x is the square of a fraction, else as math.mode says (what names the result in the message)." doc
+  "The square root of a number of 0 or more: exact when x is the square of a fraction, else as the option \"Exact or approximate\" (math.mode) says (what names the result in the message)." doc
   "Statistics" category
   x math:exact? [ x _root-exact [ ] [ what _root-approx ] if ] [ x sqrt ] if ;
 
