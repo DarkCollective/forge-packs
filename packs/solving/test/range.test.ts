@@ -98,7 +98,6 @@ async function isValue(src: string, w: readonly [number, number]): Promise<boole
 
 const P = Math.PI;
 const H = Math.PI / 2;
-const C = Math.cosh(1);
 const K = Math.cosh(1) / Math.sinh(1);
 const atanAt = (y: number): string => `0.0 ${y} cplx:make atan`;
 
