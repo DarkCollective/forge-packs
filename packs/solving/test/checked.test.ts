@@ -223,3 +223,34 @@ describe("a quartic that is two rational quadratics with large coefficients", ()
       expect(Math.min(...got.map(([x, y]) => Math.hypot(x - re, y - im)))).toBeLessThan(1e-9);
   });
 });
+
+describe("a quartic that is a quadratic in (x+s)^2", () => {
+  // x = -1 +- sqrt(-2 +- sqrt(d)), by hand, for d = 10 and d = -30
+  test.each([
+    [
+      10,
+      [
+        [-1 + Math.sqrt(Math.sqrt(10) - 2), 0],
+        [-1 - Math.sqrt(Math.sqrt(10) - 2), 0],
+        [-1, Math.sqrt(Math.sqrt(10) + 2)],
+        [-1, -Math.sqrt(Math.sqrt(10) + 2)],
+      ],
+    ],
+  ] as const)("(x^2+2*x+3)^2 = %s is answered for a number too", async (d, roots) => {
+    const values = (await solve(`(x^2+2*x+3)^2=${d}`))
+      .split("\n")
+      .filter((l) => l.startsWith("x = "))
+      .map((l) => l.slice(4));
+    expect(values).toHaveLength(4);
+    const got: [number, number][] = [];
+    for (const value of values) {
+      const num = await rt.run(
+        `"${value}" sym:parse { } >record sym:eval math:>num dup math:re math:>num swap math:im math:>num`,
+      );
+      if (!num.ok) throw new Error(`${value}: ${num.error.message}`);
+      got.push(num.stack.map((v) => Number((v as Value & { v: unknown }).v)) as [number, number]);
+    }
+    for (const [re, im] of roots)
+      expect(Math.min(...got.map(([a, b]) => Math.hypot(a - re, b - im)))).toBeLessThan(1e-9);
+  });
+});

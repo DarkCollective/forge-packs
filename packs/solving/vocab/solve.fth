@@ -1268,7 +1268,7 @@ META: names-of
 
 : _unsolved ( f:list v:str m:int -- )
   "this op cannot find an exact form for the factor " f v _poly _str cat " (multiplicity " cat m int>str cat
-  "): rational roots, the quadratic formula, two rational quadratics and a substitution y = x^k do not solve it; " cat
+  "): rational roots, the quadratic formula, two rational quadratics and a substitution y = x^k or y = (x+s)^2 do not solve it; " cat
   "set the option \"Exact or approximate\" (math.mode) to approx, or use solving:roots" cat
   fail-range ;
 
@@ -1404,10 +1404,26 @@ META: names-of
     [ k _roots-of ] map { } [ cat ] reduce
   ] [ { } ] if ;
 
+\ The roots of a quartic whose coefficients but the constant one are rational and which is a quadratic in (x + s)^2,
+\ s = a3/(4 a4), such as (x^2+2*x+3)^2 - d; else { }.
+: _shifted-roots ( cs:list -- list )
+  cs len 5 = [ cs 1 5 slice [ _rat? ] all? ] [ false ] if [
+    _nothing "a0" cs 0 nth _bind "a1" cs 1 nth _bind "a2" cs 2 nth _bind "a3" cs 3 nth _bind "l" cs 4 nth _bind :> env
+    env "s" "a3/(4*l)" env _calc _bind :> env2
+    "a1/l-2*(a2/l)*s+8*s^3" env2 _calc :> q
+    q _s sym:zero? [
+      { "a0/l-(a1/l)*s+(a2/l)*s^2-3*s^4" "a2/l-6*s^2" "1" } [ env2 _calc ] map _quadratic-values
+      [ 2 _roots-of [ env2 "y" rot _bind "y-s" swap _calc ] map ] map { } [ cat ] reduce
+    ] [ { } ] if
+  ] [ { } ] if ;
+
 \ Exact roots of a factor of degree over 2 that has no rational root, or { }.
 : _structured-roots ( cs:list -- list )
   cs len 5 = [ cs _two-quadratics ] [ { } ] if :> pairs
-  pairs len 0 > [ pairs [ _quadratic-values ] map { } [ cat ] reduce ] [ cs _power-roots ] if ;
+  pairs len 0 > [ pairs [ _quadratic-values ] map { } [ cat ] reduce ] [
+    cs _power-roots :> powers
+    powers len 0 = [ cs _shifted-roots ] [ powers ] if
+  ] if ;
 
 \ The branches of the part of a factor that has no rational root and is of degree over 2.
 : _hard-branches ( rest:list m:int v:str -- list )
@@ -1449,19 +1465,6 @@ META: names-of
   ] if ;
 
 \ ---- letters in the lower coefficients ----
-
-\ The roots of a quartic whose coefficients but the constant one are rational and which is a quadratic in (x + s)^2,
-\ s = a3/(4 a4), such as (x^2+2*x+3)^2 - d; else { }.
-: _shifted-roots ( cs:list -- list )
-  cs len 5 = [ cs 1 5 slice [ _rat? ] all? ] [ false ] if [
-    _nothing "a0" cs 0 nth _bind "a1" cs 1 nth _bind "a2" cs 2 nth _bind "a3" cs 3 nth _bind "l" cs 4 nth _bind :> env
-    env "s" "a3/(4*l)" env _calc _bind :> env2
-    "a1/l-2*(a2/l)*s+8*s^3" env2 _calc :> q
-    q _s sym:zero? [
-      { "a0/l-(a1/l)*s+(a2/l)*s^2-3*s^4" "a2/l-6*s^2" "1" } [ env2 _calc ] map _quadratic-values
-      [ 2 _roots-of [ env2 "y" rot _bind "y-s" swap _calc ] map ] map { } [ cat ] reduce
-    ] [ { } ] if
-  ] [ { } ] if ;
 
 \ Exact roots when the leading coefficient is a number and letters stand below it: a quadratic in x^k, or in
 \ (x + s)^2; else { }.
