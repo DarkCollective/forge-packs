@@ -116,9 +116,11 @@ USING: statdata ;
 : _newton ( x:num v:num s:num slope:num -- num )
   s ln v ln - slope / -20.0 max 20.0 min exp x * ;
 
+\ The Newton step, or -1, which is outside every bracket, where the slope of ln v is too small to divide by: far in a
+\ tail the density underflows while the tail is near 1.
 : _propose ( x:num v:num s:num density:quot rising:bool -- num )
   v 0.0 > [ x density call x * v / ] [ 0.0 ] if :> m
-  m 0.0 = [ -1.0 ] [ x v s m rising [ ] [ neg ] if _newton ] if ;
+  m 1.0e-290 < [ -1.0 ] [ x v s m rising [ ] [ neg ] if _newton ] if ;
 
 \ st is { x lo hi done count }.
 : _solve-step ( st:list s:num tail:quot density:quot rising:bool -- list )

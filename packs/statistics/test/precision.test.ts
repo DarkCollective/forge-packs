@@ -56,3 +56,23 @@ describe("precision", () => {
     expect([Math.abs(got / want - 1) < bound, got]).toEqual([true, got]);
   });
 });
+
+// Far in the lower tail of a large df the iteration overshot to where the density underflows, and dividing by the slope
+// overflowed. The quantiles were solved at 50 digits.
+describe("chi-square quantiles far in a tail", () => {
+  test.each([
+    ["8.230408146646e-16", "4102.6", 3422.133674524155],
+    ["4.433758090896e-13", "497102", 490009.06317304965],
+    ["1e-200", "4000", 1868.7462387464213],
+    ["5.36456099748507e-26", "163.8", 38.876898661227465],
+    ["1.487265968519415e-22", "32647.5", 30230.224046659896],
+    ["2.1410654138148177e-13", "398481.8", 392047.0945715863],
+    ["0.9999999999987321", "55141.3", 57498.46273778438],
+    ["0.9999999999028684", "1263.6", 1610.418165612991],
+  ])("p = %s with df %s", async (p, df, want) => {
+    const got = Number(
+      await out(baker, "chi-square", p, { what: "quantile", df }, { approx: true }),
+    );
+    expect([Math.abs(got / want - 1) < 1e-14, got]).toEqual([true, got]);
+  });
+});
