@@ -63,6 +63,9 @@ int(tan(?u)^2, ?x) -> lin(tan(?u) - ?u, ?u)              # [A&S 4.3]
 int(cos(?u)^-2, ?x) -> lin(tan(?u), ?u)                  # [DLMF 4.26]
 int(sin(?u)^-2, ?x) -> lin(-cos(?u)/sin(?u), ?u)         # [DLMF 4.26]
 int(cosh(?u)^-2, ?x) -> lin(tanh(?u), ?u)                # [DLMF 4.40]
+int(sinh(?u)^-2, ?x) -> lin(-cosh(?u)/sinh(?u), ?u)      # [DLMF 4.40]
+int(sinh(?u)^2, ?x) -> lin(sinh(2*?u)/4 - ?u/2, ?u)      # half angle; [DLMF 4.35, 4.40]
+int(cosh(?u)^2, ?x) -> lin(sinh(2*?u)/4 + ?u/2, ?u)      # half angle; [DLMF 4.35, 4.40]
 int(sin(?u)*cos(?u), ?x) -> lin(sin(?u)^2/2, ?u)         # [A&S 4.3]
 int(sqrt(1 - ?u^2)^-1, ?x) -> lin(asin(?u), ?u)          # [DLMF 4.26, A&S 3.3]
 int((1 + ?u^2)^-1, ?x) -> lin(atan(?u), ?u)              # [DLMF 4.26, A&S 3.3]
@@ -234,11 +237,12 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- private: checking an antiderivative ----
 
-\ var takes the point p, every other variable (a parameter) a fixed value of its own.
-: _sample-env ( vars:list var:str p:num -- record )
+\ var takes the point p, every other variable (a parameter) a fixed value of its own, exact when p is.
+: _sample-env ( vars:list var:str p:any -- record )
+  p type "num" = [ 0.61803 1.21 ] [ 61803 100000 rat:make 121 100 rat:make ] if :> base :> step
   vars { } >record [
     :> name :> acc
-    name var = [ acc name p put ] [ acc name acc keys len int>num 0.61803 * 1.21 + put ] if
+    name var = [ acc name p put ] [ acc name acc keys len step * base + put ] if
   ] reduce ;
 
 \ 1 when the two expressions agree at the point, 0 when they differ, -1 when the point is outside their domain.
@@ -249,17 +253,42 @@ MEMO: _shapes ( -- ext{symlib} )
     va vb - _magnitude 0.0000001 vb _magnitude 1.0 + * <= [ 1 ] [ 0 ] if
   ] [ drop -1 ] try ;
 
+\ Sample points: the usual ones, then more on both sides and close to zero, for a function defined on a part of the
+\ line only.
+: _points ( -- list ) { 0.3137 0.7071 1.618 -0.4142 2.7183 -1.3172 0.1193 4.2361 } ;
+: _more-points ( -- list )
+  { 5.5183 9.7321 17.281 103.71 -2.9173 -7.4091 -15.803 -104.29 0.0137 -0.0229 0.0561 } ;
+
+\ The same points as exact numbers, where a root or a logarithm of a negative number has its complex value.
+: _exact-points ( -- list )
+  _points _more-points cat [ 10000.0 * round num>int 10000 rat:make ] map ;
+
+: _agreements ( a:any b:any var:str vars:list points:list -- list )
+  points [ :> p a b vars var p _sample-env _agree ] map ;
+
+: _enough? ( r:list -- bool ) r [ 1 = ] filter len 3 >= ;
+
+\ r, extended by the agreements at more points while fewer than three points are defined and none differs.
+: _extend ( r:list a:any b:any var:str vars:list points:list -- list )
+  r [ 0 = ] any? r _enough? or [ r ] [ r a b var vars points _agreements cat ] if ;
+
 \ Equal at every point where both are defined, and defined at three points at least.
 : _numeric-equal? ( a:any b:any var:str -- bool )
   a sym:>sym b sym:>sym + _vars :> names
   names var contains? [ names ] [ names var append ] if :> vars
-  { 0.3137 0.7071 1.618 -0.4142 2.7183 -1.3172 0.1193 4.2361 }
-  [ :> p a b vars var p _sample-env _agree ] map :> r
-  r [ 0 = ] any? not r [ 1 = ] filter len 3 >= and ;
+  a b var vars _points _agreements
+  a b var vars _more-points _extend
+  a b var vars _exact-points _extend :> r
+  r [ 0 = ] any? not r _enough? and ;
 
 : _verified? ( big:any f:any var:str rules:ext{symlib} -- bool )
   big var rules _d1 :> back
   [ back f - _zero? ] [ drop false ] try [ true ] [ back f var _numeric-equal? ] if ;
+
+\ Whether a factor is a square root of an expression with var.
+: _surd-factor? ( f:any var:str -- bool )
+  f _shape :> s
+  s 0 nth "fn" = [ s 1 nth "sqrt" = s 2 nth var _free? not and ] [ false ] if ;
 
 \ ---- private: antiderivative, table ----
 
@@ -372,8 +401,10 @@ MEMO: _shapes ( -- ext{symlib} )
       1 f 2 nth 1 + range [ :> k { q l k pow var sym:poly-divmod drop { "lin" f 1 nth k } } ] map
     ] [
       vx vx * f 1 nth vx * + f 2 nth + :> qd
-      q qd var sym:poly-divmod drop :> co
-      { { co vx * { "quad-x" f 1 nth f 2 nth } } { co { "quad-1" f 1 nth f 2 nth } } }
+      1 f 3 nth 1 + range [ :> k
+        q qd k pow var sym:poly-divmod drop :> co
+        { { co vx * { "quad-x" f 1 nth f 2 nth k } } { co { "quad-1" f 1 nth f 2 nth k } } }
+      ] map { } [ cat ] reduce
     ] if
   ] map { } [ cat ] reduce ;
 
@@ -392,9 +423,27 @@ MEMO: _shapes ( -- ext{symlib} )
     centre h - ln centre h + ln - 2 h * /
   ] if ;
 
+\ An antiderivative of dx/(x^2 + p x + r)^k, by the reduction formula: with u = x + p/2, K = r - p^2/4 (not 0) and
+\ Q = u^2 + K, I(k) = u/(2 K (k-1) Q^(k-1)) + (2k-3)/(2 K (k-1)) I(k-1).
+: _quad-power ( p:any r:any k:int var:str -- any )
+  k 1 = [ p r var _quad-integral ] [
+    var sym:var :> vx
+    r p p * 4 rat:ratio - :> kk
+    kk 2 * k 1 - * :> d
+    vx p 2 rat:ratio + 1 d rat:ratio * vx vx * p vx * + r + 1 k - pow *
+    2 k * 3 - d rat:ratio p r k 1 - var recurse * +
+  ] if ;
+
 \ The antiderivative of c/l^k for l linear with slope 1.
 : _pole-integral ( c:any l:any k:int -- any )
   k 1 = [ c l ln * ] [ c 1 k - rat:ratio l 1 k - pow * ] if ;
+
+\ The antiderivative of c x/(x^2 + p x + r)^k.
+: _quad-x-integral ( c:any p:any r:any k:int var:str -- any )
+  var sym:var :> vx
+  vx vx * p vx * + r + :> qd
+  k 1 = [ c 2 rat:ratio qd ln * ] [ c 2 2 k * - rat:ratio qd 1 k - pow * ] if
+  c p * -2 rat:ratio p r k var _quad-power * + ;
 
 \ The antiderivative of one partial fraction c/(x - a)^k, or of one of the two parts of a quadratic.
 : _pf-term ( c:any t:list var:str -- any )
@@ -403,24 +452,24 @@ MEMO: _shapes ( -- ext{symlib} )
     [ c 0 = ] [ 0 ]
     [ t 0 nth "lin" = ] [ c vx t 1 nth - t 2 nth _pole-integral ]
     [ t 0 nth "quad-x" = ] [
-      c 2 rat:ratio vx vx * t 1 nth vx * + t 2 nth + ln *
-      c t 1 nth * -2 rat:ratio t 1 nth t 2 nth var _quad-integral * +
+      c t 1 nth t 2 nth t 3 nth var _quad-x-integral
     ]
-    [ c t 1 nth t 2 nth var _quad-integral * ]
+    [ c t 1 nth t 2 nth t 3 nth var _quad-power * ]
   } cond ;
 
-\ top/dens by partial fractions: dens a list of { base, m }. A list holding the antiderivative, or an empty list.
+\ top/dens by partial fractions: dens a list of { base, m }. A list holding the antiderivative, or an empty list. The
+\ degree of the denominator is at most 12, so a quadratic stands at most to the power 6.
 : _partial ( top:any dens:list var:str -- list )
   dens [ :> d d 0 nth d 1 nth var _denominator ] map :> parts
   parts [ len 0 = ] any? top var _exact-poly len 0 = top _zero? not and or [ { } ] [
     parts [ 0 nth ] map { } [ cat ] reduce { } [ _merge-factor ] reduce :> factors
     parts 1 [ 1 nth * ] reduce :> lc
     factors [ :> f f 0 nth "lin" = [ f 2 nth ] [ f 3 nth 2 * ] if ] map sum :> n
-    factors [ :> f f 0 nth "quad" = [ f 3 nth 1 > ] [ false ] if ] any? n 12 > or [ { } ] [
+    n 12 > [ { } ] [
       var sym:var :> vx
       factors 1 [
         :> f :> acc
-        f 0 nth "lin" = [ vx f 1 nth - f 2 nth pow ] [ vx vx * f 1 nth vx * + f 2 nth + ] if acc *
+        f 0 nth "lin" = [ vx f 1 nth - f 2 nth pow ] [ vx vx * f 1 nth vx * + f 2 nth + f 3 nth pow ] if acc *
       ] reduce :> q
       top q var sym:poly-divmod :> rest :> quo
       q factors var _basis :> basis
@@ -441,6 +490,46 @@ MEMO: _shapes ( -- ext{symlib} )
   dens len 0 = [ { } ] [
     bs [ :> b dens b contains? not ] filter [ :> b b 0 nth b 1 nth pow ] map _product sym:>sym
     dens [ :> b { b 0 nth -1 b 1 nth * } ] map var _partial
+  ] if ;
+
+\ ---- private: antiderivative, one over a square root ----
+
+\ The argument q, as a list, when g is 1/sqrt(q) or q^(-1/2), else an empty list.
+: _root-argument ( g:any -- list )
+  g _shape :> s
+  s 0 nth "pow" = [ s 2 nth _head "num" = ] [ false ] if [
+    s 2 nth _fold :> k
+    s 1 nth _shape :> b
+    {
+      [ k -1 2 rat:make = ] [ { s 1 nth } ]
+      [ k -1 = b 0 nth "fn" = and ] [ b 1 nth "sqrt" = [ { b 2 nth } ] [ { } ] if ]
+      [ { } ]
+    } cond
+  ] [ { } ] if ;
+
+: _surd ( r:any -- any ) r sym:>sym sqrt _fold ;
+
+\ An antiderivative of dx/sqrt(a x^2 + b x + c), for exact numbers: with u = x + b/(2a) and K = c - b^2/(4a), an
+\ inverse hyperbolic sine, a logarithm or an inverse sine of u. Empty when K is 0 or the square root is never real.
+: _quadratic-root ( q:any c:list var:str -- list )
+  c 0 nth :> c0
+  c 1 nth :> b
+  c 2 nth :> a
+  c0 b b * 4 a * rat:ratio - :> kk
+  var sym:var b 2 a * rat:ratio + :> u
+  {
+    [ kk 0 = ] [ { } ]
+    [ a 0 > kk 0 > and ] [ { "asinh(t)" sym:parse { } >record "t" u a kk rat:ratio _surd * put sym:where a _surd / } ]
+    [ a 0 > ] [ { a _surd 2 * q sym:>sym sqrt * 2 a * var sym:var * + b + ln a _surd / } ]
+    [ kk 0 > ] [ { u -1 a * kk rat:ratio _surd * asin -1 a * _surd / } ]
+    [ { } ]
+  } cond ;
+
+: _inverse-root ( g:any var:str -- list )
+  g _root-argument :> r
+  r len 0 = [ { } ] [
+    r 0 nth var _exact-poly :> c
+    c len 3 = [ r 0 nth c var _quadratic-root ] [ { } ] if
   ] if ;
 
 \ ---- private: antiderivative, by parts ----
@@ -527,16 +616,20 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- private: antiderivative, driver ----
 
-\ A term with a constant factor taken out, by the table, partial fractions and by parts, in that order.
+: _other-forms ( g:any var:str rules:ext{symlib} -- list )
+  g var _inverse-root :> s
+  s len 0 > [ s ] [
+    g var _rational :> r
+    r len 0 > [ r ] [ g var rules _parts ] if
+  ] if ;
+
+\ A term with a constant factor taken out, by the table, one over a square root, partial fractions and by parts.
 : _basic ( f:any var:str rules:ext{symlib} -- list )
   f var _split-const :> p
   p 1 nth :> g
   g var _free? [ { p 0 nth g * var sym:var * } ] [
     g var rules _table :> t
-    t len 0 > [ t ] [
-      g var _rational :> r
-      r len 0 > [ r ] [ g var rules _parts ] if
-    ] if :> found
+    t len 0 > [ t ] [ g var rules _other-forms ] if :> found
     found len 0 = [ { } ] [ { p 0 nth found 0 nth * } ] if
   ] if ;
 
@@ -711,25 +804,38 @@ MEMO: _shapes ( -- ext{symlib} )
   name "cos" = [ 0.5 ] [ 0.0 ] if :> shift
   p r min shift - 0.000000001 - ceil int>num shift + p r max 0.000000001 + > ;
 
+\ No zero of the linear q = a x + b with constant coefficients that may be irrational, such as x - sqrt(2): q has the
+\ same sign at both bounds, and is not within rounding of 0 at either.
+: _linear-nozero ( q:any var:str lo:any hi:any -- bool )
+  q var _coeffs :> c
+  c len 2 = [ c [ _vars len 0 = ] all? ] [ false ] if [
+    q var lo math:>num _at-num :> p
+    q var hi math:>num _at-num :> r
+    p abs r abs + 1.0 + 0.000000001 * :> margin
+    p abs margin > r abs margin > and p r * 0.0 > and
+  ] [ false ] if ;
+
 \ No zero of q on [lo, hi]; false when that cannot be shown.
 : _nozero ( q:any var:str lo:any hi:any -- bool )
   q var _free? [ q _zero? not ] [
     q var _exact-poly :> c
     c len 0 > [ c lo _horner 0 = not c hi _horner 0 = not and c lo hi var _roots-inside 0 = and ] [
-      q _shape :> s
-      s 0 nth :> tag
-      tag "mul" = [ s 1 nth var lo hi recurse s 2 nth var lo hi recurse and ] [
-        tag "pow" = [ s 1 nth var _free? [ s 1 nth _zero? not ] [ s 1 nth var lo hi recurse ] if ] [
-          tag "fn" = [
-            s 1 nth :> name
-            s 2 nth :> u
-            name "exp" = name "cosh" = or [ true ] [
-              name "sqrt" = name "sinh" = or [ u var lo hi recurse ] [
-                u var _exact-poly len 2 = name "cos" = name "sin" = or and
-                [ u name var lo hi _no-wave-zero ] [ false ] if
+      q var lo hi _linear-nozero [ true ] [
+        q _shape :> s
+        s 0 nth :> tag
+        tag "mul" = [ s 1 nth var lo hi recurse s 2 nth var lo hi recurse and ] [
+          tag "pow" = [ s 1 nth var _free? [ s 1 nth _zero? not ] [ s 1 nth var lo hi recurse ] if ] [
+            tag "fn" = [
+              s 1 nth :> name
+              s 2 nth :> u
+              name "exp" = name "cosh" = or [ true ] [
+                name "sqrt" = name "sinh" = or [ u var lo hi recurse ] [
+                  u var _exact-poly len 2 = name "cos" = name "sin" = or and
+                  [ u name var lo hi _no-wave-zero ] [ false ] if
+                ] if
               ] if
-            ] if
-          ] [ false ] if
+            ] [ false ] if
+          ] if
         ] if
       ] if
     ] if
@@ -779,6 +885,11 @@ MEMO: _shapes ( -- ext{symlib} )
     [ { "positive" base } ]
   } cond ;
 
+\ Whether a^u is continuous for the base a, free of var: a positive number, or an expression with parameters, which
+\ is generic (not 0).
+: _fixed-base ( base:any var:str lo:any hi:any -- bool )
+  base _vars len 0 = [ base var lo hi _positive ] [ base _zero? not ] if ;
+
 \ Whether f is continuous on [lo, hi], by structure; false when that cannot be shown.
 : _continuous ( f:any var:str lo:any hi:any -- bool )
   f var _free? [ true ] [
@@ -789,9 +900,11 @@ MEMO: _shapes ( -- ext{symlib} )
         s 1 nth :> base
         s 2 nth :> ex
         ex var _free? [
-          base var lo hi recurse ex _head "num" = and [ base ex _fold _power-condition var lo hi _holds ] [ false ] if
+          base var lo hi recurse
+          [ ex _head "num" = [ base ex _fold _power-condition ] [ { "positive" base } ] if var lo hi _holds ]
+          [ false ] if
         ] [
-          base var _free? [ base var lo hi _positive ex var lo hi recurse and ] [ false ] if
+          base var _free? [ base var lo hi _fixed-base ex var lo hi recurse and ] [ false ] if
         ] if
       ] [
         tag "fn" = [
@@ -817,26 +930,89 @@ MEMO: _shapes ( -- ext{symlib} )
 : _negate-log ( e:any u:any -- any )
   e "[s]\nln(" u sym:>str cat ") -> ln(" cat -1 u * sym:>str cat ")" cat symlib:parse "s" sym:rewrite-down ;
 
-\ ln(u) replaced by ln(-u) for a u that is negative on the interval: both have the derivative u'/u. An empty list when
-\ the sign of some argument cannot be shown.
-: _real-logs ( big:any var:str lo:any hi:any -- list )
-  big var _log-args { true big } [
-    :> u :> acc
-    acc 0 nth [
+\ { L, s, q } when u is L + s sqrt(q), with var in q and s a number, else an empty list.
+: _surd-sum ( u:any var:str -- list )
+  u _expanded _terms :> ts
+  ts [ _factors [ var _surd-factor? ] any? ] filter :> with
+  with len 1 = [
+    with 0 nth _factors :> fs
+    fs [ var _surd-factor? ] filter :> roots
+    fs [ var _surd-factor? not ] filter _product sym:>sym :> k
+    roots len 1 = k _vars len 0 = and [
+      { ts [ _factors [ var _surd-factor? ] any? not ] filter _sum-list sym:>sym k roots 0 nth _shape 2 nth }
+    ] [ { } ] if
+  ] [ { } ] if ;
+
+\ Whether u > 0 on [lo, hi] can be shown. For u = L + s sqrt(q) with d = L^2 - s^2 q a number other than 0, u has
+\ the sign of L when d > 0 and that of s when d < 0; q is not negative where the integrand is continuous.
+: _known-positive ( u:any var:str lo:any hi:any -- bool )
+  u var _surd-sum :> p
+  p len 0 = [ u var lo hi _positive ] [
+    p 0 nth :> l
+    p 1 nth :> k
+    l l * k k * _simp p 2 nth * - _expanded _simp :> d
+    d var _free? d sym:>sym _vars len 0 = and [
+      d math:>num :> dn
       {
-        [ u var lo hi _positive ] [ acc ]
-        [ -1 u * _simp var lo hi _positive ] [ { true acc 1 nth u _negate-log } ]
-        [ { false big } ]
+        [ dn 0.0 > ] [ l var lo hi _positive ]
+        [ dn 0.0 < ] [ k math:>num 0.0 > ]
+        [ false ]
       } cond
-    ] [ acc ] if
+    ] [ false ] if
+  ] if ;
+
+\ Whether a factor of a term of an expanded sum is not negative for real values of its letters: a positive number, or
+\ a letter to an even power.
+: _nonneg-factor? ( f:any -- bool )
+  f _shape :> s
+  s 0 nth "num" = [ f math:>num math:im math:>num 0.0 = [ f math:>num math:re math:>num 0.0 > ] [ false ] if ] [
+    s 0 nth "pow" = [
+      s 2 nth _head "num" = [ s 2 nth _fold dup type "int" = [ dup 0 > swap 2 mod 0 = and ] [ drop false ] if ]
+      [ false ] if
+      [ s 1 nth _shape 0 nth "atom" = ] [ false ] if
+    ] [ false ] if
+  ] if ;
+
+\ Whether u > 0 for all real values of var and the parameters can be read off: a sum of products of such factors, one
+\ of them a positive number.
+: _sum-of-squares? ( u:any -- bool )
+  u _expanded _terms :> ts
+  ts [ _factors [ _nonneg-factor? ] all? ] all?
+  [ ts [ _head "num" = ] any? ] [ false ] if ;
+
+\ The conditions under which u > 0 on [lo, hi], as { true conditions }, or { false { } } when it cannot be shown.
+\ Parameters must be real.
+: _positive-if ( u:any var:str lo:any hi:any -- list )
+  u _vars [ var = not ] filter :> others
+  others len 0 = [ u var lo hi _known-positive { } ]
+  [ u _sum-of-squares? others [ :> n "real(" n cat ")" cat ] map ] if :> conds :> ok
+  { ok conds } ;
+
+\ One logarithm: acc is { shown, expression, conditions }.
+: _real-log ( acc:list u:any var:str lo:any hi:any -- list )
+  u var lo hi _positive-if :> p
+  p 0 nth [ { true acc 1 nth acc 2 nth p 1 nth cat } ] [
+    -1 u * _simp var lo hi _positive-if :> m
+    m 0 nth [ { true acc 1 nth u _negate-log acc 2 nth m 1 nth cat } ] [ { false 0 { } } ] if
+  ] if ;
+
+\ ln(u) replaced by ln(-u) for a u that is negative on the interval: both have the derivative u'/u. { expression
+\ conditions }, or an empty list when the sign of some argument cannot be shown.
+: _real-logs ( big:any var:str lo:any hi:any -- list )
+  big var _log-args { true big { } } [
+    :> u :> acc
+    acc 0 nth [ acc u var lo hi _real-log ] [ acc ] if
   ] reduce :> out
-  out 0 nth [ { out 1 nth } ] [ { } ] if ;
+  out 0 nth [ { out 1 nth out 2 nth } ] [ { } ] if ;
 
 \ ---- private: definite integrals ----
 
 : _close? ( a:num b:num -- bool ) a b - abs 0.000001 1.0 b abs + * <= ;
 
-\ The exact integral through the antiderivative, or an empty list when it cannot be shown to be valid.
+: _distinct ( xs:list -- list )
+  xs { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce ;
+
+\ The exact integral through the antiderivative as { value conditions }, or an empty list when it cannot be shown to be valid.
 : _exact-definite ( f:any var:str a:any b:any rules:ext{symlib} -- list )
   [
     f _simp sym:>sym :> g
@@ -848,36 +1024,62 @@ MEMO: _shapes ( -- ext{symlib} )
       av math:>num bv math:>num <= [ av false _bound bv true _bound ] [ bv false _bound av true _bound ] if
     ] [ 0 0 ] if :> hi :> lo
     numeric [ g var lo hi _continuous ] [ g var _coeffs len 0 > ] if [
-      numeric [ big var lo hi _real-logs ] [ { big } ] if :> fixed
+      numeric [ big var lo hi _real-logs ] [ { big { } } ] if :> fixed
       fixed len 0 = [ { } ] [
         fixed 0 nth :> anti
+        fixed 1 nth :> conds
         anti var bv _env1 sym:eval anti var av _env1 sym:eval - _simp :> value
         numeric g _vars [ var = not ] filter len 0 = and [
           g var av math:>num bv math:>num _quadrature 0 nth
-          value math:>num _close? [ { value } ] [ { } ] if
-        ] [ { value } ] if
+          value math:>num _close? [ { value conds } ] [ { } ] if
+        ] [ { value conds _distinct } ] if
       ] if
     ] [ { } ] if
   ] [ drop { } ] try ;
 
-: _definite ( f:any var:str a:any b:any rules:ext{symlib} -- any )
+\ The value of a definite integral and the conditions under which it holds.
+: _definite ( f:any var:str a:any b:any rules:ext{symlib} -- any list )
   a var _limit :> av
   b var _limit :> bv
   f var av bv rules _exact-definite :> r
   { f av bv } var _others :> others
   {
-    [ r len 0 > ] [ r 0 nth ]
-    [ math:mode "approx" = ] [ f var av bv _numeric 0 nth ]
+    [ r len 0 > ] [ r 0 nth r 1 nth ]
+    [ math:mode "approx" = ] [ f var av bv _numeric 0 nth { } ]
     [
       "no exact value: the antiderivative was not found or is not shown valid on the interval; "
       others var _advice cat others len 0 = [ " or set the option \"Exact or approximate\" (math.mode) to approx" cat ] when
       math:angle "deg" = [
         " (with the option \"Angle unit\" (math.angle) set to deg no antiderivative with a trig function is used: set it to rad for one)" cat
-      ] when fail-range 0
+      ] when fail-range 0 { }
     ]
   } cond ;
 
 \ ---- private: Taylor polynomials ----
+
+: _natural? ( e:any -- bool )
+  e _head "num" = [ e _fold dup type "int" = [ 0 >= ] [ drop false ] if ] [ false ] if ;
+
+\ Whether zero stands under a negative or non-integer power somewhere in e.
+: _bad-zero-power? ( e:any -- bool )
+  e _shape :> s
+  s 0 nth :> tag
+  {
+    [ tag "pow" = ] [
+      s 1 nth _zero? s 2 nth _natural? not and s 1 nth recurse or s 2 nth recurse or
+    ]
+    [ tag "add" = tag "mul" = or ] [ s 1 nth recurse s 2 nth recurse or ]
+    [ tag "fn" = ] [ s 2 nth recurse ]
+    [ false ]
+  } cond ;
+
+\ The value of a derivative at the point. Zero to a positive power is 0; a derivative that needs zero to a negative
+\ power (or to one of unknown sign) has no value there.
+: _value-at ( g:any var:str a:any -- any )
+  g var a _env1 sym:eval sym:>sym
+  "[s]\n0^?p -> 0 if gt(?p, 0)\n" symlib:parse "s" sym:rewrite _fold :> c
+  c _bad-zero-power? [ "a zero to a power with no value" fail-range ] when
+  c ;
 
 : _taylor ( f:any var:str at:any order:int rules:ext{symlib} -- any )
   at var _limit :> a
@@ -886,7 +1088,7 @@ MEMO: _shapes ( -- ext{symlib} )
     :> k :> st
     st 0 nth :> g
     k 0 = [ st 1 nth ] [ st 1 nth k * ] if :> fact
-    [ g var a _env1 sym:eval ] [ drop "the function is not analytic at that point" fail-range 0 ] try :> c
+    [ g var a _value-at ] [ drop "the function is not analytic at that point" fail-range 0 ] try :> c
     c _zero? [ st 2 nth ] [ st 2 nth c sym:>sym fact / step k pow * + ] if :> total
     { k order < [ g var rules _d1 ] [ g ] if fact total }
   ] reduce 2 nth sym:collect ;
@@ -942,11 +1144,8 @@ MEMO: _shapes ( -- ext{symlib} )
   ] reduce :> out
   out 0 nth [ { out 1 nth out 2 nth } ] [ { } ] if ;
 
-\ One term of the summand: a list holding the closed form, or an empty list.
-: _sum-term ( t:any var:str lo:any hi:any -- list )
-  t var _coeffs :> whole
-  whole len 0 > [ { whole lo hi _poly-sum } ] [
-    t var _split-const :> p
+\ The closed form of p = { constant, product of exponentials }.
+: _exponential-term ( p:list var:str lo:any hi:any -- list )
     p 1 nth _factors :> hs
     hs var _geometric :> g
     g len 0 = [ true ] [
@@ -958,7 +1157,37 @@ MEMO: _shapes ( -- ext{symlib} )
         r hi sym:>sym 1 + pow r lo sym:>sym pow - r 1 - sym:>sym /
       ] if :> series
       { p 0 nth g 1 nth * series * }
-    ] if
+    ] if ;
+
+\ The sum of 0^(c k + d) for k from lo, c > 0 and d numbers: as a list, or empty when h is not such a power. A term is
+\ 1 where c k + d is 0 and 0 where it is positive; a negative one has no value. 1 - 0^(hi-lo+1) is 0 for an empty sum.
+: _zero-power-sum ( h:any var:str lo:any hi:any -- list )
+  h var _exponential :> be
+  be len 0 = [ false ] [ be 0 nth _zero? lo type "int" = and ] if [
+    be 1 nth var _coeffs :> c
+    c len 2 = [ c [ _exact-number? ] all? ] [ false ] if [ c 1 nth 0 > ] [ false ] if [
+      c 1 nth lo * c 0 nth + :> first
+      first 0 < [ "a term of the sum is 0 to a negative power" fail-range ] when
+      first 0 = [ { 1 0 sym:>sym hi sym:>sym lo - 1 + pow - } ] [ { 0 } ] if
+    ] [ { } ] if
+  ] [ { } ] if ;
+
+\ One term of the summand: a list holding the closed form, or an empty list.
+: _sum-term ( t:any var:str lo:any hi:any -- list )
+  t var _coeffs :> whole
+  whole len 0 > [ { whole lo hi _poly-sum } ] [
+    t var _split-const :> p
+    p 1 nth var lo hi _zero-power-sum :> z
+    z len 0 > [ { p 0 nth z 0 nth * } ] [ p var lo hi _exponential-term ] if
+  ] if ;
+
+\ A term as a list of closed forms: of the term, or else of the terms of its expansion; an empty list inside stands for
+\ one with none.
+: _sum-expanded ( t:any var:str lo:any hi:any -- list )
+  t var lo hi _sum-term :> r
+  r len 0 > [ { r } ] [
+    t _expanded :> x
+    x sym:>str t sym:>str = [ { r } ] [ x _terms [ :> u u var lo hi _sum-term ] map ] if
   ] if ;
 
 : _explicit-sum ( f:any var:str lo:int hi:int -- any )
@@ -976,9 +1205,9 @@ MEMO: _shapes ( -- ext{symlib} )
   hi type "num" = or [ "the bounds of a sum are integers" fail-range ] when
   numeric [ hi lo < ] [ false ] if [ 0 ] [
     f _simp sym:>sym :> g
-    g _terms [ :> t t var lo hi _sum-term ] map :> closed
+    g _terms [ :> t t var lo hi _sum-expanded ] map { } [ cat ] reduce :> closed
     closed [ len 0 = ] any? [
-      numeric [ hi lo - 1000 < ] [ false ] if [ g var lo hi _explicit-sum ] [
+      numeric [ hi lo - 1000 <= ] [ false ] if [ g var lo hi _explicit-sum ] [
         "no closed form for this sum: it has one for polynomial and geometric terms; otherwise give integer bounds "
         "at most 1000 apart" cat fail-range 0
       ] if
@@ -990,12 +1219,30 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- words on expressions ----
 
+\ Whether ln(0) stands somewhere in e.
+: _ln-zero? ( e:any -- bool )
+  e _shape :> s
+  s 0 nth :> tag
+  {
+    [ tag "add" = tag "mul" = or tag "pow" = or ] [ s 1 nth recurse s 2 nth recurse or ]
+    [ tag "fn" = ] [ s 1 nth "ln" = [ s 2 nth _zero? ] [ false ] if s 2 nth recurse or ]
+    [ false ]
+  } cond ;
+
+\ The derivative of a power of 0 with var in its exponent comes out with ln(0): there is none.
+: _check-derivative ( d:any -- any )
+  d sym:>sym _ln-zero? [
+    "no derivative: it would hold ln(0), which has no value (a power of 0 whose exponent depends on the variable is "
+    "0 where the exponent is positive, 1 where it is 0 and has no value where it is negative)" cat fail-range
+  ] when
+  d ;
+
 : deriv-with ( e:any var:str rules:ext{symlib} -- any )
   "The derivative of the expression e with respect to var, by the section d of the given library (merge calculus:lib with symlib:base and your own rules), then simplified with the base rules. A function the library does not know stays as d(f(x),x)." doc
   "Calculus" category
   e _check-expr var _check-var :> v :> x
   x v _radians
-  x v rules _d1 :> out
+  x v rules _d1 _check-derivative :> out
   out v _radians
   out ;
 
@@ -1004,11 +1251,11 @@ META: deriv-with
 ;
 
 : deriv ( e:any var:str order:int[0..32] -- any )
-  "The derivative of order order of the expression e with respect to var; order 0 is e itself. Every other variable is independent of var. The derivative of abs(u) is u*u'/abs(u), which holds for real u only. A function that has no rule stays as d(f(x),x)." doc
+  "The derivative of order order of the expression e with respect to var; order 0 is e itself. Every other variable is independent of var. The derivative of abs(u) is u*u'/abs(u), which holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function that has no rule stays as d(f(x),x)." doc
   "Calculus" category
   e _check-expr var _check-var :> v :> x
   x v _radians
-  x v order calculus:lib _d ;
+  x v order calculus:lib _d order 0 > [ _check-derivative ] when ;
 
 META: deriv
   helper ;
@@ -1048,7 +1295,7 @@ META: integrate-with
 ;
 
 : integrate ( e:any var:str -- any )
-  "An antiderivative of e with respect to var, without a constant of integration: the table with linear substitution, polynomials, rational functions whose denominator splits into rational linear factors and at most quadratics, and bounded patterns by parts. It is differentiated back and compared with e before it is returned; none found is E_RANGE. Parameters are taken to be generic: x^n gives x^(n+1)/(n+1), for n other than -1, and a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are the complex logarithm: ln(x) is an antiderivative of 1/x for x > 0, and for x < 0 up to a constant." doc
+  "An antiderivative of e with respect to var, without a constant of integration: the table with linear substitution, polynomials, rational functions whose denominator splits into rational linear factors and at most quadratics, one over the square root of a quadratic, and bounded patterns by parts. It is differentiated back and compared with e before it is returned; none found is E_RANGE. Parameters are taken to be generic: x^n gives x^(n+1)/(n+1), for n other than -1, and a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are the complex logarithm: ln(x) is an antiderivative of 1/x for x > 0, and for x < 0 up to a constant." doc
   "Calculus" category
   e _check-expr var _check-var :> v :> x
   x v _radians
@@ -1058,12 +1305,17 @@ META: integrate
   helper ;
 ;
 
-: integrate-def ( e:any var:str from:any to:any -- any )
-  "The integral of e for var from from to to through an antiderivative, returned only when e is shown continuous on the interval. Otherwise E_RANGE, or a num from numeric integration when the option \"Exact or approximate\" (math.mode) is set to approx." doc
-  "Calculus" category
+: _integrate-def ( e:any var:str from:any to:any -- any list )
   e _check-expr var _check-var :> v :> x
   x v _radians
   x v from to calculus:lib _definite ;
+
+: integrate-def ( e:any var:str from:any to:any -- any )
+  "The integral of e for var from from to to through an antiderivative, returned only when e is shown continuous on the interval. Otherwise E_RANGE, or a num from numeric integration when the option \"Exact or approximate\" (math.mode) is set to approx. A value that holds only for real parameters is E_RANGE too: the op definite-integral states that condition." doc
+  "Calculus" category
+  e var from to _integrate-def :> conds :> value
+  conds len 0 > [ "the value holds only if " conds " and " join cat ": calculus:definite-integral states the condition" cat fail-range ] when
+  value ;
 
 META: integrate-def
   helper ;
@@ -1089,7 +1341,7 @@ META: integrate-num
 : _var-in ( t:str -- str ) t _trim _check-var ;
 
 : derivative ( x:str var:str="x" order:int[0..32]=1 -- str )
-  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. The derivative of abs(u) holds for real u only. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. A power of 0 with the variable in its exponent (0^x) has no derivative: E_RANGE. The derivative of abs(u) holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in order calculus:deriv sym:>str ;
 
@@ -1130,7 +1382,7 @@ META: summation
 ;
 
 : antiderivative ( x:str var:str="x" -- str )
-  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, polynomials, rational functions whose denominator splits into rational linear factors and quadratics, polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
+  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, one over the square root of a quadratic with number coefficients, polynomials, rational functions whose denominator splits into rational linear factors and quadratics (of degree at most 12, so a quadratic to a power of at most 6), polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
   "Calculus" category
   x _in var _var-in calculus:integrate sym:>str ;
 
@@ -1142,9 +1394,10 @@ META: antiderivative
 ;
 
 : definite-integral ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" -- str )
-  "The exact integral of an expression between two limits, through an antiderivative: x^2 from 0 to 1 gives 1/3. It is returned only when the expression is shown to be continuous on the whole interval, so 1/x from -1 to 1 is refused. Parameters are taken to be generic (a divisor such as a is not 0). Without an exact value the result is E_RANGE in exact mode, and the numeric value in approx mode. Infinite limits are not supported. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. In degrees an exact value is not taken from an antiderivative with such a function (1/(1+x^2)); approx mode gives the numeric value." doc
+  "The exact integral of an expression between two limits, through an antiderivative: x^2 from 0 to 1 gives 1/3. It is returned only when the expression is shown to be continuous on the whole interval, so 1/x from -1 to 1 is refused. Parameters are taken to be generic (a divisor such as a is not 0). Where the antiderivative is continuous only for real parameters, the value is followed by the condition: x+atan(x*a) gives a result ending in if real(a). Without an exact value the result is E_RANGE in exact mode, and the numeric value in approx mode. Infinite limits are not supported. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. In degrees an exact value is not taken from an antiderivative with such a function (1/(1+x^2)); approx mode gives the numeric value." doc
   "Calculus" category
-  x _in var _var-in from to calculus:integrate-def sym:>str ;
+  x _in var _var-in from to _integrate-def :> conds :> value
+  value sym:>str conds len 0 > [ "  if " conds " and " join cat cat ] when ;
 
 META: definite-integral
   use-when "You want the exact area under a function between two limits, such as sin(x) from 0 to pi." ;

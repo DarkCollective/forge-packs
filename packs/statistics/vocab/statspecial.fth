@@ -80,7 +80,7 @@ IN: statspecial
 
 \ x ln(x / np) + np - x, without cancellation when x is near np.
 : _bd0 ( x:num np:num -- num )
-  x np - abs x np + 0.1 * < [ x np _bd0-series ] [ x x np / ln * np + x - ] if ;
+  x np - abs x np + 0.3 * < [ x np _bd0-series ] [ x x np / ln * np + x - ] if ;
 
 : _dpois-pos ( x:num lambda:num -- num )
   x stirlerr neg x lambda _bd0 - exp 6.283185307179586 x * sqrt / ;
@@ -94,15 +94,19 @@ IN: statspecial
     [ x lambda _dpois-pos ]
   } cond ;
 
+\ ln q where p + q = 1, from whichever of the two keeps its digits.
+: _ln-other ( p:num q:num -- num )
+  p 0.5 < [ p neg log1p ] [ q ln ] if ;
+
 : _dbinom-zero ( n:num p:num q:num -- num )
-  p 0.1 < [ n n q * _bd0 neg n p * - ] [ n q ln * ] if exp ;
+  n p q _ln-other * exp ;
 
 : _dbinom-full ( n:num p:num q:num -- num )
-  q 0.1 < [ n n p * _bd0 neg n q * - ] [ n p ln * ] if exp ;
+  n q p _ln-other * exp ;
 
 : _dbinom-mid ( x:num n:num p:num q:num -- num )
   n stirlerr x stirlerr - n x - stirlerr - x n p * _bd0 - n x - n q * _bd0 - :> lc
-  6.283185307179586 ln x ln + x n / neg log1p + :> lf
+  6.283185307179586 ln x ln + x n / n x - n / _ln-other + :> lf
   lc 0.5 lf * - exp ;
 
 : dbinom ( x:num n:num p:num q:num -- num )
@@ -147,6 +151,11 @@ IN: statspecial
   z 16.0 * floor int>num 16.0 / :> h
   h h * -0.5 * exp z h - z h + * -0.5 * exp * ;
 
+: half-gauss ( z:num -- num )
+  "exp(-z^2 / 2), without the digits that rounding z^2 loses far out." doc
+  "Statistics" category
+  z _half-gauss ;
+
 : erf ( x:num -- num )
   "The error function." doc
   "Statistics" category
@@ -166,7 +175,7 @@ IN: statspecial
   "The probability that a standard normal variable exceeds z: erfc(z / sqrt(2)) / 2. Accurate far into the upper tail." doc
   "Statistics" category
   z abs :> a
-  a 2.1213 < [ 0.5 a 0.7071067811865476 * _erf-series 0.5 * - ] [ a _upper-far ] if :> u
+  a 1.6 < [ 0.5 a 0.7071067811865476 * _erf-series 0.5 * - ] [ a _upper-far ] if :> u
   z 0.0 < [ 1.0 u - ] [ u ] if ;
 
 : erfc ( x:num -- num )
@@ -204,13 +213,15 @@ IN: statspecial
   x 1.0 + a - :> b
   { 0 b 1.0e300 1.0 b / 1.0 b / false } [ dup 5 nth not ] [ a _gcf-next ] while 4 nth ;
 
-: _gamma-low ( a:num x:num -- list )
-  a x dpois a x _gser * :> p
-  { p 1.0 p - } ;
-
 : _gamma-high ( a:num x:num -- list )
   a x dpois a * a x _gcf * :> q
   { 1.0 q - q } ;
+
+\ Below a + 1 the series gives P. Where that leaves Q = 1 - P small (a below 1), the subtraction would lose its digits, and
+\ the continued fraction, which converges from x = 0.25, gives Q directly.
+: _gamma-low ( a:num x:num -- list )
+  a x dpois a x _gser * :> p
+  p 0.9 > x 0.25 >= and [ a x _gamma-high ] [ { p 1.0 p - } ] if ;
 
 : gamma-pq ( a:num x:num -- list )
   "The regularized incomplete gamma functions { P Q } of a above 0 and x: P(a, x) and Q(a, x) = 1 - P. The smaller of the two is computed directly." doc

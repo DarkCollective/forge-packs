@@ -860,12 +860,12 @@
     }
   },
   {
-    "name": "not covered: a repeated quadratic",
-    "ref": "quadratic factors of multiplicity above 1 are not covered",
+    "name": "not covered: a quadratic to a power over 6",
+    "ref": "the denominator of a rational function has degree at most 12",
     "op": "calculus:antiderivative",
     "params": {},
     "input": {
-      "value": "x/(x^2+1)^2",
+      "value": "1/(x^2+1)^7",
       "enc": "utf8"
     },
     "expect": {
@@ -1220,8 +1220,8 @@
     }
   },
   {
-    "name": "a symbolic base is refused",
-    "ref": "the sign of a is unknown",
+    "name": "a symbolic base",
+    "ref": "a^x/ln(a) between the limits, for a parameter a other than 0 and 1",
     "op": "calculus:definite-integral",
     "params": {},
     "input": {
@@ -1229,7 +1229,8 @@
       "enc": "utf8"
     },
     "expect": {
-      "error": "E_RANGE"
+      "value": "-ln(a)^-1+a*ln(a)^-1",
+      "enc": "utf8"
     }
   },
   {

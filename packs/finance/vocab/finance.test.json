@@ -2490,5 +2490,39 @@
     "expect": {
       "error": "E_COERCE"
     }
+  },
+  {
+    "name": "a percent sign belongs to the number it follows",
+    "ref": "hand: 67/(10%) = 670, so 100 grows to 67100",
+    "op": "finance:compound",
+    "params": {
+      "rate": "67/10%",
+      "nper": "1"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "67100",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "6.7% written as a percentage",
+    "ref": "hand: 100 * 1.067",
+    "op": "finance:compound",
+    "params": {
+      "rate": "6.7%",
+      "nper": "1"
+    },
+    "input": {
+      "value": "100",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "106.7",
+      "enc": "utf8"
+    }
   }
 ]

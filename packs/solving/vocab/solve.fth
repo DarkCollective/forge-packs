@@ -170,6 +170,15 @@ IN: solve
 
 \ ---- input ----
 
+: names-of ( t:str -- list )
+  "The names of the unknowns in the text of an equation as it is written, also one that sym:parse drops, as y in 0*y." doc
+  "Solving" category
+  t _names ;
+
+META: names-of
+  helper ;
+;
+
 : _sides ( eq:ext{sym} -- any any )
   eq _str :> t
   t len 2000 > [ "the equation is over 2000 characters" fail-range ] when
@@ -230,37 +239,82 @@ IN: solve
 : _im ( z:any -- num )
   z math:im math:>num ;
 
-: _strip-re? ( re:num im:num lo:num hi:num -- bool )
-  re lo _close [ im -1.0e-9 >= ] [
-    re hi _close [ im 1.0e-9 <= ] [ re lo > re hi < and ] if
-  ] if ;
+\ A range condition holds exactly when f(f^-1(r)) = r: it is the range of the principal value, with the edges that the
+\ branch cuts of the math pack give an exact operand (its zero part counts as +0). r is compared as a float, so a part
+\ within 1.0e-14 of an edge is read as on the edge. The tolerance at 0 is relative to the size of r.
+: _tiny ( re:num im:num -- num )
+  re abs im abs + 1.0e-14 * ;
 
-\ Whether z is a principal n-th root: its argument lies in (-pi/n, pi/n].
+: _at? ( v:num edge:num -- bool )
+  v edge - abs edge abs 1.0 max 1.0e-14 * <= ;
+
+\ Whether v lies between lo and hi; lo-ok and hi-ok say whether it may be on that edge.
+: _between-edges? ( v:num lo:num hi:num lo-ok:bool hi-ok:bool -- bool )
+  { [ v lo _at? ] [ lo-ok ] [ v hi _at? ] [ hi-ok ] [ v lo > v hi < and ] } cond ;
+
+\ The half turn in which the real part of an angle r is given: that of math.angle for a real r, else radians (MD19).
+: _turn-of ( im:num t:num -- num )
+  im abs t <= [ _half-num ] [ pi ] if ;
+
+\ Re in [-half/2, half/2]; on either edge Im >= 0.
+: _asin-range? ( re:num im:num t:num -- bool )
+  im t _turn-of 2.0 / :> h
+  im t neg >= :> up
+  re h neg h up up _between-edges? ;
+
+\ Re in [0, half]; on either edge Im <= 0.
+: _acos-range? ( re:num im:num t:num -- bool )
+  im t <= :> down
+  re 0.0 im t _turn-of down down _between-edges? ;
+
+\ Re in (-half/2, half/2]; on the upper edge Im != 0 (Im = 0 there is the pole of tan).
+: _atan-range? ( re:num im:num t:num -- bool )
+  im t _turn-of 2.0 / :> h
+  re h neg h false im abs t > _between-edges? ;
+
+\ Im in [-pi/2, pi/2]; on the upper edge Re >= 0, on the lower one Re <= 0.
+: _asinh-range? ( re:num im:num t:num -- bool )
+  im pi 2.0 / neg pi 2.0 / re t <= re t neg >= _between-edges? ;
+
+\ Im in [-pi/2, pi/2]; on the upper edge Re < 0, on the lower one Re > 0.
+: _atanh-range? ( re:num im:num t:num -- bool )
+  im pi 2.0 / neg pi 2.0 / re t > re t neg < _between-edges? ;
+
+\ Im in (-pi, pi], as for ln.
+: _ln-range? ( im:num -- bool )
+  im pi neg pi false true _between-edges? ;
+
+\ Re > 0, or Re = 0 with Im >= 0.
+: _right-half? ( re:num im:num t:num -- bool )
+  { [ re abs t <= ] [ im t neg >= ] [ re 0.0 > ] } cond ;
+
+\ Re > 0 with Im as for ln, or Re = 0 with Im in [0, pi].
+: _acosh-range? ( re:num im:num t:num -- bool )
+  im _ln-range? re im t _right-half? and ;
+
+\ Whether z is a principal n-th root: it is 0, or its argument lies in (-pi/n, pi/n].
 : _principal-root? ( z:any n:int -- bool )
   z abs 0.0 = [ true ] [
-    z _im z _re atan2 :> th
     pi n int>num / :> w
-    th w neg 1.0e-12 + > th w 1.0e-12 + <= and
+    z _im z _re atan2 w neg w false true _between-edges?
   ] if ;
 
 \ Whether the numeric value z satisfies the predicate of this name (extra is the root order of principal_root).
 : _holds? ( name:str z:any extra:str -- bool )
   z _re :> re
   z _im :> im
-  pi :> p
+  re im _tiny :> t
   name {
     "neq" [ z math:exact? [ z _s sym:zero? not ] [ z abs 1.0e-12 > ] if ]
-    "principal_sqrt" [ re 1.0e-12 > re abs 1.0e-12 <= im -1.0e-12 >= and or ]
+    "principal_sqrt" [ re im t _right-half? ]
     "principal_root" [ z extra str>int _principal-root? ]
-    "principal_ln" [ im p neg 1.0e-12 + > im p 1.0e-12 + <= and ]
-    "principal_asin" [ re im _half-num -2.0 / _half-num 2.0 / _strip-re? ]
-    "principal_acos" [ re im 0.0 _half-num _strip-re? ]
-    "principal_atan" [
-      re abs _half-num 2.0 / 1.0e-12 - < re abs _half-num 2.0 / _close im abs 1.0e-9 > and or
-    ]
-    "principal_asinh" [ im abs p 2.0 / 1.0e-12 + <= ]
-    "principal_acosh" [ re 1.0e-12 > im p neg > and re abs 1.0e-12 <= im -1.0e-12 >= and or im p 1.0e-12 + <= and ]
-    "principal_atanh" [ im abs p 2.0 / 1.0e-12 - < im abs p 2.0 / _close re abs 1.0e-9 > and or ]
+    "principal_ln" [ im _ln-range? ]
+    "principal_asin" [ re im t _asin-range? ]
+    "principal_acos" [ re im t _acos-range? ]
+    "principal_atan" [ re im t _atan-range? ]
+    "principal_asinh" [ re im t _asinh-range? ]
+    "principal_acosh" [ re im t _acosh-range? ]
+    "principal_atanh" [ re im t _atanh-range? ]
   } case ;
 
 \ A condition as a sym predicate: neq(a,0), principal_sqrt(r), principal_root(r,3).
@@ -314,16 +368,75 @@ IN: solve
 : _cond-holds? ( c:record env:record -- bool )
   c "name" get c "arg" get env _value c "extra" get _holds? ;
 
-\ One sample: "skip" when a condition is false there or a side has no value, else "pass" or "fail".
+\ The fraction that a float is.
+: _dyadic ( x:num -- any )
+  { x 1 } [
+    :> st
+    st first :> y
+    y y round = [ st false ] [ { y 2.0 * st second 2 * } true ] if
+  ] loop :> st
+  st first num>int st second rat:ratio ;
+
+\ The float value of a candidate as an exact number. A candidate is exact, so a zero part of it counts as +0, while its
+\ float value may give such a part a -0.0 or a rounding residue, either of which names a side of a cut: a part within
+\ 1.0e-14 of 0, relative to the size, is 0. An exact argument also has a complex square root and logarithm.
+: _as-exact ( x:any -- any )
+  x math:exact? [ x ] [
+    x _re :> re
+    x _im :> im
+    re im _tiny :> t
+    re abs t <= [ 0 ] [ re _dyadic ] if im abs t <= [ 0 ] [ im _dyadic ] if cplx:make
+  ] if ;
+
+\ "pass" when the two sides agree with v = x, else "fail".
+: _compare-sides ( l:any r:any v:str x:any env:record -- str )
+  env v x _bind :> env2
+  l env2 _value :> a
+  r env2 _value :> b
+  a _s b - _nothing _value abs
+  a abs b abs max 1.0 max 1.0e-8 * <= [ "pass" ] [ "fail" ] if ;
+
+\ More values, further out and on both axes, for a condition that none of the others satisfies. They are exact numbers:
+\ asin of an exact 3/2 has its complex value, which the same as a float has not.
+: _half-of ( n:int -- any ) n 2 rat:make ;
+
+: _more-real-samples ( -- list )
+  { -241 -61 -17 -7 -3 -2 -1 0 1 2 3 7 17 61 241 } [ _half-of ] map ;
+
+: _more-samples ( -- list )
+  _more-real-samples
+  { { 0 1 } { 0 -4 } { 0 11 } { 0 -23 } { -50 6 } { -50 -6 } { 50 6 } { 50 -6 } }
+  [ :> z z 0 nth _half-of z 1 nth _half-of cplx:make ] map cat ;
+
+\ { letter offset scale } for a condition whose argument is offset + scale * letter with constants, else an empty list.
+: _linear-in ( c:record p:str -- list )
+  [ c "arg" get p sym:coeffs ] [ drop { } ] try :> cs
+  cs len 2 = [ cs [ _constant? ] all? ] [ false ] if
+  [ { p cs 0 nth _nothing _value cs 1 nth _nothing _value } ] [ { } ] if ;
+
+\ The environment with the letter of l set so that the condition argument takes the value w.
+: _solve-env ( env:record l:list w:any -- record )
+  env l 0 nth w l 1 nth - l 2 nth / _bind ;
+
+\ Environments beyond the usual ones: more values for every letter, and, where the argument of a condition is linear in
+\ a letter, values of that letter which give the argument each of them.
+: _more-envs ( params:list conds:list samples:list -- list )
+  0 samples len range [ :> k params samples k _sample-env ] map :> plain
+  conds [ :> c params [ :> p c p _linear-in ] map [ len 0 > ] filter ] map { } [ cat ] reduce :> linear
+  plain linear [
+    :> l
+    0 samples len range [ :> k params samples k _sample-env l samples k nth _solve-env ] map
+  ] map { } [ cat ] reduce cat ;
+
+\ One sample: "skip" when a condition is false there or a side has no value, else "pass" or "fail". The float value of v
+\ is tried first; when the sides do not agree with it, or have no value, its exact form decides.
 : _try-sample ( l:any r:any v:str value:any conds:list env:record -- str )
   [
     conds [ env _cond-holds? ] all? [
-      value env _value :> x
-      env v x _bind :> env2
-      l env2 _value :> a
-      r env2 _value :> b
-      a _s b - _nothing _value abs
-      a abs b abs max 1.0 max 1.0e-8 * <= [ "pass" ] [ "fail" ] if
+      [ l r v value env _value env _compare-sides ] [ drop "skip" ] try :> first
+      first "pass" = [ first ] [
+        [ l r v value env _value _as-exact env _compare-sides ] [ drop first ] try
+      ] if
     ] [ "skip" ] if
   ] [ drop "skip" ] try ;
 
@@ -396,16 +509,26 @@ IN: solve
 : _in-trig? ( t:str v:str -- bool )
   t _subterms [ v _trig-call? ] any? ;
 
-\ Fail unless the value satisfies the equation: exactly, else at sample values of the other letters.
+\ "pass" when the sample values of the other letters show the value right, "fail" when one shows it wrong, else "skip".
+: _sampled ( l:any r:any v:str value:any conds:list -- str )
+  l r value v _others :> params
+  params len 0 = [ 1 ] [ 12 ] if :> n
+  math:angle "deg" = [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
+  :> samples
+  0 n range [ :> k l r v value conds params samples k _sample-env _try-sample ] map :> results
+  results "pass" contains? results "fail" contains? or params len 0 = or [ results ] [
+    params conds math:angle "deg" = [ _more-real-samples ] [ _more-samples ] if _more-envs
+    [ :> env l r v value conds env _try-sample ] map
+  ] if :> checked
+  { [ checked "fail" contains? ] [ "fail" ] [ checked "pass" contains? ] [ "pass" ] [ "skip" ] } cond ;
+
+\ Fail unless the value satisfies the equation, at sample values of the other letters or else exactly. The exact
+\ substitution comes second: on powers of radicals it can cost more than the step limit.
 : _verify ( l:any r:any v:str value:any conds:list -- )
-  l r v value _exact-zero? [ ] [
-    l r value v _others :> params
-    params len 0 = [ 1 ] [ 12 ] if :> n
-    math:angle "deg" = [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
-    :> samples
-    0 n range [ :> k l r v value conds params samples k _sample-env _try-sample ] map :> results
-    results "fail" contains? [ v value "it does not satisfy the equation" _fail-check ] when
-    results "pass" contains? not [ v value "it could not be checked by substitution" _fail-check ] when
+  l r v value conds _sampled :> found
+  found "pass" = [ true ] [ l r v value _exact-zero? ] if [ ] [
+    v value
+    found "fail" = [ "it does not satisfy the equation" ] [ "it could not be checked by substitution" ] if _fail-check
   ] if ;
 
 \ The bases raised to a negative number anywhere in the expression text t.
@@ -1145,7 +1268,7 @@ IN: solve
 
 : _unsolved ( f:list v:str m:int -- )
   "this op cannot find an exact form for the factor " f v _poly _str cat " (multiplicity " cat m int>str cat
-  "): rational roots, the quadratic formula, two rational quadratics and a substitution y = x^k do not solve it; " cat
+  "): rational roots, the quadratic formula, two rational quadratics and a substitution y = x^k or y = (x+s)^2 do not solve it; " cat
   "set the option \"Exact or approximate\" (math.mode) to approx, or use solving:roots" cat
   fail-range ;
 
@@ -1181,12 +1304,72 @@ IN: solve
     { 0 "(p-d)/2" env2 _calc "(p+d)/2" env2 _calc }
   ] if ;
 
+\ The value of z^3 + a z^2 + b z + c.
+: _cubic-at ( a:int b:int c:int z:int -- int )
+  z a + z * b + z * c + ;
+
+\ Halve [lo, hi], where the cubic is monotone and changes sign, down to neighbours or to a root; fl is its value at lo.
+: _cubic-halve ( a:int b:int c:int lo:int hi:int fl:int -- list )
+  { lo hi { } }
+  [
+    :> st
+    st 0 nth :> m
+    st 1 nth :> n
+    n m - 1 > st 2 nth len 0 = and [
+      m n + 2 div :> mid
+      a b c mid _cubic-at :> f
+      {
+        [ f 0 = ] [ { m n { mid } } ]
+        [ f 0 < fl 0 < = ] [ { mid n { } } ]
+        [ { m mid { } } ]
+      } cond true
+    ] [ st false ] if
+  ] loop 2 nth ;
+
+\ The integer root in [lo, hi] of that cubic, monotone there, as a list of at most one.
+: _cubic-bisect ( a:int b:int c:int lo:int hi:int -- list )
+  lo hi > [ { } ] [
+    a b c lo _cubic-at :> fl
+    a b c hi _cubic-at :> fh
+    {
+      [ fl 0 = ] [ { lo } ]
+      [ fh 0 = ] [ { hi } ]
+      [ fl 0 < fh 0 < = ] [ { } ]
+      [ a b c lo hi fl _cubic-halve ]
+    } cond
+  ] if ;
+
+\ The positive integer roots of z^3 + a z^2 + b z + c: between the turning points, where it is monotone, by halving,
+\ and near each turning point one by one.
+: _cubic-roots ( a:int b:int c:int -- list )
+  a abs b abs max c abs max 1 + :> top
+  a a * 3 b * - :> d
+  d 0 > [ d _isqrt ] [ 0 ] if :> s
+  a neg s - 3 div :> first
+  a neg s + 3 div :> second
+  { -3 -2 -1 0 1 2 3 } [ :> k first k + ] map
+  { -3 -2 -1 0 1 2 3 } [ :> k second k + ] map cat
+  [ :> z z 0 > [ a b c z _cubic-at 0 = ] [ false ] if ] filter :> near
+  near
+  a b c 1 first 3 - _cubic-bisect cat
+  a b c first 3 + 1 max second 3 - _cubic-bisect cat
+  a b c second 3 + 1 max top _cubic-bisect cat ;
+
+\ The squares u^2 = z of rationals u that are roots of the resolvent cubic. With t = w/l the quartic has integer
+\ coefficients, and a factor t^2 + u t + v of it has an integer u l (Gauss).
+: _square-roots-of-resolvent ( p:any q:any r:any -- list )
+  { p q r } 1 [ rat:den _lcm ] reduce :> l
+  l l * :> l2
+  p rat:num l2 * p rat:den div :> pi
+  q rat:num l2 * l * q rat:den div :> qi
+  r rat:num l2 * l2 * r rat:den div :> ri
+  pi 2 * pi pi * 4 ri * - qi qi * neg _cubic-roots
+  [ :> z z 2 _iroot 0 >= ] filter [ l2 rat:ratio ] map ;
+
 \ The same with a term q t, q not 0: u^2 is a rational root of the resolvent cubic.
 : _split-general ( p:any q:any r:any -- list )
   _nothing "p" p _bind "q" q _bind "r" r _bind :> env
-  { "-q^2" "p^2-4*r" "2*p" "1" } [ env _calc ] map :> resolvent
-  [ resolvent _rational-roots second ] [ drop { } ] try
-  [ :> z z rat:num 0 > [ z _rat-sqrt _no? not ] [ false ] if ] filter :> squares
+  p q r _square-roots-of-resolvent :> squares
   squares len 0 = [ { } ] [
     squares first :> z
     env "z" z _bind "u" z _rat-sqrt _bind :> env2
@@ -1221,10 +1404,26 @@ IN: solve
     [ k _roots-of ] map { } [ cat ] reduce
   ] [ { } ] if ;
 
+\ The roots of a quartic whose coefficients but the constant one are rational and which is a quadratic in (x + s)^2,
+\ s = a3/(4 a4), such as (x^2+2*x+3)^2 - d; else { }.
+: _shifted-roots ( cs:list -- list )
+  cs len 5 = [ cs 1 5 slice [ _rat? ] all? ] [ false ] if [
+    _nothing "a0" cs 0 nth _bind "a1" cs 1 nth _bind "a2" cs 2 nth _bind "a3" cs 3 nth _bind "l" cs 4 nth _bind :> env
+    env "s" "a3/(4*l)" env _calc _bind :> env2
+    "a1/l-2*(a2/l)*s+8*s^3" env2 _calc :> q
+    q _s sym:zero? [
+      { "a0/l-(a1/l)*s+(a2/l)*s^2-3*s^4" "a2/l-6*s^2" "1" } [ env2 _calc ] map _quadratic-values
+      [ 2 _roots-of [ env2 "y" rot _bind "y-s" swap _calc ] map ] map { } [ cat ] reduce
+    ] [ { } ] if
+  ] [ { } ] if ;
+
 \ Exact roots of a factor of degree over 2 that has no rational root, or { }.
 : _structured-roots ( cs:list -- list )
   cs len 5 = [ cs _two-quadratics ] [ { } ] if :> pairs
-  pairs len 0 > [ pairs [ _quadratic-values ] map { } [ cat ] reduce ] [ cs _power-roots ] if ;
+  pairs len 0 > [ pairs [ _quadratic-values ] map { } [ cat ] reduce ] [
+    cs _power-roots :> powers
+    powers len 0 = [ cs _shifted-roots ] [ powers ] if
+  ] if ;
 
 \ The branches of the part of a factor that has no rational root and is of degree over 2.
 : _hard-branches ( rest:list m:int v:str -- list )
@@ -1264,6 +1463,16 @@ IN: solve
       v " does not occur in the equation: it holds only if " cat d _str cat " = 0" cat fail-range _nothing
     ] if
   ] if ;
+
+\ ---- letters in the lower coefficients ----
+
+\ Exact roots when the leading coefficient is a number and letters stand below it: a quadratic in x^k, or in
+\ (x + s)^2; else { }.
+: _lettered-roots ( cs:list -- list )
+  cs last _constant? [
+    cs _power-roots :> p
+    p len 0 > [ p ] [ cs _shifted-roots ] if
+  ] [ { } ] if ;
 
 \ ---- isolate ----
 
@@ -1307,6 +1516,7 @@ IN: solve
 : _from-coeffs ( cs:list l:any r:any v:str occ:int -- record )
   cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r v _constant-result ] [
     cs _upright :> cs2
+    cs len 3 > occ 1 = not and [ cs [ _constant? ] all? not ] [ false ] if [ cs2 _lettered-roots ] [ { } ] if :> lettered
     {
       [ occ 1 = ] [ l r v _peel-side ]
       [ cs len 2 = ] [ cs2 _linear-branches ]
@@ -1314,6 +1524,7 @@ IN: solve
       [ cs _binomial? ] [ cs2 _binomial-branches ]
       [ cs [ _rat? ] all? ] [ cs v _rational-solve ]
       [ cs [ _constant? ] all? ] [ cs v _decimal-branches ]
+      [ lettered len 0 > ] [ lettered [ { } _plain ] map ]
       [ "cannot isolate " v cat ": a polynomial of degree over 2 with letters in its coefficients" cat fail-range { } ]
     } cond
     :> found

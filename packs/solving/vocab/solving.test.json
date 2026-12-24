@@ -1064,5 +1064,61 @@
     "expect": {
       "error": "E_RANGE"
     }
+  },
+  {
+    "name": "an edge of the range of asin",
+    "ref": "hand: asin(cosh(1)) = pi/2 + i, the upper side of the cut",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "asin(x)=pi/2+i",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = sin(i+1/2*pi)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a letter with a zero coefficient is an unknown",
+    "ref": "hand: 0*y leaves y free",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x+0*y=5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "infinitely many solutions",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no unknown left, false",
+    "ref": "0 x is 0, never 5",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "0*x=5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the equations contradict each other",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no unknown left, true",
+    "ref": "0 x = 0 for every x",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "0*x=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "infinitely many solutions",
+      "enc": "utf8"
+    }
   }
 ]

@@ -312,6 +312,34 @@ IN: finance
     } cond
   ] map ;
 
+\ ---- private: logarithms and powers near 1 ----
+
+\ { term sum k done } of the series of atanh(v) and of e^y - 1.
+: _atanh-step ( st:list v2:num -- list )
+  st 0 nth v2 * :> t
+  st 2 nth 2 + :> k
+  st 1 nth t k int>num / + :> s
+  { t s k st 1 nth s = } ;
+
+: _expm1-step ( st:list y:num -- list )
+  st 2 nth 1 + :> k
+  st 0 nth y * k int>num / :> t
+  st 1 nth t + :> s
+  { t s k st 1 nth s = } ;
+
+\ ln x of an exact x above 0, accurate also near 1: 2 atanh((x - 1) / (x + 1)) there, from the exact difference.
+: _ln ( x:any -- num )
+  x 1 - math:>num :> u
+  u abs 0.4 < [
+    u u 2.0 + / :> v
+    v v * :> v2
+    { v v 1 false } [ dup 3 nth not ] [ v2 _atanh-step ] while 1 nth 2.0 *
+  ] [ x math:>num ln ] if ;
+
+\ e^y - 1, accurate also near 0.
+: _expm1 ( y:num -- num )
+  y abs 0.5 < [ { y y 1 false } [ dup 3 nth not ] [ y _expm1-step ] while 1 nth ] [ y exp 1.0 - ] if ;
+
 \ ---- private: the number of periods ----
 
 : _solves-power? ( g:any x:any estimate:num den:int -- bool )
@@ -321,7 +349,7 @@ IN: finance
 
 \ n with x^n = g, for x and g positive, x not 1 and g on the same side of 1 as x.
 : _log-periods ( g:any x:any places:str -- str )
-  g math:>num ln x math:>num ln / :> estimate
+  g _ln x _ln / :> estimate
   1 13 range [ :> den g x estimate den _solves-power? ] find 1 + :> den
   den 0 >
   [ estimate den int>num * round den rat:make places _show ]
@@ -442,7 +470,7 @@ META: with-functions
 \ ---- ops ----
 
 : present-value ( fv:str rate:str nper:str pmt:str="0" timing:choice{end|begin}=end places:str="" -- str )
-  "The present value of a future value and level payments: the input is the future value. Sign convention: money received is positive, money paid negative, so what you must pay in today for a future receipt of 1000 is negative. (The convention of spreadsheets and financial calculators: one equation then serves loans and savings and agrees with cash flows.) The rate is per period (0.05, 5% or 6%/12, above -100%) and nper is a whole number from 0 to 1200. timing says whether payments fall at the end or the start of each period. Exact; places rounds to that many decimals, halves away from zero. A calculation aid, not financial advice." doc
+  "The present value of a future value and level payments: the input is the future value. Sign convention: money received is positive, money paid negative, so what you must pay in today for a future receipt of 1000 is negative. (The convention of spreadsheets and financial calculators: one equation then serves loans and savings and agrees with cash flows.) The rate is per period (0.05, 5% or 6%/12, above -100%) and nper is a whole number from 0 to 1200. A % belongs to the one number it follows, so 67/10% is 67 divided by 10%: write 67/10 percent as 6.7% or 67%/10. timing says whether payments fall at the end or the start of each period. Exact; places rounds to that many decimals, halves away from zero. A calculation aid, not financial advice." doc
   "Finance" category
   fv _number :> w
   rate _rate :> r
@@ -496,7 +524,7 @@ META: number-of-periods
 ;
 
 : rate-per-period ( pv:str nper:str pmt:str fv:str="0" timing:choice{end|begin}=end places:str="" -- str )
-  "The rate per period at which the present value (the input), nper level payments and the future value balance. Sign convention: money received is positive, money paid negative. Every rate above -100% is searched. An exact rate proved by substitution (such as 0.1) is given in both modes; any other is E_RANGE in exact mode and a decimal marked with ~ in approx mode. A rate is written as a number: 0.1 is 10%. places rounds exact results only; a ~ decimal is printed in full. No rate, every rate, or nper of 0 is E_RANGE; Several rates are all listed, never one picked (counted for at most 30 periods when the signs change more than once). The exact rate is recognised when it is a fraction with a small denominator or at most 15 decimal places." doc
+  "The rate per period at which the present value (the input), nper level payments and the future value balance. Sign convention: money received is positive, money paid negative. Every rate above -100% is searched. An exact rate proved by substitution (such as 0.1) is given in both modes; any other is E_RANGE in exact mode and a decimal marked with ~ in approx mode. A rate is written as a number: 0.1 is 10%. places rounds exact results only; a ~ decimal is printed in full. It is found as 1 + rate in floating point, so its error is absolute, under 1e-15 measured for a single rate: a rate close to 0 has fewer correct digits. No rate, every rate, or nper of 0 is E_RANGE; Several rates are all listed, never one picked (counted for at most 30 periods when the signs change more than once). The exact rate is recognised when it is a fraction with a small denominator or at most 15 decimal places." doc
   "Finance" category
   pv _number :> v
   pmt _number :> p
@@ -512,7 +540,7 @@ META: rate-per-period
 ;
 
 : effective-rate ( nominal:str compounds:str="12" places:str="" -- str )
-  "The effective annual rate of a nominal annual rate compounded compounds times a year (1 to 1000): (1 + j/m)^m - 1, exact. Rates are written 0.06 or 6%. j/m must be above -100%. places rounds the result." doc
+  "The effective annual rate of a nominal annual rate compounded compounds times a year (1 to 1000): (1 + j/m)^m - 1, exact. Rates are written 0.06 or 6%. A % belongs to the one number it follows, so 67/10% is 67 divided by 10%: write 67/10 percent as 6.7% or 67%/10. j/m must be above -100%. places rounds the result." doc
   "Finance" category
   nominal _number :> j
   compounds "compounds" 1 1000 _whole :> m
@@ -527,14 +555,16 @@ META: effective-rate
 ;
 
 : nominal-rate ( effective:str compounds:str="12" places:str="" -- str )
-  "The nominal annual rate, compounded compounds times a year (1 to 1000), that has the given effective annual rate: m ((1 + e)^(1/m) - 1). It is exact when the root is a fraction (proved by substitution); otherwise E_RANGE in exact mode and a decimal marked with ~ in approx mode. e must be above -100%. places rounds exact results only." doc
+  "The nominal annual rate, compounded compounds times a year (1 to 1000), that has the given effective annual rate: m ((1 + e)^(1/m) - 1). It is exact when the root is a fraction (proved by substitution); otherwise E_RANGE in exact mode and a decimal marked with ~ in approx mode (measured relative error under 1e-14). e must be above -100%. places rounds exact results only." doc
   "Finance" category
   effective _rate :> e
   compounds "compounds" 1 1000 _whole :> m
   0 m 1 + range [ :> i { [ i 0 = ] [ -1 e - ] [ i m = ] [ 1 ] [ 0 ] } cond ] map :> cs
   1 e + math:>num 1.0 m int>num / fpow :> y
   cs y _exact-root :> found
-  found len 0 > [ found first 1 - m * places _show ] [ y 1.0 - m int>num * "the nominal rate" _inexact ] if ;
+  found len 0 > [ found first 1 - m * places _show ] [
+    1 e + _ln m int>num / _expm1 m int>num * "the nominal rate" _inexact
+  ] if ;
 
 META: nominal-rate
   use-when "You know the effective yearly rate and want the nominal rate for monthly or other compounding." ;
@@ -543,7 +573,7 @@ META: nominal-rate
 ;
 
 : compound ( amount:str rate:str nper:str places:str="" -- str )
-  "Compound growth of a single amount: amount (1 + rate)^nper, keeping the sign of the amount. The rate is per period, above -100%, and nper a whole number from 0 to 1200. Exact; places rounds the result." doc
+  "Compound growth of a single amount: amount (1 + rate)^nper, keeping the sign of the amount. The rate is per period, above -100%, and nper a whole number from 0 to 1200. A % belongs to the one number it follows, so 67/10% is 67 divided by 10%: write 67/10 percent as 6.7% or 67%/10. Exact; places rounds the result." doc
   "Finance" category
   amount _number rate _rate nper _nper _growth * places _show ;
 
@@ -582,7 +612,7 @@ META: net-present-value
 ;
 
 : internal-rate ( flows:str places:str="" -- str )
-  "The internal rate of return per period: the rate at which the net present value of the flows (the first at time 0) is 0. Every rate above -100% is searched. One rate is given as a number (0.1 is 10%): exact when substitution proves it, else E_RANGE in exact mode and a decimal marked with ~ in approx mode. Several rates are all listed, never one picked (only for at most 31 flows when the signs change more than once, else E_RANGE). An exact rate is recognised when it is a fraction with a small denominator or at most 15 decimal places. No rate, or every rate (all flows 0), is E_RANGE. places rounds exact results only." doc
+  "The internal rate of return per period: the rate at which the net present value of the flows (the first at time 0) is 0. Every rate above -100% is searched. One rate is given as a number (0.1 is 10%): exact when substitution proves it, else E_RANGE in exact mode and a decimal marked with ~ in approx mode. Several rates are all listed, never one picked (only for at most 31 flows when the signs change more than once, else E_RANGE). An exact rate is recognised when it is a fraction with a small denominator or at most 15 decimal places. A ~ rate is found as 1 + rate in floating point, so its error is absolute, under 1e-15 measured for a single rate: a rate close to 0 has fewer correct digits. No rate, or every rate (all flows 0), is E_RANGE. places rounds exact results only." doc
   "Finance" category
   flows _flows rev places "internal rate of return" "internal rates of return" _solve-rates ;
 

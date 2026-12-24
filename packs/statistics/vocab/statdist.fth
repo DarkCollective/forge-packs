@@ -37,7 +37,7 @@ USING: statdata ;
   x mu - sigma ratio ;
 
 : _normal-density ( z:num -- num )
-  z z * -0.5 * exp 0.3989422804014327 * ;
+  z statspecial:half-gauss 0.3989422804014327 * ;
 
 : normal-pdf ( x:any mu:any sigma:any -- num )
   "The density of the normal distribution with mean mu and standard deviation sigma at x." doc
@@ -85,8 +85,22 @@ USING: statdata ;
 : _z-quantile ( p:num q:num -- num )
   p q < [ p _upper-quantile neg ] [ q _upper-quantile ] if ;
 
+\ Within 0.01 of 1/2 a quantile is solved from its distance d from there: the tail differs from 1/2 by d, and keeps
+\ only as many digits of it as stand above its own rounding. d is taken from the argument before it is rounded.
+: _central-step ( x:num d:num central:quot density:quot -- num )
+  x x central call d - x density call / - ;
+
+\ The x above 0 with probability d between 0 and x, by Newton's method from the tangent at 0, which is below the root.
+: _central-root ( d:num central:quot density:quot -- num )
+  d 0.0 density call / :> x0
+  d 1.0e-9 < [ x0 ] [ 0 6 range x0 [ drop d central density _central-step ] reduce ] if ;
+
+: _z-central ( d:num -- num )
+  d [ 0.7071067811865476 * statspecial:erf 0.5 * ] [ _normal-density ] _central-root ;
+
 : _z-of ( p:any -- num )
-  p math:>num 1 p - math:>num _z-quantile ;
+  p half - math:>num :> d
+  d abs 0.01 < [ d abs _z-central d 0.0 < [ neg ] when ] [ p math:>num 1 p - math:>num _z-quantile ] if ;
 
 : normal-quantile ( p:any mu:any sigma:any -- any )
   "The x with the given probability below it, p above 0 and below 1. Exactly mu at p = 1/2." doc
@@ -116,9 +130,11 @@ USING: statdata ;
 : _newton ( x:num v:num s:num slope:num -- num )
   s ln v ln - slope / -20.0 max 20.0 min exp x * ;
 
+\ The Newton step, or -1, which is outside every bracket, where the slope of ln v is too small to divide by: far in a
+\ tail the density underflows while the tail is near 1.
 : _propose ( x:num v:num s:num density:quot rising:bool -- num )
   v 0.0 > [ x density call x * v / ] [ 0.0 ] if :> m
-  m 0.0 = [ -1.0 ] [ x v s m rising [ ] [ neg ] if _newton ] if ;
+  m 1.0e-290 < [ -1.0 ] [ x v s m rising [ ] [ neg ] if _newton ] if ;
 
 \ st is { x lo hi done count }.
 : _solve-step ( st:list s:num tail:quot density:quot rising:bool -- list )
@@ -150,23 +166,45 @@ USING: statdata ;
     a 0.5 - statspecial:stirlerr + a statspecial:stirlerr - a ln 0.5 * +
   ] [ a 0.5 + statspecial:lgamma a statspecial:lgamma - ] if ;
 
+: _huge ( -- num )
+  1.7976931348623157e308 ;
+
+\ Above 1.0e150 the square of t overflows. There df / (df + t^2) is under 1.0e-290, so the leading terms of the density and
+\ of the tail, taken through ln t, are exact to a float.
+: _t-far? ( t:num -- bool )
+  t abs 1.0e150 > ;
+
 : _t-density ( t:num df:num -- num )
-  t abs 1.0e150 min :> a
+  t abs :> a
   df 0.5 * _ln-half-ratio df 3.141592653589793 * ln 0.5 * -
-  df 1.0 + -0.5 * a a * df / statspecial:log1p * + exp ;
+  df 1.0 + -0.5 * t _t-far? [ a ln 2.0 * df ln - ] [ a a * df / statspecial:log1p ] if * + exp ;
+
+\ ln of 2 P(T > t) for a far t, without the term h (ln df - 2 ln t), where h = df / 2.
+: _t-far-factor ( h:num -- num )
+  h _ln-half-ratio h ln - 3.141592653589793 ln 0.5 * - ;
+
+: _t-far-upper ( t:num df:num -- num )
+  df 0.5 * :> h
+  df ln t ln 2.0 * - h * h _t-far-factor + exp 0.5 * ;
 
 \ The probability of exceeding t, t of 0 or more.
 : _t-upper ( t:num df:num -- num )
-  t 1.0e150 min :> a
-  a a * :> a2
-  df 0.5 * 0.5 df df a2 + / a2 df a2 + / statspecial:beta-pq 0 nth 0.5 * ;
+  t _t-far? [ t df _t-far-upper ] [
+    t t * :> a2
+    df 0.5 * 0.5 df df a2 + / a2 df a2 + / statspecial:beta-pq 0 nth 0.5 *
+  ] if ;
+
+\ x as a float; the tails of t are not 0 for a huge x, so it is not clamped.
+: _t-arg ( x:any -- num )
+  x _huge > x _huge neg < or [ "x is beyond the largest float" fail-range ] when
+  x math:>num ;
 
 : t-pdf ( x:any df:any -- num )
   "The density of Student's t distribution with df degrees of freedom at x." doc
   "Statistics" category
   df _check-df
   "the t density" { x df } need-approx
-  x 1.0e150 _clamped df math:>num _t-density ;
+  x _t-arg df math:>num _t-density ;
 
 : _t-tail ( x:num df:num upper:bool -- num )
   x abs df _t-upper :> u
@@ -176,7 +214,7 @@ USING: statdata ;
   df _check-df
   x 0 = x math:exact? and [ half ] [
     "the t probability" { x df } need-approx
-    x 1.0e150 _clamped df math:>num upper _t-tail
+    x _t-arg df math:>num upper _t-tail
   ] if ;
 
 : t-cdf ( x:any df:any -- any )
@@ -189,10 +227,30 @@ USING: statdata ;
   "Statistics" category
   x df true _t-prob ;
 
+\ ln of the t with the upper tail s, from the far form of the tail.
+: _t-far-ln-root ( s:num df:num -- num )
+  df 0.5 * :> h
+  df ln s ln 2.0 ln + h _t-far-factor - h / - 0.5 * ;
+
+: _t-far-root ( lnt:num -- num )
+  lnt _huge ln > [ "the quantile is beyond the largest float" fail-range ] when
+  lnt exp ;
+
 : _t-positive ( s:num df:num -- num )
   s _tail-guard
-  s _upper-quantile 0.1 max :> x0
-  s x0 1.0e150 [ df _t-upper ] [ df _t-density ] false _solve ;
+  s df _t-far-ln-root :> lnt
+  lnt 1.0e150 ln > [ lnt _t-far-root ] [
+    s _upper-quantile 0.1 max :> x0
+    s x0 1.0e150 [ df _t-upper ] [ df _t-density ] false _solve
+  ] if ;
+
+\ The t above 0 with probability d between 0 and t: half the regularized incomplete beta function at t^2 / (df + t^2).
+: _t-central ( d:num df:num -- num )
+  d [
+    :> t
+    t t * :> a2
+    0.5 df 0.5 * a2 df a2 + / df df a2 + / statspecial:beta-pq 0 nth 0.5 *
+  ] [ df _t-density ] _central-root ;
 
 : t-quantile ( p:any df:any -- any )
   "The t with the given probability below it, p above 0 and below 1. Exactly 0 at p = 1/2." doc
@@ -201,7 +259,12 @@ USING: statdata ;
   df _check-df
   p _half-rat [ 0 ] [
     "the t quantile" { p df } need-approx
-    p half < [ p math:>num df math:>num _t-positive neg ] [ 1 p - math:>num df math:>num _t-positive ] if
+    p half - math:>num :> d
+    d abs 0.01 < [
+      d abs df math:>num _t-central d 0.0 < [ neg ] when
+    ] [
+      p half < [ p math:>num df math:>num _t-positive neg ] [ 1 p - math:>num df math:>num _t-positive ] if
+    ] if
   ] if ;
 
 \ ---- chi-square ----
@@ -259,10 +322,24 @@ USING: statdata ;
     p ln df 0.5 * 1.0 + statspecial:lgamma + df 0.5 * / exp 2.0 *
   ] if 1.0e-290 max ;
 
+\ ln of the x where the leading term (x/2)^a / gamma(a + 1) of P is p, with a = df / 2. The root is that x times 1 + O(x).
+: _chi-ln-leading ( p:num df:num -- num )
+  df 0.5 * :> a
+  p ln a 1.0 + statspecial:lgamma + a / 2.0 ln + ;
+
+\ (p gamma(a + 1))^(1/a) 2, the root of the leading term, for a near 1 or below.
+: _chi-leading ( p:num df:num -- num )
+  df 0.5 * :> a
+  p a 1.0 + statspecial:lgamma exp * 1.0 a / fpow 2.0 * ;
+
+\ Under 1.0e-280 the leading term is the root, which is 0 once it is under the smallest float. Only a below 1.1 reaches
+\ that far down.
 : _chi-root ( p:num q:num df:num -- num )
-  p q df _chi-guess :> x0
-  p q <= [ p x0 1.0e300 [ df _chi-pq 0 nth ] [ df _chi-density ] true _solve ]
-  [ q x0 1.0e300 [ df _chi-pq 1 nth ] [ df _chi-density ] false _solve ] if ;
+  p df _chi-ln-leading 1.0e-280 ln < [ p df _chi-leading ] [
+    p q df _chi-guess :> x0
+    p q <= [ p x0 1.0e300 [ df _chi-pq 0 nth ] [ df _chi-density ] true _solve ]
+    [ q x0 1.0e300 [ df _chi-pq 1 nth ] [ df _chi-density ] false _solve ] if
+  ] if ;
 
 : chi-square-quantile ( p:any df:any -- any )
   "The x with the given probability below it, p from 0 to below 1. Exactly 0 at p = 0." doc
