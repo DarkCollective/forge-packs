@@ -26,7 +26,8 @@ beforeAll(async () => {
   runner = await makeRunner();
 }, 60_000);
 
-type Row = readonly [f: string, a: string, b: string, integral: number];
+/** The integrand, the limits and the integral, with its imaginary part where the integrand is not real there. */
+type Row = readonly [f: string, a: string, b: string, integral: number, imaginary?: number];
 
 /** F(b) - F(a), as its real and imaginary parts. */
 const difference = async (f: string, a: string, b: string): Promise<[number, number]> => {
@@ -42,11 +43,11 @@ const difference = async (f: string, a: string, b: string): Promise<[number, num
   return [Number(m[1]), Number(m[2])];
 };
 
-const agrees = async ([f, a, b, integral]: Row): Promise<void> => {
+const agrees = async ([f, a, b, integral, imaginary = 0]: Row): Promise<void> => {
   const [re, im] = await difference(f, a, b);
-  const bound = 1e-9 * Math.max(1, Math.abs(integral));
+  const bound = 1e-9 * Math.max(1, Math.abs(integral), Math.abs(imaginary));
   expect(Math.abs(re - integral), `${f} from ${a} to ${b}: ${re}`).toBeLessThan(bound);
-  expect(Math.abs(im), `${f} from ${a} to ${b}: ${im}i`).toBeLessThan(bound);
+  expect(Math.abs(im - imaginary), `${f} from ${a} to ${b}: ${im}i`).toBeLessThan(bound);
 };
 
 describe("powers of a quadratic (reduction formula)", () => {
@@ -81,5 +82,28 @@ describe("powers of a quadratic (reduction formula)", () => {
     expect(await runner.text('"1/(x^2+1)^7" "x" calculus:antiderivative')).toMatch(
       /^error E_RANGE: no closed form found/,
     );
+  });
+});
+
+describe("antiderivatives whose integrand is real on part of the line only", () => {
+  test.each<Row>([
+    ["sqrt(-x)", "-3.9442", "-0.8411", 4.707866473531511],
+    ["sqrt(-x)", "-4.3535", "-0.3192", 5.935503553219531],
+    ["sqrt(-x)", "3.0255", "4.9014", 0.0, 3.725811536013598],
+    ["sqrt(-x)", "0.0179", "0.7357", 0.0, 0.4190911875514019],
+    ["sqrt(x-3)", "0.4519", "0.7163", 0.0, 0.41090999860370897],
+    ["sqrt(x-3)", "-2.3714", "1.0388", 0.0, 6.468258119454446],
+    ["sqrt(x-3)", "3.7108", "4.6938", 1.0700974047883356],
+    ["sqrt(x-3)", "5.951", "6.3415", 0.6925448543413816],
+    ["x*ln(x-3)", "1.2862", "2.2706", 0.23319490792412018, 5.499851044491841],
+    ["x*ln(x-3)", "-3.4539", "-0.0432", -9.872441986320466, -18.73576581770552],
+    ["x*ln(x-3)", "5.8367", "7.6376", 16.00742163214902],
+    ["x*ln(x-3)", "3.8578", "7.0154", 15.084207764576806],
+    ["sqrt(x-100)", "85.8918", "98.5722", 0.0, 34.190373105087936],
+    ["sqrt(x-100)", "81.9659", "93.3744", 0.0, 39.68679479698619],
+    ["sqrt(x-100)", "108.9189", "127.2487", 77.06874907751654],
+    ["sqrt(x-100)", "132.6101", "136.8003", 24.681186366266886],
+  ])("%s from %s to %s", async (...row) => {
+    await agrees(row);
   });
 });

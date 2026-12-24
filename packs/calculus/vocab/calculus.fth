@@ -234,11 +234,12 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- private: checking an antiderivative ----
 
-\ var takes the point p, every other variable (a parameter) a fixed value of its own.
-: _sample-env ( vars:list var:str p:num -- record )
+\ var takes the point p, every other variable (a parameter) a fixed value of its own, exact when p is.
+: _sample-env ( vars:list var:str p:any -- record )
+  p type "num" = [ 0.61803 1.21 ] [ 61803 100000 rat:make 121 100 rat:make ] if :> base :> step
   vars { } >record [
     :> name :> acc
-    name var = [ acc name p put ] [ acc name acc keys len int>num 0.61803 * 1.21 + put ] if
+    name var = [ acc name p put ] [ acc name acc keys len step * base + put ] if
   ] reduce ;
 
 \ 1 when the two expressions agree at the point, 0 when they differ, -1 when the point is outside their domain.
@@ -249,13 +250,33 @@ MEMO: _shapes ( -- ext{symlib} )
     va vb - _magnitude 0.0000001 vb _magnitude 1.0 + * <= [ 1 ] [ 0 ] if
   ] [ drop -1 ] try ;
 
+\ Sample points: the usual ones, then more on both sides and close to zero, for a function defined on a part of the
+\ line only.
+: _points ( -- list ) { 0.3137 0.7071 1.618 -0.4142 2.7183 -1.3172 0.1193 4.2361 } ;
+: _more-points ( -- list )
+  { 5.5183 9.7321 17.281 103.71 -2.9173 -7.4091 -15.803 -104.29 0.0137 -0.0229 0.0561 } ;
+
+\ The same points as exact numbers, where a root or a logarithm of a negative number has its complex value.
+: _exact-points ( -- list )
+  _points _more-points cat [ 10000.0 * round num>int 10000 rat:make ] map ;
+
+: _agreements ( a:any b:any var:str vars:list points:list -- list )
+  points [ :> p a b vars var p _sample-env _agree ] map ;
+
+: _enough? ( r:list -- bool ) r [ 1 = ] filter len 3 >= ;
+
+\ r, extended by the agreements at more points while fewer than three points are defined and none differs.
+: _extend ( r:list a:any b:any var:str vars:list points:list -- list )
+  r [ 0 = ] any? r _enough? or [ r ] [ r a b var vars points _agreements cat ] if ;
+
 \ Equal at every point where both are defined, and defined at three points at least.
 : _numeric-equal? ( a:any b:any var:str -- bool )
   a sym:>sym b sym:>sym + _vars :> names
   names var contains? [ names ] [ names var append ] if :> vars
-  { 0.3137 0.7071 1.618 -0.4142 2.7183 -1.3172 0.1193 4.2361 }
-  [ :> p a b vars var p _sample-env _agree ] map :> r
-  r [ 0 = ] any? not r [ 1 = ] filter len 3 >= and ;
+  a b var vars _points _agreements
+  a b var vars _more-points _extend
+  a b var vars _exact-points _extend :> r
+  r [ 0 = ] any? not r _enough? and ;
 
 : _verified? ( big:any f:any var:str rules:ext{symlib} -- bool )
   big var rules _d1 :> back
