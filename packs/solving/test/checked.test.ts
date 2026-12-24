@@ -146,3 +146,43 @@ describe("a solution that is costly to substitute exactly", () => {
     expect(lines.filter((l) => l.startsWith("x = "))).toHaveLength(count);
   });
 });
+
+describe("a quartic that is two rational quadratics with large coefficients", () => {
+  // the roots are those of the two factors, by the quadratic formula
+  const factor = (b: number, c: number): [number, number][] => {
+    const d = b * b - 4 * c;
+    const s = Math.sqrt(Math.abs(d)) / 2;
+    return d >= 0
+      ? [
+          [-b / 2 + s, 0],
+          [-b / 2 - s, 0],
+        ]
+      : [
+          [-b / 2, s],
+          [-b / 2, -s],
+        ];
+  };
+
+  test.each<[string, number, number, number, number]>([
+    ["(x^2-5)*(x^2+9/5*x+9/2)=0", 0, -5, 9 / 5, 9 / 2],
+    ["(x^2+7/11*x+13/3)*(x^2-9/13*x-17/7)=0", 7 / 11, 13 / 3, -9 / 13, -17 / 7],
+    ["(x^2+13*x+103)*(x^2-97/89*x+47)=0", 13, 103, -97 / 89, 47],
+  ])("%s", async (equation, b, c, d, e) => {
+    const out = await top(`${JSON.stringify(equation)} "x" solving:polynomial`);
+    const values = (out as Value & { v: string }).v
+      .split("\n")
+      .filter((l) => l.startsWith("x = "))
+      .map((l) => l.slice(4));
+    expect(values).toHaveLength(4);
+    const got: [number, number][] = [];
+    for (const value of values) {
+      const num = await rt.run(
+        `"${value}" sym:parse { } >record sym:eval math:>num dup math:re math:>num swap math:im math:>num`,
+      );
+      if (!num.ok) throw new Error(`${value}: ${num.error.message}`);
+      got.push(num.stack.map((v) => Number((v as Value & { v: unknown }).v)) as [number, number]);
+    }
+    for (const [re, im] of [...factor(b, c), ...factor(d, e)])
+      expect(Math.min(...got.map(([x, y]) => Math.hypot(x - re, y - im)))).toBeLessThan(1e-9);
+  });
+});

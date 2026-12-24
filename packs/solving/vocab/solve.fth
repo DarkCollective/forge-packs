@@ -1304,12 +1304,72 @@ META: names-of
     { 0 "(p-d)/2" env2 _calc "(p+d)/2" env2 _calc }
   ] if ;
 
+\ The value of z^3 + a z^2 + b z + c.
+: _cubic-at ( a:int b:int c:int z:int -- int )
+  z a + z * b + z * c + ;
+
+\ Halve [lo, hi], where the cubic is monotone and changes sign, down to neighbours or to a root; fl is its value at lo.
+: _cubic-halve ( a:int b:int c:int lo:int hi:int fl:int -- list )
+  { lo hi { } }
+  [
+    :> st
+    st 0 nth :> m
+    st 1 nth :> n
+    n m - 1 > st 2 nth len 0 = and [
+      m n + 2 div :> mid
+      a b c mid _cubic-at :> f
+      {
+        [ f 0 = ] [ { m n { mid } } ]
+        [ f 0 < fl 0 < = ] [ { mid n { } } ]
+        [ { m mid { } } ]
+      } cond true
+    ] [ st false ] if
+  ] loop 2 nth ;
+
+\ The integer root in [lo, hi] of that cubic, monotone there, as a list of at most one.
+: _cubic-bisect ( a:int b:int c:int lo:int hi:int -- list )
+  lo hi > [ { } ] [
+    a b c lo _cubic-at :> fl
+    a b c hi _cubic-at :> fh
+    {
+      [ fl 0 = ] [ { lo } ]
+      [ fh 0 = ] [ { hi } ]
+      [ fl 0 < fh 0 < = ] [ { } ]
+      [ a b c lo hi fl _cubic-halve ]
+    } cond
+  ] if ;
+
+\ The positive integer roots of z^3 + a z^2 + b z + c: between the turning points, where it is monotone, by halving,
+\ and near each turning point one by one.
+: _cubic-roots ( a:int b:int c:int -- list )
+  a abs b abs max c abs max 1 + :> top
+  a a * 3 b * - :> d
+  d 0 > [ d _isqrt ] [ 0 ] if :> s
+  a neg s - 3 div :> first
+  a neg s + 3 div :> second
+  { -3 -2 -1 0 1 2 3 } [ :> k first k + ] map
+  { -3 -2 -1 0 1 2 3 } [ :> k second k + ] map cat
+  [ :> z z 0 > [ a b c z _cubic-at 0 = ] [ false ] if ] filter :> near
+  near
+  a b c 1 first 3 - _cubic-bisect cat
+  a b c first 3 + 1 max second 3 - _cubic-bisect cat
+  a b c second 3 + 1 max top _cubic-bisect cat ;
+
+\ The squares u^2 = z of rationals u that are roots of the resolvent cubic. With t = w/l the quartic has integer
+\ coefficients, and a factor t^2 + u t + v of it has an integer u l (Gauss).
+: _square-roots-of-resolvent ( p:any q:any r:any -- list )
+  { p q r } 1 [ rat:den _lcm ] reduce :> l
+  l l * :> l2
+  p rat:num l2 * p rat:den div :> pi
+  q rat:num l2 * l * q rat:den div :> qi
+  r rat:num l2 * l2 * r rat:den div :> ri
+  pi 2 * pi pi * 4 ri * - qi qi * neg _cubic-roots
+  [ :> z z 2 _iroot 0 >= ] filter [ l2 rat:ratio ] map ;
+
 \ The same with a term q t, q not 0: u^2 is a rational root of the resolvent cubic.
 : _split-general ( p:any q:any r:any -- list )
   _nothing "p" p _bind "q" q _bind "r" r _bind :> env
-  { "-q^2" "p^2-4*r" "2*p" "1" } [ env _calc ] map :> resolvent
-  [ resolvent _rational-roots second ] [ drop { } ] try
-  [ :> z z rat:num 0 > [ z _rat-sqrt _no? not ] [ false ] if ] filter :> squares
+  p q r _square-roots-of-resolvent :> squares
   squares len 0 = [ { } ] [
     squares first :> z
     env "z" z _bind "u" z _rat-sqrt _bind :> env2
