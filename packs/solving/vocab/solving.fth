@@ -107,6 +107,11 @@ IN: solving
 : _names-list ( t:str -- list )
   t "," split [ _trim ] map [ len 0 > ] filter ;
 
+\ Every letter that the lines of a system write, each once, in order.
+: _letters-used ( lines:list -- list )
+  lines [ solve:names-of ] map { } [ cat ] reduce
+  { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce sort ;
+
 \ One line for each unknown of a solved system.
 : _assignments ( res:record -- str )
   res "names" get :> names
@@ -188,7 +193,10 @@ META: root
 : linear ( x:str vars:str="" -- str )
   "Solve a system of linear equations, one to a line or separated by semicolons, with whole, fraction or decimal coefficients, exactly; a decimal such as 0.5 is read as the fraction it writes. The answer is one line per unknown, or says there is no solution or there are infinitely many. The unknowns are all the letters used, or those of vars (separated by commas). At most 32 equations and 16 unknowns; a product of unknowns is E_RANGE, as is a decimal with over 40 digits or an exponent over 30." doc
   "Solving" category
-  x _lines [ _in-exact ] map vars _names-list solve:linear :> res
+  x _lines :> lines
+  lines [ _in-exact ] map :> eqs
+  vars _names-list :> given
+  eqs given len 0 = [ lines _letters-used ] [ given ] if solve:linear :> res
   res "status" get {
     "unique" [ res _assignments ]
     "many" [ "infinitely many solutions" ]

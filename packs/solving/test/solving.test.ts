@@ -477,6 +477,19 @@ describe("a ratio of logarithms that is a fraction (seed 61)", () => {
   }, 60_000);
 });
 
+describe("the unknowns of a linear system are the letters written", () => {
+  test.each([
+    ["x+0*y=5", "", "infinitely many solutions"],
+    ["x+y-y=5", "", "infinitely many solutions"],
+    ["x+0*y=5", "x,y", "infinitely many solutions"],
+    ["x+0*y=5", "x", "x = 5"],
+    ["x+0*y=5; y=2", "", "x = 5\ny = 2"],
+    ["0*x=1", "", "no solution: the equations contradict each other"],
+  ])("%s with vars '%s'", async (system, vars, want) => {
+    expect(await text("linear", [system, vars])).toBe(want);
+  });
+});
+
 describe("linear systems with a known solution (seed 31)", () => {
   test("unique, none and infinitely many are told apart", async () => {
     const r = rng(31);

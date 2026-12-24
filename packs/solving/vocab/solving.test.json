@@ -1078,5 +1078,19 @@
       "value": "x = sin(i+1/2*pi)",
       "enc": "utf8"
     }
+  },
+  {
+    "name": "a letter with a zero coefficient is an unknown",
+    "ref": "hand: 0*y leaves y free",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "x+0*y=5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "infinitely many solutions",
+      "enc": "utf8"
+    }
   }
 ]

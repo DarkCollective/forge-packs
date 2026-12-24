@@ -170,6 +170,15 @@ IN: solve
 
 \ ---- input ----
 
+: names-of ( t:str -- list )
+  "The names of the unknowns in the text of an equation as it is written, also one that sym:parse drops, as y in 0*y." doc
+  "Solving" category
+  t _names ;
+
+META: names-of
+  helper ;
+;
+
 : _sides ( eq:ext{sym} -- any any )
   eq _str :> t
   t len 2000 > [ "the equation is over 2000 characters" fail-range ] when
