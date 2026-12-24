@@ -1219,12 +1219,30 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- words on expressions ----
 
+\ Whether ln(0) stands somewhere in e.
+: _ln-zero? ( e:any -- bool )
+  e _shape :> s
+  s 0 nth :> tag
+  {
+    [ tag "add" = tag "mul" = or tag "pow" = or ] [ s 1 nth recurse s 2 nth recurse or ]
+    [ tag "fn" = ] [ s 1 nth "ln" = [ s 2 nth _zero? ] [ false ] if s 2 nth recurse or ]
+    [ false ]
+  } cond ;
+
+\ The derivative of a power of 0 with var in its exponent comes out with ln(0): there is none.
+: _check-derivative ( d:any -- any )
+  d sym:>sym _ln-zero? [
+    "no derivative: it would hold ln(0), which has no value (a power of 0 whose exponent depends on the variable is "
+    "0 where the exponent is positive, 1 where it is 0 and has no value where it is negative)" cat fail-range
+  ] when
+  d ;
+
 : deriv-with ( e:any var:str rules:ext{symlib} -- any )
   "The derivative of the expression e with respect to var, by the section d of the given library (merge calculus:lib with symlib:base and your own rules), then simplified with the base rules. A function the library does not know stays as d(f(x),x)." doc
   "Calculus" category
   e _check-expr var _check-var :> v :> x
   x v _radians
-  x v rules _d1 :> out
+  x v rules _d1 _check-derivative :> out
   out v _radians
   out ;
 
@@ -1237,7 +1255,7 @@ META: deriv-with
   "Calculus" category
   e _check-expr var _check-var :> v :> x
   x v _radians
-  x v order calculus:lib _d ;
+  x v order calculus:lib _d order 0 > [ _check-derivative ] when ;
 
 META: deriv
   helper ;
@@ -1323,7 +1341,7 @@ META: integrate-num
 : _var-in ( t:str -- str ) t _trim _check-var ;
 
 : derivative ( x:str var:str="x" order:int[0..32]=1 -- str )
-  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. The derivative of abs(u) holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. A power of 0 with the variable in its exponent (0^x) has no derivative: E_RANGE. The derivative of abs(u) holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in order calculus:deriv sym:>str ;
 

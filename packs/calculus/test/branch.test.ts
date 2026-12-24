@@ -58,3 +58,22 @@ describe("Taylor polynomials at a branch point", () => {
     expect(await taylor(f, point, order)).toBe(want);
   });
 });
+
+describe("the derivative of a power of 0", () => {
+  const derivative = (f: string, order = 1): Promise<string> =>
+    runner.text(`"${f}" "x" ${order} calculus:derivative`);
+
+  // 0^x is 0 for x > 0, 1 at 0 and has no value for x < 0
+  test.each(["0^x", "0^(x^2)", "(x-x)^x", "x*0^x", "0^sin(x)"])("%s is refused", async (f) => {
+    expect(await derivative(f)).toMatch(/^error E_RANGE: .*ln\(0\)/);
+    expect(await derivative(f, 2)).toMatch(/^error E_RANGE: .*ln\(0\)/);
+  });
+
+  test.each([
+    ["0^x", 0, "str:0^x"],
+    ["x+0^2", 1, "str:1"],
+    ["0^a*x", 1, "str:0^a"],
+  ])("%s to order %s", async (f, order, want) => {
+    expect(await derivative(f, order)).toBe(want);
+  });
+});
