@@ -85,8 +85,22 @@ USING: statdata ;
 : _z-quantile ( p:num q:num -- num )
   p q < [ p _upper-quantile neg ] [ q _upper-quantile ] if ;
 
+\ Within 0.01 of 1/2 a quantile is solved from its distance d from there: the tail differs from 1/2 by d, and keeps
+\ only as many digits of it as stand above its own rounding. d is taken from the argument before it is rounded.
+: _central-step ( x:num d:num central:quot density:quot -- num )
+  x x central call d - x density call / - ;
+
+\ The x above 0 with probability d between 0 and x, by Newton's method from the tangent at 0, which is below the root.
+: _central-root ( d:num central:quot density:quot -- num )
+  d 0.0 density call / :> x0
+  d 1.0e-9 < [ x0 ] [ 0 6 range x0 [ drop d central density _central-step ] reduce ] if ;
+
+: _z-central ( d:num -- num )
+  d [ 0.7071067811865476 * statspecial:erf 0.5 * ] [ _normal-density ] _central-root ;
+
 : _z-of ( p:any -- num )
-  p math:>num 1 p - math:>num _z-quantile ;
+  p half - math:>num :> d
+  d abs 0.01 < [ d abs _z-central d 0.0 < [ neg ] when ] [ p math:>num 1 p - math:>num _z-quantile ] if ;
 
 : normal-quantile ( p:any mu:any sigma:any -- any )
   "The x with the given probability below it, p above 0 and below 1. Exactly mu at p = 1/2." doc
@@ -230,6 +244,14 @@ USING: statdata ;
     s x0 1.0e150 [ df _t-upper ] [ df _t-density ] false _solve
   ] if ;
 
+\ The t above 0 with probability d between 0 and t: half the regularized incomplete beta function at t^2 / (df + t^2).
+: _t-central ( d:num df:num -- num )
+  d [
+    :> t
+    t t * :> a2
+    0.5 df 0.5 * a2 df a2 + / df df a2 + / statspecial:beta-pq 0 nth 0.5 *
+  ] [ df _t-density ] _central-root ;
+
 : t-quantile ( p:any df:any -- any )
   "The t with the given probability below it, p above 0 and below 1. Exactly 0 at p = 1/2." doc
   "Statistics" category
@@ -237,7 +259,12 @@ USING: statdata ;
   df _check-df
   p _half-rat [ 0 ] [
     "the t quantile" { p df } need-approx
-    p half < [ p math:>num df math:>num _t-positive neg ] [ 1 p - math:>num df math:>num _t-positive ] if
+    p half - math:>num :> d
+    d abs 0.01 < [
+      d abs df math:>num _t-central d 0.0 < [ neg ] when
+    ] [
+      p half < [ p math:>num df math:>num _t-positive neg ] [ 1 p - math:>num df math:>num _t-positive ] if
+    ] if
   ] if ;
 
 \ ---- chi-square ----
