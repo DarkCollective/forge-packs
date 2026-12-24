@@ -28,7 +28,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { makeRunner } from "./helpers/runtime.js";
 import type { Runner } from "./helpers/runtime.js";
 
-const LIB_HASH = "97a99834d421007f600f5d89c7ef3ec052250e0f2ca09f6666df716a5062c415";
+const LIB_HASH = "f0ce809b7a34c7134639c09b1c182425e26e7db7ce62f3e05736b6dc823ffc16";
 const SHAPES_HASH = "6b07c77b8e5a8a1a61dc5be2e4a77d805d2d6515d03214f30a76d7bc66e75d63";
 
 let r: Runner;
