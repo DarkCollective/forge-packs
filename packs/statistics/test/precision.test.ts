@@ -83,7 +83,7 @@ describe("normal and t quantiles", () => {
   test.each([
     ["student-t", "0.9847683", { df: "593488" }, 2.1640175511020976, 4e-11],
     ["student-t", "0.499999999998", { df: "100.822" }, -5.025702728611473e-12, 1e-13],
-    ["normal", "0.500000000001", {}, 2.5066282746310005e-12, 1e-12],
+    ["normal", "0.500000000001", {}, 2.506628274631e-12, 1e-12],
   ] as const)("%s at p = %s %o", async (op, p, params, want, bound) => {
     const got = Number(await out(baker, op, p, { what: "quantile", ...params }, { approx: true }));
     expect([Math.abs(got / want - 1) < bound, got]).toEqual([true, got]);
