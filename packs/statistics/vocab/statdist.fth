@@ -293,10 +293,24 @@ USING: statdata ;
     p ln df 0.5 * 1.0 + statspecial:lgamma + df 0.5 * / exp 2.0 *
   ] if 1.0e-290 max ;
 
+\ ln of the x where the leading term (x/2)^a / gamma(a + 1) of P is p, with a = df / 2. The root is that x times 1 + O(x).
+: _chi-ln-leading ( p:num df:num -- num )
+  df 0.5 * :> a
+  p ln a 1.0 + statspecial:lgamma + a / 2.0 ln + ;
+
+\ (p gamma(a + 1))^(1/a) 2, the root of the leading term, for a near 1 or below.
+: _chi-leading ( p:num df:num -- num )
+  df 0.5 * :> a
+  p a 1.0 + statspecial:lgamma exp * 1.0 a / fpow 2.0 * ;
+
+\ Under 1.0e-280 the leading term is the root, which is 0 once it is under the smallest float. Only a below 1.1 reaches
+\ that far down.
 : _chi-root ( p:num q:num df:num -- num )
-  p q df _chi-guess :> x0
-  p q <= [ p x0 1.0e300 [ df _chi-pq 0 nth ] [ df _chi-density ] true _solve ]
-  [ q x0 1.0e300 [ df _chi-pq 1 nth ] [ df _chi-density ] false _solve ] if ;
+  p df _chi-ln-leading 1.0e-280 ln < [ p df _chi-leading ] [
+    p q df _chi-guess :> x0
+    p q <= [ p x0 1.0e300 [ df _chi-pq 0 nth ] [ df _chi-density ] true _solve ]
+    [ q x0 1.0e300 [ df _chi-pq 1 nth ] [ df _chi-density ] false _solve ] if
+  ] if ;
 
 : chi-square-quantile ( p:any df:any -- any )
   "The x with the given probability below it, p from 0 to below 1. Exactly 0 at p = 0." doc

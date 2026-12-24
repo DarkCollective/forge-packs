@@ -296,7 +296,7 @@ META: student-t
 ;
 
 : chi-square ( x:str what:choice{cdf|sf|pdf|quantile}=cdf df:str="1" -- str )
-  "The chi-square distribution with df degrees of freedom (1/10 to 1000000). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability from 0 to below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (0 at x of 0 or less). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 1e-12 up to 1000000, pdf under 1e-12, quantile under 1e-13 (tested up to 1000). Bad df or probability, or the density at 0 below 2 degrees of freedom, is E_RANGE." doc
+  "The chi-square distribution with df degrees of freedom (1/10 to 1000000). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability from 0 to below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (0 at x of 0 or less). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 1e-12 up to 1000000, pdf under 1e-12, quantile under 1e-13 (tested up to 1000). A quantile under the smallest float is 0. Bad df or probability, or the density at 0 below 2 degrees of freedom, is E_RANGE." doc
   "Statistics" category
   x "the input" _param :> v
   df "the degrees of freedom" _param :> n

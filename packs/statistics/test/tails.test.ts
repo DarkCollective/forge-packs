@@ -15,8 +15,8 @@
  */
 
 /*
- * The far tails of Student's t. The expected values were computed
- * independently at 50 digits (the regularized incomplete beta function and its inverse).
+ * The far tails of Student's t and the chi-square quantile that underflows. The expected values were computed
+ * independently at 50 digits (the regularized incomplete beta and gamma functions, and their inverses).
  */
 import type { Baker } from "@forge/worker";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -73,5 +73,24 @@ describe("Student's t far out", () => {
     expect(await out(baker, "student-t", "1e-300", { what: "quantile", df: "0.1" }, APPROX)).toBe(
       "error E_RANGE",
     );
+  });
+});
+
+describe("the chi-square quantile close to 0", () => {
+  test.each([
+    ["1e-14", "0.1", 1.1689264114572999363e-280],
+    ["1e-15", "0.1", 1.1689264114572999363e-300],
+    ["1e-280", "2", 2e-280],
+  ])("p %s df %s", async (p, df, want) => {
+    await near("chi-square", p, { what: "quantile", df }, want);
+  });
+
+  test("is 0 under the smallest float", async () => {
+    for (const [p, df] of [
+      ["1e-200", "0.1"],
+      ["1e-300", "1"],
+    ] as const) {
+      expect(await out(baker, "chi-square", p, { what: "quantile", df }, APPROX)).toBe("0.0");
+    }
   });
 });
