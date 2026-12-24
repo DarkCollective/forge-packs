@@ -75,7 +75,7 @@ describe("powers of a quadratic (reduction formula)", () => {
     ["1/((x-1)^2*(x^2+4)^2)", "1.432", "3.3977", 0.03567258551462777],
     ["1/((x-1)^2*(x^2+4)^2)", "2.1426", "2.472", 0.002294723972005155],
   ])("%s from %s to %s", async (...row) => {
-    await agrees(row);
+    await agrees(row as unknown as Row);
   });
 
   test("a quadratic to a power over 6 is refused", async () => {
@@ -104,7 +104,7 @@ describe("antiderivatives whose integrand is real on part of the line only", () 
     ["sqrt(x-100)", "108.9189", "127.2487", 77.06874907751654],
     ["sqrt(x-100)", "132.6101", "136.8003", 24.681186366266886],
   ])("%s from %s to %s", async (...row) => {
-    await agrees(row);
+    await agrees(row as unknown as Row);
   });
 });
 
@@ -135,7 +135,7 @@ describe("one over the square root of a quadratic", () => {
     ["1/sqrt(1-100*x^2)", "-0.066", "-0.0038", 0.06828096095890059],
     ["1/sqrt(1-100*x^2)", "-0.0016", "0.0834", 0.10023186101578488],
   ])("%s from %s to %s", async (...row) => {
-    await agrees(row);
+    await agrees(row as unknown as Row);
   });
 
   test.each(["1/sqrt(-x^2-1)", "1/sqrt((x-1)^2)", "1/sqrt(a*x^2+1)", "1/sqrt(x^4+1)"])(
@@ -156,7 +156,7 @@ describe("one over the square root of a quadratic", () => {
     expect(await definite("1/sqrt(x^2-4)", "-3", "3")).toMatch(/^error E_RANGE/);
   });
 
-  test.each<Row>([
+  test.each<[string, string, string, number]>([
     ["1/sqrt(x^2-4)", "3", "4", 0.3545342468056098],
     ["1/sqrt(x^2-4)", "-4", "-3", 0.3545342468056098],
     ["1/sqrt(2*x^2-3*x-7)", "-4", "-2", 0.47540143530599],
@@ -193,7 +193,7 @@ describe("squares of the hyperbolic functions", () => {
     ["sin(-2*x)^2", "-2.4561", "2.1759", 2.282100047204552],
     ["sin(-2*x)^2", "-1.9858", "0.0815", 0.869115130291989],
   ])("%s from %s to %s", async (...row) => {
-    await agrees(row);
+    await agrees(row as unknown as Row);
   });
 });
 

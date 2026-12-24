@@ -24,7 +24,6 @@ import { createPackLoader } from "@forge/packs";
 import type { PackManifest, WorkerPackEntry } from "@forge/packs";
 import { assembleRuntime } from "@forge/ops";
 import { createNodeProvider } from "@forge/ops/node";
-import { extText } from "@forge/lang";
 import type { ForgeRuntime, Value } from "@forge/lang";
 import { beforeAll, describe, expect, test } from "vitest";
 

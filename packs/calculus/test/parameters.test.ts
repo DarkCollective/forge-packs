@@ -76,7 +76,7 @@ describe("a logarithm whose argument has a parameter", () => {
   const f = "x+atan(x*a)";
 
   test("the result states that the parameter is real", async () => {
-    expect(await definite(f, "0", "1")).toMatch(/  if real\(a\)$/);
+    expect(await definite(f, "0", "1")).toMatch(/ {2}if real\(a\)$/);
   });
 
   test.each<Row>([
