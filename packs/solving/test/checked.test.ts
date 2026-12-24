@@ -135,3 +135,14 @@ describe("a polynomial with a letter as its constant term", () => {
     await expect(solve(equation)).rejects.toThrow(/letters in its coefficients/);
   });
 });
+
+describe("a solution that is costly to substitute exactly", () => {
+  // 30 and 10 solutions: the sample values decide, without expanding the powers of the radicals
+  test.each([
+    ["(x^5+1)^6=c", 30],
+    ["exp(cosh(x)^5)=c", 10],
+  ])("%s is answered", async (equation, count) => {
+    const lines = (await solve(equation)).split("\n");
+    expect(lines.filter((l) => l.startsWith("x = "))).toHaveLength(count);
+  });
+});

@@ -509,20 +509,26 @@ META: names-of
 : _in-trig? ( t:str v:str -- bool )
   t _subterms [ v _trig-call? ] any? ;
 
-\ Fail unless the value satisfies the equation: exactly, else at sample values of the other letters.
+\ "pass" when the sample values of the other letters show the value right, "fail" when one shows it wrong, else "skip".
+: _sampled ( l:any r:any v:str value:any conds:list -- str )
+  l r value v _others :> params
+  params len 0 = [ 1 ] [ 12 ] if :> n
+  math:angle "deg" = [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
+  :> samples
+  0 n range [ :> k l r v value conds params samples k _sample-env _try-sample ] map :> results
+  results "pass" contains? results "fail" contains? or params len 0 = or [ results ] [
+    params conds math:angle "deg" = [ _more-real-samples ] [ _more-samples ] if _more-envs
+    [ :> env l r v value conds env _try-sample ] map
+  ] if :> checked
+  { [ checked "fail" contains? ] [ "fail" ] [ checked "pass" contains? ] [ "pass" ] [ "skip" ] } cond ;
+
+\ Fail unless the value satisfies the equation, at sample values of the other letters or else exactly. The exact
+\ substitution comes second: on powers of radicals it can cost more than the step limit.
 : _verify ( l:any r:any v:str value:any conds:list -- )
-  l r v value _exact-zero? [ ] [
-    l r value v _others :> params
-    params len 0 = [ 1 ] [ 12 ] if :> n
-    math:angle "deg" = [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
-    :> samples
-    0 n range [ :> k l r v value conds params samples k _sample-env _try-sample ] map :> results
-    results "pass" contains? results "fail" contains? or params len 0 = or [ results ] [
-      params conds math:angle "deg" = [ _more-real-samples ] [ _more-samples ] if _more-envs
-      [ :> env l r v value conds env _try-sample ] map
-    ] if :> checked
-    checked "fail" contains? [ v value "it does not satisfy the equation" _fail-check ] when
-    checked "pass" contains? not [ v value "it could not be checked by substitution" _fail-check ] when
+  l r v value conds _sampled :> found
+  found "pass" = [ true ] [ l r v value _exact-zero? ] if [ ] [
+    v value
+    found "fail" = [ "it does not satisfy the equation" ] [ "it could not be checked by substitution" ] if _fail-check
   ] if ;
 
 \ The bases raised to a negative number anywhere in the expression text t.
