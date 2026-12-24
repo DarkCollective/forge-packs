@@ -199,9 +199,7 @@ describe("squares of the hyperbolic functions", () => {
 
 test("1/sinh(x)^2 has no definite integral across 0", async () => {
   const definite = (a: string, b: string): Promise<string> =>
-    runner.text(
-      `"1/sinh(x)^2" "x" "${a}" sym:parse "${b}" sym:parse calculus:definite-integral`,
-    );
+    runner.text(`"1/sinh(x)^2" "x" "${a}" sym:parse "${b}" sym:parse calculus:definite-integral`);
   expect(await definite("-1", "1")).toMatch(/^error E_RANGE/);
   expect(await definite("1", "2")).not.toMatch(/^error/);
 });
