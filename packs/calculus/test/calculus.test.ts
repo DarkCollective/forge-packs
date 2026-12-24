@@ -216,7 +216,7 @@ describe("an antiderivative differentiates back, checked here by central differe
     "x*tan(x)",
     "sin(x^2)",
     "1/(x^4+1)",
-    "x/(x^2+1)^2",
+    "x/(x^2+1)^7",
     "sin(x)^3",
     "x^x",
     "f(x)",

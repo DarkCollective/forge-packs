@@ -372,8 +372,10 @@ MEMO: _shapes ( -- ext{symlib} )
       1 f 2 nth 1 + range [ :> k { q l k pow var sym:poly-divmod drop { "lin" f 1 nth k } } ] map
     ] [
       vx vx * f 1 nth vx * + f 2 nth + :> qd
-      q qd var sym:poly-divmod drop :> co
-      { { co vx * { "quad-x" f 1 nth f 2 nth } } { co { "quad-1" f 1 nth f 2 nth } } }
+      1 f 3 nth 1 + range [ :> k
+        q qd k pow var sym:poly-divmod drop :> co
+        { { co vx * { "quad-x" f 1 nth f 2 nth k } } { co { "quad-1" f 1 nth f 2 nth k } } }
+      ] map { } [ cat ] reduce
     ] if
   ] map { } [ cat ] reduce ;
 
@@ -392,9 +394,27 @@ MEMO: _shapes ( -- ext{symlib} )
     centre h - ln centre h + ln - 2 h * /
   ] if ;
 
+\ An antiderivative of dx/(x^2 + p x + r)^k, by the reduction formula: with u = x + p/2, K = r - p^2/4 (not 0) and
+\ Q = u^2 + K, I(k) = u/(2 K (k-1) Q^(k-1)) + (2k-3)/(2 K (k-1)) I(k-1).
+: _quad-power ( p:any r:any k:int var:str -- any )
+  k 1 = [ p r var _quad-integral ] [
+    var sym:var :> vx
+    r p p * 4 rat:ratio - :> kk
+    kk 2 * k 1 - * :> d
+    vx p 2 rat:ratio + 1 d rat:ratio * vx vx * p vx * + r + 1 k - pow *
+    2 k * 3 - d rat:ratio p r k 1 - var recurse * +
+  ] if ;
+
 \ The antiderivative of c/l^k for l linear with slope 1.
 : _pole-integral ( c:any l:any k:int -- any )
   k 1 = [ c l ln * ] [ c 1 k - rat:ratio l 1 k - pow * ] if ;
+
+\ The antiderivative of c x/(x^2 + p x + r)^k.
+: _quad-x-integral ( c:any p:any r:any k:int var:str -- any )
+  var sym:var :> vx
+  vx vx * p vx * + r + :> qd
+  k 1 = [ c 2 rat:ratio qd ln * ] [ c 2 2 k * - rat:ratio qd 1 k - pow * ] if
+  c p * -2 rat:ratio p r k var _quad-power * + ;
 
 \ The antiderivative of one partial fraction c/(x - a)^k, or of one of the two parts of a quadratic.
 : _pf-term ( c:any t:list var:str -- any )
@@ -403,24 +423,24 @@ MEMO: _shapes ( -- ext{symlib} )
     [ c 0 = ] [ 0 ]
     [ t 0 nth "lin" = ] [ c vx t 1 nth - t 2 nth _pole-integral ]
     [ t 0 nth "quad-x" = ] [
-      c 2 rat:ratio vx vx * t 1 nth vx * + t 2 nth + ln *
-      c t 1 nth * -2 rat:ratio t 1 nth t 2 nth var _quad-integral * +
+      c t 1 nth t 2 nth t 3 nth var _quad-x-integral
     ]
-    [ c t 1 nth t 2 nth var _quad-integral * ]
+    [ c t 1 nth t 2 nth t 3 nth var _quad-power * ]
   } cond ;
 
-\ top/dens by partial fractions: dens a list of { base, m }. A list holding the antiderivative, or an empty list.
+\ top/dens by partial fractions: dens a list of { base, m }. A list holding the antiderivative, or an empty list. The
+\ degree of the denominator is at most 12, so a quadratic stands at most to the power 6.
 : _partial ( top:any dens:list var:str -- list )
   dens [ :> d d 0 nth d 1 nth var _denominator ] map :> parts
   parts [ len 0 = ] any? top var _exact-poly len 0 = top _zero? not and or [ { } ] [
     parts [ 0 nth ] map { } [ cat ] reduce { } [ _merge-factor ] reduce :> factors
     parts 1 [ 1 nth * ] reduce :> lc
     factors [ :> f f 0 nth "lin" = [ f 2 nth ] [ f 3 nth 2 * ] if ] map sum :> n
-    factors [ :> f f 0 nth "quad" = [ f 3 nth 1 > ] [ false ] if ] any? n 12 > or [ { } ] [
+    n 12 > [ { } ] [
       var sym:var :> vx
       factors 1 [
         :> f :> acc
-        f 0 nth "lin" = [ vx f 1 nth - f 2 nth pow ] [ vx vx * f 1 nth vx * + f 2 nth + ] if acc *
+        f 0 nth "lin" = [ vx f 1 nth - f 2 nth pow ] [ vx vx * f 1 nth vx * + f 2 nth + f 3 nth pow ] if acc *
       ] reduce :> q
       top q var sym:poly-divmod :> rest :> quo
       q factors var _basis :> basis
@@ -1154,7 +1174,7 @@ META: summation
 ;
 
 : antiderivative ( x:str var:str="x" -- str )
-  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, polynomials, rational functions whose denominator splits into rational linear factors and quadratics, polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
+  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, polynomials, rational functions whose denominator splits into rational linear factors and quadratics (of degree at most 12, so a quadratic to a power of at most 6), polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
   "Calculus" category
   x _in var _var-in calculus:integrate sym:>str ;
 

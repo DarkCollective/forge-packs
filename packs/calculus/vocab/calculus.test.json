@@ -860,12 +860,12 @@
     }
   },
   {
-    "name": "not covered: a repeated quadratic",
-    "ref": "quadratic factors of multiplicity above 1 are not covered",
+    "name": "not covered: a quadratic to a power over 6",
+    "ref": "the denominator of a rational function has degree at most 12",
     "op": "calculus:antiderivative",
     "params": {},
     "input": {
-      "value": "x/(x^2+1)^2",
+      "value": "1/(x^2+1)^7",
       "enc": "utf8"
     },
     "expect": {
