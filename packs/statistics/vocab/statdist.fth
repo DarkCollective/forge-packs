@@ -150,23 +150,45 @@ USING: statdata ;
     a 0.5 - statspecial:stirlerr + a statspecial:stirlerr - a ln 0.5 * +
   ] [ a 0.5 + statspecial:lgamma a statspecial:lgamma - ] if ;
 
+: _huge ( -- num )
+  1.7976931348623157e308 ;
+
+\ Above 1.0e150 the square of t overflows. There df / (df + t^2) is under 1.0e-290, so the leading terms of the density and
+\ of the tail, taken through ln t, are exact to a float.
+: _t-far? ( t:num -- bool )
+  t abs 1.0e150 > ;
+
 : _t-density ( t:num df:num -- num )
-  t abs 1.0e150 min :> a
+  t abs :> a
   df 0.5 * _ln-half-ratio df 3.141592653589793 * ln 0.5 * -
-  df 1.0 + -0.5 * a a * df / statspecial:log1p * + exp ;
+  df 1.0 + -0.5 * t _t-far? [ a ln 2.0 * df ln - ] [ a a * df / statspecial:log1p ] if * + exp ;
+
+\ ln of 2 P(T > t) for a far t, without the term h (ln df - 2 ln t), where h = df / 2.
+: _t-far-factor ( h:num -- num )
+  h _ln-half-ratio h ln - 3.141592653589793 ln 0.5 * - ;
+
+: _t-far-upper ( t:num df:num -- num )
+  df 0.5 * :> h
+  df ln t ln 2.0 * - h * h _t-far-factor + exp 0.5 * ;
 
 \ The probability of exceeding t, t of 0 or more.
 : _t-upper ( t:num df:num -- num )
-  t 1.0e150 min :> a
-  a a * :> a2
-  df 0.5 * 0.5 df df a2 + / a2 df a2 + / statspecial:beta-pq 0 nth 0.5 * ;
+  t _t-far? [ t df _t-far-upper ] [
+    t t * :> a2
+    df 0.5 * 0.5 df df a2 + / a2 df a2 + / statspecial:beta-pq 0 nth 0.5 *
+  ] if ;
+
+\ x as a float; the tails of t are not 0 for a huge x, so it is not clamped.
+: _t-arg ( x:any -- num )
+  x _huge > x _huge neg < or [ "x is beyond the largest float" fail-range ] when
+  x math:>num ;
 
 : t-pdf ( x:any df:any -- num )
   "The density of Student's t distribution with df degrees of freedom at x." doc
   "Statistics" category
   df _check-df
   "the t density" { x df } need-approx
-  x 1.0e150 _clamped df math:>num _t-density ;
+  x _t-arg df math:>num _t-density ;
 
 : _t-tail ( x:num df:num upper:bool -- num )
   x abs df _t-upper :> u
@@ -176,7 +198,7 @@ USING: statdata ;
   df _check-df
   x 0 = x math:exact? and [ half ] [
     "the t probability" { x df } need-approx
-    x 1.0e150 _clamped df math:>num upper _t-tail
+    x _t-arg df math:>num upper _t-tail
   ] if ;
 
 : t-cdf ( x:any df:any -- any )
@@ -189,10 +211,22 @@ USING: statdata ;
   "Statistics" category
   x df true _t-prob ;
 
+\ ln of the t with the upper tail s, from the far form of the tail.
+: _t-far-ln-root ( s:num df:num -- num )
+  df 0.5 * :> h
+  df ln s ln 2.0 ln + h _t-far-factor - h / - 0.5 * ;
+
+: _t-far-root ( lnt:num -- num )
+  lnt _huge ln > [ "the quantile is beyond the largest float" fail-range ] when
+  lnt exp ;
+
 : _t-positive ( s:num df:num -- num )
   s _tail-guard
-  s _upper-quantile 0.1 max :> x0
-  s x0 1.0e150 [ df _t-upper ] [ df _t-density ] false _solve ;
+  s df _t-far-ln-root :> lnt
+  lnt 1.0e150 ln > [ lnt _t-far-root ] [
+    s _upper-quantile 0.1 max :> x0
+    s x0 1.0e150 [ df _t-upper ] [ df _t-density ] false _solve
+  ] if ;
 
 : t-quantile ( p:any df:any -- any )
   "The t with the given probability below it, p above 0 and below 1. Exactly 0 at p = 1/2." doc

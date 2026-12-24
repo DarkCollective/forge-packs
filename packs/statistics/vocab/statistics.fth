@@ -278,7 +278,7 @@ META: normal
 ;
 
 : student-t ( x:str what:choice{cdf|sf|pdf|quantile}=cdf df:str="1" -- str )
-  "Student's t distribution with df degrees of freedom (1/10 to 1000000, not only whole). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability above 0 and below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (the cdf and sf at 0 are 1/2). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 5e-11 up to 1000000, pdf under 1e-13, quantile under 4e-12. Bad df or probability is E_RANGE." doc
+  "Student's t distribution with df degrees of freedom (1/10 to 1000000, not only whole). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability above 0 and below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (the cdf and sf at 0 are 1/2). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 5e-11 up to 1000000, pdf under 1e-13, quantile under 4e-12. A quantile beyond the largest float is E_RANGE, as are bad df or probability." doc
   "Statistics" category
   x "the input" _param :> v
   df "the degrees of freedom" _param :> n
