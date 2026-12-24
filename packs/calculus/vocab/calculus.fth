@@ -879,6 +879,30 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- private: Taylor polynomials ----
 
+: _natural? ( e:any -- bool )
+  e _head "num" = [ e _fold dup type "int" = [ 0 >= ] [ drop false ] if ] [ false ] if ;
+
+\ Whether zero stands under a negative or non-integer power somewhere in e.
+: _bad-zero-power? ( e:any -- bool )
+  e _shape :> s
+  s 0 nth :> tag
+  {
+    [ tag "pow" = ] [
+      s 1 nth _zero? s 2 nth _natural? not and s 1 nth recurse or s 2 nth recurse or
+    ]
+    [ tag "add" = tag "mul" = or ] [ s 1 nth recurse s 2 nth recurse or ]
+    [ tag "fn" = ] [ s 2 nth recurse ]
+    [ false ]
+  } cond ;
+
+\ The value of a derivative at the point. Zero to a positive power is 0; a derivative that needs zero to a negative
+\ power (or to one of unknown sign) has no value there.
+: _value-at ( g:any var:str a:any -- any )
+  g var a _env1 sym:eval sym:>sym
+  "[s]\n0^?p -> 0 if gt(?p, 0)\n" symlib:parse "s" sym:rewrite _fold :> c
+  c _bad-zero-power? [ "a zero to a power with no value" fail-range ] when
+  c ;
+
 : _taylor ( f:any var:str at:any order:int rules:ext{symlib} -- any )
   at var _limit :> a
   var sym:var a - :> step
@@ -886,7 +910,7 @@ MEMO: _shapes ( -- ext{symlib} )
     :> k :> st
     st 0 nth :> g
     k 0 = [ st 1 nth ] [ st 1 nth k * ] if :> fact
-    [ g var a _env1 sym:eval ] [ drop "the function is not analytic at that point" fail-range 0 ] try :> c
+    [ g var a _value-at ] [ drop "the function is not analytic at that point" fail-range 0 ] try :> c
     c _zero? [ st 2 nth ] [ st 2 nth c sym:>sym fact / step k pow * + ] if :> total
     { k order < [ g var rules _d1 ] [ g ] if fact total }
   ] reduce 2 nth sym:collect ;
