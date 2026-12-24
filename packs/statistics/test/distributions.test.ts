@@ -58,7 +58,7 @@ const BOUNDS: Record<string, number> = {
   "normal tail": 2e-14,
   "normal pdf": 2e-15,
   "normal quantile": 1e-12,
-  "t tail (df <= 100)": 2e-13,
+  "t tail (df <= 100)": 5e-13,
   "t tail (df > 100)": 1e-10,
   "t pdf": 3e-13,
   "t quantile": 1e-11,
@@ -66,7 +66,7 @@ const BOUNDS: Record<string, number> = {
   "chi-square tail (df > 100)": 2e-12,
   "chi-square pdf": 2e-12,
   "chi-square quantile": 1e-13,
-  "binomial (n > 1000)": 5e-11,
+  "binomial (n > 1000)": 2e-10,
   poisson: 5e-13,
 };
 

@@ -258,7 +258,7 @@ META: multiple-regression
 ;
 
 : normal ( x:str what:choice{cdf|sf|pdf|quantile}=cdf mean:str="0" sd:str="1" -- str )
-  "The normal distribution with the given mean and standard deviation. what is cdf (probability of at most x), sf (probability above x, accurate far into the tail), pdf (the density) or quantile (x is then a probability above 0 and below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (the cdf and sf at the mean are 1/2, the quantile of 1/2 is the mean). Measured relative error: cdf, sf and pdf under 1e-14 (z from -30 to 37), quantile under 1e-12 (p from 1e-300). A standard deviation that is not positive, or a probability outside 0 to 1, is E_RANGE." doc
+  "The normal distribution with the given mean and standard deviation. what is cdf (probability of at most x), sf (probability above x, accurate far into the tail), pdf (the density) or quantile (x is then a probability above 0 and below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (the cdf and sf at the mean are 1/2, the quantile of 1/2 is the mean). Measured relative error for the argument as rounded to a float (for results of 1e-307 and above): cdf, sf and pdf under 1e-14 (z from -37.5 to 37.5), quantile under 1e-12 (p from 1e-300). A standard deviation that is not positive, or a probability outside 0 to 1, is E_RANGE." doc
   "Statistics" category
   x "the input" _param :> v
   mean "the mean" _param :> m
@@ -278,7 +278,7 @@ META: normal
 ;
 
 : student-t ( x:str what:choice{cdf|sf|pdf|quantile}=cdf df:str="1" -- str )
-  "Student's t distribution with df degrees of freedom (1/10 to 1000000, not only whole). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability above 0 and below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (the cdf and sf at 0 are 1/2). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 5e-11 up to 1000000, pdf under 1e-13, quantile under 4e-12. A quantile beyond the largest float is E_RANGE, as are bad df or probability." doc
+  "Student's t distribution with df degrees of freedom (1/10 to 1000000, not only whole). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability above 0 and below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (the cdf and sf at 0 are 1/2). Measured relative error for the arguments as rounded to floats: tails under 5e-13 up to 100 degrees of freedom and under 5e-11 up to 1000000, pdf under 1e-13, quantile under 4e-12. A quantile beyond the largest float is E_RANGE, as are bad df or probability." doc
   "Statistics" category
   x "the input" _param :> v
   df "the degrees of freedom" _param :> n
@@ -296,7 +296,7 @@ META: student-t
 ;
 
 : chi-square ( x:str what:choice{cdf|sf|pdf|quantile}=cdf df:str="1" -- str )
-  "The chi-square distribution with df degrees of freedom (1/10 to 1000000). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability from 0 to below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (0 at x of 0 or less). Measured relative error: tails under 1e-13 up to 100 degrees of freedom and under 1e-12 up to 1000000, pdf under 1e-12, quantile under 1e-13 (tested up to 1000). A quantile under the smallest float is 0. Bad df or probability, or the density at 0 below 2 degrees of freedom, is E_RANGE." doc
+  "The chi-square distribution with df degrees of freedom (1/10 to 1000000). what is cdf, sf (the upper tail), pdf or quantile (x is then a probability from 0 to below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (0 at x of 0 or less). Measured relative error for the arguments as rounded to floats: tails under 2e-13 up to 100 degrees of freedom and under 1e-12 up to 1000000, pdf under 1e-12, quantile under 5e-13 (tested up to 1000). A quantile under the smallest float is 0. Bad df or probability, or the density at 0 below 2 degrees of freedom, is E_RANGE." doc
   "Statistics" category
   x "the input" _param :> v
   df "the degrees of freedom" _param :> n
@@ -314,7 +314,7 @@ META: chi-square
 ;
 
 : binomial ( k:str what:choice{pmf|cdf|sf|quantile}=pmf n:str="10" p:str="1/2" -- str )
-  "The binomial distribution of the number of successes in n trials (0 to 1000000) of probability p. what is pmf (exactly k), cdf (at most k), sf (more than k) or quantile (k is then a probability from 0 to 1, and the answer the least count reaching it). For a fraction p and n of at most 1000 every answer is an exact fraction, in either mode; above 1000 it needs the option \"Exact or approximate\" (math.mode) set to approx and is a decimal (measured relative error under 2e-11 up to 1000000 trials). Bad n or p is E_RANGE." doc
+  "The binomial distribution of the number of successes in n trials (0 to 1000000) of probability p. what is pmf (exactly k), cdf (at most k), sf (more than k) or quantile (k is then a probability from 0 to 1, and the answer the least count reaching it). For a fraction p and n of at most 1000 every answer is an exact fraction, in either mode; above 1000 it needs the option \"Exact or approximate\" (math.mode) set to approx and is a decimal (measured relative error under 2e-10 up to 1000000 trials, for the smaller of p and 1 - p as rounded to a float). Bad n or p is E_RANGE." doc
   "Statistics" category
   k "the input" _param :> v
   n "the number of trials" _whole :> m
@@ -334,7 +334,7 @@ META: binomial
 ;
 
 : poisson ( k:str what:choice{pmf|cdf|sf|quantile}=pmf mean:str="1" -- str )
-  "The Poisson distribution of a count of events with the given mean (0 to 1000000). what is pmf (exactly k), cdf (at most k), sf (more than k) or quantile (k is then a probability below 1). There is no exact form, so it needs the option \"Exact or approximate\" (math.mode) set to approx (except for the mean 0 and values outside the support). Measured relative error under 1e-13 (mean up to 1000000). A negative mean is E_RANGE." doc
+  "The Poisson distribution of a count of events with the given mean (0 to 1000000). what is pmf (exactly k), cdf (at most k), sf (more than k) or quantile (k is then a probability below 1). There is no exact form, so it needs the option \"Exact or approximate\" (math.mode) set to approx (except for the mean 0 and values outside the support). Measured relative error under 5e-13 (mean up to 1000000), for the mean as rounded to a float. A negative mean is E_RANGE." doc
   "Statistics" category
   k "the input" _param :> v
   mean "the mean" _param :> m
@@ -352,7 +352,7 @@ META: poisson
 ;
 
 : mean-interval ( data:str method:choice{t|z}=t level:str="0.95" sigma:str="1" -- str )
-  "A confidence interval for the mean, as the lines lower and upper (measured relative error under 1e-13). method t (the default) uses the sample standard deviation and Student's t with n - 1 degrees of freedom and needs two values; z uses the known population standard deviation sigma and the normal distribution. level is the confidence, above 0 and below 1. It needs the option \"Exact or approximate\" (math.mode) set to approx (values with no spread give the mean twice for t). The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values, or a bad level or sigma, is E_RANGE." doc
+  "A confidence interval for the mean, as the lines lower and upper (measured relative error under 1e-13, for the values as rounded to floats). method t (the default) uses the sample standard deviation and Student's t with n - 1 degrees of freedom and needs two values; z uses the known population standard deviation sigma and the normal distribution. level is the confidence, above 0 and below 1. It needs the option \"Exact or approximate\" (math.mode) set to approx (values with no spread give the mean twice for t). The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values, or a bad level or sigma, is E_RANGE." doc
   "Statistics" category
   data _list :> xs
   level "the confidence level" _param :> c
@@ -366,7 +366,7 @@ META: mean-interval
 ;
 
 : proportion-interval ( successes:str trials:str="100" method:choice{wilson|clopper-pearson}=wilson level:str="0.95" -- str )
-  "A confidence interval for a proportion, from the number of successes (the input) in the number of trials, as the lines lower and upper. method wilson (the default) is the score interval of Wilson (1927) without continuity correction; clopper-pearson is the exact binomial interval of Clopper and Pearson (1934), found as beta quantiles. Measured relative error of the bounds under 1e-13. It needs the option \"Exact or approximate\" (math.mode) set to approx. Bad counts or level are E_RANGE." doc
+  "A confidence interval for a proportion, from the number of successes (the input) in the number of trials, as the lines lower and upper. method wilson (the default) is the score interval of Wilson (1927) without continuity correction; clopper-pearson is the exact binomial interval of Clopper and Pearson (1934), found as beta quantiles. Measured relative error of the bounds, for the level as rounded to a float: under 1e-13 up to 1000 trials, 1e-12 up to 100000 and 5e-11 up to 1000000. It needs the option \"Exact or approximate\" (math.mode) set to approx. Bad counts or level are E_RANGE." doc
   "Statistics" category
   successes "the number of successes" _whole :> k
   trials "the number of trials" _whole :> n

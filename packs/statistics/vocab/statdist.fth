@@ -37,7 +37,7 @@ USING: statdata ;
   x mu - sigma ratio ;
 
 : _normal-density ( z:num -- num )
-  z z * -0.5 * exp 0.3989422804014327 * ;
+  z statspecial:half-gauss 0.3989422804014327 * ;
 
 : normal-pdf ( x:any mu:any sigma:any -- num )
   "The density of the normal distribution with mean mu and standard deviation sigma at x." doc

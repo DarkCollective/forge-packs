@@ -1,0 +1,58 @@
+/*
+ * Copyright 2026 Darkcollective, LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Points at which digits were lost: the density far out, a tail that is the difference of 1 and a number close to it,
+ * deep tails of large shapes and the binomial close to n. The expected values were computed independently at 50 digits,
+ * for the arguments as rounded to floats.
+ */
+import type { Baker } from "@forge/worker";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { out, startBaker } from "./run.js";
+
+let baker: Baker;
+beforeAll(async () => {
+  baker = await startBaker();
+}, 60_000);
+afterAll(async () => {
+  await baker.dispose();
+});
+
+describe("precision", () => {
+  test.each([
+    ["normal", "34.87", { what: "pdf" }, 3.6975155096203998113e-265, 1e-14],
+    ["normal", "2.1196897", { what: "sf" }, 0.017016111094966959392, 1e-14],
+    ["chi-square", "1.5608", { what: "sf", df: "0.1" }, 0.016752860918776019293, 1e-13],
+    ["chi-square", "45905.736", { what: "sf", df: "35605.6" }, 7.633583802269847736e-275, 5e-13],
+    [
+      "binomial",
+      "897727",
+      { what: "pmf", n: "897728", p: "0.99994424" },
+      9.1048059384798821717e-21,
+      5e-12,
+    ],
+    [
+      "binomial",
+      "0",
+      { what: "pmf", n: "1000000", p: "0.00067685" },
+      8.8767549676936432148e-295,
+      5e-13,
+    ],
+  ] as const)("%s %s %o", async (op, input, params, want, bound) => {
+    const got = Number(await out(baker, op, input, params, { approx: true }));
+    expect([Math.abs(got / want - 1) < bound, got]).toEqual([true, got]);
+  });
+});
