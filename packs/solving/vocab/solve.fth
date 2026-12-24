@@ -230,37 +230,82 @@ IN: solve
 : _im ( z:any -- num )
   z math:im math:>num ;
 
-: _strip-re? ( re:num im:num lo:num hi:num -- bool )
-  re lo _close [ im -1.0e-9 >= ] [
-    re hi _close [ im 1.0e-9 <= ] [ re lo > re hi < and ] if
-  ] if ;
+\ A range condition holds exactly when f(f^-1(r)) = r: it is the range of the principal value, with the edges that the
+\ branch cuts of the math pack give an exact operand (its zero part counts as +0). r is compared as a float, so a part
+\ within 1.0e-14 of an edge is read as on the edge. The tolerance at 0 is relative to the size of r.
+: _tiny ( re:num im:num -- num )
+  re abs im abs + 1.0e-14 * ;
 
-\ Whether z is a principal n-th root: its argument lies in (-pi/n, pi/n].
+: _at? ( v:num edge:num -- bool )
+  v edge - abs edge abs 1.0 max 1.0e-14 * <= ;
+
+\ Whether v lies between lo and hi; lo-ok and hi-ok say whether it may be on that edge.
+: _between-edges? ( v:num lo:num hi:num lo-ok:bool hi-ok:bool -- bool )
+  { [ v lo _at? ] [ lo-ok ] [ v hi _at? ] [ hi-ok ] [ v lo > v hi < and ] } cond ;
+
+\ The half turn in which the real part of an angle r is given: that of math.angle for a real r, else radians (MD19).
+: _turn-of ( im:num t:num -- num )
+  im abs t <= [ _half-num ] [ pi ] if ;
+
+\ Re in [-half/2, half/2]; on either edge Im >= 0.
+: _asin-range? ( re:num im:num t:num -- bool )
+  im t _turn-of 2.0 / :> h
+  im t neg >= :> up
+  re h neg h up up _between-edges? ;
+
+\ Re in [0, half]; on either edge Im <= 0.
+: _acos-range? ( re:num im:num t:num -- bool )
+  im t <= :> down
+  re 0.0 im t _turn-of down down _between-edges? ;
+
+\ Re in (-half/2, half/2]; on the upper edge Im != 0 (Im = 0 there is the pole of tan).
+: _atan-range? ( re:num im:num t:num -- bool )
+  im t _turn-of 2.0 / :> h
+  re h neg h false im abs t > _between-edges? ;
+
+\ Im in [-pi/2, pi/2]; on the upper edge Re >= 0, on the lower one Re <= 0.
+: _asinh-range? ( re:num im:num t:num -- bool )
+  im pi 2.0 / neg pi 2.0 / re t <= re t neg >= _between-edges? ;
+
+\ Im in [-pi/2, pi/2]; on the upper edge Re < 0, on the lower one Re > 0.
+: _atanh-range? ( re:num im:num t:num -- bool )
+  im pi 2.0 / neg pi 2.0 / re t > re t neg < _between-edges? ;
+
+\ Im in (-pi, pi], as for ln.
+: _ln-range? ( im:num -- bool )
+  im pi neg pi false true _between-edges? ;
+
+\ Re > 0, or Re = 0 with Im >= 0.
+: _right-half? ( re:num im:num t:num -- bool )
+  { [ re abs t <= ] [ im t neg >= ] [ re 0.0 > ] } cond ;
+
+\ Re > 0 with Im as for ln, or Re = 0 with Im in [0, pi].
+: _acosh-range? ( re:num im:num t:num -- bool )
+  im _ln-range? re im t _right-half? and ;
+
+\ Whether z is a principal n-th root: it is 0, or its argument lies in (-pi/n, pi/n].
 : _principal-root? ( z:any n:int -- bool )
   z abs 0.0 = [ true ] [
-    z _im z _re atan2 :> th
     pi n int>num / :> w
-    th w neg 1.0e-12 + > th w 1.0e-12 + <= and
+    z _im z _re atan2 w neg w false true _between-edges?
   ] if ;
 
 \ Whether the numeric value z satisfies the predicate of this name (extra is the root order of principal_root).
 : _holds? ( name:str z:any extra:str -- bool )
   z _re :> re
   z _im :> im
-  pi :> p
+  re im _tiny :> t
   name {
     "neq" [ z math:exact? [ z _s sym:zero? not ] [ z abs 1.0e-12 > ] if ]
-    "principal_sqrt" [ re 1.0e-12 > re abs 1.0e-12 <= im -1.0e-12 >= and or ]
+    "principal_sqrt" [ re im t _right-half? ]
     "principal_root" [ z extra str>int _principal-root? ]
-    "principal_ln" [ im p neg 1.0e-12 + > im p 1.0e-12 + <= and ]
-    "principal_asin" [ re im _half-num -2.0 / _half-num 2.0 / _strip-re? ]
-    "principal_acos" [ re im 0.0 _half-num _strip-re? ]
-    "principal_atan" [
-      re abs _half-num 2.0 / 1.0e-12 - < re abs _half-num 2.0 / _close im abs 1.0e-9 > and or
-    ]
-    "principal_asinh" [ im abs p 2.0 / 1.0e-12 + <= ]
-    "principal_acosh" [ re 1.0e-12 > im p neg > and re abs 1.0e-12 <= im -1.0e-12 >= and or im p 1.0e-12 + <= and ]
-    "principal_atanh" [ im abs p 2.0 / 1.0e-12 - < im abs p 2.0 / _close re abs 1.0e-9 > and or ]
+    "principal_ln" [ im _ln-range? ]
+    "principal_asin" [ re im t _asin-range? ]
+    "principal_acos" [ re im t _acos-range? ]
+    "principal_atan" [ re im t _atan-range? ]
+    "principal_asinh" [ re im t _asinh-range? ]
+    "principal_acosh" [ re im t _acosh-range? ]
+    "principal_atanh" [ re im t _atanh-range? ]
   } case ;
 
 \ A condition as a sym predicate: neq(a,0), principal_sqrt(r), principal_root(r,3).
@@ -314,16 +359,43 @@ IN: solve
 : _cond-holds? ( c:record env:record -- bool )
   c "name" get c "arg" get env _value c "extra" get _holds? ;
 
-\ One sample: "skip" when a condition is false there or a side has no value, else "pass" or "fail".
+\ The fraction that a float is.
+: _dyadic ( x:num -- any )
+  { x 1 } [
+    :> st
+    st first :> y
+    y y round = [ st false ] [ { y 2.0 * st second 2 * } true ] if
+  ] loop :> st
+  st first num>int st second rat:ratio ;
+
+\ The float value of a candidate as an exact number. A candidate is exact, so a zero part of it counts as +0, while its
+\ float value may give such a part a -0.0 or a rounding residue, either of which names a side of a cut: a part within
+\ 1.0e-14 of 0, relative to the size, is 0. An exact argument also has a complex square root and logarithm.
+: _as-exact ( x:any -- any )
+  x math:exact? [ x ] [
+    x _re :> re
+    x _im :> im
+    re im _tiny :> t
+    re abs t <= [ 0 ] [ re _dyadic ] if im abs t <= [ 0 ] [ im _dyadic ] if cplx:make
+  ] if ;
+
+\ "pass" when the two sides agree with v = x, else "fail".
+: _compare-sides ( l:any r:any v:str x:any env:record -- str )
+  env v x _bind :> env2
+  l env2 _value :> a
+  r env2 _value :> b
+  a _s b - _nothing _value abs
+  a abs b abs max 1.0 max 1.0e-8 * <= [ "pass" ] [ "fail" ] if ;
+
+\ One sample: "skip" when a condition is false there or a side has no value, else "pass" or "fail". The float value of v
+\ is tried first; when the sides do not agree with it, or have no value, its exact form decides.
 : _try-sample ( l:any r:any v:str value:any conds:list env:record -- str )
   [
     conds [ env _cond-holds? ] all? [
-      value env _value :> x
-      env v x _bind :> env2
-      l env2 _value :> a
-      r env2 _value :> b
-      a _s b - _nothing _value abs
-      a abs b abs max 1.0 max 1.0e-8 * <= [ "pass" ] [ "fail" ] if
+      [ l r v value env _value env _compare-sides ] [ drop "skip" ] try :> first
+      first "pass" = [ first ] [
+        [ l r v value env _value _as-exact env _compare-sides ] [ drop first ] try
+      ] if
     ] [ "skip" ] if
   ] [ drop "skip" ] try ;
 

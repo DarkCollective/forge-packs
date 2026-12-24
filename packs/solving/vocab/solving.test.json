@@ -1064,5 +1064,19 @@
     "expect": {
       "error": "E_RANGE"
     }
+  },
+  {
+    "name": "an edge of the range of asin",
+    "ref": "hand: asin(cosh(1)) = pi/2 + i, the upper side of the cut",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "asin(x)=pi/2+i",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = sin(i+1/2*pi)",
+      "enc": "utf8"
+    }
   }
 ]
