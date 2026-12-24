@@ -102,12 +102,12 @@ const sum = (from: number, to: number) =>
   bake("calculus:summation", "1/(k^2+1)", { var: "k", from: String(from), to: String(to) });
 
 describe("a numeric sum without a closed form, added term by term", () => {
-  test("1000 terms are added", async () => {
-    const res = await sum(1, 1000);
+  test("bounds 1000 apart are added term by term", async () => {
+    const res = await sum(0, 1000);
     expect(res.ok ? "ok" : res.error.message).toBe("ok");
   });
 
-  test("1002 terms are refused, and the next run works", async () => {
+  test("bounds 1001 apart are refused, and the next run works", async () => {
     const res = await sum(0, 1001);
     expect(!res.ok && res.error.code).toBe("E_RANGE");
     expect(!res.ok && res.error.message).toContain("at most 1000 apart");

@@ -1002,7 +1002,7 @@ MEMO: _shapes ( -- ext{symlib} )
     f _simp sym:>sym :> g
     g _terms [ :> t t var lo hi _sum-term ] map :> closed
     closed [ len 0 = ] any? [
-      numeric [ hi lo - 1000 < ] [ false ] if [ g var lo hi _explicit-sum ] [
+      numeric [ hi lo - 1000 <= ] [ false ] if [ g var lo hi _explicit-sum ] [
         "no closed form for this sum: it has one for polynomial and geometric terms; otherwise give integer bounds "
         "at most 1000 apart" cat fail-range 0
       ] if
