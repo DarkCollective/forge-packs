@@ -1092,5 +1092,33 @@
       "value": "infinitely many solutions",
       "enc": "utf8"
     }
+  },
+  {
+    "name": "no unknown left, false",
+    "ref": "0 x is 0, never 5",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "0*x=5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the equations contradict each other",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no unknown left, true",
+    "ref": "0 x = 0 for every x",
+    "op": "solving:linear",
+    "params": {},
+    "input": {
+      "value": "0*x=0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "infinitely many solutions",
+      "enc": "utf8"
+    }
   }
 ]
