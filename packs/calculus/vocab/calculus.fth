@@ -872,6 +872,11 @@ MEMO: _shapes ( -- ext{symlib} )
     [ { "positive" base } ]
   } cond ;
 
+\ Whether a^u is continuous for the base a, free of var: a positive number, or an expression with parameters, which
+\ is generic (not 0).
+: _fixed-base ( base:any var:str lo:any hi:any -- bool )
+  base _vars len 0 = [ base var lo hi _positive ] [ base _zero? not ] if ;
+
 \ Whether f is continuous on [lo, hi], by structure; false when that cannot be shown.
 : _continuous ( f:any var:str lo:any hi:any -- bool )
   f var _free? [ true ] [
@@ -882,9 +887,11 @@ MEMO: _shapes ( -- ext{symlib} )
         s 1 nth :> base
         s 2 nth :> ex
         ex var _free? [
-          base var lo hi recurse ex _head "num" = and [ base ex _fold _power-condition var lo hi _holds ] [ false ] if
+          base var lo hi recurse
+          [ ex _head "num" = [ base ex _fold _power-condition ] [ { "positive" base } ] if var lo hi _holds ]
+          [ false ] if
         ] [
-          base var _free? [ base var lo hi _positive ex var lo hi recurse and ] [ false ] if
+          base var _free? [ base var lo hi _fixed-base ex var lo hi recurse and ] [ false ] if
         ] if
       ] [
         tag "fn" = [
@@ -941,26 +948,58 @@ MEMO: _shapes ( -- ext{symlib} )
     ] [ false ] if
   ] if ;
 
-\ ln(u) replaced by ln(-u) for a u that is negative on the interval: both have the derivative u'/u. An empty list when
-\ the sign of some argument cannot be shown.
+\ Whether a factor of a term of an expanded sum is not negative for real values of its letters: a positive number, or
+\ a letter to an even power.
+: _nonneg-factor? ( f:any -- bool )
+  f _shape :> s
+  s 0 nth "num" = [ f math:>num math:im math:>num 0.0 = [ f math:>num math:re math:>num 0.0 > ] [ false ] if ] [
+    s 0 nth "pow" = [
+      s 2 nth _head "num" = [ s 2 nth _fold dup type "int" = [ dup 0 > swap 2 mod 0 = and ] [ drop false ] if ]
+      [ false ] if
+      [ s 1 nth _shape 0 nth "atom" = ] [ false ] if
+    ] [ false ] if
+  ] if ;
+
+\ Whether u > 0 for all real values of var and the parameters can be read off: a sum of products of such factors, one
+\ of them a positive number.
+: _sum-of-squares? ( u:any -- bool )
+  u _expanded _terms :> ts
+  ts [ _factors [ _nonneg-factor? ] all? ] all?
+  [ ts [ _head "num" = ] any? ] [ false ] if ;
+
+\ The conditions under which u > 0 on [lo, hi], as { true conditions }, or { false { } } when it cannot be shown.
+\ Parameters must be real.
+: _positive-if ( u:any var:str lo:any hi:any -- list )
+  u _vars [ var = not ] filter :> others
+  others len 0 = [ u var lo hi _known-positive { } ]
+  [ u _sum-of-squares? others [ :> n "real(" n cat ")" cat ] map ] if :> conds :> ok
+  { ok conds } ;
+
+\ One logarithm: acc is { shown, expression, conditions }.
+: _real-log ( acc:list u:any var:str lo:any hi:any -- list )
+  u var lo hi _positive-if :> p
+  p 0 nth [ { true acc 1 nth acc 2 nth p 1 nth cat } ] [
+    -1 u * _simp var lo hi _positive-if :> m
+    m 0 nth [ { true acc 1 nth u _negate-log acc 2 nth m 1 nth cat } ] [ { false 0 { } } ] if
+  ] if ;
+
+\ ln(u) replaced by ln(-u) for a u that is negative on the interval: both have the derivative u'/u. { expression
+\ conditions }, or an empty list when the sign of some argument cannot be shown.
 : _real-logs ( big:any var:str lo:any hi:any -- list )
-  big var _log-args { true big } [
+  big var _log-args { true big { } } [
     :> u :> acc
-    acc 0 nth [
-      {
-        [ u var lo hi _known-positive ] [ acc ]
-        [ -1 u * _simp var lo hi _known-positive ] [ { true acc 1 nth u _negate-log } ]
-        [ { false big } ]
-      } cond
-    ] [ acc ] if
+    acc 0 nth [ acc u var lo hi _real-log ] [ acc ] if
   ] reduce :> out
-  out 0 nth [ { out 1 nth } ] [ { } ] if ;
+  out 0 nth [ { out 1 nth out 2 nth } ] [ { } ] if ;
 
 \ ---- private: definite integrals ----
 
 : _close? ( a:num b:num -- bool ) a b - abs 0.000001 1.0 b abs + * <= ;
 
-\ The exact integral through the antiderivative, or an empty list when it cannot be shown to be valid.
+: _distinct ( xs:list -- list )
+  xs { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce ;
+
+\ The exact integral through the antiderivative as { value conditions }, or an empty list when it cannot be shown to be valid.
 : _exact-definite ( f:any var:str a:any b:any rules:ext{symlib} -- list )
   [
     f _simp sym:>sym :> g
@@ -972,32 +1011,34 @@ MEMO: _shapes ( -- ext{symlib} )
       av math:>num bv math:>num <= [ av false _bound bv true _bound ] [ bv false _bound av true _bound ] if
     ] [ 0 0 ] if :> hi :> lo
     numeric [ g var lo hi _continuous ] [ g var _coeffs len 0 > ] if [
-      numeric [ big var lo hi _real-logs ] [ { big } ] if :> fixed
+      numeric [ big var lo hi _real-logs ] [ { big { } } ] if :> fixed
       fixed len 0 = [ { } ] [
         fixed 0 nth :> anti
+        fixed 1 nth :> conds
         anti var bv _env1 sym:eval anti var av _env1 sym:eval - _simp :> value
         numeric g _vars [ var = not ] filter len 0 = and [
           g var av math:>num bv math:>num _quadrature 0 nth
-          value math:>num _close? [ { value } ] [ { } ] if
-        ] [ { value } ] if
+          value math:>num _close? [ { value conds } ] [ { } ] if
+        ] [ { value conds _distinct } ] if
       ] if
     ] [ { } ] if
   ] [ drop { } ] try ;
 
-: _definite ( f:any var:str a:any b:any rules:ext{symlib} -- any )
+\ The value of a definite integral and the conditions under which it holds.
+: _definite ( f:any var:str a:any b:any rules:ext{symlib} -- any list )
   a var _limit :> av
   b var _limit :> bv
   f var av bv rules _exact-definite :> r
   { f av bv } var _others :> others
   {
-    [ r len 0 > ] [ r 0 nth ]
-    [ math:mode "approx" = ] [ f var av bv _numeric 0 nth ]
+    [ r len 0 > ] [ r 0 nth r 1 nth ]
+    [ math:mode "approx" = ] [ f var av bv _numeric 0 nth { } ]
     [
       "no exact value: the antiderivative was not found or is not shown valid on the interval; "
       others var _advice cat others len 0 = [ " or set the option \"Exact or approximate\" (math.mode) to approx" cat ] when
       math:angle "deg" = [
         " (with the option \"Angle unit\" (math.angle) set to deg no antiderivative with a trig function is used: set it to rad for one)" cat
-      ] when fail-range 0
+      ] when fail-range 0 { }
     ]
   } cond ;
 
@@ -1206,12 +1247,17 @@ META: integrate
   helper ;
 ;
 
-: integrate-def ( e:any var:str from:any to:any -- any )
-  "The integral of e for var from from to to through an antiderivative, returned only when e is shown continuous on the interval. Otherwise E_RANGE, or a num from numeric integration when the option \"Exact or approximate\" (math.mode) is set to approx." doc
-  "Calculus" category
+: _integrate-def ( e:any var:str from:any to:any -- any list )
   e _check-expr var _check-var :> v :> x
   x v _radians
   x v from to calculus:lib _definite ;
+
+: integrate-def ( e:any var:str from:any to:any -- any )
+  "The integral of e for var from from to to through an antiderivative, returned only when e is shown continuous on the interval. Otherwise E_RANGE, or a num from numeric integration when the option \"Exact or approximate\" (math.mode) is set to approx. A value that holds only for real parameters is E_RANGE too: the op definite-integral states that condition." doc
+  "Calculus" category
+  e var from to _integrate-def :> conds :> value
+  conds len 0 > [ "the value holds only if " conds " and " join cat ": calculus:definite-integral states the condition" cat fail-range ] when
+  value ;
 
 META: integrate-def
   helper ;
@@ -1290,9 +1336,10 @@ META: antiderivative
 ;
 
 : definite-integral ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" -- str )
-  "The exact integral of an expression between two limits, through an antiderivative: x^2 from 0 to 1 gives 1/3. It is returned only when the expression is shown to be continuous on the whole interval, so 1/x from -1 to 1 is refused. Parameters are taken to be generic (a divisor such as a is not 0). Without an exact value the result is E_RANGE in exact mode, and the numeric value in approx mode. Infinite limits are not supported. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. In degrees an exact value is not taken from an antiderivative with such a function (1/(1+x^2)); approx mode gives the numeric value." doc
+  "The exact integral of an expression between two limits, through an antiderivative: x^2 from 0 to 1 gives 1/3. It is returned only when the expression is shown to be continuous on the whole interval, so 1/x from -1 to 1 is refused. Parameters are taken to be generic (a divisor such as a is not 0). Where the antiderivative is continuous only for real parameters, the value is followed by the condition: x+atan(x*a) gives a result ending in if real(a). Without an exact value the result is E_RANGE in exact mode, and the numeric value in approx mode. Infinite limits are not supported. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. In degrees an exact value is not taken from an antiderivative with such a function (1/(1+x^2)); approx mode gives the numeric value." doc
   "Calculus" category
-  x _in var _var-in from to calculus:integrate-def sym:>str ;
+  x _in var _var-in from to _integrate-def :> conds :> value
+  value sym:>str conds len 0 > [ "  if " conds " and " join cat cat ] when ;
 
 META: definite-integral
   use-when "You want the exact area under a function between two limits, such as sin(x) from 0 to pi." ;

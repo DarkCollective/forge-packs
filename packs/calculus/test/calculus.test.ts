@@ -356,8 +356,6 @@ describe("the exact definite integral is given only where it is shown valid", ()
     ["1/sqrt(x)", "0", "1"],
     ["1/(a*x+1)", "0", "1"],
     ["x^n", "0", "1"],
-    ["x^n", "1", "2"],
-    ["a^x", "0", "1"],
     ["(a*x+b)^n", "0", "1"],
   ])("%s from %s to %s is refused", async (f, a, b) => {
     expect(await di(f, a, b)).toMatch(/^error E_RANGE: no exact value/);
