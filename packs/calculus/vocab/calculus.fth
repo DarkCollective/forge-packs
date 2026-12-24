@@ -1028,7 +1028,7 @@ META: deriv-with
 ;
 
 : deriv ( e:any var:str order:int[0..32] -- any )
-  "The derivative of order order of the expression e with respect to var; order 0 is e itself. Every other variable is independent of var. The derivative of abs(u) is u*u'/abs(u), which holds for real u only. A function that has no rule stays as d(f(x),x)." doc
+  "The derivative of order order of the expression e with respect to var; order 0 is e itself. Every other variable is independent of var. The derivative of abs(u) is u*u'/abs(u), which holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function that has no rule stays as d(f(x),x)." doc
   "Calculus" category
   e _check-expr var _check-var :> v :> x
   x v _radians
@@ -1113,7 +1113,7 @@ META: integrate-num
 : _var-in ( t:str -- str ) t _trim _check-var ;
 
 : derivative ( x:str var:str="x" order:int[0..32]=1 -- str )
-  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. The derivative of abs(u) holds for real u only. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. The derivative of abs(u) holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in order calculus:deriv sym:>str ;
 

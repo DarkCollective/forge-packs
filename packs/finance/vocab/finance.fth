@@ -470,7 +470,7 @@ META: with-functions
 \ ---- ops ----
 
 : present-value ( fv:str rate:str nper:str pmt:str="0" timing:choice{end|begin}=end places:str="" -- str )
-  "The present value of a future value and level payments: the input is the future value. Sign convention: money received is positive, money paid negative, so what you must pay in today for a future receipt of 1000 is negative. (The convention of spreadsheets and financial calculators: one equation then serves loans and savings and agrees with cash flows.) The rate is per period (0.05, 5% or 6%/12, above -100%) and nper is a whole number from 0 to 1200. timing says whether payments fall at the end or the start of each period. Exact; places rounds to that many decimals, halves away from zero. A calculation aid, not financial advice." doc
+  "The present value of a future value and level payments: the input is the future value. Sign convention: money received is positive, money paid negative, so what you must pay in today for a future receipt of 1000 is negative. (The convention of spreadsheets and financial calculators: one equation then serves loans and savings and agrees with cash flows.) The rate is per period (0.05, 5% or 6%/12, above -100%) and nper is a whole number from 0 to 1200. A % belongs to the one number it follows, so 67/10% is 67 divided by 10%: write 67/10 percent as 6.7% or 67%/10. timing says whether payments fall at the end or the start of each period. Exact; places rounds to that many decimals, halves away from zero. A calculation aid, not financial advice." doc
   "Finance" category
   fv _number :> w
   rate _rate :> r
@@ -540,7 +540,7 @@ META: rate-per-period
 ;
 
 : effective-rate ( nominal:str compounds:str="12" places:str="" -- str )
-  "The effective annual rate of a nominal annual rate compounded compounds times a year (1 to 1000): (1 + j/m)^m - 1, exact. Rates are written 0.06 or 6%. j/m must be above -100%. places rounds the result." doc
+  "The effective annual rate of a nominal annual rate compounded compounds times a year (1 to 1000): (1 + j/m)^m - 1, exact. Rates are written 0.06 or 6%. A % belongs to the one number it follows, so 67/10% is 67 divided by 10%: write 67/10 percent as 6.7% or 67%/10. j/m must be above -100%. places rounds the result." doc
   "Finance" category
   nominal _number :> j
   compounds "compounds" 1 1000 _whole :> m
@@ -573,7 +573,7 @@ META: nominal-rate
 ;
 
 : compound ( amount:str rate:str nper:str places:str="" -- str )
-  "Compound growth of a single amount: amount (1 + rate)^nper, keeping the sign of the amount. The rate is per period, above -100%, and nper a whole number from 0 to 1200. Exact; places rounds the result." doc
+  "Compound growth of a single amount: amount (1 + rate)^nper, keeping the sign of the amount. The rate is per period, above -100%, and nper a whole number from 0 to 1200. A % belongs to the one number it follows, so 67/10% is 67 divided by 10%: write 67/10 percent as 6.7% or 67%/10. Exact; places rounds the result." doc
   "Finance" category
   amount _number rate _rate nper _nper _growth * places _show ;
 
