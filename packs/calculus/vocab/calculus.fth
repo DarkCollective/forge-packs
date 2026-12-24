@@ -282,6 +282,11 @@ MEMO: _shapes ( -- ext{symlib} )
   big var rules _d1 :> back
   [ back f - _zero? ] [ drop false ] try [ true ] [ back f var _numeric-equal? ] if ;
 
+\ Whether a factor is a square root of an expression with var.
+: _surd-factor? ( f:any var:str -- bool )
+  f _shape :> s
+  s 0 nth "fn" = [ s 1 nth "sqrt" = s 2 nth var _free? not and ] [ false ] if ;
+
 \ ---- private: antiderivative, table ----
 
 \ A list holding the antiderivative, or an empty list. u must be linear in var: du/dvar a constant that is not zero.
@@ -484,6 +489,46 @@ MEMO: _shapes ( -- ext{symlib} )
     dens [ :> b { b 0 nth -1 b 1 nth * } ] map var _partial
   ] if ;
 
+\ ---- private: antiderivative, one over a square root ----
+
+\ The argument q, as a list, when g is 1/sqrt(q) or q^(-1/2), else an empty list.
+: _root-argument ( g:any -- list )
+  g _shape :> s
+  s 0 nth "pow" = [ s 2 nth _head "num" = ] [ false ] if [
+    s 2 nth _fold :> k
+    s 1 nth _shape :> b
+    {
+      [ k -1 2 rat:make = ] [ { s 1 nth } ]
+      [ k -1 = b 0 nth "fn" = and ] [ b 1 nth "sqrt" = [ { b 2 nth } ] [ { } ] if ]
+      [ { } ]
+    } cond
+  ] [ { } ] if ;
+
+: _surd ( r:any -- any ) r sym:>sym sqrt _fold ;
+
+\ An antiderivative of dx/sqrt(a x^2 + b x + c), for exact numbers: with u = x + b/(2a) and K = c - b^2/(4a), an
+\ inverse hyperbolic sine, a logarithm or an inverse sine of u. Empty when K is 0 or the square root is never real.
+: _quadratic-root ( q:any c:list var:str -- list )
+  c 0 nth :> c0
+  c 1 nth :> b
+  c 2 nth :> a
+  c0 b b * 4 a * rat:ratio - :> kk
+  var sym:var b 2 a * rat:ratio + :> u
+  {
+    [ kk 0 = ] [ { } ]
+    [ a 0 > kk 0 > and ] [ { "asinh(t)" sym:parse { } >record "t" u a kk rat:ratio _surd * put sym:where a _surd / } ]
+    [ a 0 > ] [ { a _surd 2 * q sym:>sym sqrt * 2 a * var sym:var * + b + ln a _surd / } ]
+    [ kk 0 > ] [ { u -1 a * kk rat:ratio _surd * asin -1 a * _surd / } ]
+    [ { } ]
+  } cond ;
+
+: _inverse-root ( g:any var:str -- list )
+  g _root-argument :> r
+  r len 0 = [ { } ] [
+    r 0 nth var _exact-poly :> c
+    c len 3 = [ r 0 nth c var _quadratic-root ] [ { } ] if
+  ] if ;
+
 \ ---- private: antiderivative, by parts ----
 
 \ An antiderivative of a polynomial in var (coefficients free of var), or an empty list.
@@ -568,16 +613,20 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- private: antiderivative, driver ----
 
-\ A term with a constant factor taken out, by the table, partial fractions and by parts, in that order.
+: _other-forms ( g:any var:str rules:ext{symlib} -- list )
+  g var _inverse-root :> s
+  s len 0 > [ s ] [
+    g var _rational :> r
+    r len 0 > [ r ] [ g var rules _parts ] if
+  ] if ;
+
+\ A term with a constant factor taken out, by the table, one over a square root, partial fractions and by parts.
 : _basic ( f:any var:str rules:ext{symlib} -- list )
   f var _split-const :> p
   p 1 nth :> g
   g var _free? [ { p 0 nth g * var sym:var * } ] [
     g var rules _table :> t
-    t len 0 > [ t ] [
-      g var _rational :> r
-      r len 0 > [ r ] [ g var rules _parts ] if
-    ] if :> found
+    t len 0 > [ t ] [ g var rules _other-forms ] if :> found
     found len 0 = [ { } ] [ { p 0 nth found 0 nth * } ] if
   ] if ;
 
@@ -858,6 +907,37 @@ MEMO: _shapes ( -- ext{symlib} )
 : _negate-log ( e:any u:any -- any )
   e "[s]\nln(" u sym:>str cat ") -> ln(" cat -1 u * sym:>str cat ")" cat symlib:parse "s" sym:rewrite-down ;
 
+\ { L, s, q } when u is L + s sqrt(q), with var in q and s a number, else an empty list.
+: _surd-sum ( u:any var:str -- list )
+  u _expanded _terms :> ts
+  ts [ _factors [ var _surd-factor? ] any? ] filter :> with
+  with len 1 = [
+    with 0 nth _factors :> fs
+    fs [ var _surd-factor? ] filter :> roots
+    fs [ var _surd-factor? not ] filter _product sym:>sym :> k
+    roots len 1 = k _vars len 0 = and [
+      { ts [ _factors [ var _surd-factor? ] any? not ] filter _sum-list sym:>sym k roots 0 nth _shape 2 nth }
+    ] [ { } ] if
+  ] [ { } ] if ;
+
+\ Whether u > 0 on [lo, hi] can be shown. For u = L + s sqrt(q) with d = L^2 - s^2 q a number other than 0, u has
+\ the sign of L when d > 0 and that of s when d < 0; q is not negative where the integrand is continuous.
+: _known-positive ( u:any var:str lo:any hi:any -- bool )
+  u var _surd-sum :> p
+  p len 0 = [ u var lo hi _positive ] [
+    p 0 nth :> l
+    p 1 nth :> k
+    l l * k k * _simp p 2 nth * - _expanded _simp :> d
+    d var _free? d sym:>sym _vars len 0 = and [
+      d math:>num :> dn
+      {
+        [ dn 0.0 > ] [ l var lo hi _positive ]
+        [ dn 0.0 < ] [ k math:>num 0.0 > ]
+        [ false ]
+      } cond
+    ] [ false ] if
+  ] if ;
+
 \ ln(u) replaced by ln(-u) for a u that is negative on the interval: both have the derivative u'/u. An empty list when
 \ the sign of some argument cannot be shown.
 : _real-logs ( big:any var:str lo:any hi:any -- list )
@@ -865,8 +945,8 @@ MEMO: _shapes ( -- ext{symlib} )
     :> u :> acc
     acc 0 nth [
       {
-        [ u var lo hi _positive ] [ acc ]
-        [ -1 u * _simp var lo hi _positive ] [ { true acc 1 nth u _negate-log } ]
+        [ u var lo hi _known-positive ] [ acc ]
+        [ -1 u * _simp var lo hi _known-positive ] [ { true acc 1 nth u _negate-log } ]
         [ { false big } ]
       } cond
     ] [ acc ] if
@@ -1113,7 +1193,7 @@ META: integrate-with
 ;
 
 : integrate ( e:any var:str -- any )
-  "An antiderivative of e with respect to var, without a constant of integration: the table with linear substitution, polynomials, rational functions whose denominator splits into rational linear factors and at most quadratics, and bounded patterns by parts. It is differentiated back and compared with e before it is returned; none found is E_RANGE. Parameters are taken to be generic: x^n gives x^(n+1)/(n+1), for n other than -1, and a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are the complex logarithm: ln(x) is an antiderivative of 1/x for x > 0, and for x < 0 up to a constant." doc
+  "An antiderivative of e with respect to var, without a constant of integration: the table with linear substitution, polynomials, rational functions whose denominator splits into rational linear factors and at most quadratics, one over the square root of a quadratic, and bounded patterns by parts. It is differentiated back and compared with e before it is returned; none found is E_RANGE. Parameters are taken to be generic: x^n gives x^(n+1)/(n+1), for n other than -1, and a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are the complex logarithm: ln(x) is an antiderivative of 1/x for x > 0, and for x < 0 up to a constant." doc
   "Calculus" category
   e _check-expr var _check-var :> v :> x
   x v _radians
@@ -1195,7 +1275,7 @@ META: summation
 ;
 
 : antiderivative ( x:str var:str="x" -- str )
-  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, polynomials, rational functions whose denominator splits into rational linear factors and quadratics (of degree at most 12, so a quadratic to a power of at most 6), polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
+  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, one over the square root of a quadratic with number coefficients, polynomials, rational functions whose denominator splits into rational linear factors and quadratics (of degree at most 12, so a quadratic to a power of at most 6), polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
   "Calculus" category
   x _in var _var-in calculus:integrate sym:>str ;
 

@@ -107,3 +107,67 @@ describe("antiderivatives whose integrand is real on part of the line only", () 
     await agrees(row);
   });
 });
+
+describe("one over the square root of a quadratic", () => {
+  test.each<Row>([
+    ["1/sqrt(4-x^2)", "1.0143", "1.675", 0.4608172115522842],
+    ["1/sqrt(4-x^2)", "-0.5259", "1.0341", 0.8094794400495803],
+    ["1/sqrt(x^2-4)", "-7.1908", "-6.5752", 0.09354828343867917],
+    ["1/sqrt(x^2-4)", "-7.1333", "-6.9733", 0.023656576510521086],
+    ["1/sqrt(x^2-4)", "3.2416", "5.0719", 0.5189098721088669],
+    ["1/sqrt(x^2-4)", "3.0456", "5.9095", 0.7640678384000873],
+    ["1/sqrt(x^2-4)", "-0.1244", "0.8786", 0.0, -0.5170594871309202],
+    ["1/sqrt(x^2-4)", "-1.317", "1.7698", 0.0, -1.8051031509473758],
+    ["1/sqrt(3+x^2)", "-6.1817", "5.8673", 3.918849735998299],
+    ["1/sqrt(3+x^2)", "-5.9546", "-0.377", 1.7325380347046626],
+    ["1/sqrt(2*x^2+3*x+5)", "-1.2346", "-0.5987", 0.31816709288133327],
+    ["1/sqrt(2*x^2+3*x+5)", "-4.2164", "5.9444", 2.770438887399144],
+    ["1/sqrt(2*x^2-3*x-7)", "-4.8867", "-4.5757", 0.043160200636641825],
+    ["1/sqrt(2*x^2-3*x-7)", "-4.9759", "-1.4068", 0.9422309222832748],
+    ["1/sqrt(2*x^2-3*x-7)", "3.7849", "5.385", 0.3587297875935441],
+    ["1/sqrt(2*x^2-3*x-7)", "3.1058", "5.9328", 0.7242725752501278],
+    ["1/sqrt(2*x^2-3*x-7)", "1.8756", "2.559", 0.0, -0.3688138271663487],
+    ["1/sqrt(2*x^2-3*x-7)", "-0.2011", "1.9431", 0.0, -0.7954153948398442],
+    ["5/sqrt(-3*x^2+2*x+4)", "-0.1848", "0.5972", 1.925692533191293],
+    ["5/sqrt(-3*x^2+2*x+4)", "-0.0212", "0.1537", 0.4313339640318547],
+    ["1/sqrt(-x^2+100*x-2499)", "49.6884", "50.3034", 0.6251352307226792],
+    ["1/sqrt(-x^2+100*x-2499)", "50.2005", "50.9287", 0.9890234227547275],
+    ["1/sqrt(1-100*x^2)", "-0.066", "-0.0038", 0.06828096095890059],
+    ["1/sqrt(1-100*x^2)", "-0.0016", "0.0834", 0.10023186101578488],
+  ])("%s from %s to %s", async (...row) => {
+    await agrees(row);
+  });
+
+  test.each(["1/sqrt(-x^2-1)", "1/sqrt((x-1)^2)", "1/sqrt(a*x^2+1)", "1/sqrt(x^4+1)"])(
+    "%s is refused",
+    async (f) => {
+      expect(await runner.text(`"${f}" "x" calculus:antiderivative`)).toMatch(/^error E_RANGE/);
+    },
+  );
+
+  test("a definite integral through the inverse sine or hyperbolic sine", async () => {
+    const definite = (f: string, a: string, b: string): Promise<string> =>
+      runner.text(`"${f}" "x" "${a}" sym:parse "${b}" sym:parse calculus:definite-integral`);
+    // asinh(1/sqrt(3)) and asin(1/2)
+    expect(await definite("1/sqrt(3+x^2)", "0", "1")).not.toMatch(/^error/);
+    expect(await definite("1/sqrt(4-x^2)", "0", "1")).toBe("str:1/6*pi");
+    expect(await definite("1/sqrt(4-x^2)", "0", "3")).toMatch(/^error E_RANGE/);
+    expect(await definite("1/sqrt(x^2-4)", "1", "3")).toMatch(/^error E_RANGE/);
+    expect(await definite("1/sqrt(x^2-4)", "-3", "3")).toMatch(/^error E_RANGE/);
+  });
+
+  test.each<Row>([
+    ["1/sqrt(x^2-4)", "3", "4", 0.3545342468056098],
+    ["1/sqrt(x^2-4)", "-4", "-3", 0.3545342468056098],
+    ["1/sqrt(2*x^2-3*x-7)", "-4", "-2", 0.47540143530599],
+    ["1/sqrt(3+x^2)", "0", "1", 0.5493061443340549],
+    ["1/sqrt(x^2-1)", "2", "3", 0.44578927711426936],
+  ])("the definite integral of %s from %s to %s", async (f, a, b, integral) => {
+    const out = await runner.text(
+      `"${f}" "x" "${a}" sym:parse "${b}" sym:parse calculus:definite-integral sym:parse ` +
+        `{ } >record sym:eval math:>num math:re math:>num`,
+    );
+    expect(out).toMatch(/^num:/);
+    expect(Math.abs(Number(out.slice(4)) - integral)).toBeLessThan(1e-9);
+  });
+});
