@@ -104,3 +104,34 @@ describe("conditions that few values satisfy", () => {
     expect(Math.hypot(re! - want[0], im! - want[1])).toBeLessThan(1e-9);
   });
 });
+
+describe("a polynomial with a letter as its constant term", () => {
+  // the roots at d, by mpmath at 50 digits
+  test.each<[string, number, [number, number][]]>([
+    ["(x^2+2*x+3)^2=d", 7, [[-1.803586529917339, 0.0], [-0.19641347008266086, 0.0], [-1.0, 2.1554004989942337], [-1.0, -2.1554004989942337]]],
+    ["x^4+x^2+1=d", 5, [[-1.2496210676876531, 0.0], [1.2496210676876531, 0.0], [0.0, -1.600485180440241], [0.0, 1.600485180440241]]],
+    ["x^6+x^3+1=d", -2, [[-1.0936120466386534, 0.4962481856432567], [-1.0936120466386534, -0.4962481856432567], [0.9765695586683232, 0.6989717214521378], [0.9765695586683232, -0.6989717214521378], [0.11704248797033028, 1.1952199070953946], [0.11704248797033028, -1.1952199070953946]]],
+    ["2*(x-1)^4+(x-1)^2=d", 11, [[-0.452065867312551, 0.0], [2.452065867312551, 0.0], [1.0, 1.6150836767840082], [1.0, -1.6150836767840082]]],
+  ])("%s at d = %s", async (equation, d, roots) => {
+    const values = (await solve(equation))
+      .split("\n")
+      .filter((l) => l.startsWith("x = "))
+      .map((l) => l.slice(4));
+    expect(values).toHaveLength(roots.length);
+    const got: [number, number][] = [];
+    for (const value of values) {
+      const num = await rt.run(
+        `"${value}" sym:parse { { "d" ${d} } } >record sym:eval math:>num ` +
+          `dup math:re math:>num swap math:im math:>num`,
+      );
+      if (!num.ok) throw new Error(`${value}: ${num.error.message}`);
+      got.push(num.stack.map((v) => Number((v as Value & { v: unknown }).v)) as [number, number]);
+    }
+    for (const [re, im] of roots)
+      expect(Math.min(...got.map(([a, b]) => Math.hypot(a - re, b - im)))).toBeLessThan(1e-9);
+  });
+
+  test.each(["x^4+x=d", "a*x^4+x^2=1", "x^5+x^2=d"])("%s is refused", async (equation) => {
+    await expect(solve(equation)).rejects.toThrow(/letters in its coefficients/);
+  });
+});

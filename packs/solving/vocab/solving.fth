@@ -121,7 +121,7 @@ IN: solving
 \ ---- the ops ----
 
 : isolate ( x:str var:str="x" -- str )
-  "Solve an equation for one letter by undoing the operations around it (+ - * / ^ and sqrt, exp, ln, log10, the trigonometric and hyperbolic functions and their inverses) or, for a polynomial, by its formula. Every branch is given, one to a line, with the conditions it needs after 'if'; for a periodic function the principal solutions are given and a line names those not listed. Each solution is checked by substitution. A form that cannot be inverted is E_RANGE." doc
+  "Solve an equation for one letter by undoing the operations around it (+ - * / ^ and sqrt, exp, ln, log10, the trigonometric and hyperbolic functions and their inverses) or, for a polynomial, by its formula (with letters below the leading term: a quadratic in x^k, or in (x+s)^2). Every branch is given, one to a line, with the conditions it needs after 'if'; for a periodic function the principal solutions are given and a line names those not listed. Each solution is checked by substitution. A form that cannot be inverted is E_RANGE." doc
   "Solving" category
   var sym:var sym:>str :> v
   x _in v solve:isolate v _report ;

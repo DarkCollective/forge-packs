@@ -1382,6 +1382,29 @@ META: names-of
     ] if
   ] if ;
 
+\ ---- letters in the lower coefficients ----
+
+\ The roots of a quartic whose coefficients but the constant one are rational and which is a quadratic in (x + s)^2,
+\ s = a3/(4 a4), such as (x^2+2*x+3)^2 - d; else { }.
+: _shifted-roots ( cs:list -- list )
+  cs len 5 = [ cs 1 5 slice [ _rat? ] all? ] [ false ] if [
+    _nothing "a0" cs 0 nth _bind "a1" cs 1 nth _bind "a2" cs 2 nth _bind "a3" cs 3 nth _bind "l" cs 4 nth _bind :> env
+    env "s" "a3/(4*l)" env _calc _bind :> env2
+    "a1/l-2*(a2/l)*s+8*s^3" env2 _calc :> q
+    q _s sym:zero? [
+      { "a0/l-(a1/l)*s+(a2/l)*s^2-3*s^4" "a2/l-6*s^2" "1" } [ env2 _calc ] map _quadratic-values
+      [ 2 _roots-of [ env2 "y" rot _bind "y-s" swap _calc ] map ] map { } [ cat ] reduce
+    ] [ { } ] if
+  ] [ { } ] if ;
+
+\ Exact roots when the leading coefficient is a number and letters stand below it: a quadratic in x^k, or in
+\ (x + s)^2; else { }.
+: _lettered-roots ( cs:list -- list )
+  cs last _constant? [
+    cs _power-roots :> p
+    p len 0 > [ p ] [ cs _shifted-roots ] if
+  ] [ { } ] if ;
+
 \ ---- isolate ----
 
 : _linear-branches ( cs:list -- list )
@@ -1424,6 +1447,7 @@ META: names-of
 : _from-coeffs ( cs:list l:any r:any v:str occ:int -- record )
   cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r v _constant-result ] [
     cs _upright :> cs2
+    cs len 3 > occ 1 = not and [ cs [ _constant? ] all? not ] [ false ] if [ cs2 _lettered-roots ] [ { } ] if :> lettered
     {
       [ occ 1 = ] [ l r v _peel-side ]
       [ cs len 2 = ] [ cs2 _linear-branches ]
@@ -1431,6 +1455,7 @@ META: names-of
       [ cs _binomial? ] [ cs2 _binomial-branches ]
       [ cs [ _rat? ] all? ] [ cs v _rational-solve ]
       [ cs [ _constant? ] all? ] [ cs v _decimal-branches ]
+      [ lettered len 0 > ] [ lettered [ { } _plain ] map ]
       [ "cannot isolate " v cat ": a polynomial of degree over 2 with letters in its coefficients" cat fail-range { } ]
     } cond
     :> found
