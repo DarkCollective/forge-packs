@@ -105,3 +105,44 @@ describe("a logarithm whose argument has a parameter", () => {
     expect(await definite(g, "0", "1")).toMatch(/^error E_RANGE/);
   });
 });
+
+describe("a pole at an irrational point outside the interval", () => {
+  const value = async (f: string, a: string, b: string): Promise<number> => {
+    const out = await runner.text(
+      `"${f}" "x" "${a}" sym:parse "${b}" sym:parse calculus:definite-integral sym:parse ` +
+        `{ } >record sym:eval math:>num math:re math:>num`,
+    );
+    if (!out.startsWith("num:")) throw new Error(out);
+    return Number(out.slice(4));
+  };
+
+  test.each([
+    ["1/(x^2-2)", "2", "3", 0.26127522869023995],
+    ["1/(x^2-2)", "-3", "-2", 0.26127522869023995],
+    ["1/(x^2-2)", "-1", "1", -1.246450480280461],
+    ["1/(x^2-2)", "1.4143", "2", 3.0522588195709415],
+    ["1/(x^2-2)^2", "2", "3", 0.07753833568458288],
+    ["1/((x-1)^2*(x+1))", "2", "3", 0.1486337229729589],
+    ["1/((x^2-3)*(x-5))", "2", "3", -0.14555499243066172],
+    ["(x+1)/(x^2-2)^3", "3/2", "4", 6.552819363510053],
+    ["1/(x^2+x-1)^2", "1", "2", 0.22783642361439838],
+    ["1/(x^2-x-1)", "0", "1", -0.8608178819280081],
+  ])("%s from %s to %s", async (f, a, b, integral) => {
+    expect(Math.abs((await value(f, a, b)) - integral)).toBeLessThan(1e-9 * Math.abs(integral));
+  });
+
+  test.each([
+    ["1/(x^2-2)", "1", "2"],
+    ["1/(x^2-2)", "sqrt(2)", "3"],
+    ["1/(x^2-2)", "1", "sqrt(2)"],
+    ["1/(x^2-2)", "1.414213562373", "2"],
+    ["1/(x^2-2)", "-2", "-1"],
+    ["1/(x^2-2)^2", "0", "3"],
+    ["1/(x^2-x-1)", "1", "2"],
+    ["1/(x^2-x-1)", "-1", "0"],
+  ])("%s from %s to %s is refused", async (f, a, b) => {
+    expect(
+      await runner.text(`"${f}" "x" "${a}" sym:parse "${b}" sym:parse calculus:definite-integral`),
+    ).toMatch(/^error E_RANGE/);
+  });
+});

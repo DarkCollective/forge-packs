@@ -804,25 +804,38 @@ MEMO: _shapes ( -- ext{symlib} )
   name "cos" = [ 0.5 ] [ 0.0 ] if :> shift
   p r min shift - 0.000000001 - ceil int>num shift + p r max 0.000000001 + > ;
 
+\ No zero of the linear q = a x + b with constant coefficients that may be irrational, such as x - sqrt(2): q has the
+\ same sign at both bounds, and is not within rounding of 0 at either.
+: _linear-nozero ( q:any var:str lo:any hi:any -- bool )
+  q var _coeffs :> c
+  c len 2 = [ c [ _vars len 0 = ] all? ] [ false ] if [
+    q var lo math:>num _at-num :> p
+    q var hi math:>num _at-num :> r
+    p abs r abs + 1.0 + 0.000000001 * :> margin
+    p abs margin > r abs margin > and p r * 0.0 > and
+  ] [ false ] if ;
+
 \ No zero of q on [lo, hi]; false when that cannot be shown.
 : _nozero ( q:any var:str lo:any hi:any -- bool )
   q var _free? [ q _zero? not ] [
     q var _exact-poly :> c
     c len 0 > [ c lo _horner 0 = not c hi _horner 0 = not and c lo hi var _roots-inside 0 = and ] [
-      q _shape :> s
-      s 0 nth :> tag
-      tag "mul" = [ s 1 nth var lo hi recurse s 2 nth var lo hi recurse and ] [
-        tag "pow" = [ s 1 nth var _free? [ s 1 nth _zero? not ] [ s 1 nth var lo hi recurse ] if ] [
-          tag "fn" = [
-            s 1 nth :> name
-            s 2 nth :> u
-            name "exp" = name "cosh" = or [ true ] [
-              name "sqrt" = name "sinh" = or [ u var lo hi recurse ] [
-                u var _exact-poly len 2 = name "cos" = name "sin" = or and
-                [ u name var lo hi _no-wave-zero ] [ false ] if
+      q var lo hi _linear-nozero [ true ] [
+        q _shape :> s
+        s 0 nth :> tag
+        tag "mul" = [ s 1 nth var lo hi recurse s 2 nth var lo hi recurse and ] [
+          tag "pow" = [ s 1 nth var _free? [ s 1 nth _zero? not ] [ s 1 nth var lo hi recurse ] if ] [
+            tag "fn" = [
+              s 1 nth :> name
+              s 2 nth :> u
+              name "exp" = name "cosh" = or [ true ] [
+                name "sqrt" = name "sinh" = or [ u var lo hi recurse ] [
+                  u var _exact-poly len 2 = name "cos" = name "sin" = or and
+                  [ u name var lo hi _no-wave-zero ] [ false ] if
+                ] if
               ] if
-            ] if
-          ] [ false ] if
+            ] [ false ] if
+          ] if
         ] if
       ] if
     ] if
