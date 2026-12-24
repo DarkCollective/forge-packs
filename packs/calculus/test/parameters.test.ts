@@ -146,3 +146,53 @@ describe("a pole at an irrational point outside the interval", () => {
     ).toMatch(/^error E_RANGE/);
   });
 });
+
+describe("sums", () => {
+  const sum = (f: string, from: string, to: string): Promise<string> =>
+    runner.text(`"${f}" "k" "${from}" sym:parse "${to}" sym:parse calculus:summation`);
+
+  test("a constant factor of a sum of terms", async () => {
+    const closed = await sum("a*(2^k+1)", "0", "n");
+    for (const n of [-1, 0, 1, 5, 9]) {
+      let want = 0;
+      for (let k = 0; k <= n; k++) want += (3 / 7) * (2 ** k + 1);
+      const got = await runner.text(
+        `"${closed.slice(4)}" sym:parse { { "n" ${n} } { "a" 3 7 rat:make } } >record ` +
+          `sym:eval math:>num`,
+      );
+      expect(Math.abs(Number(got.slice(4)) - want)).toBeLessThan(1e-9);
+    }
+  });
+
+  test.each([
+    ["0^(k-1)", "12", "n", "str:0"],
+    ["3*0^(k-1)", "12", "n", "str:0"],
+    ["0^(k-1)", "1", "5", "str:1"],
+    ["0^(k-1)", "2", "5", "str:0"],
+    ["0^(2*k-3)", "2", "n", "str:0"],
+  ])("%s from %s to %s", async (f, from, to, want) => {
+    expect(await sum(f, from, to)).toBe(want);
+  });
+
+  test("0^(k-1) from 1 to n is 1, and 0 for the empty sum", async () => {
+    const closed = await sum("0^(k-1)", "1", "n");
+    for (const [n, want] of [
+      [0, 0],
+      [1, 1],
+      [7, 1],
+    ] as const) {
+      const got = await runner.text(
+        `"${closed.slice(4)}" sym:parse { { "n" ${n} } } >record sym:eval math:>num`,
+      );
+      expect(Number(got.slice(4))).toBe(want);
+    }
+  });
+
+  test.each([
+    ["0^(k-1)", "0", "n"],
+    ["0^(k-5)", "2", "n"],
+    ["0^(3-k)", "1", "n"],
+  ])("%s from %s to %s has a term with no value", async (f, from, to) => {
+    expect(await sum(f, from, to)).toMatch(/^error E_/);
+  });
+});

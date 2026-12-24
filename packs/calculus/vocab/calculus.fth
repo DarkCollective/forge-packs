@@ -1144,11 +1144,8 @@ MEMO: _shapes ( -- ext{symlib} )
   ] reduce :> out
   out 0 nth [ { out 1 nth out 2 nth } ] [ { } ] if ;
 
-\ One term of the summand: a list holding the closed form, or an empty list.
-: _sum-term ( t:any var:str lo:any hi:any -- list )
-  t var _coeffs :> whole
-  whole len 0 > [ { whole lo hi _poly-sum } ] [
-    t var _split-const :> p
+\ The closed form of p = { constant, product of exponentials }.
+: _exponential-term ( p:list var:str lo:any hi:any -- list )
     p 1 nth _factors :> hs
     hs var _geometric :> g
     g len 0 = [ true ] [
@@ -1160,7 +1157,37 @@ MEMO: _shapes ( -- ext{symlib} )
         r hi sym:>sym 1 + pow r lo sym:>sym pow - r 1 - sym:>sym /
       ] if :> series
       { p 0 nth g 1 nth * series * }
-    ] if
+    ] if ;
+
+\ The sum of 0^(c k + d) for k from lo, c > 0 and d numbers: as a list, or empty when h is not such a power. A term is
+\ 1 where c k + d is 0 and 0 where it is positive; a negative one has no value. 1 - 0^(hi-lo+1) is 0 for an empty sum.
+: _zero-power-sum ( h:any var:str lo:any hi:any -- list )
+  h var _exponential :> be
+  be len 0 = [ false ] [ be 0 nth _zero? lo type "int" = and ] if [
+    be 1 nth var _coeffs :> c
+    c len 2 = [ c [ _exact-number? ] all? ] [ false ] if [ c 1 nth 0 > ] [ false ] if [
+      c 1 nth lo * c 0 nth + :> first
+      first 0 < [ "a term of the sum is 0 to a negative power" fail-range ] when
+      first 0 = [ { 1 0 sym:>sym hi sym:>sym lo - 1 + pow - } ] [ { 0 } ] if
+    ] [ { } ] if
+  ] [ { } ] if ;
+
+\ One term of the summand: a list holding the closed form, or an empty list.
+: _sum-term ( t:any var:str lo:any hi:any -- list )
+  t var _coeffs :> whole
+  whole len 0 > [ { whole lo hi _poly-sum } ] [
+    t var _split-const :> p
+    p 1 nth var lo hi _zero-power-sum :> z
+    z len 0 > [ { p 0 nth z 0 nth * } ] [ p var lo hi _exponential-term ] if
+  ] if ;
+
+\ A term as a list of closed forms: of the term, or else of the terms of its expansion; an empty list inside stands for
+\ one with none.
+: _sum-expanded ( t:any var:str lo:any hi:any -- list )
+  t var lo hi _sum-term :> r
+  r len 0 > [ { r } ] [
+    t _expanded :> x
+    x sym:>str t sym:>str = [ { r } ] [ x _terms [ :> u u var lo hi _sum-term ] map ] if
   ] if ;
 
 : _explicit-sum ( f:any var:str lo:int hi:int -- any )
@@ -1178,7 +1205,7 @@ MEMO: _shapes ( -- ext{symlib} )
   hi type "num" = or [ "the bounds of a sum are integers" fail-range ] when
   numeric [ hi lo < ] [ false ] if [ 0 ] [
     f _simp sym:>sym :> g
-    g _terms [ :> t t var lo hi _sum-term ] map :> closed
+    g _terms [ :> t t var lo hi _sum-expanded ] map { } [ cat ] reduce :> closed
     closed [ len 0 = ] any? [
       numeric [ hi lo - 1000 <= ] [ false ] if [ g var lo hi _explicit-sum ] [
         "no closed form for this sum: it has one for polynomial and geometric terms; otherwise give integer bounds "
