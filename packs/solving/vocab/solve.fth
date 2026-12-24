@@ -396,6 +396,38 @@ META: names-of
   a _s b - _nothing _value abs
   a abs b abs max 1.0 max 1.0e-8 * <= [ "pass" ] [ "fail" ] if ;
 
+\ More values, further out and on both axes, for a condition that none of the others satisfies. They are exact numbers:
+\ asin of an exact 3/2 has its complex value, which the same as a float has not.
+: _half-of ( n:int -- any ) n 2 rat:make ;
+
+: _more-real-samples ( -- list )
+  { -241 -61 -17 -7 -3 -2 -1 0 1 2 3 7 17 61 241 } [ _half-of ] map ;
+
+: _more-samples ( -- list )
+  _more-real-samples
+  { { 0 1 } { 0 -4 } { 0 11 } { 0 -23 } { -50 6 } { -50 -6 } { 50 6 } { 50 -6 } }
+  [ :> z z 0 nth _half-of z 1 nth _half-of cplx:make ] map cat ;
+
+\ { letter offset scale } for a condition whose argument is offset + scale * letter with constants, else an empty list.
+: _linear-in ( c:record p:str -- list )
+  [ c "arg" get p sym:coeffs ] [ drop { } ] try :> cs
+  cs len 2 = [ cs [ _constant? ] all? ] [ false ] if
+  [ { p cs 0 nth _nothing _value cs 1 nth _nothing _value } ] [ { } ] if ;
+
+\ The environment with the letter of l set so that the condition argument takes the value w.
+: _solve-env ( env:record l:list w:any -- record )
+  env l 0 nth w l 1 nth - l 2 nth / _bind ;
+
+\ Environments beyond the usual ones: more values for every letter, and, where the argument of a condition is linear in
+\ a letter, values of that letter which give the argument each of them.
+: _more-envs ( params:list conds:list samples:list -- list )
+  0 samples len range [ :> k params samples k _sample-env ] map :> plain
+  conds [ :> c params [ :> p c p _linear-in ] map [ len 0 > ] filter ] map { } [ cat ] reduce :> linear
+  plain linear [
+    :> l
+    0 samples len range [ :> k params samples k _sample-env l samples k nth _solve-env ] map
+  ] map { } [ cat ] reduce cat ;
+
 \ One sample: "skip" when a condition is false there or a side has no value, else "pass" or "fail". The float value of v
 \ is tried first; when the sides do not agree with it, or have no value, its exact form decides.
 : _try-sample ( l:any r:any v:str value:any conds:list env:record -- str )
@@ -485,8 +517,12 @@ META: names-of
     math:angle "deg" = [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
     :> samples
     0 n range [ :> k l r v value conds params samples k _sample-env _try-sample ] map :> results
-    results "fail" contains? [ v value "it does not satisfy the equation" _fail-check ] when
-    results "pass" contains? not [ v value "it could not be checked by substitution" _fail-check ] when
+    results "pass" contains? results "fail" contains? or params len 0 = or [ results ] [
+      params conds math:angle "deg" = [ _more-real-samples ] [ _more-samples ] if _more-envs
+      [ :> env l r v value conds env _try-sample ] map
+    ] if :> checked
+    checked "fail" contains? [ v value "it does not satisfy the equation" _fail-check ] when
+    checked "pass" contains? not [ v value "it could not be checked by substitution" _fail-check ] when
   ] if ;
 
 \ The bases raised to a negative number anywhere in the expression text t.

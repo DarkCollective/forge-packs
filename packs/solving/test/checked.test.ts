@@ -1,0 +1,106 @@
+/*
+ * Copyright 2026 Darkcollective, LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * A solution under a condition that few values satisfy is substituted back at values where it holds, not refused as
+ * unchecked. Expected values by hand; each is also substituted into the equation here.
+ */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createPackLoader } from "@forge/packs";
+import type { PackManifest, WorkerPackEntry } from "@forge/packs";
+import { assembleRuntime } from "@forge/ops";
+import { createNodeProvider } from "@forge/ops/node";
+import { extText } from "@forge/lang";
+import type { ForgeRuntime, Value } from "@forge/lang";
+import { beforeAll, describe, expect, test } from "vitest";
+
+const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+const manifest = (id: string): PackManifest =>
+  JSON.parse(readFileSync(here(`../../${id}/manifest.json`), "utf8")) as PackManifest;
+const entry = (m: PackManifest, load: WorkerPackEntry["load"]): WorkerPackEntry => ({
+  requires: m.requires.packs ?? [],
+  vocabularies: m.vocabularies.map((v) => v.name),
+  kinds: (m.kinds ?? []).map((k) => k.name),
+  effects: m.capabilities.effects,
+  load,
+});
+
+let rt: ForgeRuntime;
+
+beforeAll(async () => {
+  const loader = createPackLoader({
+    core: createNodeProvider(here("../../../packages/ops").replace(/\/$/, "")),
+    packs: {
+      math: entry(manifest("math"), () => import("@forge/pack-math/worker")),
+      qty: entry(manifest("qty"), () => import("@forge/pack-qty/worker")),
+      symbolic: entry(manifest("symbolic"), () => import("@forge/pack-symbolic/worker")),
+      solving: entry(manifest("solving"), () => import("../src/worker.js")),
+    },
+  });
+  rt = assembleRuntime(await loader.loadBundle("all", ["math", "qty", "symbolic", "solving"]));
+}, 60_000);
+
+async function top(src: string, options: Record<string, string> = {}): Promise<Value> {
+  const r = await rt.run(src, { options });
+  if (!r.ok) throw new Error(`${src}: ${r.error.code}: ${r.error.message}`);
+  return r.stack[0] as Value;
+}
+
+const solve = async (equation: string): Promise<string> => {
+  const v = await top(`${JSON.stringify(equation)} "x" solving:isolate`);
+  return (v as Value & { v: string }).v;
+};
+
+describe("conditions that few values satisfy", () => {
+  test.each([
+    "cos(sqrt(x))=c",
+    "sin(atan(x))=c",
+    "cosh(acos(x))=c",
+    "cosh(sqrt(x))=c",
+    "-7*sqrt(x)-7=c",
+    "-7*sqrt(x)-7=c^2",
+    "-7*sqrt(x)-7=c*d",
+    "atan(x)+10=c",
+    "atan(x)+100=c",
+  ])("%s is answered", async (equation) => {
+    expect(await solve(equation)).toMatch(/^x = /);
+  });
+
+  test.each([
+    // (-(c+7)/7)^2, where Re(c) <= -7
+    ["-7*sqrt(x)-7=c", "-21 1 rat:make", [4, 0]],
+    ["-7*sqrt(x)-7=c", "-20 1 rat:make", [169 / 49, 0]],
+    // cos(sqrt(x)) = 1/2 at x = (pi/3)^2
+    ["cos(sqrt(x))=c", "1 2 rat:make", [(Math.PI / 3) ** 2, 0]],
+    // sin(atan(x)) = 1/2 at x = 1/sqrt(3)
+    ["sin(atan(x))=c", "1 2 rat:make", [1 / Math.sqrt(3), 0]],
+    // cosh(acos(x)) = 2 at x = cos(acosh(2))
+    ["cosh(acos(x))=c", "2", [Math.cos(Math.acosh(2)), 0]],
+    ["cosh(sqrt(x))=c", "2", [Math.acosh(2) ** 2, 0]],
+    // atan(x) + 10 = 11 at x = tan(1)
+    ["atan(x)+10=c", "11", [Math.tan(1), 0]],
+  ] as const)("%s at c = %s", async (equation, c, want) => {
+    const value = (await solve(equation)).split("\n")[0]!.slice(4).split("  if ")[0] as string;
+    const num = await rt.run(
+      `"${value}" sym:parse { { "c" ${c} } } >record sym:eval math:>num ` +
+        `dup math:re math:>num swap math:im math:>num`,
+    );
+    if (!num.ok) throw new Error(`${value}: ${num.error.message}`);
+    const [re, im] = num.stack.map((v) => Number((v as Value & { v: unknown }).v));
+    expect(Math.hypot(re! - want[0], im! - want[1])).toBeLessThan(1e-9);
+  });
+});
