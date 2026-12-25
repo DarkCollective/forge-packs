@@ -6,7 +6,7 @@
   "summary": "Look up physical constants with their units, uncertainties and sources.",
   "description": "Search for a constant by name or symbol, or browse a group such as atomic or astronomical. Each one shows its value, unit and source, and its uncertainty if it was measured: try the Bohr magneton or the radius of the Sun. The data include CODATA 2022, IAU 2015 and WGS 84 values, ready to use in calculations with units.",
   "version": "0.1.0",
-  "channel": "internal",
+  "channel": "stable",
   "licence": "Apache-2.0",
   "requires": {
     "packApi": 1,
