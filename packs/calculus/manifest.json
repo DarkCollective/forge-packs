@@ -4,7 +4,7 @@
   "id": "calculus",
   "name": "Calculus",
   "summary": "Derivatives, integrals, Taylor polynomials and sums.",
-  "description": "A topic pack on the symbolic kernel: derivatives, Taylor polynomials, finite sums, antiderivatives, exact definite integrals and Gauss-Kronrod numeric integration, with the rules as a library value. Vocabularies in FL only: no kinds, no primitives, no capabilities.",
+  "description": "Differentiate an expression (x^3 gives 3*x^2), find its Taylor polynomial or add up a series. Integrate exactly, so x^2 from 0 to 1 gives 1/3. Where no exact method works, as with exp(-x^2), a numerical integral gives a decimal and an estimate of its error. Not every expression can be integrated exactly.",
   "version": "0.1.0",
   "channel": "internal",
   "licence": "Apache-2.0",

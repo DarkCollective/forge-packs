@@ -4,7 +4,7 @@
   "id": "numtheory",
   "name": "Number theory",
   "summary": "Primes, factorisation, congruences, continued fractions and Pell's equation.",
-  "description": "Primality and factorisation of integers, divisor functions, the Chinese remainder theorem and linear Diophantine equations, orders, primitive roots and square roots modulo primes, continued fractions, best rational approximation and Pell's equation. Exact integer arithmetic in FL over the math pack.",
+  "description": "Test whether a number is prime and split it into prime factors: 360 gives 2^3 * 3^2 * 5. Solve simultaneous congruences, or equations such as 3x + 5y = 1 in whole numbers. Find a simple fraction close to a decimal, such as 355/113 for pi. Very large primes are only reported as probable, and some large numbers are too hard to factorise.",
   "version": "0.1.0",
   "channel": "internal",
   "licence": "Apache-2.0",
