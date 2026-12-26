@@ -6,7 +6,7 @@
   "summary": "Loans and savings: payments, interest rates, and present and future value.",
   "description": "Work out the payment on a loan and see its repayment schedule, or find what savings will grow to. Calculate the return on a series of cash flows. Money you receive is positive and money you pay is negative. Some answers, such as most rates of return, need \"Exact or approximate\" set to approx. This is a calculation aid, not financial advice.",
   "version": "0.1.0",
-  "channel": "internal",
+  "channel": "stable",
   "licence": "Apache-2.0",
   "requires": {
     "packApi": 1,

@@ -6,7 +6,7 @@
   "summary": "Averages and spread, best-fit lines, probability distributions and confidence intervals.",
   "description": "Summarise a list of numbers with its mean, median, quartiles and variance, or fit a line or curve to data points. Work with the normal, t, chi-square, binomial and Poisson distributions and find confidence intervals. Many results have no exact form, including all the intervals: for those, set \"Exact or approximate\" to approx.",
   "version": "0.1.0",
-  "channel": "internal",
+  "channel": "stable",
   "licence": "Apache-2.0",
   "requires": { "packApi": 1, "packs": ["math"] },
   "vocabularies": [

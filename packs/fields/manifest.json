@@ -6,7 +6,7 @@
   "summary": "Arithmetic in finite fields and on elliptic curves, for learning and study.",
   "description": "Calculate modulo a prime: in GF(7), 3 / 5 is 2. Multiply bytes in the field that AES uses, divide polynomials and test whether they factorise, and add points on an elliptic curve. This is a teaching tool. It is not protected against timing attacks, so do not use it with real keys.",
   "version": "0.1.0",
-  "channel": "internal",
+  "channel": "stable",
   "licence": "Apache-2.0",
   "requires": {
     "packApi": 1,
