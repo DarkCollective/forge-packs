@@ -13,9 +13,16 @@
 \ A solution is a record { value conditions multiplicity notes }: value is an expression, conditions a list of sym
 \ predicates that must hold for it (MATH.md MD9: neq(a,b) means a is not equal to b; principal_sqrt(r) and its kin mean r
 \ lies in the range of that principal function), notes a list of str naming solutions that are not listed (the other
-\ periods of a periodic function). status is "solutions", "none" (reason says why) or "all" (every value, under
-\ conditions). Every solution is checked by substitution before it is returned: exactly with sym:zero?, else numerically
-\ (at fixed sample values of the other letters) to a relative residual of 1e-8; one that fails is E_RANGE.
+\ periods of a periodic function) and the roots left out because a denominator is zero there. status is "solutions", "none" (reason says why)
+\ or "all" (every value, under conditions). Every solution is checked by substitution before it is returned: exactly with
+\ sym:zero?, else numerically (at fixed sample values of the other letters) to a relative residual of 1e-8; one that
+\ fails is E_RANGE.
+\
+\ A rational equation (v below a fraction line and more than once) is written as P/Q, P and Q polynomials in v, and
+\ P = 0 is solved. A root of P where a denominator of the equation as written is zero is no solution: with exact number
+\ coefficients the factors P shares with the denominators are divided out by gcd before solving; else the zeros of the
+\ denominators of degree 1 are divided out, and each candidate is held against every denominator. Decimals are solved
+\ as the fractions they write. polynomial, quadratic and roots refuse such an equation.
 IN: solve
 
 \ ---- small helpers ----
@@ -188,6 +195,64 @@ META: names-of
 
 : _unknown ( v:str -- str )
   v sym:var _str ;
+
+\ Decimals in a system, and in a rational equation, are the fractions they write: 0.5 is 1/2 and 2.5e-2 is 1/40. The
+\ text has been parsed once, so a number is digits, an optional .digits and an optional exponent, and it does not stand
+\ inside a name.
+
+: _digit-at? ( c:list i:int -- bool )
+  i c len < [ c i nth dec-digit? ] [ false ] if ;
+
+: _name-code? ( c:int -- bool )
+  { [ c 97 122 between? ] [ true ] [ c 65 90 between? ] [ true ] [ c dec-digit? ] [ true ] [ c 95 = c 127 > or ] } cond ;
+
+: _digits-end ( c:list i:int -- int )
+  i [ :> j c j _digit-at? [ j 1 + true ] [ j false ] if ] loop ;
+
+\ The index after the number that starts at i.
+: _number-end ( c:list i:int -- int )
+  c i _digits-end :> a
+  a c len < [ c a nth 46 = c a 1 + _digit-at? and ] [ false ] if [ c a 1 + _digits-end ] [ a ] if :> b
+  b c len < [ c b nth 101 = c b nth 69 = or ] [ false ] if [
+    b 1 + c len < [ c b 1 + nth 43 = c b 1 + nth 45 = or ] [ false ] if [ b 2 + ] [ b 1 + ] if :> d
+    c d _digit-at? [ c d _digits-end ] [ b ] if
+  ] [ b ] if ;
+
+\ The fraction text of one number; a whole number stays as written.
+: _fraction-of ( n:str -- str )
+  n "." index-of 0 < n "e" index-of 0 < and n "E" index-of 0 < and [ n ] [
+    n "E" split "e" join :> t
+    t "e" index-of :> at
+    at 0 < [ t ] [ t 0 at slice ] if :> m
+    at 0 < [ "0" ] [ t at 1 + t len slice ] if :> e
+    e "+" starts-with? [ e 1 e len slice ] [ e ] if :> es
+    es len 4 > m len 41 > or [ "a decimal number with too many digits or too large an exponent" fail-range ] when
+    m "." index-of :> dot
+    dot 0 < [ 0 ] [ m len dot - 1 - ] if :> places
+    es str>int places - :> scale
+    es str>int abs 30 > [ "a decimal number with an exponent over 30" fail-range ] when
+    m "." split "" join :> whole
+    scale 0 < [ "(" whole cat "/10^" cat scale neg int>str cat ")" cat ]
+    [ "(" whole cat "*10^" cat scale int>str cat ")" cat ] if
+  ] if ;
+
+\ One step over the codes of a line: the state is { index text }.
+: _rewrite-step ( c:list st:list -- list )
+  st first :> i
+  c i nth dec-digit? i 0 = [ true ] [ c i 1 - nth _name-code? not ] if and [
+    c i _number-end :> j
+    { j st second c i j slice [ cp>str ] map "" join _fraction-of cat }
+  ] [ { i 1 + st second c i nth cp>str cat } ] if ;
+
+: exact-decimals ( t:str -- str )
+  "The text t with each decimal number written as the fraction it says." doc
+  "Solving" category
+  t str>codes :> c
+  { 0 "" } [ :> st st first c len < [ c st _rewrite-step true ] [ st false ] if ] loop second ;
+
+META: exact-decimals
+  helper ;
+;
 
 \ ---- conditions ----
 
@@ -545,6 +610,35 @@ META: names-of
 : _dens ( l:any r:any -- list )
   l _str _denominators r _str _denominators cat ;
 
+\ Whether the text t, at the values of env, is nothing but the rounding of the terms that make it: as a sum, or in a
+\ factor or the base of a power of it.
+: _cancels? ( t:str env:record -- bool )
+  t _terms :> terms
+  terms [ _p env _value ] map :> parts
+  t "-" starts-with? [ t 1 t len slice ] [ t ] if :> u
+  u _factors :> fs
+  u _pow-split :> pw
+  {
+    [ parts 0 [ + ] reduce abs parts 0.0 [ abs + ] reduce 1.0e-9 * <= ] [ true ]
+    [ terms len 1 > ] [ false ]
+    [ fs len 1 > ] [ fs [ env recurse ] any? ]
+    [ pw len 2 = ] [ pw second "-" starts-with? not [ pw first env recurse ] [ false ] if ]
+    [ t _wrapped? ] [ t _inner env recurse ]
+    [ false ]
+  } cond ;
+
+\ Whether z is 0 whatever the letters in it are, as far as sample values show: some of them give it a value and none of
+\ those a value apart from 0. sym:zero? does not see this where it takes a polynomial gcd.
+: _vanishes? ( z:any -- bool )
+  z _str _names :> params
+  params len 0 = [ false ] [
+    0 12 range [
+      :> k
+      [ z _str params _samples k _sample-env _cancels? [ "zero" ] [ "not" ] if ] [ drop "skip" ] try
+    ] map :> found
+    found "zero" contains? found "not" contains? not and
+  ] if ;
+
 \ Each denominator, with the unknown replaced by value, as a condition; the pair { bad conds }.
 : _den-conds ( dens:list v:str value:any -- list )
   _nothing v value _bind :> env
@@ -553,7 +647,7 @@ META: names-of
     :> st
     [
       d _p env sym:where :> z
-      z _s sym:zero? [ { "the denominator " d cat " is zero" cat st second } ]
+      z _s sym:zero? [ true ] [ z _vanishes? ] if [ { "the denominator " d cat " is zero" cat st second } ]
       [ { st first st second z _neq0 append } ] if
     ] [ drop { "the denominator " d cat " is zero" cat st second } ] try
   ] reduce ;
@@ -1457,7 +1551,7 @@ META: names-of
 \ The two sides differ by d, which does not hold v.
 : _constant-result ( d:any l:any r:any v:str -- record )
   d _s sym:zero? [
-    "all" { } "" l r _dens [ _p _neq0 _predicate ] map _result
+    "all" { } "" l r _dens [ _p _neq0 _predicate ] map _unique _result
   ] [
     d _constant? [ "the two sides differ by " d _str cat " for every " cat v cat _none ] [
       v " does not occur in the equation: it holds only if " cat d _str cat " = 0" cat fail-range _nothing
@@ -1484,10 +1578,30 @@ META: names-of
 : _upright ( cs:list -- list )
   cs len 0 = [ cs ] [ cs last _str "-" starts-with? [ cs [ _neg ] map ] [ cs ] if ] if ;
 
-\ Finish each branch, substituting it back, but for a numeric root, which was checked by the residual bound.
+\ Whether z is a zero of the text d with v = z, or cannot be told from one by the size of the terms of d.
+: _near-zero? ( d:str v:str z:any -- bool )
+  [ d _nothing v z _bind _cancels? ] [ drop true ] try ;
+
+\ The denominators of l and r that hold v, each once.
+: _poles ( l:any r:any v:str -- list )
+  l r _dens [ _p v sym:free-of not ] filter { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce ;
+
+\ A root that _finish-branch does not check, or one of an equation that holds i or a radical beside v, is held against
+\ each denominator without other letters in decimals: one that cannot be told from a zero of it is refused, never listed or dropped.
+: _check-poles ( poles:list v:str value:any -- )
+  poles [ _names [ v <> ] filter len 0 = ] filter [ :> d d v value _near-zero? [
+    v value "it cannot be told from a zero of the denominator " d cat _fail-check
+  ] when ] each ;
+
+\ Finish each branch, substituting it back, but for a numeric root, which was checked by the residual bound. Where a
+\ denominator holds v a numeric root is checked against it and against the equation as written too.
 : _finish-roots ( branches:list l:any r:any v:str -- record )
   branches [ "checked" has-key? ] filter :> numeric
   branches [ "checked" has-key? not ] filter l r v _finish :> res
+  l r v _poles :> poles
+  poles len 0 > [
+    numeric [ "value" get :> z poles v z _check-poles l r v z { } _verify ] each
+  ] when
   res "solutions" get numeric cat :> all
   numeric len 0 = [ res ] [ res "status" "solutions" put "solutions" all put ] if ;
 
@@ -1531,9 +1645,301 @@ META: names-of
     found l r v _finish-roots
   ] if ;
 
+\ ---- rational equations: the unknown in denominators ----
+
+\ Whether the text of an exponent is a whole number.
+: _whole? ( e:str -- bool )
+  [ e str>int drop true ] [ drop false ] try ;
+
+\ Whether t is made of v and of expressions without v by + - * and whole-number powers only.
+: _rational-in? ( t:str v:str -- bool )
+  t v _free? [ true ] [
+    t _terms :> terms
+    t "-" starts-with? [ t 1 t len slice _factors ] [ t _factors ] if :> fs
+    t _pow-split :> pw
+    {
+      [ t v = ] [ true ]
+      [ terms len 1 > ] [ terms [ v recurse ] all? ]
+      [ fs len 1 > ] [ fs [ v recurse ] all? ]
+      [ t "-" starts-with? ] [ t 1 t len slice v recurse ]
+      [ pw len 2 = ] [ pw second _unwrap _whole? [ pw first v recurse ] [ false ] if ]
+      [ t _wrapped? ] [ t _inner v recurse ]
+      [ false ]
+    } cond
+  ] if ;
+
+\ Polynomials in v as coefficient lists, constant first, without trailing zeros.
+: _coeff ( c:any -- any )
+  c _s sym:expand sym:collect ;
+
+: _nth0 ( p:list k:int -- any )
+  k p len < [ p k nth ] [ 0 ] if ;
+
+: _poly-add ( a:list b:list -- list )
+  0 a len b len max range [ :> k a k _nth0 b k _nth0 _add _coeff ] map _trim-zeros ;
+
+: _poly-mul ( a:list b:list -- list )
+  a len 0 = b len 0 = or [ { } ] [
+    a len b len + 2 - :> n
+    n _degree-cap
+    0 n 1 + range [
+      :> k
+      0 a len range [ :> i k i - :> j j 0 >= j b len < and [ a i nth b j nth _mul ] [ 0 ] if ] map
+      0 [ _add ] reduce _coeff
+    ] map _trim-zeros
+  ] if ;
+
+: _poly-product ( ps:list -- list )
+  ps { 1 } [ _poly-mul ] reduce ;
+
+: _rats? ( p:list -- bool )
+  p [ _rat? ] all? ;
+
+\ The quotient, and the monic gcd, of two polynomials with rational coefficients.
+: _poly-quo ( a:list b:list v:str -- list )
+  a v _poly b v _poly v sym:poly-divmod drop v _coeffs-of ;
+
+: _poly-common ( a:list b:list v:str -- list )
+  a v _poly b v _poly v sym:poly-gcd v _coeffs-of ;
+
+\ A fraction: a numerator and the list of the factors of its denominator.
+: _frac ( n:list d:list -- record )
+  { { "n" n } { "d" d } } >record ;
+
+: _key ( p:list -- str )
+  p [ _str ] map "," join ;
+
+\ The factors of a that b does not have, each as often as a has more of it.
+: _without ( a:list b:list -- list )
+  b a [
+    :> f
+    :> acc
+    acc [ _key f _key = ] find :> at
+    at 0 < [ acc ] [ acc 0 at slice acc at 1 + acc len slice cat ] if
+  ] reduce ;
+
+\ The least common denominator of two, of exact numbers: the fraction of the sum.
+: _add-exact ( x:record y:record v:str -- record )
+  x "d" get _poly-product :> qx
+  y "d" get _poly-product :> qy
+  qx qy v _poly-common :> g
+  qy g v _poly-quo :> mx
+  qx g v _poly-quo :> my
+  x "n" get mx _poly-mul y "n" get my _poly-mul _poly-add :> n
+  qx mx _poly-mul :> q
+  q len 1 = [ n [ q first _div _coeff ] map { } _frac ] [ n { q } _frac ] if ;
+
+\ The sum of two fractions over a common denominator: the least one where the factors are of exact numbers, else the
+\ product with the factors the two share taken once.
+: _frac-add ( x:record y:record v:str -- record )
+  x "d" get :> dx
+  y "d" get :> dy
+  dx dy cat [ _rats? ] all? [ x y v _add-exact ] [
+    dy dx _without :> more
+    x "n" get more _poly-product _poly-mul y "n" get dx dy _without _poly-product _poly-mul _poly-add
+    dx more cat _frac
+  ] if ;
+
+: _frac-mul ( x:record y:record -- record )
+  x "n" get y "n" get _poly-mul x "d" get y "d" get cat _frac ;
+
+\ 1 over the fraction x of the text t.
+: _frac-inverse ( x:record t:str -- record )
+  x "n" get :> n
+  n len 0 = [ "no value of the unknown gives " t cat " a value other than 0, so it cannot divide" cat fail-range ] when
+  x "d" get _poly-product :> top
+  n len 1 = [ top [ n first _div _coeff ] map { } _frac ] [ top { n } _frac ] if ;
+
+: _frac-power ( x:record k:int t:str -- record )
+  k abs 32 > [ "the degree is over 32" fail-range ] when
+  k 0 < [ x t _frac-inverse ] [ x ] if :> base
+  0 k abs range { 1 } { } _frac [ drop base _frac-mul ] reduce ;
+
+\ The text t, which _rational-in? accepts, as a fraction of polynomials in v.
+: _fraction ( t:str v:str -- record )
+  t v _free? [ { t _p _coeff } _trim-zeros { } _frac ] [
+    t _terms :> terms
+    t "-" starts-with? [ t 1 t len slice _factors ] [ t _factors ] if :> fs
+    t _pow-split :> pw
+    {
+      [ t v = ] [ { 0 1 } { } _frac ]
+      [ terms len 1 > ] [ terms { } { } _frac [ v recurse v _frac-add ] reduce ]
+      [ fs len 1 > t "-" starts-with? not and ] [ fs { 1 } { } _frac [ v recurse _frac-mul ] reduce ]
+      [ t "-" starts-with? ] [ t 1 t len slice v recurse { -1 } { } _frac _frac-mul ]
+      [ pw len 2 = ] [ pw first v recurse pw second _unwrap str>int pw first _frac-power ]
+      [ t _inner v recurse ]
+    } cond
+  ] if ;
+
+\ Take out of the numerator p every root that a denominator has: the pair { rest excluded }, where excluded is a list
+\ of { denominator common-factor }.
+: _strip-poles ( p:list poles:list v:str -- list )
+  poles { p { } } [
+    :> d
+    :> st
+    d v _fraction "n" get :> q
+    st first q v _poly-common :> g
+    g len 2 < [ st ] [
+      st first [ :> a a q v _poly-common :> h h len 2 < [ a false ] [ a h v _poly-quo true ] if ] loop :> rest
+      { rest st second { d g } append }
+    ] if
+  ] reduce ;
+
+\ Whether the polynomial p, with letters in it, is 0 at r.
+: _zero-at? ( p:list r:any -- bool )
+  p rev 0 [ :> c :> acc acc r _mul c _add ] reduce _coeff _s sym:zero? ;
+
+\ The factors with v of a denominator, and the bases of their powers: it is 0 exactly where one of them is.
+: _pole-factors ( t:str v:str -- list )
+  t _terms len 1 > [ { t } ] [
+    t "-" starts-with? [ t 1 t len slice ] [ t ] if :> u
+    u _factors :> fs
+    u _pow-split :> pw
+    {
+      [ fs len 1 > ] [ fs [ v recurse ] map { } [ cat ] reduce ]
+      [ pw len 2 = ] [ pw first v recurse ]
+      [ u _wrapped? ] [ u _inner v recurse ]
+      [ u v _free? ] [ { } ]
+      [ { u } ]
+    } cond
+  ] if ;
+
+\ { denominator factor } for each factor of each denominator.
+: _pole-pairs ( poles:list v:str -- list )
+  poles [ :> d d v _pole-factors [ :> f { d f } ] map ] map { } [ cat ] reduce ;
+
+\ The same as _strip-poles where there are letters, i or a radical, and no gcd: the zero of a denominator of degree 1
+\ is divided out of p as often as p is 0 there. Where its leading coefficient is 0 for some letters, so is the
+\ condition that the denominator is not 0 at the root.
+: _strip-linear ( p:list poles:list v:str -- list )
+  poles v _pole-pairs { p { } } [
+    :> pair
+    :> st
+    pair first :> d
+    pair second v _fraction "n" get :> q
+    q len 2 = [
+      q first _neg q second _div _coeff :> r
+      st first [ :> a a len 1 > [ a r _zero-at? ] [ false ] if [ a r _deflate [ _coeff ] map true ] [ a false ] if ] loop
+      :> rest
+      rest len st first len < [ { rest st second { d q } append } ] [ st ] if
+    ] [ st ] if
+  ] reduce ;
+
+: _excluded-note ( e:list v:str -- str )
+  e second :> g
+  g len 2 = [ "rejected branch " g first _neg g second _div _tidy _str cat ]
+  [ "rejected the roots of " g v _poly _str cat " = 0" cat ] if
+  ": the denominator " cat e first cat " is zero" cat ;
+
+: _pole-reason ( e:list -- str )
+  "the denominator " e first cat " is zero" cat ;
+
+\ The reasons for what was taken out, each once.
+: _pole-reasons ( gone:list -- str )
+  gone [ _pole-reason ] map { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce "; " join ;
+
+\ A root of an equation that was written with decimals is shown as one.
+: _decimal-value ( b:record -- record )
+  b "value" get :> x
+  x _constant? [ b "value" x _s _nothing sym:eval math:>num _s put ] [ b ] if ;
+
+\ 0 as the only root of a numerator a*v^n.
+: _zero-root ( n:int l:any r:any v:str -- record )
+  { 0 { } _plain "multiplicity" n put } l r v _finish ;
+
+\ A quadratic whose roots are two, not a double one.
+: _distinct-pair? ( p:list -- bool )
+  p len 3 = [ p second _s p second _mul 4 p first _mul p 2 nth _mul _sub sym:zero? not ] [ false ] if ;
+
+\ _rational-solve on a numerator. solving:roots refuses the equation as typed, so an error that advises it says to give
+\ it the polynomial; any other error is raised again as it was.
+: _solve-numerator ( p:list v:str -- list )
+  [ p v _rational-solve ] [ "message" get ] try :> got
+  {
+    [ got type "str" = not ] [ got ]
+    [ got "solving:roots" split len 1 = ] [ p v _rational-solve ]
+    [
+      got ", or use solving:roots" split " for decimals (solving:roots takes that factor, but not this equation)" join
+      "use solving:roots" split "give solving:roots the numerator " p v _poly _str cat join fail-range { }
+    ]
+  } cond ;
+
+\ The roots of the numerator p, of degree at least 1, which has none where a denominator is 0.
+: _numerator-roots ( p:list l:any r:any v:str decimal:bool -- record )
+  p len 1 - :> n
+  n _degree-cap
+  p _rats? :> exact
+  {
+    [ decimal exact and p _distinct-pair? and ] [ p [ _s _nothing sym:eval math:>num ] map l r v 2 _from-coeffs ]
+    [ n 2 > p _binomial? and p first _s sym:zero? and ] [ n l r v _zero-root ]
+    [ n 2 > exact and ] [ p v _solve-numerator l r v _finish-roots ]
+    [ p l r v 2 _from-coeffs ]
+  } cond ;
+
+\ The numerator has no v left: every candidate was a zero of a denominator, or there never was one.
+: _no-root ( c:any gone:list v:str -- record )
+  {
+    [ gone len 0 > ] [ gone _pole-reasons _none ]
+    [ c _constant? ] [ "with the denominators cleared it says " c _str cat " = 0" cat _none ]
+    [ v " cancels when the denominators are cleared: it holds only if " cat c _str cat " = 0" cat fail-range { } ]
+  } cond ;
+
+\ The result for the numerator p of degree at least 1, with the candidates that were taken out of it named.
+: _with-excluded ( p:list gone:list l:any r:any v:str decimal:bool -- record )
+  p l r v decimal _numerator-roots :> res
+  decimal [ res "solutions" res "solutions" get [ _decimal-value ] map put ] [ res ] if :> shown
+  {
+    [ gone len 0 = ] [ shown ]
+    [ shown "status" get "solutions" = ]
+    [ shown "notes" gone [ v _excluded-note ] map shown "notes" get cat put ]
+    [ shown "reason" shown "reason" get "; " cat gone first _pole-reason cat put ]
+  } cond ;
+
+\ Hold each constant value of the result against the denominators; the result is left as it is.
+: _check-constants ( res:record poles:list v:str -- record )
+  res "solutions" get [ "value" get :> z z _constant? [ poles v z _check-poles ] when ] each
+  res ;
+
+\ Solve l = r, where the unknown stands in denominators, through the numerator of l - r as one fraction.
+: _rational-result ( l:any r:any v:str decimal:bool -- record )
+  l r _sub _str v _fraction "n" get :> p
+  l r v _poles :> poles
+  poles [ v _fraction "n" get len 0 = ] filter :> never
+  p _rats? poles [ v _fraction "n" get _rats? ] all? and :> exact
+  never len 0 = p len 0 > and [ exact [ p poles v _strip-poles ] [ p poles v _strip-linear ] if ] [ { p { } } ] if :> st
+  st first :> rest
+  {
+    [ never len 0 > ] [ "the denominator " never first cat " is zero" cat _none ]
+    [ p len 0 = ] [ "all" { } "" l r _dens [ _p _neq0 _predicate ] map _unique _result ]
+    [ rest len 2 < ] [ rest first st second v _no-root ]
+    [ rest st second l r v decimal _with-excluded exact [ ] [ poles v _check-constants ] if ]
+  } cond ;
+
+\ The result for a rational equation in v, or false when the equation is not one with v in a denominator. Decimals are
+\ solved as the fractions they write, so that no rounding makes or loses a root.
+: _rational ( l:any r:any v:str -- any )
+  l r v _poles len 0 > [ l _str v _rational-in? r _str v _rational-in? and ] [ false ] if [
+    l _str exact-decimals :> lt
+    r _str exact-decimals :> rt
+    lt _p rt _p v lt l _str <> rt r _str <> or _rational-result
+  ] [ false ] if ;
+
+\ v stands more than once and the difference d of the sides is not a polynomial: undo the operations around it where d
+\ has it once, else clear the denominators. What neither does keeps the error of the first.
+: _many ( d:any l:any r:any v:str -- record )
+  [ d _str 0 v { } { } _peel l r v _finish ] [ drop false ] try :> peeled
+  peeled type "bool" = [ l r v _rational ] [ peeled ] if :> found
+  found type "bool" = [ d _str 0 v { } { } _peel l r v _finish ] [ found ] if ;
+
+\ Refuse a rational equation in the ops that take polynomials only.
+: _polynomials-only ( l:any r:any v:str -- )
+  l r v _poles len 0 > [
+    v " stands in a denominator, so this is not a polynomial equation: use solving:isolate" cat fail-range
+  ] when ;
+
 \ Solve the equation for v.
 : isolate ( eq:ext{sym} v:str -- record )
-  "Solve the equation for the unknown named v: a record { status solutions reason conditions notes }. status is solutions, none or all. Each solution is { value conditions multiplicity notes }: conditions is a list of sym predicates that must hold, notes name the solutions of periodic functions that are not listed. A form that cannot be inverted is E_RANGE." doc
+  "Solve the equation for the unknown named v: a record { status solutions reason conditions notes }. status is solutions, none or all. Each solution is { value conditions multiplicity notes }: conditions is a list of sym predicates that must hold, notes name the solutions of periodic functions that are not listed. A rational equation is solved through the numerator of its one fraction, without the roots where a denominator is zero. A form that cannot be inverted is E_RANGE." doc
   "Solving" category
   v _unknown :> x
   eq _sides :> r :> l
@@ -1543,7 +1949,7 @@ META: names-of
     cs type "list" = [ cs l r x occ _from-coeffs ] [
       occ 1 = l x sym:free-of r x sym:free-of or and [ l r x _peel-side l r x _finish ] [
         l r _sub sym:collect :> d
-        d x sym:free-of [ d l r x _constant-result ] [ d _str 0 x { } { } _peel l r x _finish ] if
+        d x sym:free-of [ d l r x _constant-result ] [ d l r x _many ] if
       ] if
     ] if
   ] if ;
@@ -1558,6 +1964,7 @@ META: isolate
   "Solving" category
   v _unknown :> x
   eq _sides :> r :> l
+  l r x _polynomials-only
   l r x _poly-of :> cs
   cs len 3 = [ ] [ "not a quadratic in " x cat fail-range ] if
   cs _upright _quadratic-branches :> found
@@ -1575,6 +1982,7 @@ META: quadratic
   "Solving" category
   v _unknown :> x
   eq _sides :> r :> l
+  l r x _polynomials-only
   l r x _poly-of :> cs
   cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r x _constant-result ] [
     cs [ _rat? ] all? [ cs x _rational-solve l r x _finish-roots ] [
@@ -1599,6 +2007,7 @@ META: polynomial
   "Solving" category
   v _unknown :> x
   eq _sides :> r :> l
+  l r x _polynomials-only
   l r x _poly-of :> cs
   cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r x _constant-result ] [
     cs len 1 - _degree-cap

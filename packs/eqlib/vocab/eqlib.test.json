@@ -254,13 +254,13 @@
   },
   {
     "name": "a form that cannot be inverted",
-    "ref": "the resistance stands above and below the line",
+    "ref": "gamma is an exponent on both sides",
     "op": "eqlib:solve",
     "params": {
-      "var": "R2"
+      "var": "gamma"
     },
     "input": {
-      "value": "el-divider",
+      "value": "th-adiabatic",
       "enc": "utf8"
     },
     "expect": {

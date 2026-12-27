@@ -1120,5 +1120,244 @@
       "value": "infinitely many solutions",
       "enc": "utf8"
     }
+  },
+  {
+    "name": "a rational equation",
+    "ref": "hand: x = 2x - 2, x = 2",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x/(x-1)=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an irrational pair from two fractions",
+    "ref": "hand: clear x(x+1): x^2 - x - 1 = 0",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/x+1/(x+1)=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1/2-1/2*sqrt(5)\nx = 1/2+1/2*sqrt(5)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two rational roots from two fractions",
+    "ref": "hand: 3x^2 - 14x + 8 = 0",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/x+1/(x-2)=3/4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 2/3\nx = 4",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a double root",
+    "ref": "hand: (x-1)^2 = 0",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x+1/x=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1 (multiplicity 2)",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "An unknown in a denominator",
+      "note": "Here x stands below the line as well."
+    }
+  },
+  {
+    "name": "a root that is a pole is named",
+    "ref": "hand: x^2 = 1, and x = 1 makes x - 1 zero",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x^2/(x-1)=1/(x-1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = -1\nrejected branch 1: the denominator (-1+x) is zero",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "every candidate is a pole",
+    "ref": "hand: (x-1)^2 = 0 and x = 1 makes x - 1 zero",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "(x^2-1)/(x-1)=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the denominator (-1+x) is zero",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "true everywhere but the pole",
+    "ref": "hand: the sides are the same",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/(x-1)=1/(x-1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "every x is a solution  if -1+x != 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "never true",
+    "ref": "hand: x + 1 = x has no solution",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/x=1/(x+1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: with the denominators cleared it says 1 = 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a fraction within a fraction",
+    "ref": "hand: 1 + 1/x = 2",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/(1+1/x)=1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a fraction of two linear terms with letters",
+    "ref": "hand: x = (d*y-b)/(a-c*y)",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "(a*x+b)/(c*x+d)=y",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = -(a-c*y)^-1*(b-d*y)  if a-c*y != 0 and d-c*(a-c*y)^-1*(b-d*y) != 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the unknown on both sides with letters",
+    "ref": "hand: 1/a = 0 is impossible",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/x=1/a+1/x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "no solution: the denominator x is zero",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a complex pair from a fraction",
+    "ref": "hand: x^2 - x + 1 = 0",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/x+x=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = 1/2-1/2*i*sqrt(3)\nx = 1/2+1/2*i*sqrt(3)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a cubic numerator with a pole among its roots",
+    "ref": "hand: x^3 - 7x + 6 = (x-1)(x-2)(x+3)",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x^3/(x-1)=(7*x-6)/(x-1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x = -3\nx = 2\nrejected branch 1: the denominator (-1+x) is zero",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decimals in a fraction",
+    "ref": "hand: x^2 - 3x - 2 = 0, (3 +- sqrt(17))/2",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "1/x+1/(x+1)=0.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x ~= 3.5615528128088303\nx ~= -0.5615528128088303",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a numerator with no exact roots",
+    "ref": "x^5 - x - 1 has none in radicals",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "x^5/(x-1)=(x+1)/(x-1)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a function of the unknown in a denominator",
+    "ref": "not a rational equation",
+    "op": "solving:isolate",
+    "params": {},
+    "input": {
+      "value": "sin(x)/x+x=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "polynomial refuses a denominator",
+    "ref": "x stands below the line",
+    "op": "solving:polynomial",
+    "params": {},
+    "input": {
+      "value": "x+1/x=2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
   }
 ]
