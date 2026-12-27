@@ -91,10 +91,6 @@ const equations: Equation[] = (() => {
 const UNSOLVABLE: Record<string, RegExp> = {
   // sin and cos of the angle in two terms
   "dyn-incline theta": /more than one (term|function)/,
-  // the resistance stands above and below the line
-  "el-divider R2": /more than one factor/,
-  // the speed of sound stands above and below the line
-  "wv-doppler v": /more than one factor/,
   // a volume raised to a symbolic power
   "th-adiabatic V1": /exponent that is not a fixed rational number/,
   "th-adiabatic V2": /exponent that is not a fixed rational number/,
