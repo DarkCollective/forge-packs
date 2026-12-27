@@ -1,0 +1,34 @@
+{
+  "$schema": "../../packages/packs/src/manifest.schema.json",
+  "format": 1,
+  "id": "linalg",
+  "name": "Linear algebra",
+  "summary": "Rank, row reduction, null spaces, eigenvalues and eigenvectors of a matrix.",
+  "description": "Reduce a matrix to its echelon form, count its independent rows, and find every solution of a x = 0. Find eigenvalues with how often each repeats, and the eigenvectors that go with them. Whole numbers, fractions and complex numbers give exact answers where there is one; otherwise set \"Exact or approximate\" to approx for decimals. Write a matrix as [[1, 2], [3, 4]].",
+  "version": "0.1.0",
+  "channel": "internal",
+  "licence": "Apache-2.0",
+  "requires": {
+    "packApi": 1,
+    "packs": ["math", "symbolic", "solving"]
+  },
+  "vocabularies": [
+    {
+      "name": "la",
+      "internal": true
+    },
+    {
+      "name": "linalg"
+    }
+  ],
+  "entries": {
+    "worker": "src/worker.ts"
+  },
+  "capabilities": {
+    "effects": []
+  },
+  "budget": {
+    "total": 19000,
+    "worker": 19000
+  }
+}

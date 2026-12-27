@@ -1,0 +1,44 @@
+<!--prose:intro-->
+<p>
+  Each year a tenth of the people in the first town move to the second, and a fifth of the people in
+  the second move to the first. Nobody else comes or goes. This guide finds out what the two towns
+  look like after many years. The arithmetic is exact.
+</p>
+
+<!--prose:stage-1:question-->
+<p>
+  Each column of the matrix is one town: the first column says that 9/10 of the first town stays and
+  1/10 leaves. Multiplying the two populations by the matrix gives next year's. The eigenvalues are
+  the factors by which some mix of the two grows or shrinks each year.
+</p>
+
+<!--prose:stage-1:read-->
+<p>
+  One eigenvalue is 1, so there is a mix of populations that does not change at all. The other is
+  7/10, so whatever differs from that mix shrinks to 7/10 of its size each year.
+</p>
+
+<!--prose:stage-1:decide-->
+<p>
+  An eigenvalue larger than 1 would mean growth without end. Here the largest is 1, so the towns
+  settle, and the next stage finds where.
+</p>
+
+<!--prose:stage-2:question-->
+<p>
+  An eigenvector is a mix that the matrix only stretches. The one that belongs to the eigenvalue 1
+  is the balance.
+</p>
+
+<!--prose:stage-2:read-->
+<p>
+  The line for 1 gives the vector with the cells 2 and 1: the towns settle when the first has twice
+  as many people as the second. The other line is the difference that dies away: what one town has
+  too much of, the other has too little of.
+</p>
+
+<!--prose:stage-2:decide-->
+<p>
+  Any multiple of an eigenvector is one too, so the vector gives the proportion and not the number
+  of people. Share the total in that proportion to get the two populations.
+</p>
