@@ -151,6 +151,168 @@ describe("polynomials with known rational roots", () => {
   }, 60_000);
 });
 
+/** An exact fraction of the test's own, in lowest terms with a positive denominator. */
+interface Q {
+  n: bigint;
+  d: bigint;
+}
+const q = (n: bigint, d = 1n): Q => {
+  if (d === 0n) throw new Error("division by zero");
+  let [a, b] = [n < 0n ? -n : n, d < 0n ? -d : d];
+  while (b !== 0n) [a, b] = [b, a % b];
+  const g = d < 0n ? -a : a;
+  return { n: n / g, d: d / g };
+};
+const show = (x: Q): string => (x.d === 1n ? String(x.n) : `${x.n}/${x.d}`);
+const read = (t: string): Q => {
+  const [n, d] = t.split("/");
+  return q(BigInt(n as string), BigInt(d ?? "1"));
+};
+
+/** The value of an expression of numbers, x, + - * / ^ and brackets at x, with the test's own arithmetic. */
+function exact(text: string, x: Q): Q {
+  const tokens = text.match(/\d+|[x+\-*/^()]/g) ?? [];
+  let at = 0;
+  const take = (t: string): boolean => tokens[at] === t && ++at > 0;
+  const atom = (): Q => {
+    if (take("(")) {
+      const v = sum();
+      take(")");
+      return v;
+    }
+    const t = tokens[at++] as string;
+    return t === "x" ? x : q(BigInt(t));
+  };
+  const power = (): Q => {
+    const base = atom();
+    if (!take("^")) return base;
+    const k = BigInt(tokens[at++] as string);
+    return q(base.n ** k, base.d ** k);
+  };
+  const unary = (): Q => {
+    if (!take("-")) return power();
+    const v = unary();
+    return q(-v.n, v.d);
+  };
+  const product = (): Q => {
+    let v = unary();
+    for (;;) {
+      if (take("*")) {
+        const w = unary();
+        v = q(v.n * w.n, v.d * w.d);
+      } else if (take("/")) {
+        const w = unary();
+        v = q(v.n * w.d, v.d * w.n);
+      } else return v;
+    }
+  };
+  const sum = (): Q => {
+    let v = product();
+    for (;;) {
+      const minus = tokens[at] === "-";
+      if (!take("+") && !take("-")) return v;
+      const w = product();
+      v = q(v.n * w.d + (minus ? -w.n : w.n) * v.d, v.d * w.d);
+    }
+  };
+  return sum();
+}
+
+/**
+ * A rational equation with chosen roots of its numerator and chosen poles; a root may be a pole, and is then none.
+ * `valid` maps each true solution to its multiplicity. The equation is written in one of four shapes.
+ */
+function rational(r: (lo: number, hi: number) => number):
+  | {
+      equation: string;
+      valid: Map<string, number>;
+      candidates: number;
+    }
+  | undefined {
+  const value = (): Q => q(BigInt(r(-6, 6)), BigInt(r(1, 3)));
+  const factor = (v: Q): string => `(${v.d}*x-(${v.n}))`;
+  const poles = [value()];
+  const other = value();
+  if (show(other) !== show(poles[0] as Q)) poles.push(other);
+  const shape = r(0, 3);
+  const roots = new Map<string, { v: Q; m: number }>();
+  const count = shape === 3 ? 1 : shape === 2 ? 2 : r(1, 3);
+  for (let i = 0; i < count; i++) {
+    const v = r(0, 3) === 0 ? (poles[r(0, poles.length - 1)] as Q) : value();
+    const m = shape < 2 && r(0, 4) === 0 ? 2 : 1;
+    const had = roots.get(show(v));
+    roots.set(show(v), { v, m: (had?.m ?? 0) + m });
+  }
+  const top = [...roots.values()].map((x) => `${factor(x.v)}^${x.m}`).join("*");
+  const [a, b] = [poles[0] as Q, (poles[1] ?? poles[0]) as Q];
+  let equation: string;
+  if (shape === 0) {
+    equation = `${top}/(${poles.map(factor).join("*")}) = 0`;
+  } else if (shape === 1) {
+    poles.length = 1;
+    const k = r(-5, 5);
+    equation = `(${top}+(${k})*x)/${factor(a)} = (${k})*x/${factor(a)}`;
+  } else if (shape === 2) {
+    // (x-s)(x-t)/(x-a) = x + (a-s-t) + (a-s)(a-t)/(x-a)
+    const [s, t] = [...roots.values()].flatMap((x) => Array<Q>(x.m).fill(x.v)) as [Q, Q];
+    const minus = (u: Q, v: Q): Q => q(u.n * v.d - v.n * u.d, u.d * v.d);
+    const c = minus(minus(a, s), t);
+    const u = minus(a, s);
+    const w = minus(a, t);
+    const k = q(u.n * w.n, u.d * w.d);
+    if (k.n === 0n) return undefined;
+    equation = `x+(${show(c)}) = -(${show(k)})/(x-(${show(a)}))`;
+    poles.length = 1;
+  } else {
+    // (x-s)/((x-a)(x-b)) = (a-s)/(a-b)/(x-a) + (b-s)/(b-a)/(x-b)
+    const s = [...roots.values()][0]?.v as Q;
+    if (poles.length < 2 || show(s) === show(a) || show(s) === show(b)) return undefined;
+    const part = (u: Q, v: Q): Q =>
+      q((u.n * s.d - s.n * u.d) * u.d * v.d, u.d * s.d * (u.n * v.d - v.n * u.d));
+    equation = `(${show(part(a, b))})/(x-(${show(a)})) = -(${show(part(b, a))})/(x-(${show(b)}))`;
+  }
+  const bad = new Set(poles.map(show));
+  const valid = new Map([...roots].filter(([k]) => !bad.has(k)).map(([k, x]) => [k, x.m]));
+  return { equation, valid, candidates: roots.size };
+}
+
+describe("rational equations with chosen roots and poles", () => {
+  test("give every solution and no pole (seed 51)", async () => {
+    const r = rng(51);
+    let done = 0;
+    let excluded = 0;
+    let none = 0;
+    while (done < 320) {
+      const made = rational(r);
+      if (made === undefined) continue;
+      done++;
+      const { equation, valid, candidates } = made;
+      const out = await text("isolate", [equation, "x"]);
+      excluded += candidates - valid.size;
+      if (valid.size === 0) {
+        none++;
+        expect(out, equation).toMatch(/^no solution: /);
+        continue;
+      }
+      const got = new Map<string, number>();
+      for (const line of out.split("\n")) {
+        if (line.startsWith("rejected ")) continue;
+        const m = /^x = (-?\d+(?:\/\d+)?)(?: \(multiplicity (\d+)\))?$/.exec(line);
+        expect(m, `${equation}: ${line}`).not.toBeNull();
+        got.set((m as RegExpExecArray)[1] as string, Number((m as RegExpExecArray)[2] ?? 1));
+      }
+      expect(got, equation).toEqual(valid);
+      const [left, right] = equation.split("=") as [string, string];
+      for (const x of got.keys()) {
+        expect(exact(left, read(x)), `${equation} at ${x}`).toEqual(exact(right, read(x)));
+      }
+    }
+    // the generator does make poles among the roots, and equations with nothing left
+    expect(excluded).toBeGreaterThan(30);
+    expect(none).toBeGreaterThan(5);
+  }, 60_000);
+});
+
 /** The value of `side` of an equation with the letters bound, as a complex number. */
 async function evaluate(side: string, env: Record<string, string>): Promise<[number, number]> {
   const binds = Object.entries(env)
@@ -184,6 +346,12 @@ describe("isolate, checked by substitution at random values of the other letters
     "cos(x)+a=b",
     "tan(x)*a=b",
     "a*x^2+b*x+c=d",
+    "x/(x-a)=b",
+    "(x+a+b)/(x+b)=-c",
+    "a/x+x=b",
+    "1/(x-a)+1/(x+b)=c",
+    "(x^2-a^2)/(x-a)=-b",
+    "1/(a*x)+1/x=b",
   ];
   test.each(equations)("%s", async (equation) => {
     const r = rng(equation.length * 97);
@@ -264,9 +432,35 @@ describe("degenerate cases", () => {
     ["polynomial", "x=x+1", "no solution: the two sides differ by -1 for every x"],
     ["roots", "7", "no solution: the two sides differ by 7 for every x"],
     ["polynomial", "x^4", "x = 0 (multiplicity 4)"],
+    ["isolate", "1/(x-1)=1/(x-1)", "every x is a solution  if -1+x != 0"],
+    ["isolate", "1/x=1/(x+1)", "no solution: with the denominators cleared it says 1 = 0"],
+    ["isolate", "(x^2-1)/(x-1)=2", "no solution: the denominator (-1+x) is zero"],
+    [
+      "isolate",
+      "(a-b)*x/(x-a-b)=(a^2-b^2)/(x-a-b)",
+      "no solution: the denominator (x-a-b) is zero",
+    ],
+    ["isolate", "x^3/(x-1)=0", "x = 0 (multiplicity 3)"],
+    ["isolate", "x^3/(x-a)=0", "x = 0 (multiplicity 3)  if a != 0"],
+    [
+      "isolate",
+      "(x^2-2)/(x-sqrt(2))=0",
+      "x = -sqrt(2)\nrejected branch sqrt(2): the denominator (x-sqrt(2)) is zero",
+    ],
+    ["isolate", "1/x+x=2.0", "x ~= 1.0 (multiplicity 2)"],
   ];
   test.each(cases)("%s of %s", async (op, equation, expected) => {
     expect(await text(op, [equation, "x", ...(op === "roots" ? [500] : [])])).toBe(expected);
+  });
+
+  test("what is not a rational equation is refused as before", async () => {
+    for (const e of ["sin(x)/x+x=1", "x+1/sqrt(x)=2", "x^(1/2)+1/x=2", "x^-33+x=1", "1/x^2+x=3"]) {
+      expect(await code("isolate", [e, "x"]), e).toBe("E_RANGE");
+    }
+    for (const op of ["polynomial", "quadratic", "roots"]) {
+      const r = await run(op, ["x+1/x=2", "x", ...(op === "roots" ? [500] : [])]);
+      expect(r.ok ? "ok" : r.error.message, op).toContain("use solving:isolate");
+    }
   });
 
   test("no variable where one is needed", async () => {
@@ -299,6 +493,12 @@ describe("options of the run", () => {
     expect(await text("polynomial", ["x^5-x-1", "x"], approx)).toContain("x ~= 1.167303978261418");
     expect(await text("quadratic", ["x^2-2", "x"], approx)).toContain("x ~= 1.41421356237");
     expect(await text("isolate", ["2*x=1", "x"], approx)).toBe("x = 1/2");
+    // a rational equation whose numerator, x^5 - x - 1, has no exact roots
+    const quintic = "x^5/(x-1)=(x+1)/(x-1)";
+    expect(await code("isolate", [quintic, "x"])).toBe("E_RANGE");
+    const found = (await text("isolate", [quintic, "x"], approx)).split("\n");
+    expect(found.length).toBe(5);
+    expect(found).toContain("x ~= 1.1673039782614187");
   });
 });
 

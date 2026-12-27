@@ -13,9 +13,15 @@
 \ A solution is a record { value conditions multiplicity notes }: value is an expression, conditions a list of sym
 \ predicates that must hold for it (MATH.md MD9: neq(a,b) means a is not equal to b; principal_sqrt(r) and its kin mean r
 \ lies in the range of that principal function), notes a list of str naming solutions that are not listed (the other
-\ periods of a periodic function). status is "solutions", "none" (reason says why) or "all" (every value, under
+\ periods of a periodic function) and the roots left out because a denominator is zero there. status is "solutions", "none" (reason says why) or "all" (every value, under
 \ conditions). Every solution is checked by substitution before it is returned: exactly with sym:zero?, else numerically
 \ (at fixed sample values of the other letters) to a relative residual of 1e-8; one that fails is E_RANGE.
+\
+\ A rational equation (v below a fraction line and more than once) is written as P/Q, P and Q polynomials in v, and
+\ P = 0 is solved. A root of P where a denominator of the equation as written is zero is no solution: with exact number
+\ coefficients the factors P shares with the denominators are divided out by gcd before solving; else the zeros of the
+\ denominators of degree 1 are divided out, and each candidate is held against every denominator. Decimals are solved
+\ as the fractions they write. polynomial, quadratic and roots refuse such an equation.
 IN: solve
 
 \ ---- small helpers ----
@@ -602,15 +608,22 @@ META: exact-decimals
 : _dens ( l:any r:any -- list )
   l _str _denominators r _str _denominators cat ;
 
-\ Whether a number is nothing but the rounding of the terms that made it: z as a sum, or one of its factors as a sum.
-: _cancels? ( z:any env:record -- bool )
-  z _str :> t
+\ Whether the text t, at the values of env, is nothing but the rounding of the terms that make it: as a sum, or in a
+\ factor or the base of a power of it.
+: _cancels? ( t:str env:record -- bool )
   t _terms :> terms
   terms [ _p env _value ] map :> parts
-  parts 0 [ + ] reduce abs parts 0.0 [ abs + ] reduce 1.0e-9 * <= [ true ] [
-    terms len 1 = [ t _factors ] [ { } ] if :> fs
-    fs len 1 > [ fs [ _p env recurse ] any? ] [ false ] if
-  ] if ;
+  t "-" starts-with? [ t 1 t len slice ] [ t ] if :> u
+  u _factors :> fs
+  u _pow-split :> pw
+  {
+    [ parts 0 [ + ] reduce abs parts 0.0 [ abs + ] reduce 1.0e-9 * <= ] [ true ]
+    [ terms len 1 > ] [ false ]
+    [ fs len 1 > ] [ fs [ env recurse ] any? ]
+    [ pw len 2 = ] [ pw second "-" starts-with? not [ pw first env recurse ] [ false ] if ]
+    [ t _wrapped? ] [ t _inner env recurse ]
+    [ false ]
+  } cond ;
 
 \ Whether z is 0 whatever the letters in it are, as far as sample values show: some of them give it a value and none of
 \ those a value apart from 0. sym:zero? does not see this where it takes a polynomial gcd.
@@ -619,7 +632,7 @@ META: exact-decimals
   params len 0 = [ false ] [
     0 12 range [
       :> k
-      [ z params _samples k _sample-env _cancels? [ "zero" ] [ "not" ] if ] [ drop "skip" ] try
+      [ z _str params _samples k _sample-env _cancels? [ "zero" ] [ "not" ] if ] [ drop "skip" ] try
     ] map :> found
     found "zero" contains? found "not" contains? not and
   ] if ;
@@ -1565,8 +1578,7 @@ META: exact-decimals
 
 \ Whether z is a zero of the text d with v = z, or cannot be told from one by the size of the terms of d.
 : _near-zero? ( d:str v:str z:any -- bool )
-  _nothing v z _bind :> env
-  [ d _p env _value abs d _terms 0.0 [ _p env _value abs + ] reduce 1.0e-9 * <= ] [ drop true ] try ;
+  [ d _nothing v z _bind _cancels? ] [ drop true ] try ;
 
 \ The denominators of l and r that hold v, each once.
 : _poles ( l:any r:any v:str -- list )
@@ -1775,14 +1787,34 @@ META: exact-decimals
 : _zero-at? ( p:list r:any -- bool )
   p rev 0 [ :> c :> acc acc r _mul c _add ] reduce _coeff _s sym:zero? ;
 
+\ The factors with v of a denominator, and the bases of their powers: it is 0 exactly where one of them is.
+: _pole-factors ( t:str v:str -- list )
+  t _terms len 1 > [ { t } ] [
+    t "-" starts-with? [ t 1 t len slice ] [ t ] if :> u
+    u _factors :> fs
+    u _pow-split :> pw
+    {
+      [ fs len 1 > ] [ fs [ v recurse ] map { } [ cat ] reduce ]
+      [ pw len 2 = ] [ pw first v recurse ]
+      [ u _wrapped? ] [ u _inner v recurse ]
+      [ u v _free? ] [ { } ]
+      [ { u } ]
+    } cond
+  ] if ;
+
+\ { denominator factor } for each factor of each denominator.
+: _pole-pairs ( poles:list v:str -- list )
+  poles [ :> d d v _pole-factors [ :> f { d f } ] map ] map { } [ cat ] reduce ;
+
 \ The same as _strip-poles where there are letters, i or a radical, and no gcd: the zero of a denominator of degree 1
 \ is divided out of p as often as p is 0 there. Where its leading coefficient is 0 for some letters, so is the
 \ condition that the denominator is not 0 at the root.
 : _strip-linear ( p:list poles:list v:str -- list )
-  poles { p { } } [
-    :> d
+  poles v _pole-pairs { p { } } [
+    :> pair
     :> st
-    d v _fraction "n" get :> q
+    pair first :> d
+    pair second v _fraction "n" get :> q
     q len 2 = [
       q first _neg q second _div _coeff :> r
       st first [ :> a a len 1 > [ a r _zero-at? ] [ false ] if [ a r _deflate [ _coeff ] map true ] [ a false ] if ] loop
@@ -1892,7 +1924,7 @@ META: exact-decimals
 
 \ Solve the equation for v.
 : isolate ( eq:ext{sym} v:str -- record )
-  "Solve the equation for the unknown named v: a record { status solutions reason conditions notes }. status is solutions, none or all. Each solution is { value conditions multiplicity notes }: conditions is a list of sym predicates that must hold, notes name the solutions of periodic functions that are not listed. A form that cannot be inverted is E_RANGE." doc
+  "Solve the equation for the unknown named v: a record { status solutions reason conditions notes }. status is solutions, none or all. Each solution is { value conditions multiplicity notes }: conditions is a list of sym predicates that must hold, notes name the solutions of periodic functions that are not listed. A rational equation is solved through the numerator of its one fraction, without the roots where a denominator is zero. A form that cannot be inverted is E_RANGE." doc
   "Solving" category
   v _unknown :> x
   eq _sides :> r :> l
