@@ -463,6 +463,23 @@ describe("degenerate cases", () => {
     }
   });
 
+  test("a numerator with no exact roots advises what works on the equation as typed", async () => {
+    const equation = "1/x^2+x=3";
+    const r = await run("isolate", [equation, "x"]);
+    const message = r.ok ? "ok" : r.error.message;
+    expect(message).toContain('set the option "Exact or approximate" (math.mode) to approx for decimals');
+    expect(message).toContain("solving:roots takes that factor, but not this equation");
+    expect(message).not.toContain("use solving:roots");
+    // following it gives the three roots of x^3 - 3x^2 + 1
+    const out = await text("isolate", [equation, "x"], { options: { "math.mode": "approx" } });
+    const found = out.split("\n").map((l) => Number(l.replace("x ~= ", "")));
+    expect(found.length, out).toBe(3);
+    for (const x of found) expect(1 / x ** 2 + x, out).toBeCloseTo(3, 9);
+    // a polynomial keeps its own advice
+    const plain = await run("polynomial", ["x^5-x-1", "x"]);
+    expect(plain.ok ? "ok" : plain.error.message).toContain("to approx, or use solving:roots");
+  });
+
   test("no variable where one is needed", async () => {
     expect(await code("isolate", ["a=1", "x"])).toBe("E_RANGE");
     expect(await code("root", ["5", "0", "1", "x", 200])).toBe("E_RANGE");

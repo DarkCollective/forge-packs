@@ -13,9 +13,10 @@
 \ A solution is a record { value conditions multiplicity notes }: value is an expression, conditions a list of sym
 \ predicates that must hold for it (MATH.md MD9: neq(a,b) means a is not equal to b; principal_sqrt(r) and its kin mean r
 \ lies in the range of that principal function), notes a list of str naming solutions that are not listed (the other
-\ periods of a periodic function) and the roots left out because a denominator is zero there. status is "solutions", "none" (reason says why) or "all" (every value, under
-\ conditions). Every solution is checked by substitution before it is returned: exactly with sym:zero?, else numerically
-\ (at fixed sample values of the other letters) to a relative residual of 1e-8; one that fails is E_RANGE.
+\ periods of a periodic function) and the roots left out because a denominator is zero there. status is "solutions", "none" (reason says why)
+\ or "all" (every value, under conditions). Every solution is checked by substitution before it is returned: exactly with
+\ sym:zero?, else numerically (at fixed sample values of the other letters) to a relative residual of 1e-8; one that
+\ fails is E_RANGE.
 \
 \ A rational equation (v below a fraction line and more than once) is written as P/Q, P and Q polynomials in v, and
 \ P = 0 is solved. A root of P where a denominator of the equation as written is zero is no solution: with exact number
@@ -195,8 +196,9 @@ META: names-of
 : _unknown ( v:str -- str )
   v sym:var _str ;
 
-\ Decimals in a system, and in a rational equation, are the fractions they write: 0.5 is 1/2 and 2.5e-2 is 1/40. The text has been parsed once, so a
-\ number is digits, an optional .digits and an optional exponent, and it does not stand inside a name.
+\ Decimals in a system, and in a rational equation, are the fractions they write: 0.5 is 1/2 and 2.5e-2 is 1/40. The
+\ text has been parsed once, so a number is digits, an optional .digits and an optional exponent, and it does not stand
+\ inside a name.
 
 : _digit-at? ( c:list i:int -- bool )
   i c len < [ c i nth dec-digit? ] [ false ] if ;
@@ -1849,6 +1851,19 @@ META: exact-decimals
 : _distinct-pair? ( p:list -- bool )
   p len 3 = [ p second _s p second _mul 4 p first _mul p 2 nth _mul _sub sym:zero? not ] [ false ] if ;
 
+\ _rational-solve on a numerator. solving:roots refuses the equation as typed, so an error that advises it says to give
+\ it the polynomial; any other error is raised again as it was.
+: _solve-numerator ( p:list v:str -- list )
+  [ p v _rational-solve ] [ "message" get ] try :> got
+  {
+    [ got type "str" = not ] [ got ]
+    [ got "solving:roots" split len 1 = ] [ p v _rational-solve ]
+    [
+      got ", or use solving:roots" split " for decimals (solving:roots takes that factor, but not this equation)" join
+      "use solving:roots" split "give solving:roots the numerator " p v _poly _str cat join fail-range { }
+    ]
+  } cond ;
+
 \ The roots of the numerator p, of degree at least 1, which has none where a denominator is 0.
 : _numerator-roots ( p:list l:any r:any v:str decimal:bool -- record )
   p len 1 - :> n
@@ -1857,7 +1872,7 @@ META: exact-decimals
   {
     [ decimal exact and p _distinct-pair? and ] [ p [ _s _nothing sym:eval math:>num ] map l r v 2 _from-coeffs ]
     [ n 2 > p _binomial? and p first _s sym:zero? and ] [ n l r v _zero-root ]
-    [ n 2 > exact and ] [ p v _rational-solve l r v _finish-roots ]
+    [ n 2 > exact and ] [ p v _solve-numerator l r v _finish-roots ]
     [ p l r v 2 _from-coeffs ]
   } cond ;
 
