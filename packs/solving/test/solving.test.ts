@@ -467,7 +467,9 @@ describe("degenerate cases", () => {
     const equation = "1/x^2+x=3";
     const r = await run("isolate", [equation, "x"]);
     const message = r.ok ? "ok" : r.error.message;
-    expect(message).toContain('set the option "Exact or approximate" (math.mode) to approx for decimals');
+    expect(message).toContain(
+      'set the option "Exact or approximate" (math.mode) to approx for decimals',
+    );
     expect(message).toContain("solving:roots takes that factor, but not this equation");
     expect(message).not.toContain("use solving:roots");
     // following it gives the three roots of x^3 - 3x^2 + 1
