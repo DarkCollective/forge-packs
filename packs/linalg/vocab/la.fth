@@ -1,0 +1,487 @@
+\ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
+\ la: the linear algebra behind the ops of linalg, on rows (a list of row lists of scalars). Exact cells (int, fraction,
+\ complex numbers of these) stay exact: elimination divides exactly, and eigenvalues are the roots of the characteristic
+\ polynomial, solved by the pack solving. A matrix with any decimal cell is computed in decimals throughout: elimination
+\ pivots on the largest cell and takes a cell below a tolerance as zero, and eigenvalues come from the shifted QR method
+\ (Golub and Van Loan, Matrix Computations, 4th edition, sections 5.1.8, 7.4 and 7.5).
+\
+\   la:rows        ( m:ext{matrix} -- list )              the rows, with every cell a decimal when any is
+\   la:rref        ( rows:list tol:num -- list )          { rows pivots }: the reduced row echelon form, its pivot columns
+\   la:tolerance   ( rows:list -- num )                   the tolerance of la:rref: 0.0 for exact rows
+\   la:null-basis  ( rows:list tol:num -- list )          a basis of the null space, one list for each vector
+\   la:eigenvalues ( m:ext{matrix} -- list )              { value multiplicity } pairs in ascending order
+\   la:eigenspaces ( m:ext{matrix} -- list )              { value multiplicity vectors } triples in the same order
+IN: la
+
+\ The most rows or columns of elimination, and of the eigenvalue ops.
+64 CONSTANT max-size
+12 CONSTANT max-eigen-size
+
+\ ---- cells ----
+
+: _two ( a:any b:any -- list ) { a b } ;
+
+: _int? ( x:any -- bool ) x type "int" = ;
+
+: _re ( x:any -- any ) x math:re ;
+
+: _im ( x:any -- any ) x math:im ;
+
+: _real? ( x:any -- bool ) x _im 0 = ;
+
+\ The core / of two ints is a decimal, so two ints divide as a fraction.
+: _quot ( a:any b:any -- any )
+  a _int? b _int? and [ a b rat:ratio ] [ a b / ] if ;
+
+\ The modulus of a cell as a decimal; hypot is scaled so that a large cell does not overflow.
+: _size ( x:any -- num )
+  x _re math:>num abs :> a
+  x _im math:>num abs :> b
+  a b max :> big
+  big 0.0 = [ 0.0 ] [ a big / dup * b big / dup * + sqrt big * ] if ;
+
+\ With a tolerance of 0.0 the test is exact: the modulus of a tiny exact cell can round to 0.0.
+: _null? ( x:any tol:num -- bool )
+  tol 0.0 = [ x _re 0 = x _im 0 = and ] [ x _size tol <= ] if ;
+
+\ ---- rows ----
+
+: _exact-rows? ( rows:list -- bool ) rows [ [ math:exact? ] all? ] all? ;
+
+: _largest ( rows:list -- num )
+  rows 0.0 [ 0.0 [ _size max ] reduce max ] reduce ;
+
+: _width ( rows:list -- int ) rows first len ;
+
+: rows ( m:any -- list )
+  "The cells of a matrix as a list of rows; a vector is one row. When any cell is a decimal, every cell is made one." doc
+  "Matrices" category
+  m math:exact? [ m ] [ m math:>num ] if :> n
+  n matrix:to-list :> cells
+  cells first type "list" = [ cells ] [ { cells } ] if ;
+
+: check-size ( rows:list limit:int what:str -- )
+  "Refuse rows with more than limit rows or columns." doc
+  "Matrices" category
+  rows len limit > rows _width limit > or [
+    what " takes at most " cat limit int>str cat " rows and columns" cat fail-range
+  ] when ;
+
+\ The tolerance of a decimal matrix of zeros: 0.0 would select the exact test.
+1e-300 CONSTANT _least
+
+: tolerance ( rows:list -- num )
+  "The size below which a cell counts as zero: 0.0 for exact rows, else 1e-12 times the largest cell and the larger side." doc
+  "Matrices" category
+  rows _exact-rows? [ 0.0 ] [ rows len rows _width max int>num rows _largest * 1e-12 * _least max ] if ;
+
+\ a - f * b, cell by cell.
+: _minus-times ( a:list b:list f:any -- list )
+  a [ :> i :> x x f b i nth * - ] mapi ;
+
+: _swap-rows ( rows:list i:int j:int -- list )
+  i j = [ rows ] [
+    rows [ :> k :> row {
+        [ k i = ] [ rows j nth ]
+        [ k j = ] [ rows i nth ]
+        [ row ]
+      } cond ] mapi
+  ] if ;
+
+\ The row, from r down, to pivot on in column c, or -1. Exact rows take the first that is not zero, decimals the largest.
+: _pivot-row ( rows:list r:int c:int tol:num -- int )
+  tol 0.0 = [
+    rows r rows len slice [ c nth 0.0 _null? not ] find :> at
+    at 0 < [ -1 ] [ at r + ] if
+  ] [
+    r rows len range { -1 tol } [
+      :> i :> best
+      rows i nth c nth _size :> s
+      s best second > [ { i s } ] [ best ] if
+    ] reduce first
+  ] if ;
+
+\ Clear column c with the pivot in row at: { rows pivots } with the row moved to r, scaled to a pivot of 1.
+: _clear ( rows:list pivots:list at:int c:int tol:num -- list )
+  pivots len :> r
+  rows r at _swap-rows :> moved
+  moved r nth c nth :> p
+  tol 0.0 = [ 1 ] [ 1.0 ] if :> one
+  moved r nth [ :> j :> x j c = [ one ] [ x p _quot ] if ] mapi :> lead
+  moved [ :> i :> row
+    i r = [ lead ] [
+      row c nth :> f
+      f 0.0 _null? [ row ] [
+        row lead f _minus-times [ :> j :> x j c = [ one one - ] [ x ] if ] mapi
+      ] if
+    ] if
+  ] mapi :> done
+  { done pivots c append } ;
+
+: rref ( rows:list tol:num -- list )
+  "The reduced row echelon form of the rows and the list of its pivot columns, as { rows pivots }. Cells whose size is at most tol are not pivots; 0.0 is the exact test." doc
+  "Matrices" category
+  0 rows _width range { rows { } } [
+    :> c :> st
+    st first :> now
+    st second :> pivots
+    pivots len now len >= [ st ] [
+      now pivots len c tol _pivot-row :> at
+      at 0 < [ st ] [ now pivots at c tol _clear ] if
+    ] if
+  ] reduce :> st
+  tol 0.0 = [ st ] [
+    st first [ [ :> x x tol _null? [ 0.0 ] [ x ] if ] map ] map :> clean
+    { clean st second }
+  ] if ;
+
+\ ---- the null space ----
+
+\ The least common multiple of the denominators of a cell and of n.
+: _with-den ( n:int x:any -- int )
+  x _re rat:den x _im rat:den dup 0 = [ drop 1 ] when :> b :> a
+  n a * n a gcd div :> m
+  m b * m b gcd div ;
+
+\ An exact vector scaled to whole cells with no common factor.
+: _whole ( v:list -- list )
+  v 1 [ _with-den ] reduce :> d
+  v [ d * ] map :> big
+  big 0 [ :> x :> g g x _re gcd x _im gcd ] reduce :> g
+  g 1 > [ big [ g _quot ] map ] [ big ] if ;
+
+\ A part of a cell of a unit vector that is only rounding, as 0.0.
+: _dust-off ( x:any -- num )
+  x math:>num :> v
+  v abs 1e-15 <= [ 0.0 ] [ v ] if ;
+
+: _dusted ( x:any -- any )
+  x _re _dust-off x _im _dust-off :> im
+  im 0.0 = [ ] [ im cplx:make ] if ;
+
+\ A decimal vector scaled to length 1, with its largest cell real and positive.
+: _unit ( v:list -- list )
+  v 0.0 [ _size max ] reduce :> big
+  v [ big / ] map :> near
+  near [ _size 1.0 1e-9 - >= ] find near swap nth :> turn
+  near [ turn / ] map :> up
+  up 0.0 [ _size dup * + ] reduce sqrt :> size
+  up [ size / _dusted ] map ;
+
+: null-basis ( rows:list tol:num -- list )
+  "A basis of the vectors x with a x = 0, one list of cells for each. Exact vectors are scaled to whole numbers with no common factor, decimal ones to length 1." doc
+  "Matrices" category
+  rows tol rref :> st
+  st first :> done
+  st second :> pivots
+  tol 0.0 = :> exact
+  rows _width :> n
+  0 n range [ pivots swap contains? not ] filter [
+    :> free
+    0 n range [
+      :> j
+      pivots [ j = ] find :> r
+      {
+        [ j free = ] [ exact [ 1 ] [ 1.0 ] if ]
+        [ r 0 < ] [ exact [ 0 ] [ 0.0 ] if ]
+        [ exact [ 0 ] [ 0.0 ] if done r nth free nth - ]
+      } cond
+    ] map exact [ _whole ] [ _unit ] if
+  ] map ;
+
+\ ---- exact eigenvalues ----
+
+: _square ( rows:list what:str -- )
+  rows len rows _width = [
+    what " needs a square matrix, not " cat rows len int>str cat " by " cat rows _width int>str cat fail-range
+  ] unless ;
+
+: _diagonal ( rows:list -- list )
+  rows [ nth ] mapi ;
+
+: _triangular? ( rows:list -- bool )
+  rows [ :> i 0 i slice [ 0.0 _null? ] all? ] mapi [ ] all?
+  rows [ :> i :> row row i 1 + row len slice [ 0.0 _null? ] all? ] mapi [ ] all? or ;
+
+\ The coefficients of det(x I - a), the constant first, by the method of Faddeev and Le Verrier.
+: _characteristic ( rows:list -- list )
+  rows len :> n
+  rows matrix:from-list :> a
+  n matrix:identity :> one
+  1 n 1 + range { { 1 } one } [
+    :> k :> st
+    a st second * :> am
+    am matrix:trace -1 k rat:make * :> c
+    { c } st first cat :> cs
+    am one c * + :> next
+    { cs next }
+  ] reduce first ;
+
+\ A root as a number of the matrix kind when it is a fraction or a complex number of fractions, else the expression.
+: _scalar ( v:any -- any )
+  [
+    v math:re :> a
+    v math:im :> b
+    a rat:num a rat:den rat:make b rat:num b rat:den rat:make cplx:make
+  ] [ drop v ] try ;
+
+\ Whether a value is an int, a fraction or a complex number of these.
+: _exact-number? ( v:any -- bool )
+  [ v math:re rat:num drop v math:im rat:num drop true ] [ drop false ] try ;
+
+\ By the real part, then by the imaginary part: the sort is stable.
+: _ascending ( pairs:list -- list )
+  pairs [ first math:>num _im ] sort-by [ first math:>num _re ] sort-by ;
+
+\ Equal values together, as { value multiplicity } pairs.
+: _tally ( values:list -- list )
+  values { } [
+    :> v :> acc
+    acc [ first v = ] find :> at
+    at 0 < [ acc { v 1 } append ] [
+      acc [ :> i :> pair i at = [ pair first pair second 1 + _two ] [ pair ] if ] mapi
+    ] if
+  ] reduce ;
+
+: _exact-roots ( rows:list -- list )
+  rows _characteristic :> cs
+  cs [ _real? ] all? [
+    cs "x" sym:from-coeffs :> poly
+    [ poly "x" solve:polynomial "solutions" get ] [
+      drop
+      "the characteristic polynomial " poly sym:>str cat
+      " has no exact roots that this can find; set the option \"Exact or approximate\" (math.mode) to approx for decimals" cat fail-range
+      { }
+    ] try [ dup "value" get _scalar swap "multiplicity" get _two ] map
+  ] [
+    "the characteristic polynomial has complex coefficients, which are not solved exactly; set the option \"Exact or approximate\" (math.mode) to approx for decimals" fail-range
+    { }
+  ] if ;
+
+\ ---- decimal eigenvalues: Hessenberg form, then QR steps with a Wilkinson shift on blocks that split ----
+
+2.220446049250313e-16 CONSTANT _eps
+
+\ { c s } with c and s complex, |c|^2 + |s|^2 = 1, so that the rotation takes (a b) to (r 0).
+: _givens ( a:any b:any -- list )
+  a _size :> p
+  b _size :> q
+  p q max :> big
+  big 0.0 = [ { 1.0 0.0 } ] [
+    p big / dup * q big / dup * + sqrt big * :> r
+    { a r / b r / }
+  ] if ;
+
+\ Rows i and i+1 replaced by the rotation of the two.
+: _turn-rows ( h:list i:int g:list -- list )
+  g first :> c
+  g second :> s
+  h i nth :> up
+  h i 1 + nth :> low
+  h [ :> k :> row {
+      [ k i = ] [ up [ low swap nth s math:conj * swap c math:conj * + ] mapi ]
+      [ k i 1 + = ] [ low [ up swap nth s * swap c * swap - ] mapi ]
+      [ row ]
+    } cond ] mapi ;
+
+\ Columns i and i+1 replaced by the same rotation from the right, which makes the pair a similarity.
+: _turn-columns ( h:list i:int g:list -- list )
+  g first :> c
+  g second :> s
+  h [
+    :> row
+    row i nth :> a
+    row i 1 + nth :> b
+    row [ :> k :> x {
+        [ k i = ] [ a c * b s * + ]
+        [ k i 1 + = ] [ b c math:conj * a s math:conj * - ]
+        [ x ]
+      } cond ] mapi
+  ] map ;
+
+: _hessenberg ( a:list -- list )
+  a len :> n
+  0 n 2 - 0 max range a [
+    :> k
+    k 2 + n range rev swap [
+      :> i :> h
+      h i nth k nth 0.0 _null? [ h ] [
+        h i 1 - nth k nth h i nth k nth _givens :> g
+        h i 1 - g _turn-rows i 1 - g _turn-columns
+      ] if
+    ] reduce
+  ] reduce ;
+
+\ The square root in the upper or right half plane, whatever the option math.complex says.
+: _root ( z:any -- any )
+  z _size :> r
+  r z _re math:>num + 2.0 / 0.0 max sqrt :> a
+  r z _re math:>num - 2.0 / 0.0 max sqrt :> b
+  a z _im math:>num 0.0 < [ 0.0 b - ] [ b ] if cplx:make ;
+
+\ The two eigenvalues of [[a b] [c d]]: the larger root first, the other from the determinant, which keeps small ones.
+: _pair ( a:any b:any c:any d:any -- list )
+  a d + 2.0 / :> mid
+  a d - 2.0 / :> half
+  half half * b c * + _root :> off
+  mid off + :> p
+  mid off - :> q
+  p _size q _size >= [ p ] [ q ] if :> big
+  big _size 0.0 = [ 0.0 0.0 _two ] [ big a d * b c * - big / _two ] if ;
+
+\ The last row whose link to the row above is negligible, or 0.
+: _split-at ( h:list scale:num -- int )
+  1 h len range 0 [
+    :> i :> found
+    h i nth i 1 - nth _size :> link
+    h i nth i nth _size h i 1 - nth i 1 - nth _size + :> near
+    link near 0.0 = [ scale ] [ near ] if _eps * <= [ i ] [ found ] if
+  ] reduce ;
+
+: _block ( h:list from:int to:int -- list )
+  h from to slice [ from to slice ] map ;
+
+: _shift ( h:list turn:int -- any )
+  h len :> n
+  h n 1 - nth :> last
+  turn 10 mod 9 = [ last n 1 - nth last n 2 - nth _size + ] [
+    h n 2 - nth :> prev
+    last n 1 - nth :> d
+    prev n 2 - nth prev n 1 - nth last n 2 - nth d _pair :> two
+    two first d - _size two second d - _size <= [ two first ] [ two second ] if
+  ] if ;
+
+: _add-diagonal ( h:list mu:any -- list )
+  h [ :> i [ :> j :> x j i = [ x mu + ] [ x ] if ] mapi ] mapi ;
+
+: _qr-step ( h:list turn:int -- list )
+  h turn _shift :> mu
+  0 h len 1 - range { h 0.0 mu - _add-diagonal { } } [
+    :> i :> st
+    st first :> now
+    now i nth i nth now i 1 + nth i nth _givens :> g
+    now i g _turn-rows st second g append _two
+  ] reduce :> st
+  st second :> turns
+  0 turns len range st first [ :> i i turns i nth _turn-columns ] reduce
+  mu _add-diagonal ;
+
+\ A block of three rows or more: split where a link is negligible, else take one QR step. The work list with the result.
+: _advance ( rest:list h:list turn:int scale:num -- list )
+  h scale _split-at :> at
+  turn 60 >= at 0 = and [ "the eigenvalues did not settle in 60 steps" fail-range ] when
+  at 0 > [
+    rest h 0 at _block 0 _two append h at h len _block 0 _two append
+  ] [ rest h turn _qr-step turn 1 + _two append ] if ;
+
+\ One turn of the search: the last block of the work list gives its eigenvalues, or is made smaller.
+: _work-off ( work:list found:list scale:num -- list list )
+  work last :> job
+  work 0 work len 1 - slice :> rest
+  job first :> h
+  {
+    [ h len 1 = ] [ rest found h first first append ]
+    [ h len 2 = ] [ rest found h first first h first second h second first h second second _pair cat ]
+    [ rest h job second scale _advance found ]
+  } cond ;
+
+\ The work list holds blocks { rows turns }, the found list the eigenvalues.
+: _qr-values ( a:list -- list )
+  a _largest a len int>num * :> scale
+  a _hessenberg 0 _two :> all
+  { all } { }
+  [ over len 0 > ] [ scale _work-off ] while nip ;
+
+: _hermitian? ( rows:list -- bool )
+  rows [ :> i [ :> j rows j nth i nth math:conj = ] mapi [ ] all? ] mapi [ ] all? ;
+
+\ Rounding leaves a real or an imaginary eigenvalue just off its axis; a Hermitian matrix has only real ones.
+: _settle ( v:any scale:num always:bool -- any )
+  v _re math:>num :> a
+  v _im math:>num :> b
+  scale _eps * 16.0 * :> dust
+  {
+    [ always b abs dust <= or ] [ a 0.0 + ]
+    [ a abs dust <= ] [ 0.0 b cplx:make ]
+    [ v ]
+  } cond ;
+
+: _decimal-roots ( rows:list -- list )
+  rows [ [ math:>num ] map ] map :> a
+  a _largest a len int>num * :> scale
+  a _hermitian? :> always
+  a _qr-values :> found
+  found 0.0 [ + ] reduce a _diagonal 0.0 [ + ] reduce - _size scale 1e-9 * > [
+    "the eigenvalues found do not add up to the trace" fail-range
+  ] when
+  found [ scale always _settle 1 _two ] map ;
+
+\ Decimals are wanted: exact roots where every one is a number, else the QR method.
+: _approximate-roots ( rows:list -- list )
+  [ rows _exact-roots ] [ drop { } ] try :> found
+  found len 0 > found [ first _exact-number? ] all? and [ found ] [ rows _decimal-roots ] if ;
+
+: eigenvalues ( m:any -- list )
+  "The eigenvalues of a square matrix as { value multiplicity } pairs, in ascending order of the real and then the imaginary part. Exact cells give exact values: numbers, or expressions with radicals. Where the characteristic polynomial has no exact roots that solve:polynomial finds, it is E_RANGE in exact mode, and decimals when math.mode is approx. Decimal cells give decimals, each listed as often as it is found." doc
+  "Matrices" category
+  m rows :> a
+  a "an eigenvalue" _square
+  a max-eigen-size "an eigenvalue calculation" check-size
+  {
+    [ a _exact-rows? not ] [ a _decimal-roots ]
+    [ a _triangular? ] [ a _diagonal _tally ]
+    [ math:mode "approx" = ] [ a _approximate-roots ]
+    [ a _exact-roots ]
+  } cond _ascending ;
+
+\ ---- eigenvectors ----
+
+\ Two decimal eigenvalues closer than this times the size of the matrix share one space.
+1e-9 CONSTANT _same
+
+: _gather ( pairs:list tol:num -- list )
+  pairs { } [
+    :> pair :> acc
+    acc [ first pair first - _size tol <= ] find :> at
+    at 0 < [ acc pair append ] [
+      acc [ :> i :> old i at = [ old first old second pair second + _two ] [ old ] if ] mapi
+    ] if
+  ] reduce ;
+
+: _times ( rows:list v:list -- list )
+  rows [ :> row 0 v len range 0 [ :> j row j nth v j nth * + ] reduce ] map ;
+
+\ Refuse a decimal eigenvector that a x = value x does not hold for.
+: _check-vector ( rows:list value:any v:list scale:num -- )
+  rows v _times [ :> i v i nth value * - _size ] mapi 0.0 [ max ] reduce scale 1e-7 * > [
+    "an eigenvector could not be found to enough places: the matrix is too close to one with fewer eigenvectors" fail-range
+  ] when ;
+
+: _exact-space ( rows:list pair:list -- list )
+  pair first :> value
+  value _exact-number? [
+    rows value -1 * _add-diagonal 0.0 null-basis
+  ] [
+    "the eigenvectors of the eigenvalue " value sym:>sym sym:>str cat
+    " have radicals in their cells, which a matrix cannot hold; set the option \"Exact or approximate\" (math.mode) to approx for decimals" cat fail-range
+    { }
+  ] if ;
+
+: _decimal-space ( rows:list pair:list scale:num -- list )
+  pair first :> value
+  rows 0.0 value - _add-diagonal scale 1e-9 * _least max null-basis :> found
+  found len 0 = [ "no eigenvector was found for an eigenvalue: its decimals are not close enough" fail-range ] when
+  found [ :> v rows value v scale _check-vector v ] map ;
+
+: eigenspaces ( m:any -- list )
+  "The eigenvalues of a square matrix with a basis of the eigenvectors of each, as { value multiplicity vectors } in the order of eigenvalues. Exact vectors have whole cells with no common factor, decimal ones have length 1 and are checked against a x = value x. There can be fewer vectors than the multiplicity. A value with radicals is E_RANGE in exact mode." doc
+  "Matrices" category
+  m eigenvalues :> pairs
+  m rows :> a
+  a _exact-rows? pairs [ first math:exact? ] all? and [
+    pairs [ :> pair pair a pair _exact-space append ] map
+  ] [
+    a [ [ math:>num ] map ] map :> b
+    b _largest b len int>num * :> scale
+    pairs scale _same * _gather [ :> pair pair b pair scale _decimal-space append ] map
+  ] if ;

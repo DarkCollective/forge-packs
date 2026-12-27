@@ -1,0 +1,430 @@
+[
+  {
+    "name": "dependent rows",
+    "ref": "hand: row 2 = 2 * row 1",
+    "op": "linalg:rank",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [2, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Count independent rows",
+      "note": "The second row is twice the first, so only one counts."
+    }
+  },
+  {
+    "name": "fractions",
+    "ref": "hand: both columns are in the ratio 2 to 1",
+    "op": "linalg:rank",
+    "params": {},
+    "input": {
+      "value": "[[1/2, 1/3], [1/4, 1/6]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a vector of zeros",
+    "ref": "a zero vector has rank 0",
+    "op": "linalg:rank",
+    "params": {},
+    "input": {
+      "value": "[0 0]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decimals that are dependent up to rounding",
+    "ref": "hand: row 2 = 3 * row 1",
+    "op": "linalg:rank",
+    "params": {},
+    "input": {
+      "value": "[[0.1, 0.2], [0.3, 0.6]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule of the op",
+    "op": "linalg:rank",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a ragged matrix",
+    "ref": "input rule of the op",
+    "op": "linalg:rank",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a system with its right-hand side",
+    "ref": "hand: x = -4, y = 9/2 solve x + 2y = 5, 3x + 4y = 6",
+    "op": "linalg:row-reduce",
+    "params": {},
+    "input": {
+      "value": "[[1, 2, 5], [3, 4, 6]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[1, 0, -4], [0, 1, 9/2]]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Solve a system",
+      "note": "The last column holds the right-hand sides, and then the solution."
+    }
+  },
+  {
+    "name": "a zero row goes last",
+    "ref": "SymPy 1.14 Matrix.rref",
+    "op": "linalg:row-reduce",
+    "params": {},
+    "input": {
+      "value": "[[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[1, 0, -1], [0, 1, 2], [0, 0, 0]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a vector stays a vector",
+    "ref": "hand: divide by 2",
+    "op": "linalg:row-reduce",
+    "params": {},
+    "input": {
+      "value": "[2 4 6]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[1 2 3]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule of the op",
+    "op": "linalg:row-reduce",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "one direction",
+    "ref": "hand: 1 - 4 + 3, 4 - 10 + 6 and 7 - 16 + 9 are 0",
+    "op": "linalg:null-space",
+    "params": {},
+    "input": {
+      "value": "[[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[1 -2 1]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Find what a matrix sends to zero"
+    }
+  },
+  {
+    "name": "fractions give whole vectors",
+    "ref": "hand: -2/2 + 3/3 = 0 and -2/2 + 5/5 = 0",
+    "op": "linalg:null-space",
+    "params": {},
+    "input": {
+      "value": "[[1/2, 1/3, 1/5]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[-2 3 0]\n[-2 0 5]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "only zero",
+    "ref": "an invertible matrix has no null space",
+    "op": "linalg:null-space",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "only the zero vector",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "complex cells",
+    "ref": "hand: -i + i*1 = 0",
+    "op": "linalg:null-space",
+    "params": {},
+    "input": {
+      "value": "[[1, i], [-i, 1]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[-i 1]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule of the op",
+    "op": "linalg:null-space",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "whole eigenvalues",
+    "ref": "hand: x^2 - 4x + 3",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "[[2, 1], [1, 2]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1\n3",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Eigenvalues of a small matrix"
+    }
+  },
+  {
+    "name": "radicals",
+    "ref": "hand: x^2 - x - 1",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "[[1, 1], [1, 0]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1/2-1/2*sqrt(5)\n1/2+1/2*sqrt(5)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a rotation by a quarter turn",
+    "ref": "hand: x^2 + 1",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "[[0, -1], [1, 0]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "-i\ni",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "complex values with radicals",
+    "ref": "hand: x^2 - 2x + 7",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [-3, 1]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1-i*sqrt(6)\n1+i*sqrt(6)",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a triangle keeps its diagonal, however large",
+    "ref": "the eigenvalues of a triangular matrix are its diagonal",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "[[1000000, 3], [0, 9999999999999]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1000000\n9999999999999",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a cubic with no exact root here",
+    "ref": "SymPy 1.14: x^3 - 16x^2 - 12x + 3 is irreducible over the rationals",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "[[1, 2, 3], [4, 5, 6], [7, 8, 10]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not square",
+    "ref": "input rule of the op",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "[[1, 2, 3], [4, 5, 6]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule of the op",
+    "op": "linalg:eigenvalues",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "two directions",
+    "ref": "hand: a [1 1] = 3 [1 1], a [-1 1] = [-1 1]",
+    "op": "linalg:eigenvectors",
+    "params": {},
+    "input": {
+      "value": "[[2, 1], [1, 2]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1: [-1 1]\n3: [1 1]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Eigenvectors of a small matrix"
+    }
+  },
+  {
+    "name": "a repeated value with two directions",
+    "ref": "hand: a diagonal matrix",
+    "op": "linalg:eigenvectors",
+    "params": {},
+    "input": {
+      "value": "[[2, 0, 0], [0, 2, 0], [0, 0, 5]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2 (multiplicity 2): [1 0 0], [0 1 0]\n5: [0 0 1]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "fewer directions than the multiplicity",
+    "ref": "hand: a - 2 I has rank 1",
+    "op": "linalg:eigenvectors",
+    "params": {},
+    "input": {
+      "value": "[[2, 1], [0, 2]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2 (multiplicity 2): [1 0]  only 1 independent",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "yearly shares",
+    "ref": "hand: 9/10*2 + 1/5 = 2 and 2/10 + 4/5 = 1",
+    "op": "linalg:eigenvectors",
+    "params": {},
+    "input": {
+      "value": "[[9/10, 1/5], [1/10, 4/5]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7/10: [-1 1]\n1: [2 1]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decimal cells",
+    "ref": "hand: a diagonal matrix",
+    "op": "linalg:eigenvectors",
+    "params": {},
+    "input": {
+      "value": "[[2.5, 0], [0, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2.5: [1.0 0.0]\n4.0: [0.0 1.0]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "radicals have no exact vector",
+    "ref": "rule of the op",
+    "op": "linalg:eigenvectors",
+    "params": {},
+    "input": {
+      "value": "[[1, 1], [1, 0]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "input rule of the op",
+    "op": "linalg:eigenvectors",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  }
+]

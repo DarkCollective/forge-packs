@@ -1,0 +1,40 @@
+{
+  "title": "Where do two towns settle when people keep moving?",
+  "summary": "Find the balance that a yearly change settles at, and how fast it gets there, from the eigenvalues of a small matrix.",
+  "order": 10,
+  "packs": ["linalg"],
+  "stages": [
+    {
+      "question": "Does the change settle down?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "The shares that stay and move each year"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the two eigenvalues"
+      },
+      "next": [
+        {
+          "when": "One eigenvalue is 1 and the other is smaller",
+          "to": "stage-2"
+        }
+      ]
+    },
+    {
+      "question": "What does it settle at?",
+      "input": {
+        "file": "a.txt",
+        "format": "text",
+        "caption": "The same matrix"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: each eigenvalue with its eigenvector"
+      }
+    }
+  ]
+}
