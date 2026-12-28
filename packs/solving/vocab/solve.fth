@@ -364,13 +364,23 @@ META: exact-decimals
     z _im z _re atan2 w neg w false true _between-edges?
   ] if ;
 
+\ Whether a decimal is what rounding leaves of terms that cancel, such as 0.1+0.2-0.3, or 0. Numbers that are not tiny
+\ differ by a multiple of a power of 2 that is not tiny either, here of 2^-76, while a tiny number that was written, such
+\ as 3e-13, is no such multiple.
+: _residue? ( x:num -- bool )
+  x 75557863725914323419136.0 * :> g
+  x abs 1.0e-12 <= g g round = and ;
+
+: _is-zero? ( z:any -- bool )
+  z math:exact? [ z _s sym:zero? ] [ z _re _residue? z _im _residue? and ] if ;
+
 \ Whether the numeric value z satisfies the predicate of this name (extra is the root order of principal_root).
 : _holds? ( name:str z:any extra:str -- bool )
   z _re :> re
   z _im :> im
   re im _tiny :> t
   name {
-    "neq" [ z math:exact? [ z _s sym:zero? not ] [ z abs 1.0e-12 > ] if ]
+    "neq" [ z _is-zero? not ]
     "principal_sqrt" [ re im t _right-half? ]
     "principal_root" [ z extra str>int _principal-root? ]
     "principal_ln" [ im _ln-range? ]
@@ -393,12 +403,20 @@ META: exact-decimals
   c "name" get "neq" = [ c "arg" get _str " != 0" cat ] [ c _predicate _str ] if :> what
   "it needs " what cat ", which is false" cat ;
 
+\ Whether a condition holds at the values of env. A product is 0 when a factor is, and only a factor shows a residue.
+: _cond-holds? ( c:record env:record -- bool )
+  c "name" get c "arg" get env _value c "extra" get _holds?
+  c "name" get "neq" = [
+    c "arg" get _str :> t
+    t _terms len 1 = [ t _factors [ _p env _value _is-zero? ] any? not and ] when
+  ] when ;
+
 \ A condition whose argument holds no unknown is decided now; one that does is kept. The result is
 \ { false-reason kept } where false-reason is "" unless a condition is false.
 : _decide-step ( st:list c:record -- list )
   c "arg" get :> a
   a _constant? [
-    c "name" get a _nothing _value c "extra" get _holds?
+    c _nothing _cond-holds?
     [ st ] [ { c _false-reason st second } ] if
   ] [ { st first st second c _predicate append } ] if ;
 
@@ -429,9 +447,6 @@ META: exact-decimals
     :> env
     env params j nth samples k j 5 * + samples len mod nth _bind
   ] reduce ;
-
-: _cond-holds? ( c:record env:record -- bool )
-  c "name" get c "arg" get env _value c "extra" get _holds? ;
 
 \ The fraction that a float is.
 : _dyadic ( x:num -- any )
