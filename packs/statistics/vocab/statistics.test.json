@@ -2985,5 +2985,142 @@
     "expect": {
       "error": "E_COERCE"
     }
+  },
+  {
+    "name": "points that double",
+    "ref": "3*2^x goes through all four points",
+    "op": "statistics:curve-fit",
+    "params": {},
+    "input": {
+      "value": "0 3\n1 6\n2 12\n3 24",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "model: exponential\ny = 3*2^x\nr-squared: 1\n\ncompared\nlinear: r-squared 0.92\nlogarithmic: needs every x above 0\nexponential: r-squared 1\npower: needs every x above 0",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Which curve fits best",
+      "note": "Every model is tried, and the closest one is given first."
+    }
+  },
+  {
+    "name": "a power law",
+    "ref": "2*x^3 goes through the points",
+    "op": "statistics:curve-fit",
+    "params": {
+      "model": "power"
+    },
+    "input": {
+      "value": "1 2\n2 16\n3 54",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "model: power\ny = 2*x^3\nr-squared: 1",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "One kind of curve",
+      "note": "Choose the model to fit that one alone."
+    }
+  },
+  {
+    "name": "a straight line",
+    "ref": "slope 34.5/5, r-squared 34.5^2/(5*258.75)",
+    "op": "statistics:curve-fit",
+    "params": {
+      "model": "linear"
+    },
+    "input": {
+      "value": "0 3\n1 6\n2 12\n3 24",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "model: linear\ny = 0.9+6.9*x\nr-squared: 0.92",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two points fit every model",
+    "ref": "two parameters",
+    "op": "statistics:curve-fit",
+    "params": {},
+    "input": {
+      "value": "1 1\n2 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not a pair",
+    "ref": "the input rule",
+    "op": "statistics:curve-fit",
+    "params": {},
+    "input": {
+      "value": "1 2\nx",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "y beyond the data",
+    "ref": "3*2^5 and 3*2^1.5",
+    "op": "statistics:curve-predict",
+    "params": {
+      "at": "5, 1.5"
+    },
+    "input": {
+      "value": "0 3\n1 6\n2 12\n3 24",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "y = 3*2^x\nx = 5: y = 96 (outside the data)\nx = 1.5: y = 8.485281374",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Predict y",
+      "note": "A value outside the data is marked: the curve need not go on so."
+    }
+  },
+  {
+    "name": "the x for a y",
+    "ref": "3*2^2 = 12",
+    "op": "statistics:curve-predict",
+    "params": {
+      "at": "12",
+      "find": "x"
+    },
+    "input": {
+      "value": "0 3\n1 6\n2 12\n3 24",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "y = 3*2^x\ny = 12: x = 2",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Find the x for a y",
+      "note": "With find x the numbers are y values."
+    }
+  },
+  {
+    "name": "a y never reached",
+    "ref": "an exponential stays above 0",
+    "op": "statistics:curve-predict",
+    "params": {
+      "at": "-1",
+      "find": "x"
+    },
+    "input": {
+      "value": "0 3\n1 6\n2 12\n3 24",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
   }
 ]
