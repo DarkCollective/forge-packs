@@ -487,6 +487,15 @@ META: quantity
   helper ;
 ;
 
+: number ( t:str v:list -- num )
+  "The number that a text such as 3[ft] writes in the unit of a variable { name unit description constant }; empty text takes the constant of the variable." doc
+  "Equations" category
+  t len 0 = [ v 3 nth v 1 nth _constant-number ] [ t v _number-in ] if ;
+
+META: number
+  helper ;
+;
+
 : numbers ( values:str id:str var:str search:quot -- record )
   "What eqlib:evaluate finds, as { values unit method }: decimals in the unit of the variable. The method is formula. When the equation cannot be solved for the variable by a formula, the quotation gets the equation, the variable, the numbers of the others and the unit that it is to search in, gives one number, and the method is search." doc
   "Equations" category
