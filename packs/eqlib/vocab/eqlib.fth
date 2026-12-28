@@ -408,6 +408,26 @@ MEMO: _lib ( -- ext{unitlib} )
 : _to-radians ( x:num row:list unit:str -- num )
   unit "rad" = row 3 nth _trig? and [ x _turn / ] [ x ] if ;
 
+\ Whether the equation is solved for an angle, by the call that holds it.
+: _angle? ( eq:str unit:str -- bool )
+  unit "rad" = eq _trig? and ;
+
+\ The numbers, in the unit of the variable, that remain of candidates that satisfy the equation.
+: _kept-numbers ( found:list row:list target:list -- list )
+  target 0 nth :> v
+  target 1 nth :> unit
+  found len 0 = [ "no real value of " v cat " satisfies the equation with these values" cat fail-range ] when
+  found [ row unit _to-radians ] map target _acute? [ [ abs pi 2.0 / <= ] filter ] when :> kept
+  kept len 0 = [ "no value of " v cat " between -90 and 90 degrees satisfies the equation" cat fail-range ] when
+  kept ;
+
+\ The numbers of the other variables, all of which are needed.
+: _environment-of ( values:str row:list v:str -- record )
+  values row v _givens :> given
+  row given v _missing :> missing
+  missing len 0 > [ "give a value for " missing ", " join cat fail-range ] when
+  row given v _environment ;
+
 : evaluate ( values:str id:str var:str to:str="" -- str )
   "The value of one variable of an equation from the others, given as name=value with units, separated by commas, semicolons or lines: v0=3[m/s], a=2[m/s^2], t=4[s]. A constant of the equation (g, G, c, h, R, b) takes its standard value unless it is given. A unit may be any of the base library or a constant of constants:lib, such as eV. Units are converted and checked (E_UNITS); a value without a unit, a missing or unknown name, or a case with no real solution is E_RANGE. Each real solution is put back into the equation and listed, one to a line, in the unit of the variable or in the unit `to`; results are decimals. For an equation with a sine or cosine only the principal angles are given." doc
   "Equations" category
@@ -415,16 +435,10 @@ MEMO: _lib ( -- ext{unitlib} )
   row var _variable :> target
   target 0 nth :> v
   target 1 nth :> unit
-  values row v _givens :> given
-  row given v _missing :> missing
-  missing len 0 > [ "give a value for " missing ", " join cat fail-range ] when
-  row given v _environment :> env
+  values row v _environment-of :> env
   row 3 nth :> eq
-  unit "rad" = eq _trig? and [ eq v env _angle-values ] [ eq v env _branch-values ] if :> found
-  found len 0 = [ "no real value of " v cat " satisfies the equation with these values" cat fail-range ] when
-  found [ row unit _to-radians ] map target _acute? [ [ abs pi 2.0 / <= ] filter ] when :> kept
-  kept len 0 = [ "no value of " v cat " between -90 and 90 degrees satisfies the equation" cat fail-range ] when
-  kept [ v unit to _trim _result-line ] map "\n" join ;
+  eq unit _angle? [ eq v env _angle-values ] [ eq v env _branch-values ] if
+  row target _kept-numbers [ v unit to _trim _result-line ] map "\n" join ;
 
 META: evaluate
   use-when "You know all but one quantity of a physics or geometry formula and want the missing one, with units checked." ;
@@ -433,4 +447,65 @@ META: evaluate
   param to "A unit to write the result in, such as km/h; empty means the SI unit of the variable." ;
   expects "Values such as v0=3[m/s], a=2[m/s^2], t=4[s]" ;
   see-also show solve ;
+;
+
+\ ---- words for eqform, the engine of the solver form ----
+
+: rows ( -- list )
+  "Every equation as a list: id, topic, title, equation, variables, conditions and source." doc
+  "Equations" category
+  _rows ;
+
+META: rows
+  helper ;
+;
+
+: variables ( id:str -- list )
+  "The variables of an equation, each as a list: name, unit, description and the name of its constant or empty text." doc
+  "Equations" category
+  id _find _variables [ :> v { v 0 nth v 1 nth v 2 nth v _constant-of } ] map ;
+
+META: variables
+  helper ;
+;
+
+: units ( -- ext{unitlib} )
+  "The units a value may have here: the base units and the constants of constants:lib." doc
+  "Equations" category
+  _lib ;
+
+META: units
+  helper ;
+;
+
+: quantity ( t:str -- any )
+  "The quantity that a text such as 3[m/s] or 5[eV] writes, with its unit read in eqlib:units." doc
+  "Equations" category
+  t _trim _quantity-in ;
+
+META: quantity
+  helper ;
+;
+
+: numbers ( values:str id:str var:str search:quot -- record )
+  "What eqlib:evaluate finds, as { values unit method }: decimals in the unit of the variable. The method is formula. When the equation cannot be solved for the variable by a formula, the quotation gets the equation, the variable, the numbers of the others and the unit that it is to search in, gives one number, and the method is search." doc
+  "Equations" category
+  id _find :> row
+  row var _variable :> target
+  target 0 nth :> v
+  target 1 nth :> unit
+  values row v _environment-of :> env
+  row 3 nth :> eq
+  eq unit _angle? :> angle
+  [ angle [ eq v env _angle-values ] [ eq v env _branch-values ] if ]
+  [ drop angle [ false ] [ [ eq v solving:isolate drop true ] [ drop false ] try ] if [ { } ] [ false ] if ] try :> found
+  found type "bool" = [
+    { eq v env angle math:angle "deg" = and [ "deg" ] [ unit ] if search call } row target _kept-numbers "search"
+  ] [
+    found row target _kept-numbers "formula"
+  ] if :> method :> kept
+  { { "values" kept } { "unit" unit } { "method" method } } >record ;
+
+META: numbers
+  helper ;
 ;
