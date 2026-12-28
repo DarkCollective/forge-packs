@@ -12,7 +12,7 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
-
+ */
 /*
  * The engine of the solver form of the console: eqform's records, its search from a guess, and a sweep over every variable
  * of every equation of the library.
@@ -259,4 +259,280 @@ describe("the library", () => {
     expect(refused).toEqual([]);
     expect(answered).toBeGreaterThan(340);
   }, 60_000);
+});
+
+/* ---- linked equations ---- */
+
+interface Solved {
+  readonly values: readonly (readonly [string, Answer])[];
+  readonly steps: readonly { names: string[]; equations: string; method: string }[];
+  readonly missing: readonly string[];
+}
+const pairs = (given: Record<string, string>): Value =>
+  list(Object.entries(given).map(([k, x]) => list([str(k), str(x)])));
+
+const writtenSet = (
+  eqs: readonly string[],
+  given: Record<string, string> = {},
+  guesses: Record<string, string> = {},
+): Promise<unknown> =>
+  call("eqform:written-set", [str(eqs.join("\n")), pairs(given), pairs(guesses)]);
+const knownSet = (
+  id: string,
+  given: Record<string, string>,
+  { guesses = {} as Record<string, string>, angle = "rad", options = {} } = {},
+): Promise<unknown> =>
+  call("eqform:known-set", [str(id), pairs(given), pairs(guesses), str(angle)], options);
+
+/** The solutions as { name: text }, or the error. */
+const solved = (r: unknown): unknown =>
+  typeof r === "string"
+    ? r
+    : (r as Solved[]).map((s) => Object.fromEntries(s.values.map(([n, a]) => [n, a.text])));
+
+const { PI, sqrt, sin } = Math;
+const G = 6.6743e-11;
+/** One state of each ready set in which all its equations hold, worked out here and not by the pack. */
+const STATES: Record<string, () => Record<string, number>> = {
+  "straight-line": () => ({ v0: 3, a: 2, t: 4, v: 11, s: 28 }),
+  projectile: () => {
+    const [v0, theta, g] = [20, 0.6, 9.80665];
+    return {
+      v0,
+      theta,
+      g,
+      R: (v0 ** 2 * sin(2 * theta)) / g,
+      H: (v0 * sin(theta)) ** 2 / (2 * g),
+      Tf: (2 * v0 * sin(theta)) / g,
+    };
+  },
+  "moving-mass": () => ({ m: 2, a: 3, F: 6, v: 5, p: 10, K: 25 }),
+  "circular-orbit": () => {
+    const [M, r] = [5.97e24, 7e6];
+    const v = sqrt((G * M) / r);
+    return { G, M, r, v, Tp: (2 * PI * r) / v };
+  },
+  spring: () => ({ k: 50, x: 0.1, F: 5, U: 0.25, m: 2, Tp: 2 * PI * sqrt(2 / 50) }),
+  "series-resistors": () => ({ R1: 10, R2: 14, R: 24, V: 12, I: 0.5, P: 6 }),
+  "parallel-resistors": () => ({ R1: 10, R2: 15, R: 6, V: 12, I: 2, P: 24 }),
+  "plate-capacitor": () => {
+    const [kappa, eps0, A, d, V] = [2.5, 8.8541878128e-12, 0.01, 0.001, 9];
+    const C = (kappa * eps0 * A) / d;
+    return { kappa, eps0, A, d, V, C, Q: C * V, U: (C * V * V) / 2 };
+  },
+  "ac-series": () => {
+    const [L, C, R, f] = [0.01, 2e-6, 50, 2000];
+    const [XL, XC] = [2 * PI * f * L, 1 / (2 * PI * f * C)];
+    return { L, C, R, f, XL, XC, Z: sqrt(R * R + (XL - XC) ** 2), f0: 1 / (2 * PI * sqrt(L * C)) };
+  },
+  "thin-lens": () => ({ f: 0.1, do: 0.15, di: 0.3, mag: -2 }),
+  "string-wave": () => ({ Ft: 80, mu: 0.05, v: 40, f: 20, lambda: 2, omega: 40 * PI }),
+  "ideal-gas": () => {
+    const [n, T, V, M, R, kB] = [2, 300, 0.05, 0.029, 8.31446261815324, 1.380649e-23];
+    return { n, T, V, M, R, kB, p: (n * R * T) / V, K: 1.5 * kB * T, vr: sqrt((3 * R * T) / M) };
+  },
+  circle: () => ({ r: 2, A: 4 * PI, Cc: 4 * PI }),
+  sphere: () => ({ r: 2, V: (32 / 3) * PI, A: 16 * PI }),
+};
+
+type SetDescribed = [string[], string, string[], [string, string, string, string][]];
+
+/** How many of the values can be chosen freely: the names less the rank of the equations at the state. */
+function freedom(eqs: readonly string[], at: Readonly<Record<string, number>>): number {
+  const names = Object.keys(at);
+  // `do` is a word of JavaScript.
+  const legal = (text: string): string => text.replace(/\bdo\b/g, "do_");
+  const gaps = eqs.map((eq) => {
+    const [l = "", r = ""] = legal(eq.replaceAll("^", "**")).split("=");
+    const f = new Function(...names.map(legal), "sin", "sqrt", "pi", `return (${l}) / (${r}) - 1`);
+    return (point: Readonly<Record<string, number>>): number =>
+      f(...names.map((n) => point[n]), sin, sqrt, PI) as number;
+  });
+  for (const gap of gaps) expect(Math.abs(gap(at))).toBeLessThan(1e-9);
+  let rows = gaps.map((gap) =>
+    names.map((n) => {
+      const moved = (by: number): number => gap({ ...at, [n]: (at[n] ?? 0) * (1 + by) });
+      return (moved(1e-5) - moved(-1e-5)) / 2e-5;
+    }),
+  );
+  let rank = 0;
+  for (const c of names.keys()) {
+    const pivot = rows.reduce<number[]>(
+      (best, row) => (Math.abs(row[c] ?? 0) > Math.abs(best[c] ?? 0) ? row : best),
+      [],
+    );
+    const p = pivot[c] ?? 0;
+    if (Math.abs(p) < 1e-5) continue;
+    rank++;
+    rows = rows
+      .filter((row) => row !== pivot)
+      .map((row) => row.map((x, k) => x - ((row[c] ?? 0) / p) * (pivot[k] ?? 0)));
+  }
+  return names.length - rank;
+}
+
+/** Every choice of k items. */
+function choices<T>(items: readonly T[], k: number): T[][] {
+  if (k === 0) return [[]];
+  return items.flatMap((x, i) => choices(items.slice(i + 1), k - 1).map((rest) => [x, ...rest]));
+}
+
+describe("a set of written equations", () => {
+  test("two equations are solved together, and every solution is listed", async () => {
+    expect(solved(await writtenSet(["x+y=10", "x*y=21"]))).toEqual([
+      { x: "7", y: "3" },
+      { x: "3", y: "7" },
+    ]);
+    expect(solved(await writtenSet(["x^2+y^2=25", "y=x+1"]))).toEqual([
+      { x: "-4", y: "-3" },
+      { x: "3", y: "4" },
+    ]);
+    expect(solved(await writtenSet(["x+y=2", "x*y=1"]))).toEqual([{ x: "1", y: "1" }]);
+  });
+
+  test("another equation drops the solutions that do not fit it", async () => {
+    expect(solved(await writtenSet(["x+y=10", "x*y=21", "z=x-y"], { z: "4" }))).toEqual([
+      { x: "7", y: "3" },
+    ]);
+  });
+
+  test("three and five equations are solved together", async () => {
+    expect(solved(await writtenSet(["a+b+c=6", "a-b+c=2", "2*a+b-c=1"]))).toEqual([
+      { a: "1", b: "2", c: "3" },
+    ]);
+    expect(solved(await writtenSet(["a+b=3", "b+c=5", "c+d=7", "d+g=9", "a+g=6"]))).toEqual([
+      { a: "1", b: "2", c: "3", d: "4", g: "5" },
+    ]);
+  });
+
+  test("each step says which equation gave which value", async () => {
+    const [one] = (await writtenSet(["V=I*R", "P=V*I"], { V: "12", P: "6" })) as Solved[];
+    expect(one?.steps).toEqual([
+      { names: ["I"], equations: "P=V*I", method: "formula" },
+      { names: ["R"], equations: "V=I*R", method: "formula" },
+    ]);
+  });
+
+  test("values with units give named units, also where a root needs base units", async () => {
+    expect(solved(await writtenSet(["V=I*R", "P=V*I"], { V: "12[V]", P: "6[W]" }))).toEqual([
+      { I: "1/2[A]", R: "24[ohm]" },
+    ]);
+    expect(solved(await writtenSet(["V=I*R", "P=V*I"], { R: "24[ohm]", P: "6[W]" }))).toEqual([
+      { V: "-12[V]", I: "-1/2[A]" },
+      { V: "12[V]", I: "1/2[A]" },
+    ]);
+    expect(solved(await writtenSet(["v=s/t", "T=2*t"], { s: "100[km]", t: "2[h]" }))).toEqual([
+      { v: "50[km/h]", T: "4[h]" },
+    ]);
+  });
+
+  test("where there is no formula a search finds one solution and says so", async () => {
+    const r = (await writtenSet(["x+y=2", "x=y+z", "z=x^5+3*x-1"], {}, { x: "1" })) as Solved[];
+    expect(r).toHaveLength(1);
+    expect(r[0]?.steps[0]?.method).toBe("search");
+    const x = Number(r[0]?.values.find(([n]) => n === "x")?.[1].text);
+    expect(x ** 5 + x + 1).toBeCloseTo(0, 9);
+  });
+
+  test("what cannot be found is named", async () => {
+    const r = (await writtenSet(["y=2*x", "z=u+w"], { x: "3" })) as Solved[];
+    expect(solved(r)).toEqual([{ y: "6" }]);
+    expect(r[0]?.missing).toEqual(["z", "u", "w"]);
+  });
+
+  test.each([
+    [["V=I*R", "P=V*I"], { V: "12" }, "nothing more can be found from these values"],
+    [["x+y=2", "2*x+2*y=4"], {}, "nothing more can be found from these values"],
+    [["x+y=2", "2*x+2*y=5"], {}, "no values fit x+y=2 and 2*x+2*y=5"],
+    [["x^2+y^2=1", "y=x+10"], {}, "no values fit"],
+    [["y=2*x", "z=y"], { x: "1", y: "3" }, "the values do not fit y=2*x"],
+    [["y=2*x"], { x: "1", y: "2" }, "every variable has a value"],
+    [[""], {}, "write one equation to a line"],
+    [["y=2*x="], {}, "write one equation"],
+  ])("%j with %j is refused", async (eqs, given, message) => {
+    expect(await writtenSet(eqs, given)).toContain(message);
+  });
+
+  test("a coefficient near 0 is not taken for 0", async () => {
+    expect(solved(await writtenSet(["y=k*x", "z=2*x"], { y: "2", k: "2e-13" }))).toEqual([
+      { x: "10000000000000", z: "20000000000000" },
+    ]);
+    expect(texts(await written("y=k*x", { y: "2", k: "2e-13" }, "x"))).toEqual(["10000000000000"]);
+  });
+
+  test("one equation with units has its root too", async () => {
+    expect(texts(await written("P=I^2*R", { P: "6[W]", R: "24[ohm]" }, "I"))).toEqual([
+      "1/2[A]",
+      "-1/2[A]",
+    ]);
+  });
+});
+
+describe("the ready sets", () => {
+  const ids = Object.keys(STATES);
+  const described = async (id: string): Promise<SetDescribed> =>
+    (await call("eqform:describe-set", [str(id)])) as SetDescribed;
+
+  test("are all covered here", async () => {
+    expect(((await call("eqform:sets", [])) as string[][]).map(([id]) => id)).toEqual(ids);
+  });
+
+  test("a time that is negative is a solution of its own", async () => {
+    const given = { v0: "3[m/s]", a: "2[m/s^2]", s: "40[m]" };
+    expect(solved(await knownSet("straight-line", given))).toEqual([
+      { v: "-13[m/s]", t: "-8[s]" },
+      { v: "13[m/s]", t: "5[s]" },
+    ]);
+  });
+
+  test("an angle is given in the unit asked for, and g has its constant", async () => {
+    const given = { theta: "30[deg]", v0: "20[m/s]" };
+    const [one] = solved(await knownSet("projectile", given)) as Record<string, string>[];
+    expect(one?.["Tf"]).toMatch(/^2\.0394\d+\[s\]$/);
+    const both = { R: "20[m]", v0: "20[m/s]" };
+    const angles = solved(await knownSet("projectile", both, { angle: "deg" }));
+    expect(angles).toMatchObject([
+      { theta: expect.stringMatching(/^14\.68\d+\[deg\]$/) as string },
+      { theta: expect.stringMatching(/^75\.31\d+\[deg\]$/) as string },
+    ]);
+  });
+
+  test.each(ids)("%s uses each letter for one quantity", async (id) => {
+    const [, holds, positive, vars] = await described(id);
+    expect(holds).not.toBe("");
+    const names = vars.map(([n]) => n);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual(expect.arrayContaining(positive));
+    expect([...names].sort()).toEqual(Object.keys(STATES[id]?.() ?? {}).sort());
+  });
+
+  // Every choice of as many values as the equations leave free: the state is a solution, or the choice does not fix it.
+  test.each(ids)(
+    "%s is solved from every choice of values",
+    async (id) => {
+      const [equations, , , vars] = await described(id);
+      const at = STATES[id]?.() ?? {};
+      const free = vars.filter(([, , , constant]) => constant === "").map(([n]) => n);
+      const units = new Map(vars.map(([n, unit]) => [n, unit]));
+      const wrong: string[] = [];
+      let complete = 0;
+      const count = freedom(equations, at) - (vars.length - free.length);
+      for (const names of choices(free, count)) {
+        const given = Object.fromEntries(names.map((n) => [n, `${at[n]}[${units.get(n)}]`]));
+        const r = await knownSet(id, given);
+        if (typeof r === "string") {
+          if (!r.includes("nothing more can be found")) wrong.push(`${names.join()}: ${r}`);
+          continue;
+        }
+        const near = (n: string, text: string): boolean =>
+          Math.abs(parseFloat(text) / (at[n] ?? 0) - 1) < 1e-6;
+        const hit = (r as Solved[]).find((s) => s.values.every(([n, a]) => near(n, a.text)));
+        if (hit === undefined) wrong.push(`${names.join()}: ${JSON.stringify(solved(r))}`);
+        else if (hit.missing.length === 0) complete++;
+      }
+      expect(wrong).toEqual([]);
+      expect(complete).toBeGreaterThan(0);
+    },
+    120_000,
+  );
 });
