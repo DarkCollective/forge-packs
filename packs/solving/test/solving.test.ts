@@ -420,6 +420,24 @@ describe("Durand-Kerner", () => {
   });
 });
 
+describe("tiny decimals", () => {
+  test.each([
+    ["y=3e-13*x", "x ~= 3333333333333.3335*y"],
+    ["2.0=3e-13/x", "x ~= 1.5e-13"],
+    ["y=6.6e-34*x/3e8", "x ~= 4.5454545454545454e+41*y"],
+    ["y=3e-13*k*x", "x ~= y*(3e-13*k)^-1  if k != 0"],
+  ])("a coefficient that is written is not 0: %s", async (equation, expected) => {
+    expect(await text("isolate", [equation, "x"])).toBe(expected);
+  });
+
+  test.each(["y=(0.1+0.2-0.3)*x", "y=x/(0.3-0.1-0.2)"])(
+    "what rounding leaves of a sum is 0: %s",
+    async (equation) => {
+      expect(await text("isolate", [equation, "x"])).not.toMatch(/x (~)?= /);
+    },
+  );
+});
+
 describe("degenerate cases", () => {
   const cases: [string, string, string][] = [
     ["isolate", "0=0", "every x is a solution"],
