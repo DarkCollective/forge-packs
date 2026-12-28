@@ -365,22 +365,22 @@ IN: eqform
 
 \ ---- the ready sets: the equations of a set use each letter in one meaning ----
 
-\ id | title | equations | variables that are positive
+\ id | title | equations | variables that are positive | when they all hold
 : _set-table ( -- str )
-  "straight-line|Motion with constant acceleration|kin-velocity kin-displacement kin-speed kin-average|
-projectile|Projectile over level ground|kin-range kin-peak kin-flight|v0 theta g R H Tf
-moving-mass|Force, momentum and energy of a moving mass|dyn-newton2 dyn-momentum en-kinetic|m
-circular-orbit|Circular orbit|dyn-orbit-speed dyn-orbit-period|v G M r Tp
-spring|Mass on a spring|dyn-hooke en-spring wv-mass-spring|k m Tp
-series-resistors|Two resistors in series|el-ohm el-power el-series|R R1 R2
-parallel-resistors|Two resistors in parallel|el-ohm el-power el-parallel|R R1 R2
-plate-capacitor|Parallel-plate capacitor|el-capacitance el-plates el-capacitor-energy|C kappa eps0 A d U
-ac-series|Series circuit on alternating current|el-reactance-l el-reactance-c el-impedance el-resonance|XL XC f L C Z R f0
-thin-lens|Thin lens and its image|op-lens op-magnification|
-string-wave|Wave on a string|wv-speed wv-angular wv-string|v f lambda omega Ft mu
-ideal-gas|Ideal gas and its molecules|th-ideal th-kinetic th-rms|p V n R T K kB vr M
-circle|Circle|geo-circle-area geo-circumference|A r Cc
-sphere|Sphere|geo-sphere-volume geo-sphere-area|V r A" ;
+  "straight-line|Motion with constant acceleration|kin-velocity kin-displacement kin-speed kin-average||the acceleration is constant and the motion is along a straight line
+projectile|Projectile over level ground|kin-range kin-peak kin-flight|v0 theta g R H Tf|the projectile lands at the height it left, uniform gravity and no air resistance
+moving-mass|Force, momentum and energy of a moving mass|dyn-newton2 dyn-momentum en-kinetic|m|the mass is constant, the frame is inertial and speeds are far below that of light
+circular-orbit|Circular orbit|dyn-orbit-speed dyn-orbit-period|v G M r Tp|a circular orbit about a much heavier body
+spring|Mass on a spring|dyn-hooke en-spring wv-mass-spring|k m Tp|within the elastic limit, no damping and a light spring
+series-resistors|Two resistors in series|el-ohm el-power el-series|R R1 R2|ohmic resistors, steady current and the same current in both
+parallel-resistors|Two resistors in parallel|el-ohm el-power el-parallel|R R1 R2|ohmic resistors, steady current and the same voltage across both
+plate-capacitor|Parallel-plate capacitor|el-capacitance el-plates el-capacitor-energy|C kappa eps0 A d U|the plates are wide beside their separation and carry equal and opposite charge
+ac-series|Series circuit on alternating current|el-reactance-l el-reactance-c el-impedance el-resonance|XL XC f L C Z R f0|a series RLC circuit in the sinusoidal steady state
+thin-lens|Thin lens and its image|op-lens op-magnification||a thin lens and rays near the axis
+string-wave|Wave on a string|wv-speed wv-angular wv-string|v f lambda omega Ft mu|small periodic transverse waves on a flexible string
+ideal-gas|Ideal gas and its molecules|th-ideal th-kinetic th-rms|p V n R T K kB vr M|a dilute gas in equilibrium
+circle|Circle|geo-circle-area geo-circumference|A r Cc|a flat circle
+sphere|Sphere|geo-sphere-volume geo-sphere-area|V r A|a sphere" ;
 
 MEMO: _set-rows ( -- list )
   _set-table "\n" split [ "|" split ] map ;
@@ -412,14 +412,13 @@ MEMO: _set-rows ( -- list )
   ] reduce ;
 
 : describe-set ( id:str -- list )
-  "A ready set as { equations holds-when positive variables }: the equations with their titles, the conditions of each, the names of the variables that are positive, and the variables as eqform:describe gives them." doc
+  "A ready set as { equations holds-when positive variables }: the equations with their titles, when they hold, the names of the variables that are positive, and the variables as eqform:describe gives them." doc
   "Equations" category
   id _set :> set
   set 2 nth _words :> ids
-  ids [ describe ] map :> all
   {
-    all [ first ] map
-    all [ second ] map _unique "; " join
+    ids [ describe first ] map
+    set 4 nth
     set 3 nth _words
     ids _set-variables
   } ;
