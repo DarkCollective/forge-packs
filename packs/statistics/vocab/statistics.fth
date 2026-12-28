@@ -4,7 +4,7 @@
 \ form and math.mode is approx, decimals. Everything is FL over stat, statdist and statdata.
 \
 \   count total mean median mode minimum maximum data-range quantile variance standard-deviation frequencies summary
-\   covariance correlation regression residuals polynomial-fit multiple-regression
+\   covariance correlation regression residuals polynomial-fit multiple-regression curve-fit curve-predict
 \   normal student-t chi-square binomial poisson mean-interval proportion-interval
 IN: statistics
 
@@ -70,6 +70,45 @@ USING: statdata ;
 
 : _interval ( bounds:list -- str )
   "lower" bounds 0 nth _line "\n" cat "upper" bounds 1 nth _line cat ;
+
+\ ---- fitted curves ----
+
+: _decimals ( xs:list -- list ) xs [ math:>num ] map ;
+
+: _different ( xs:list -- int )
+  xs statdata:sorted :> s
+  s len 0 = [ 0 ] [ 1 1 s len range [ :> i s i nth s i 1 - nth = not ] filter len + ] if ;
+
+\ { chosen others }: the fit of the model, or the best one, and what each other model gave, a fit or a text.
+: _fitted ( data:str model:str method:str -- list )
+  data _xs :> xs
+  data _ys :> ys
+  model "best" = [ 3 ] [ 2 ] if :> least
+  xs _different least < [
+    "at least " least int>str cat " different x values are needed" cat
+    least 3 = [ ": every model fits two points" cat ] when fail-range
+  ] when
+  model "best" = [ statfit:models ] [ { model } ] if
+  [ :> m { m m xs _decimals ys _decimals method statfit:attempt } ] map :> tried
+  tried [ second type "record" = ] filter [ second ] map :> fits
+  fits len 0 = [ model " cannot be fitted: " cat tried first second cat fail-range ] when
+  { fits statfit:best tried } ;
+
+: _r2-text ( fit:record -- str )
+  fit "r2" get dup type "str" = [ statfit:short ] unless ;
+
+: _tried-line ( t:list -- str )
+  t first ": " cat t second type "record" = [ "r-squared " t second _r2-text cat ] [ t second ] if cat ;
+
+\ A value on the curve, with a note where it lies outside the data.
+: _predicted ( fit:record find:str lo:num hi:num at:num -- str )
+  find "y" = [ at ] [ fit at statfit:inverse ] if :> x
+  find "y" = fit "model" get { "logarithmic" "power" } swap contains? and x 0.0 <= and [
+    "the fitted curve needs x above 0" fail-range
+  ] when
+  find "y" = [ "x = " at statfit:short cat ": y = " cat fit at statfit:value statfit:short cat ]
+  [ "y = " at statfit:short cat ": x = " cat x statfit:short cat ] if
+  x lo < x hi > or [ " (outside the data)" cat ] when ;
 
 \ ---- ops ----
 
@@ -246,6 +285,44 @@ META: residuals
 META: polynomial-fit
   use-when "You have x y pairs and want the best-fitting parabola or higher polynomial." ;
   param degree "The degree of the polynomial, 1 to 8." ;
+;
+
+: curve-fit ( data:str model:choice{best|linear|logarithmic|exponential|power}=best method:choice{direct|logs}=direct -- str )
+  "The curve of a kind that comes closest to x y pairs, in decimals to 10 digits: linear y = a+b*x, logarithmic y = a+b*ln(x), exponential y = a*b^x or power y = a*x^b. The lines are the model, its equation and r-squared, 1 less the squares of the gaps in y over those about the mean of y. best tries all four and takes the greatest r-squared, then lists what each gave; all have two parameters, so the comparison is fair, but it says only which comes closest to these points. The method direct makes the squares of the gaps in y least; logs fits a straight line to ln(y) for the exponential and power models, as pocket calculators and spreadsheets do, which gives small values more weight and needs every y above 0. The logarithmic and power models need every x above 0. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Fewer than two different x values, or three for best, is E_RANGE, as is a model that cannot be fitted." doc
+  "Statistics" category
+  data model method _fitted :> f
+  f first :> fit
+  { "model: " fit "model" get cat fit statfit:equation "r-squared: " fit _r2-text cat }
+  model "best" = [ f second [ _tried-line ] map { "" "compared" } swap cat cat ] when
+  "\n" join ;
+
+META: curve-fit
+  use-when "You have x y pairs that may follow a curve, such as growth or decay, and want its formula and how well it fits." ;
+  param model "The kind of curve, or best to try them all." ;
+  param method "direct for the gaps in y; logs to match a pocket calculator or spreadsheet." ;
+  expects "One x y pair on each line" ;
+  see-also curve-predict regression polynomial-fit ;
+;
+
+: curve-predict ( data:str at:str="1" find:choice{y|x}=y model:choice{best|linear|logarithmic|exponential|power}=best method:choice{direct|logs}=direct -- str )
+  "Values on the curve that curve-fit gives for x y pairs: y at each x given, or, with find x, the x at which the curve has each y given. The first line is the equation; then one line for each number, marked where its x lies outside the data, since a curve that fits there need not go on so. The numbers are separated by commas, spaces or line breaks. A y that the curve never reaches is E_RANGE, as is an x that is not above 0 for the logarithmic and power models. The models, the methods and the input are those of curve-fit." doc
+  "Statistics" category
+  at _list _decimals :> ats
+  ats len 0 = [ "give at least one number to predict at" fail-range ] when
+  data model method _fitted first :> fit
+  data _xs _decimals :> xs
+  xs xs first [ min ] reduce :> lo
+  xs xs first [ max ] reduce :> hi
+  { fit statfit:equation } ats [ :> v fit find lo hi v _predicted ] map cat "\n" join ;
+
+META: curve-predict
+  use-when "You have x y pairs and want to estimate y at another x, or the x that gives a certain y." ;
+  param at "The x values, or with find x the y values, to predict at." ;
+  param find "Which of the two to find." ;
+  param model "The kind of curve, or best to try them all." ;
+  param method "direct for the gaps in y; logs to match a pocket calculator or spreadsheet." ;
+  expects "One x y pair on each line" ;
+  see-also curve-fit ;
 ;
 
 : multiple-regression ( data:str -- str )
