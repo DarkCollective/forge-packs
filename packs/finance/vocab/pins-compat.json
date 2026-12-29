@@ -1,0 +1,44 @@
+{
+  "finance:amortisation": [
+    "58793c39ec401fcd8c76ae63f60d1d341b46079748d77b1aaea260cbb08d33fe"
+  ],
+  "finance:amortisation-totals": [
+    "798384d0245f318a7714b687c4f36ea43cb4e8c86545a8bd273ad8c3a148a47e"
+  ],
+  "finance:break-even": [
+    "5e7cce28e7f914891b428d18f02ba8d5ce61caed2cf8b3dfe59e15fc2697bdeb"
+  ],
+  "finance:compound": [
+    "39c64f074d11a98f4bede07f5e15e003e8a948e6928b331e7e244fe6d0c1a057"
+  ],
+  "finance:effective-rate": [
+    "a4b82ed05ef5d58110d19f5a742769688bca81400371c695b5db563b326f04f9"
+  ],
+  "finance:future-value": [
+    "7d08b0e099e365007ea5f693fe43ef4fff2710da5a3533197a2f5e92c8f9bc96"
+  ],
+  "finance:internal-rate": [
+    "b4c3c90840a7eebd0b2c463b46c2b152b41f684a1fb648dcbec6e3a8b5d8577d"
+  ],
+  "finance:net-present-value": [
+    "8e114dd3c077acc5d5d7b3f15cede7092c305dff3fb407fa7b454b4f363f5d3f"
+  ],
+  "finance:nominal-rate": [
+    "a5e3df40fa9b4703d419bcdba9be768a1474f97fc890d6892b6655acb851a51f"
+  ],
+  "finance:number-of-periods": [
+    "fb41e5ff59431eb3b54fa1a3d93ecc6e025bc650c6dfec22eb91e8f1975ffaf2"
+  ],
+  "finance:payment": [
+    "2fba2ffd49af755cd6ee347f146cd56a4e28758c88c8d7fa396e3735d3706491"
+  ],
+  "finance:percent-change": [
+    "7a26cba40b4bda87236cbc1828d4afe9aa784775ee3cb8fb0753badde2f2cac5"
+  ],
+  "finance:present-value": [
+    "75583aacb58780cd54a715187ad28e5f0d1aa0bf8638b00c307f34077e9a0ceb"
+  ],
+  "finance:rate-per-period": [
+    "e3c5aff4cdef65268a3924b8c2ea2755705fed2bd5cdc84952cd8d6e641caac2"
+  ]
+}

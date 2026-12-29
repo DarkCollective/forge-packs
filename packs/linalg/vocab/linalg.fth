@@ -16,24 +16,17 @@ IN: linalg
 
 \ ---- private: text in, text out ----
 
-: _trim ( t:str -- str )
-  t [ space? ] trim-start [ space? ] trim-end ;
-
 \ A typed slot coerces the text to the kind at the call, so this is the parser.
 : _mat-in ( m:ext{matrix} -- ext{matrix} ) m ;
 
 : _mat ( t:str -- ext{matrix} )
-  t _trim _mat-in ;
-
-\ An ext value prints itself; a plain int or num is written by value:to-text.
-: _text ( x:any -- str )
-  x type "ext" = [ x ext>text ] [ x value:to-text ] if ;
+  t util:trim-space _mat-in ;
 
 : _vector ( v:list -- str )
   v matrix:from-list ext>text ;
 
 : _value ( pair:list -- str )
-  pair first _text
+  pair first math:show
   pair second :> times
   times 1 > [ " (multiplicity " cat times int>str cat ")" cat ] when ;
 
@@ -185,7 +178,7 @@ META: singular-values
 : matrix-norm ( m:str kind:choice{column|row|frobenius|spectral}=column -- str )
   "The size of a matrix as one number. column is the largest sum of the sizes of the cells of a column, and row the same for the rows: both are exact for whole numbers and fractions. frobenius is the root of the sum of the squares of all cells, and spectral the most that the matrix stretches any vector (its largest singular value): these two are decimals, and need \"Exact or approximate\" (math.mode) set to approx or a decimal cell, as column and row do for a complex cell. For [[1, 2], [3, 4]] column gives 6 and row 7. spectral takes at most 16 rows and 256 columns, or the other way round." doc
   "Math" category
-  m _mat la:rows kind la:size-of _text ;
+  m _mat la:rows kind la:size-of math:show ;
 
 META: matrix-norm
   use-when "You want one number for how large a matrix or an error is." ;
@@ -199,7 +192,7 @@ META: matrix-norm
   "Math" category
   m _mat la:rows :> rows
   norm "spectral" <> [ rows la:max-qr-size "condition-number" la:check-size ] when
-  rows norm la:condition _text ;
+  rows norm la:condition math:show ;
 
 META: condition-number
   use-when "You solved a linear system, or are about to, and want to know how far to trust the digits." ;

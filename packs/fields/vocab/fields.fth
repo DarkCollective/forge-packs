@@ -19,10 +19,6 @@ USING: fieldcurve fieldexpr fieldnum fieldpoly ;
 : _p-ring ( ring:str p:int -- record )
   { { "ring" ring } { "p" p } } >record ;
 
-: _words ( data:str -- list )
-  data "," split " " join "\n" split " " join "\t" split " " join "\r" split " " join " " split
-  [ len 0 > ] filter ;
-
 : _lines ( data:str -- list )
   data "\n" split [ strip-space len 0 > ] filter ;
 
@@ -228,7 +224,7 @@ CHOICE: _operation
 ;
 
 : _operands ( data:str op:str -- list )
-  data _words :> ws
+  data util:tokens :> ws
   op "inverse" = [ 1 ] [ 2 ] if :> want
   ws len want <> [ want 1 = [ "one number is needed" ] [ "two numbers are needed" ] if fail-coerce ] when
   ws [ "an operand" number ] map ;

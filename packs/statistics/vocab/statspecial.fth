@@ -18,21 +18,10 @@ IN: statspecial
 
 \ ---- logarithms and log-gamma ----
 
-: _atanh-state ( st:list v2:num -- list )
-  st 0 nth v2 * :> t
-  st 2 nth 2 + :> k
-  st 1 nth t k int>num / + :> s
-  { t s k st 1 nth s = } ;
-
-\ atanh(v) by its series, for |v| below 1/2.
-: _atanh ( v:num -- num )
-  v v * :> v2
-  { v v 1 false } [ dup 3 nth not ] [ v2 _atanh-state ] while 1 nth ;
-
 : log1p ( u:num -- num )
   "The natural logarithm of 1 + u, accurate when u is near 0 (u above -1)." doc
   "Statistics" category
-  u abs 0.4 < [ u u 2.0 + / _atanh 2.0 * ] [ 1.0 u + ln ] if ;
+  u abs 0.4 < [ u u 2.0 + / math:atanh-series 2.0 * ] [ 1.0 u + ln ] if ;
 
 \ The correction term of Stirling's series, for z of 10 and above.
 : _stirling-tail ( z:num -- num )

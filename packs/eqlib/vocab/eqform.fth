@@ -40,14 +40,11 @@ IN: eqform
 
 \ ---- a written equation ----
 
-: _trimmed ( t:str -- str )
-  t [ space? ] trim-start [ space? ] trim-end ;
-
 : _constants ( -- list ) { "pi" "e" "i" } ;
 
 \ The two sides; an expression alone is a side that equals 0.
 : _sides ( eq:str -- list )
-  eq "=" split [ _trimmed ] map :> sides
+  eq "=" split [ util:trim-space ] map :> sides
   sides len 2 > sides [ len 0 = ] any? or [
     "write one equation, such as F = m*a (use * for products)" fail-range
   ] when
@@ -77,17 +74,13 @@ IN: eqform
 : _size ( x:any -- any )
   x _quantity? [ x qty:base qty:value ] [ x ] if _real ;
 
-: _number-text ( x:num -- str )
-  x value:to-text :> t
-  t ".0" ends-with? [ t 0 t len 2 - slice ] [ t ] if ;
-
 \ A value as text, without the .0 of a whole decimal.
 : _text ( x:any -- str )
   {
-    [ x type "num" = ] [ x _number-text ]
+    [ x type "num" = ] [ x solve:number-text ]
     [ x type "ext" = ] [
       x _quantity? [ x qty:value type "num" = ] [ false ] if
-      [ x qty:value _number-text "[" cat x qty:unit cat "]" cat ] [ x ext>text ] if
+      [ x qty:value solve:number-text "[" cat x qty:unit cat "]" cat ] [ x ext>text ] if
     ]
     [ x value:to-text ]
   } cond ;
@@ -180,7 +173,7 @@ IN: eqform
   [ :> st st _hit type "bool" = st 2 nth 90 < and [ f guess h st _spread true ] [ st false ] if ]
   loop _hit :> found
   found type "bool" = [
-    "no value of " v cat " was found from the guess " cat guess _number-text cat ": try another guess" cat fail-range 0.0
+    "no value of " v cat " was found from the guess " cat guess solve:number-text cat ": try another guess" cat fail-range 0.0
   ] [ found ] if ;
 
 \ ---- answers ----
@@ -228,13 +221,13 @@ IN: eqform
 : known ( id:str values:str var:str guess:str to:str -- record )
   "An equation of eqlib solved for var from the values name=value[unit], as eqlib:evaluate does, or by a search from the guess when there is no formula." doc
   "Equations" category
-  to _trimmed :> want
+  to util:trim-space :> want
   values id var [
     :> unit :> env :> v :> eq
     eq _sides :> sides
     sides first sym:parse :> l
     sides second sym:parse :> r
-    [ :> t l r v env "1" t _gap ] guess _trimmed unit _guess-in v _search
+    [ :> t l r v env "1" t _gap ] guess util:trim-space unit _guess-in v _search
   ] eqlib:numbers :> got
   got "unit" get :> unit
   got "method" get
@@ -248,7 +241,7 @@ IN: eqform
   given { } >record [
     :> item :> acc
     item first :> name
-    item second _trimmed :> t
+    item second util:trim-space :> t
     t len 0 = [ acc ] [
       acc name t "[" index-of 0 >= [ t eqlib:quantity ] [ t sym:parse { } >record sym:eval ] if put
     ] if
@@ -265,10 +258,6 @@ IN: eqform
     a b - _decimal _norm a _decimal _norm b _decimal _norm max 1.0e-9 * 1.0e-300 + <=
   ] [ drop false ] try ;
 
-: _condition ( c:any -- str )
-  c sym:>str :> t
-  t "neq(" starts-with? t ",0)" ends-with? and [ t 4 t len 3 - slice " != 0" cat ] [ t ] if ;
-
 \ The solutions of solve:isolate, or false when the unknown cannot be isolated.
 : _isolated ( eq:any var:str -- any )
   [ eq var solve:isolate ] [ drop false ] try ;
@@ -284,7 +273,7 @@ IN: eqform
 \ Without units the numbers go into the equation first, and a variable with no value stays a letter.
 : _plain-answers ( res:record var:str to:str -- record )
   to len 0 > [ "a unit for the answer needs values with units" fail-range ] when
-  "formula" res var _solutions [ :> b b "value" get b "conditions" get [ _condition ] map _answer ] map
+  "formula" res var _solutions [ :> b b "value" get b "conditions" get [ solve:condition-text ] map _answer ] map
   res "notes" get _result ;
 
 \ An expression that holds quantities, such as sqrt(2[m^2]), as one quantity in decimals.
@@ -339,8 +328,8 @@ IN: eqform
   sides first sym:parse :> l
   sides second sym:parse :> r
   eq names var contains? not [ "the equation has no variable " var cat fail-range ] when
-  guess _trimmed :> start
-  to _trimmed :> want
+  guess util:trim-space :> start
+  to util:trim-space :> want
   given [ first var <> ] filter _values :> env
   eq var env _missing :> missing
   env keys [ env swap get _quantity? ] any? start "[" index-of 0 >= or want len 0 > or :> units
@@ -385,9 +374,6 @@ sphere|Sphere|geo-sphere-volume geo-sphere-area|V r A|a sphere" ;
 MEMO: _set-rows ( -- list )
   _set-table "\n" split [ "|" split ] map ;
 
-: _words ( t:str -- list )
-  t " " split [ len 0 > ] filter ;
-
 : _set ( id:str -- list )
   _set-rows [ first id = ] filter :> hits
   hits len 0 = [ "no set " id cat fail-range ] when
@@ -401,9 +387,6 @@ MEMO: _set-rows ( -- list )
 : _joined ( lists:list -- list )
   lists { } [ cat ] reduce ;
 
-: _unique ( items:list -- list )
-  items { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce ;
-
 \ The variables of a set, each once, with the meaning it has where it stands first.
 : _set-variables ( ids:list -- list )
   ids [ eqlib:variables ] map _joined { } [
@@ -415,11 +398,11 @@ MEMO: _set-rows ( -- list )
   "A ready set as { equations holds-when positive variables }: the equations with their titles, when they hold, the names of the variables that are positive, and the variables as eqform:describe gives them." doc
   "Equations" category
   id _set :> set
-  set 2 nth _words :> ids
+  set 2 nth util:words :> ids
   {
     ids [ describe first ] map
     set 4 nth
-    set 3 nth _words
+    set 3 nth util:words
     ids _set-variables
   } ;
 
@@ -427,7 +410,7 @@ MEMO: _set-rows ( -- list )
 
 \ The lines of written equations.
 : _lines ( t:str -- list )
-  t "\n" split [ _trimmed ] map [ len 0 > ] filter :> lines
+  t util:lines :> lines
   lines len 0 = [ "write one equation to a line" fail-range ] when
   lines len 12 > [ "a set has at most 12 equations" fail-range ] when
   lines ;
@@ -435,7 +418,7 @@ MEMO: _set-rows ( -- list )
 : set-names ( t:str -- list )
   "The variables of written equations, one equation to a line, in the order in which they first stand there." doc
   "Equations" category
-  t _lines [ names ] map _joined _unique ;
+  t _lines [ names ] map _joined util:distinct ;
 
 \ ---- values ----
 
@@ -707,7 +690,7 @@ MEMO: _set-rows ( -- list )
   state second [ :> i problem "names" get i nth env _unknowns len k <= ] filter k _groups false [
     :> group :> got
     got type "bool" <> [ got ] [
-      group [ :> i problem "names" get i nth env _unknowns ] map _joined _unique :> open
+      group [ :> i problem "names" get i nth env _unknowns ] map _joined util:distinct :> open
       open len k <> [ false ] [
         group [ :> i problem "sides" get i nth ] map open env problem "guesses" get positive _together :> found
         found type "list" <> [ false ] [
@@ -722,7 +705,7 @@ MEMO: _set-rows ( -- list )
 \ How many equations are solved together: two, three and four, and then all that are open.
 : _group-sizes ( open:list -- list )
   open len :> n
-  { 2 3 4 n } [ n <= ] filter [ 1 > ] filter _unique ;
+  { 2 3 4 n } [ n <= ] filter [ 1 > ] filter util:distinct ;
 
 \ The first try that does something: one equation by a formula, one by a search, then several together.
 : _advance ( problem:record state:list -- any )
@@ -785,7 +768,7 @@ MEMO: _set-rows ( -- list )
   ] loop :> run
   run first len 0 > [ "there are too many solutions: give more values" fail-range ] when
   run second len 0 = [
-    run 2 nth _unique :> why
+    run 2 nth util:distinct :> why
     why len 1 = [ why first ] [ "no real values fit all the equations" ] if fail-range
   ] when
   run second { } [
@@ -826,7 +809,7 @@ MEMO: _set-rows ( -- list )
 
 \ { name text } pairs that have a text, as a record.
 : _texts ( pairs:list -- record )
-  pairs [ second _trimmed len 0 > ] filter { } >record [ :> p :> acc acc p first p second _trimmed put ] reduce ;
+  pairs [ second util:trim-space len 0 > ] filter { } >record [ :> p :> acc acc p first p second util:trim-space put ] reduce ;
 
 : written-set ( t:str given:list guesses:list -- list )
   "Written equations, one to a line, solved for every variable that has no value, given { name text } pairs of the known values and of guesses. Each solution is a record of values, steps and the names that could not be found." doc
@@ -854,7 +837,7 @@ MEMO: _set-rows ( -- list )
   "A ready set solved for every variable that has no value, as eqform:written-set does. The calculation is in decimals of the units of the variables, with math.angle as rad; the angles found are given in the unit `angle`." doc
   "Equations" category
   id _set :> set
-  set 2 nth _words :> ids
+  set 2 nth util:words :> ids
   ids _set-variables :> vars
   given _texts :> have
   vars [ :> v have v first has-key? v 3 nth len 0 > or ] filter { } >record [
@@ -866,5 +849,5 @@ MEMO: _set-rows ( -- list )
     :> v :> acc
     acc v first texts v first get v eqlib:number value:to-text put
   ] reduce :> starts
-  ids [ describe first ] map set 3 nth _words starts _problem env vars [ first ] map
+  ids [ describe first ] map set 3 nth util:words starts _problem env vars [ first ] map
   [ :> x :> n vars angle n x _as-quantity ] _solved-set ;

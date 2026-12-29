@@ -164,7 +164,6 @@ MEMO: _shapes ( -- ext{symlib} )
 : _fold ( e:any -- any ) e _env0 sym:eval ;
 : _simp ( e:any -- any ) e sym:simplify ;
 : _free? ( e:any var:str -- bool ) e var sym:free-of ;
-: _exact-number? ( v:any -- bool ) [ v rat:num drop true ] [ drop false ] try ;
 : _zero? ( e:any -- bool ) e sym:zero? ;
 
 \ The letters, digits, underscores and opening parentheses of a text; everything else becomes a space.
@@ -323,7 +322,7 @@ MEMO: _shapes ( -- ext{symlib} )
 : _coeffs ( e:any var:str -- list ) [ e var sym:coeffs ] [ drop { } ] try ;
 : _exact-poly ( e:any var:str -- list )
   e var _coeffs :> c
-  c [ _exact-number? ] all? [ c ] [ { } ] if ;
+  c [ rat:number? ] all? [ c ] [ { } ] if ;
 
 \ { base, integer exponent } of a factor.
 : _base-exp ( f:any -- list )
@@ -721,18 +720,18 @@ MEMO: _shapes ( -- ext{symlib} )
 : _few ( -- ) "more terms are needed" fail-range ;
 : _no-limit ( why:str -- ) "no limit was found: " why cat fail-range ;
 
-: _tidy ( c:any -- any ) c _exact-number? [ c rat:norm ] [ c _expanded _simp ] if ;
+: _tidy ( c:any -- any ) c rat:number? [ c rat:norm ] [ c _expanded _simp ] if ;
 : _plus ( a:any b:any -- any )
-  a _exact-number? b _exact-number? and [ a b + rat:norm ] [ a sym:>sym b + _tidy ] if ;
+  a rat:number? b rat:number? and [ a b + rat:norm ] [ a sym:>sym b + _tidy ] if ;
 : _times ( a:any b:any -- any )
-  a _exact-number? b _exact-number? and [ a b * rat:norm ] [ a sym:>sym b * _tidy ] if ;
+  a rat:number? b rat:number? and [ a b * rat:norm ] [ a sym:>sym b * _tidy ] if ;
 
 : _plain? ( e:any -- bool ) e sym:>sym _vars len 0 = ;
 : _number ( e:any -- any ) e _env0 _num-at ;
 
 \ Whether a coefficient is 0: shown, or for a number to rounding.
 : _null? ( c:any -- bool )
-  c _exact-number? [ c 0 = ] [
+  c rat:number? [ c 0 = ] [
     [ c _zero? ] [ drop false ] try [ true ] [
       c _plain? [ [ c _number _magnitude 0.000000000001 < ] [ drop false ] try ] [ false ] if
     ] if
@@ -976,7 +975,7 @@ MEMO: _shapes ( -- ext{symlib} )
     f "l_" _free? [ acc first acc second acc 2 nth f _plus _triple ] [
       f "l_" sym:var / _tidy :> k
       {
-        [ k _exact-number? ] [ acc first k _plus acc second acc 2 nth _triple ]
+        [ k rat:number? ] [ acc first k _plus acc second acc 2 nth _triple ]
         [ f "l_" _lead first 0 > ] [ acc first acc second f _plus acc 2 nth _triple ]
         [ acc first acc second acc 2 nth f _plus _triple ]
       } cond
@@ -1090,7 +1089,7 @@ MEMO: _shapes ( -- ext{symlib} )
 \ u^k; `rec` gives the series of an expression.
 : _series-of-power ( u:any k:any n:int rec:quot -- list )
   k _simp :> k2
-  k2 _exact-number? [ u rec call k2 rat:norm n _power-series ] [
+  k2 rat:number? [ u rec call k2 rat:norm n _power-series ] [
     k2 rec call u _simp rec call n _ln-series n _times-series n _exp-series
   ] if ;
 
@@ -1462,7 +1461,7 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ A point or a bound as an exact number: exact ones as they are, others rounded outward to a multiple of 2^-40.
 : _bound ( v:any up:bool -- any )
-  v _exact-number? [ v ] [
+  v rat:number? [ v ] [
     v "a limit" _real-num 1099511627776.0 * :> s
     up [ s ceil 1 + ] [ s floor 1 - ] if 1099511627776 rat:make
   ] if ;
@@ -1683,9 +1682,6 @@ MEMO: _shapes ( -- ext{symlib} )
 
 : _close? ( a:num b:num -- bool ) a b - abs 0.000001 1.0 b abs + * <= ;
 
-: _distinct ( xs:list -- list )
-  xs { } [ :> x :> acc acc x contains? [ acc ] [ acc x append ] if ] reduce ;
-
 \ The exact integral through the antiderivative as { value conditions }, or an empty list when it cannot be shown to be valid.
 : _exact-definite ( f:any var:str a:any b:any rules:ext{symlib} -- list )
   [
@@ -1706,7 +1702,7 @@ MEMO: _shapes ( -- ext{symlib} )
         numeric g _vars [ var = not ] filter len 0 = and [
           g var av math:>num bv math:>num _quadrature 0 nth
           value math:>num _close? [ { value conds } ] [ { } ] if
-        ] [ { value conds _distinct } ] if
+        ] [ { value conds util:distinct } ] if
       ] if
     ] [ { } ] if
   ] [ drop { } ] try ;
@@ -1892,7 +1888,7 @@ MEMO: _shapes ( -- ext{symlib} )
   h var _exponential :> be
   be len 0 = [ false ] [ be 0 nth _zero? lo type "int" = and ] if [
     be 1 nth var _coeffs :> c
-    c len 2 = [ c [ _exact-number? ] all? ] [ false ] if [ c 1 nth 0 > ] [ false ] if [
+    c len 2 = [ c [ rat:number? ] all? ] [ false ] if [ c 1 nth 0 > ] [ false ] if [
       c 1 nth lo * c 0 nth + :> first
       first 0 < [ "a term of the sum is 0 to a negative power" fail-range ] when
       first 0 = [ { 1 0 sym:>sym hi sym:>sym lo - 1 + pow - } ] [ { 0 } ] if
@@ -1926,7 +1922,7 @@ MEMO: _shapes ( -- ext{symlib} )
 
 : _finite-sum ( f:any var:str lo:any hi:any -- any )
   lo type "int" = hi type "int" = and :> numeric
-  lo _exact-number? lo type "int" = not and hi _exact-number? hi type "int" = not and or lo type "num" = or
+  lo rat:number? lo type "int" = not and hi rat:number? hi type "int" = not and or lo type "num" = or
   hi type "num" = or [ "the bounds of a sum are integers" fail-range ] when
   numeric [ hi lo < ] [ false ] if [ 0 ] [
     f _simp sym:>sym :> g
@@ -1955,9 +1951,6 @@ MEMO: _shapes ( -- ext{symlib} )
     hi _infinity? [ "write an infinite bound as oo" fail-range ] when
     f var lo hi _finite-sum
   ] if ;
-
-: _trim ( t:str -- str )
-  t [ space? ] trim-start [ space? ] trim-end ;
 
 \ ---- private: differential equations, reading ----
 
@@ -1992,12 +1985,12 @@ MEMO: _shapes ( -- ext{symlib} )
   ] reduce ;
 
 : _sides ( t:str -- list )
-  t "=" split [ _trim ] map :> s
+  t "=" split [ util:trim-space ] map :> s
   s len 2 = s [ len 0 > ] all? and [ s ] [ "write each equation with one =, such as y' = x*y" fail-range { } ] if ;
 
 : _over ( a:any b:any -- any )
   a _fold b _fold :> q :> p
-  p _exact-number? q _exact-number? and [ p q rat:ratio ] [ p q / ] if ;
+  p rat:number? q rat:number? and [ p q rat:ratio ] [ p q / ] if ;
 
 \ One equation: { name order right }, solved for its highest derivative, which must stand in it linearly.
 : _equation-in ( t:str -- list )
@@ -2005,7 +1998,7 @@ MEMO: _shapes ( -- ext{symlib} )
   u second :> ds
   ds len 0 = [ "there is no derivative in " t cat ": write one as y'" cat fail-range ] when
   ds ds first second [ second max ] reduce :> top
-  ds [ second top = ] filter [ first ] map _distinct :> names
+  ds [ second top = ] filter [ first ] map util:distinct :> names
   names len 1 > [ "an equation has two highest derivatives: solve it for one of them" fail-range ] when
   u first _sides [ sym:parse ] map :> s
   names first top _derived :> d
@@ -2035,19 +2028,19 @@ MEMO: _shapes ( -- ext{symlib} )
 \ The values at the start, in the order of the components, or as name=value.
 : _start-values ( t:str comps:list -- list )
   comps [ :> c c first c second _label ] map :> labels
-  t "\n" split "," join ";" split "," join "," split [ _trim ] map [ len 0 > ] filter :> items
+  t "\n" split "," join ";" split "," join "," split [ util:trim-space ] map [ len 0 > ] filter :> items
   items len labels len = not [ "give " labels len int>str cat " start values: for " cat labels ", " join cat fail-range ] when
   items [
     :> i :> item
     item "=" index-of :> at
     at 0 < [ i item sym:parse labels i nth _number-in _pair ] [
-      item 0 at slice "(" split first _trim :> name
+      item 0 at slice "(" split first util:trim-space :> name
       labels [ name = ] find :> where
       where 0 < [ "there is no start value " name cat ": give " cat labels ", " join cat fail-range ] when
       where item at 1 + item len slice sym:parse name _number-in _pair
     ] if
   ] mapi [ first ] sort-by :> pairs
-  pairs [ first ] map _distinct len labels len = not [ "a start value is given twice" fail-range ] when
+  pairs [ first ] map util:distinct len labels len = not [ "a start value is given twice" fail-range ] when
   pairs [ second ] map ;
 
 \ The slopes of the state ys at t. eqs is as _equation-in gives it.
@@ -2144,19 +2137,16 @@ MEMO: _shapes ( -- ext{symlib} )
   { var } labels cat "\t" join
   rows [ :> r { r first _short } r second [ _short ] map cat "\t" join ] map "\n" join "\n" swap cat cat ;
 
-: _lines ( t:str -- list )
-  t "\n" split [ _trim ] map [ len 0 > ] filter ;
-
 : _numeric-equation ( x:str var:str a:num b:num start:str rows:int -- str )
-  x _lines :> lines
+  x util:lines :> lines
   lines len 0 = [ "write an equation such as y' = x*y" fail-range ] when
   lines [ _equation-in ] map :> eqs
   eqs [ first ] map :> fs
-  fs _distinct len fs len = not [ "two equations are for the same function" fail-range ] when
+  fs util:distinct len fs len = not [ "two equations are for the same function" fail-range ] when
   a b = [ "the end is the same as the start" fail-range ] when
   eqs _components :> comps
   comps [ :> c c first c second _derived ] map { var } cat :> known
-  eqs [ :> q q 2 nth dup var _radians _vars ] map { } [ cat ] reduce _distinct [ known swap contains? not ] filter :> others
+  eqs [ :> q q 2 nth dup var _radians _vars ] map { } [ cat ] reduce util:distinct [ known swap contains? not ] filter :> others
   others len 0 > [ "these letters have no value: " others ", " join cat fail-range ] when
   comps [ :> c c first c second _label ] map :> labels
   start comps _start-values :> ys
@@ -2212,10 +2202,10 @@ MEMO: _power-rules ( -- ext{symlib} )
 \ The square root of an expression with letters, with even powers taken out.
 : _letter-root ( e:any -- any )
   e _simp _fold :> v
-  v _exact-number? [ v _number-root ] [
+  v rat:number? [ v _number-root ] [
     v sym:>sym _factors :> fs
-    fs [ _fold _exact-number? ] filter 1 [ _fold _times ] reduce _number-root sym:>sym
-    fs [ _fold _exact-number? not ] filter :> letters
+    fs [ _fold rat:number? ] filter 1 [ _fold _times ] reduce _number-root sym:>sym
+    fs [ _fold rat:number? not ] filter :> letters
     letters [ _base-exp second 2 mod 0 = ] filter [ _base-exp :> be be first sym:>sym be second 2 div pow ] map _product *
     letters [ _base-exp second 2 mod 0 = not ] filter _product :> rest
     rest 1 = [ ] [ rest sym:>sym sqrt * ] if _simp
@@ -2225,7 +2215,7 @@ MEMO: _power-rules ( -- ext{symlib} )
 \ root whose square has either sign say the same.
 : _written-sign ( x:any -- int )
   x _terms len 1 > [ 0 ] [
-    x _factors [ _fold _exact-number? ] filter 1 [ _fold _times ] reduce 0 < [ -1 ] [ 1 ] if
+    x _factors [ _fold rat:number? ] filter 1 [ _fold _times ] reduce 0 < [ -1 ] [ 1 ] if
   ] if ;
 
 \ 1 or -1 where the sign can be read off, taking letters as real and not 0, else 0.
@@ -2257,9 +2247,9 @@ MEMO: _power-rules ( -- ext{symlib} )
 
 \ The roots of the characteristic polynomial, constant term first with leading coefficient 1.
 : _modes ( c:list -- list )
-  c [ _exact-number? ] all? [
+  c [ rat:number? ] all? [
     c "r_" _linear-factors :> lf
-    lf first _distinct [ :> r { "real" r lf first [ r = ] filter len } ] map :> reals
+    lf first util:distinct [ :> r { "real" r lf first [ r = ] filter len } ] map :> reals
     lf second :> rest
     {
       [ rest len 1 = ] [ reals ]
@@ -2354,7 +2344,7 @@ MEMO: _power-rules ( -- ext{symlib} )
   g _null? [ 0 ] [
     g sym:>sym _terms [ var _forcing ] map :> plain
     plain [ len 0 = ] any? [ g _expanded sym:>sym _terms [ var _forcing ] map ] [ plain ] if :> fs
-    fs [ len 0 = ] any? char [ _exact-number? ] all? not or [ ys g var _variation ] [
+    fs [ len 0 = ] any? char [ rat:number? ] all? not or [ ys g var _variation ] [
       fs [ :> f char f var sym:var _particular ] map _sum-list sym:>sym sym:collect _simp
     ] if
   ] if ;
@@ -2396,7 +2386,7 @@ MEMO: _power-rules ( -- ext{symlib} )
   ys _combined free _null? [ 0 ] [ ys free var _variation ] if + ;
 
 : _linear-solution ( cs:list free:any var:str -- any )
-  cs [ sym:>sym var _free? ] all? cs len 1 > cs [ _exact-number? ] all? or and [ cs free var _constant-linear ] [
+  cs [ sym:>sym var _free? ] all? cs len 1 > cs [ rat:number? ] all? or and [ cs free var _constant-linear ] [
     cs len 1 = [ cs first free var _first-linear ] [
       cs var _euler-parts :> k
       k len 0 = [ "a linear equation with coefficients of this kind" _no-ode 0 ] [ k free var _euler ] if
@@ -2458,7 +2448,7 @@ MEMO: _power-rules ( -- ext{symlib} )
 \ u^k = right for a number k: { u value } for each root.
 : _root-side ( u:any k:any right:any -- list )
   k _fold :> n
-  n _exact-number? not [ { } ] [
+  n rat:number? not [ { } ] [
     right sym:>sym 1 n rat:ratio dup 1 2 rat:make = [ drop sqrt ] [ sym:>sym pow ] if _simp :> v
     n rat:num 2 mod 0 = [ v _signs ] [ { v } ] if [ u swap _pair ] map
   ] if ;
@@ -2551,14 +2541,14 @@ MEMO: _power-rules ( -- ext{symlib} )
   p len 2 >= s first ")" ends-with? and not [
     "write each starting condition as " y "(0)=1" cat cat fail-range
   ] when
-  p first _trim :> name
+  p first util:trim-space :> name
   0 n range [ y swap _label name = ] find :> k
   k 0 < [ "a condition is for " y cat " or one of its derivatives below the order of the equation, not " cat name cat fail-range ] when
   1 p len range [ p swap nth ] map "(" join :> inner
   k inner 0 inner len 1 - slice sym:parse _fold s second sym:parse _fold _triple ;
 
 : _conditions-in ( t:str y:str n:int -- list )
-  t "\n" split "," join ";" split "," join "," split [ _trim ] map [ len 0 > ] filter [ y n _condition-in ] map :> cs
+  t "\n" split "," join ";" split "," join "," split [ util:trim-space ] map [ len 0 > ] filter [ y n _condition-in ] map :> cs
   cs len 0 = cs len n = or not [
     "give " n int>str cat " starting conditions, such as " cat 0 n range [ y swap _label "(0)=1" cat ] map ", " join cat fail-range
   ] when
@@ -2632,7 +2622,7 @@ MEMO: _power-rules ( -- ext{symlib} )
   ] if ;
 
 : _exact-equation ( x:str var:str start:str -- str )
-  x _lines :> lines
+  x util:lines :> lines
   lines len 1 = not [ "write one equation; numeric-differential-equation takes a system" fail-range ] when
   lines first _equation-in :> q
   q first :> y
@@ -2780,8 +2770,8 @@ META: limit-of
 
 \ ---- text ops ----
 
-: _in ( t:str -- any ) t _trim sym:parse ;
-: _var-in ( t:str -- str ) t _trim _check-var ;
+: _in ( t:str -- any ) t util:trim-space sym:parse ;
+: _var-in ( t:str -- str ) t util:trim-space _check-var ;
 
 : derivative ( x:str var:str="x" order:int[0..32]=1 -- str )
   "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. A power of 0 with the variable in its exponent (0^x) has no derivative: E_RANGE. The derivative of abs(u) holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc

@@ -120,14 +120,11 @@ geo-sines|geometry|Law of sines|a/sin(alpha)=b/sin(beta)|a~m~side opposite alpha
 
 \ ---- private: rows ----
 
-: _trim ( t:str -- str )
-  t [ space? ] trim-start [ space? ] trim-end ;
-
 MEMO: _rows ( -- list )
   _table "\n" split [ len 0 > ] filter [ "|" split ] map ;
 
 : _find ( id:str -- list )
-  id _trim lower :> n
+  id util:trim-space lower :> n
   n len 0 = [ "give the id of an equation: see eqlib:list" fail-range ] when
   _rows [ 0 nth n = ] filter :> hits
   hits len 0 = [ "no equation " n cat ": see eqlib:list or eqlib:search" cat fail-range ] when
@@ -137,7 +134,7 @@ MEMO: _rows ( -- list )
   row 4 nth ";" split [ "~" split ] map ;
 
 : _variable ( row:list name:str -- list )
-  name _trim :> n
+  name util:trim-space :> n
   row _variables [ 0 nth n = ] filter :> hits
   hits len 0 = [
     row 0 nth " has no variable " cat n cat ": it has " cat
@@ -167,7 +164,7 @@ MEMO: _topics ( -- list )
 : list ( topic:str -- str )
   "The equations of one topic, one to a line as id, title and equation. Empty text lists the topics with how many equations each has: kinematics, dynamics, energy, fluids, circuits, optics, waves, gases-thermodynamics and geometry. An unknown topic is E_RANGE." doc
   "Equations" category
-  topic _trim lower :> g
+  topic util:trim-space lower :> g
   g len 0 = [
     _topics [ :> x x "  " cat _rows [ 1 nth x = ] filter len int>str cat ] map "\n" join
   ] [
@@ -189,7 +186,7 @@ META: list
 : search ( query:str -- str )
   "The equations whose id, topic, title, text or variable descriptions hold the text, whatever its case, one to a line as id, title and equation; a line says so when none does. Empty text is E_RANGE." doc
   "Equations" category
-  query _trim lower :> want
+  query util:trim-space lower :> want
   want len 0 = [ "give a word to search for, such as pressure" fail-range ] when
   _rows [ _haystack want index-of 0 >= ] filter :> hits
   hits len 0 = [ "no equation matches " want cat ] [ hits [ _summary ] map "\n" join ] if ;
@@ -280,8 +277,8 @@ MEMO: _lib ( -- ext{unitlib} )
 : _given ( acc:record item:str row:list var:str -- record )
   item "=" index-of :> at
   at 0 < [ "write each value as name=value, such as v0=3[m/s]" fail-range ] when
-  item 0 at slice _trim :> name
-  item at 1 + item len slice _trim :> text
+  item 0 at slice util:trim-space :> name
+  item at 1 + item len slice util:trim-space :> text
   row name _variable drop
   name var = [ name " is the variable to find, so give it no value" cat fail-range ] when
   acc name has-key? [ name " is given twice" cat fail-range ] when
@@ -289,7 +286,7 @@ MEMO: _lib ( -- ext{unitlib} )
   acc name text put ;
 
 : _givens ( t:str row:list var:str -- record )
-  t "\n" split ";" join ";" split "," join "," split [ _trim ] map [ len 0 > ] filter
+  t "\n" split ";" join ";" split "," join "," split [ util:trim-space ] map [ len 0 > ] filter
   { } >record [ :> item :> acc acc item row var _given ] reduce ;
 
 \ The number of the variable v: given, or from its constant.
@@ -334,18 +331,14 @@ MEMO: _lib ( -- ext{unitlib} )
   sides 1 nth sym:parse at _value :> r
   l type "bool" = r type "bool" = or [ false ] [ l r _close? ] if ;
 
-: _number-text ( x:num -- str )
-  x value:to-text :> t
-  t ".0" ends-with? [ t 0 t len 2 - slice ] [ t ] if ;
-
 \ name = value[unit], in the unit of the variable, or in the unit `to`.
 : _result-line ( value:num var:str unit:str to:str -- str )
   var " = " cat
   to len 0 = [
-    value _number-text cat unit "1" = [ ] [ "[" cat unit cat "]" cat ] if
+    value solve:number-text cat unit "1" = [ ] [ "[" cat unit cat "]" cat ] if
   ] [
     value unit _lib qty:make-with to _lib qty:convert-with :> q
-    q qty:value math:>num _number-text cat
+    q qty:value math:>num solve:number-text cat
     q qty:unit :> u
     u "1" = [ ] [ "[" cat u cat "]" cat ] if
   ] if ;
@@ -370,15 +363,12 @@ MEMO: _lib ( -- ext{unitlib} )
 
 \ ---- angles: the call that holds the unknown angle is solved for first, then inverted ----
 
-: _half-turn ( -- num )
-  math:angle "deg" = [ 180.0 ] [ pi ] if ;
-
 \ The angles, in the unit of the run, whose sine, cosine or tangent is u.
 : _inverse ( f:str u:num -- list )
   f "(u_)" cat "a" swap cat sym:parse { { "u_" u } } >record _value :> a
   a type "bool" = [ { } ] [
     f {
-      "sin" [ { a _half-turn a - } ]
+      "sin" [ { a solve:half-turn a - } ]
       "cos" [ { a a neg } ]
       [ { a } ]
     } case
@@ -438,7 +428,7 @@ MEMO: _lib ( -- ext{unitlib} )
   values row v _environment-of :> env
   row 3 nth :> eq
   eq unit _angle? [ eq v env _angle-values ] [ eq v env _branch-values ] if
-  row target _kept-numbers [ v unit to _trim _result-line ] map "\n" join ;
+  row target _kept-numbers [ v unit to util:trim-space _result-line ] map "\n" join ;
 
 META: evaluate
   use-when "You know all but one quantity of a physics or geometry formula and want the missing one, with units checked." ;
@@ -481,7 +471,7 @@ META: units
 : quantity ( t:str -- any )
   "The quantity that a text such as 3[m/s] or 5[eV] writes, with its unit read in eqlib:units." doc
   "Equations" category
-  t _trim _quantity-in ;
+  t util:trim-space _quantity-in ;
 
 META: quantity
   helper ;

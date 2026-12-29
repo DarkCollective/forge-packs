@@ -245,9 +245,6 @@ MEMO: _read-lib ( -- ext{unitlib} )
 MEMO: _lines ( -- list )
   constants:lib ext>text "\n" split ;
 
-: _trim ( t:str -- str )
-  t [ space? ] trim-start [ space? ] trim-end ;
-
 MEMO: _groups ( -- list )
   _rows { } [ 1 nth :> g :> acc acc g contains? [ acc ] [ acc g append ] if ] reduce ;
 
@@ -267,7 +264,7 @@ MEMO: _groups ( -- list )
 
 \ The row of the symbol (case matters) or else of the full name (case does not).
 : _find ( name:str -- list )
-  name _trim :> n
+  name util:trim-space :> n
   n len 0 = [ "give the symbol or the name of a constant" fail-range ] when
   _rows [ 0 nth n = ] filter :> by-symbol
   by-symbol len 0 > [ by-symbol first ] [
@@ -338,7 +335,7 @@ META: value
 : group ( group:str -- str )
   "The constants of one group, one to a line as symbol and name. Empty text lists the groups with how many constants each has: universal, electromagnetic, atomic, particle, nuclear, thermodynamic, solid-state, astronomical and geodetic. An unknown group is E_RANGE." doc
   "Constants" category
-  group _trim lower :> g
+  group util:trim-space lower :> g
   g len 0 = [
     _groups [ :> x x "  " cat _rows [ 1 nth x = ] filter len int>str cat ] map "\n" join
   ] [
@@ -356,7 +353,7 @@ META: group
 : search ( query:str -- str )
   "The constants whose symbol, name or group holds the text, whatever its case, one to a line as symbol and name; a line says so when none does. Empty text is E_RANGE." doc
   "Constants" category
-  query _trim lower :> want
+  query util:trim-space lower :> want
   want len 0 = [ "give a word to search for, such as magneton" fail-range ] when
   _rows [
     :> row

@@ -57,9 +57,6 @@ IN: solve
 : _bind ( env:record name:str value:any -- record )
   env name value put ;
 
-: _rat? ( x:any -- bool )
-  [ x rat:num drop true ] [ drop false ] try ;
-
 : _zero-int? ( x:any -- bool )
   x type "int" = [ x 0 = ] [ false ] if ;
 
@@ -186,6 +183,35 @@ META: names-of
   helper ;
 ;
 
+: condition-text ( c:any -- str )
+  "A condition on a solution as text, with a condition that something is not 0 written as x != 0." doc
+  "Solving" category
+  c sym:>str :> t
+  t "neq(" starts-with? t ",0)" ends-with? and [ t 4 t len 3 - slice " != 0" cat ] [ t ] if ;
+
+META: condition-text
+  helper ;
+;
+
+: half-turn ( -- num )
+  "Half a turn in the unit of the angle option, as a decimal: 180 in degrees, else pi." doc
+  "Solving" category
+  math:angle "deg" = [ 180.0 ] [ pi ] if ;
+
+META: half-turn
+  helper ;
+;
+
+: number-text ( x:num -- str )
+  "The text of a decimal, without the .0 of a whole one." doc
+  "Solving" category
+  x value:to-text :> t
+  t ".0" ends-with? [ t 0 t len 2 - slice ] [ t ] if ;
+
+META: number-text
+  helper ;
+;
+
 : _sides ( eq:ext{sym} -- any any )
   eq _str :> t
   t len 2000 > [ "the equation is over 2000 characters" fail-range ] when
@@ -288,10 +314,6 @@ META: exact-decimals
 : _half-turn ( -- any )
   math:angle "deg" = [ 180 ] [ "pi" _p ] if ;
 
-\ The turn of the angle unit as a number.
-: _half-num ( -- num )
-  math:angle "deg" = [ 180.0 ] [ pi ] if ;
-
 : _value ( x:any env:record -- any )
   x _s env sym:eval math:>num ;
 
@@ -319,7 +341,7 @@ META: exact-decimals
 
 \ The half turn in which the real part of an angle r is given: that of math.angle for a real r, else radians (MD19).
 : _turn-of ( im:num t:num -- num )
-  im abs t <= [ _half-num ] [ pi ] if ;
+  im abs t <= [ half-turn ] [ pi ] if ;
 
 \ Re in [-half/2, half/2]; on either edge Im >= 0.
 : _asin-range? ( re:num im:num t:num -- bool )
@@ -669,12 +691,6 @@ META: exact-decimals
 
 \ ---- exact square and n-th roots of a rational ----
 
-: _isqrt ( n:int -- int )
-  n 2 < [ n ] [
-    n
-    [ :> g g n g div + 2 div :> h h g < [ h true ] [ g false ] if ] loop
-  ] if ;
-
 \ The pair { s m } with n = s*s*m, the square factors up to 10000 and a final whole square taken out.
 : _square-part ( n:int -- list )
   n 1 <= [ { 1 n } ] [
@@ -688,7 +704,7 @@ META: exact-decimals
       ] [ st false ] if
     ] loop :> st
     st 2 nth :> m
-    m _isqrt :> root
+    m util:isqrt :> root
     root root * m = [ { st second root * 1 } ] [ { st second m } ] if
   ] if ;
 
@@ -747,7 +763,7 @@ META: exact-decimals
 
 \ One n-th root of r: exact when r is an exact perfect power, else r^(1/n), rotated for a negative real r.
 : _principal-root ( r:any n:int -- any )
-  r _rat? [
+  r rat:number? [
     r rat:num :> p
     r rat:den :> q
     p abs n _iroot :> a
@@ -765,7 +781,7 @@ META: exact-decimals
 : _roots-of ( x:any n:int -- list )
   x _s _nothing sym:eval :> r
   r _s sym:zero? [ { 0 } ] [
-    n 2 = r _rat? and [ r _sqrt-q :> s { s s _neg } ] [
+    n 2 = r rat:number? and [ r _sqrt-q :> s { s s _neg } ] [
       n 2 = [ "sqrt(" r _str cat ")" cat _p :> s { s s _neg } ] [
         r n _principal-root :> base
         n _unity [ :> w w base _mul ] map
@@ -927,7 +943,7 @@ META: exact-decimals
 : _log-ratio ( r:any b:any -- any )
   r _nothing sym:eval :> x
   b _nothing sym:eval :> y
-  x _rat? y _rat? and [ x rat:num 0 > y rat:num 0 > and y rat:num y rat:den <> and ] [ false ] if [
+  x rat:number? y rat:number? and [ x rat:num 0 > y rat:num 0 > and y rat:num y rat:den <> and ] [ false ] if [
     "ln" x _app _nothing _value "ln" y _app _nothing _value / :> v
     1 65 range [
       :> q
@@ -975,7 +991,7 @@ META: exact-decimals
 \ u = base^exponent with the unknown in the base.
 : _base-step ( b:str e:str r:any conds:list notes:list -- list )
   e _unwrap _p _nothing sym:eval _as-fraction :> k
-  k _rat? [ ] [ "an exponent that is not a fixed rational number" _no-inverse ] if
+  k rat:number? [ ] [ "an exponent that is not a fixed rational number" _no-inverse ] if
   k rat:num :> kn
   k rat:den :> kd
   b _unwrap :> bt
@@ -1135,7 +1151,7 @@ META: exact-decimals
   b _s b _mul 4 a _mul c _mul _sub :> disc0
   disc0 _nothing sym:eval :> disc
   b _neg 2 a _mul _div :> mid
-  disc _rat? a _rat? and b _rat? and [
+  disc rat:number? a rat:number? and b rat:number? and [
     disc _sqrt-q 2 a _mul abs _div :> off
     { mid off _sub mid off _add }
   ] [
@@ -1191,11 +1207,8 @@ META: exact-decimals
 
 : _divisors ( n:int -- list )
   n 10000000000 > [ "a coefficient is over 10^10: the rational-root search is not attempted, use solving:roots" fail-range ] when
-  1 n _isqrt 1 + range [ :> d n d mod 0 = ] filter :> low
+  1 n util:isqrt 1 + range [ :> d n d mod 0 = ] filter :> low
   low low [ :> d n d div ] map cat ;
-
-: _lcm ( a:int b:int -- int )
-  a b gcd :> g a g div b * ;
 
 \ The value of the integer polynomial cs (constant first) at p/q, times q^degree.
 : _horner-int ( cs:list p:int q:int -- int )
@@ -1206,7 +1219,7 @@ META: exact-decimals
   ] reduce first ;
 
 : _to-integers ( cs:list -- list )
-  cs 1 [ rat:den _lcm ] reduce :> m
+  cs 1 [ rat:den util:lcm ] reduce :> m
   cs [ :> c c rat:num m c rat:den div * ] map ;
 
 \ Synthetic division of the rational list cs (constant first) by (x - root): the quotient.
@@ -1453,7 +1466,7 @@ META: exact-decimals
 : _cubic-roots ( a:int b:int c:int -- list )
   a abs b abs max c abs max 1 + :> top
   a a * 3 b * - :> d
-  d 0 > [ d _isqrt ] [ 0 ] if :> s
+  d 0 > [ d util:isqrt ] [ 0 ] if :> s
   a neg s - 3 div :> first
   a neg s + 3 div :> second
   { -3 -2 -1 0 1 2 3 } [ :> k first k + ] map
@@ -1467,7 +1480,7 @@ META: exact-decimals
 \ The squares u^2 = z of rationals u that are roots of the resolvent cubic. With t = w/l the quartic has integer
 \ coefficients, and a factor t^2 + u t + v of it has an integer u l (Gauss).
 : _square-roots-of-resolvent ( p:any q:any r:any -- list )
-  { p q r } 1 [ rat:den _lcm ] reduce :> l
+  { p q r } 1 [ rat:den util:lcm ] reduce :> l
   l l * :> l2
   p rat:num l2 * p rat:den div :> pi
   q rat:num l2 * l * q rat:den div :> qi
@@ -1516,7 +1529,7 @@ META: exact-decimals
 \ The roots of a quartic whose coefficients but the constant one are rational and which is a quadratic in (x + s)^2,
 \ s = a3/(4 a4), such as (x^2+2*x+3)^2 - d; else { }.
 : _shifted-roots ( cs:list -- list )
-  cs len 5 = [ cs 1 5 slice [ _rat? ] all? ] [ false ] if [
+  cs len 5 = [ cs 1 5 slice [ rat:number? ] all? ] [ false ] if [
     _nothing "a0" cs 0 nth _bind "a1" cs 1 nth _bind "a2" cs 2 nth _bind "a3" cs 3 nth _bind "l" cs 4 nth _bind :> env
     env "s" "a3/(4*l)" env _calc _bind :> env2
     "a1/l-2*(a2/l)*s+8*s^3" env2 _calc :> q
@@ -1651,7 +1664,7 @@ META: exact-decimals
       [ cs len 2 = ] [ cs2 _linear-branches ]
       [ cs len 3 = ] [ cs2 _quadratic-branches ]
       [ cs _binomial? ] [ cs2 _binomial-branches ]
-      [ cs [ _rat? ] all? ] [ cs v _rational-solve ]
+      [ cs [ rat:number? ] all? ] [ cs v _rational-solve ]
       [ cs [ _constant? ] all? ] [ cs v _decimal-branches ]
       [ lettered len 0 > ] [ lettered [ { } _plain ] map ]
       [ "cannot isolate " v cat ": a polynomial of degree over 2 with letters in its coefficients" cat fail-range { } ]
@@ -1708,7 +1721,7 @@ META: exact-decimals
   ps { 1 } [ _poly-mul ] reduce ;
 
 : _rats? ( p:list -- bool )
-  p [ _rat? ] all? ;
+  p [ rat:number? ] all? ;
 
 \ The quotient, and the monic gcd, of two polynomials with rational coefficients.
 : _poly-quo ( a:list b:list v:str -- list )
@@ -2000,7 +2013,7 @@ META: quadratic
   l r x _polynomials-only
   l r x _poly-of :> cs
   cs len 2 < [ cs len 0 = [ 0 ] [ cs first ] if l r x _constant-result ] [
-    cs [ _rat? ] all? [ cs x _rational-solve l r x _finish-roots ] [
+    cs [ rat:number? ] all? [ cs x _rational-solve l r x _finish-roots ] [
       math:mode "approx" = [
         cs _num-coeffs 500 _numeric-roots [ _s 1 _root-branch ] map "solutions" swap "" { } _result
       ] [
