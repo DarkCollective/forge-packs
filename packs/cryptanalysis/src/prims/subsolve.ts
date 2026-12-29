@@ -31,7 +31,7 @@
  */
 import { ForgeError, definePrimitive } from "@forge/lang";
 import type { PrimitiveContext, PrimitiveDef } from "@forge/lang";
-import { rangeFailure } from "../prim-util.js";
+import { rangeFailure } from "@forge/ops/prims";
 import {
   QUAD_COUNT,
   QUAD_DATA,

@@ -27,7 +27,7 @@
 import { weierstrass } from "@noble/curves/abstract/weierstrass.js";
 import { definePrimitive, valueHelpers } from "@forge/lang";
 import type { PrimitiveDef } from "@forge/lang";
-import { coerceFailure, rangeFailure } from "../prim-util.js";
+import { coerceFailure, rangeFailure } from "@forge/ops/prims";
 
 const { normaliseInt } = valueHelpers;
 

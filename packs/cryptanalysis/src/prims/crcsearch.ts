@@ -39,7 +39,7 @@
  */
 import { ForgeError, definePrimitive } from "@forge/lang";
 import type { PrimitiveContext, PrimitiveDef } from "@forge/lang";
-import { rangeFailure } from "../prim-util.js";
+import { rangeFailure } from "@forge/ops/prims";
 import { bitLen, crcOf, pdiv, pgcd, pmod, pmul, pmulmod, reflect } from "../crc-math.js";
 
 /** The widest CRC searched over every polynomial when no two messages have one length (measured: see the report). */

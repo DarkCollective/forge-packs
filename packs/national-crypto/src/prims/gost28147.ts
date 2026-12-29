@@ -37,9 +37,15 @@
  */
 import { definePrimitive } from "@forge/lang";
 import type { PrimitiveDef } from "@forge/lang";
-import { fromHex } from "../hash-util.js";
-import { checkBlock, keyCache, getLE32, putLE32 } from "../cipher-util.js";
-import { coerceFailure, rangeFailure } from "../prim-util.js";
+import {
+  checkBlock,
+  coerceFailure,
+  fromHex,
+  getLE32,
+  keyCache,
+  putLE32,
+  rangeFailure,
+} from "@forge/ops/prims";
 import { SBOXES as DIGEST_SBOXES } from "../gost-sboxes.js";
 
 /** RFC 4357 section 11.1: the 64-byte cipher S-boxes. */
