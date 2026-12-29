@@ -182,8 +182,8 @@ describe("range conditions at the edges and corners", () => {
   });
 
   test("x^(1/4) = 1+i is on the edge of the sector: not refused by the condition", async () => {
-    // x = -4: the check by substitution then fails, as sym:eval has no value for (-4)^(1/4); not "no solution".
-    await expect(solves("x^(1/4)=1+i")).rejects.toThrow("could not be checked");
+    // x = -4, whose principal fourth root is 1+i: the check by substitution finds it.
+    expect(await solves("x^(1/4)=1+i")).toBe(true);
     expect(await isValue('cplx"-4+0i" 1 4 rat:ratio fpow', [1, 1])).toBe(true);
   });
 

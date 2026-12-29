@@ -57,6 +57,8 @@ d(asinh(?u), ?x) -> d(?u, ?x)/sqrt(?u^2 + 1)       # [DLMF 4.38]
 d(acosh(?u), ?x) -> d(?u, ?x)/(sqrt(?u - 1)*sqrt(?u + 1))    # principal branch; [DLMF 4.38]
 d(atanh(?u), ?x) -> d(?u, ?x)/(1 - ?u^2)           # [DLMF 4.38]
 d(log10(?u), ?x) -> d(?u, ?x)/(?u*ln(10))          # [DLMF 4.7]
+d(log2(?u), ?x) -> d(?u, ?x)/(?u*ln(2))            # [DLMF 4.7]
+d(root(?u, ?n), ?x) -> root(?u, ?n)*d(?u, ?x)/(?n*?u) if free(?n, ?x)    # the real n-th root, u not 0; [DLMF 4.7]
 d(int(?f, ?x), ?x) -> ?f                           # fundamental theorem of calculus; [DLMF 1.4(v)]
 
 [int]
