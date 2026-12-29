@@ -8,6 +8,10 @@
 \   linalg:null-space   ( m:str -- str )  a basis of the x with a x = 0, one vector to a line
 \   linalg:eigenvalues  ( m:str -- str )  the eigenvalues, one to a line, with multiplicities
 \   linalg:eigenvectors ( m:str -- str )  each eigenvalue with a basis of its eigenvectors
+\   linalg:lu, qr, singular-values        a matrix as a product of simpler ones
+\   linalg:matrix-norm, condition-number  how large a matrix is, and how much solving with it magnifies an error
+\   linalg:least-squares                  the best answer to a system with none, or the shortest of many
+\   linalg:fourier                        the discrete Fourier transform and its inverse
 IN: linalg
 
 \ ---- private: text in, text out ----
@@ -104,4 +108,140 @@ META: eigenvectors
   use-when "You want the directions that a square matrix only stretches, such as principal axes or modes of vibration." ;
   expects "A square matrix such as [[2, 1], [1, 2]]" ;
   see-also eigenvalues null-space ;
+;
+
+\ ---- factors ----
+
+: _vector? ( m:any -- bool )
+  m matrix:to-list first type "list" <> ;
+
+\ One factor to a line, each with its name.
+: _labelled ( names:list found:list -- str )
+  names [ :> i ": " cat found i nth _vector cat ] mapi "\n" join ;
+
+: lu ( m:str part:choice{all|p|l|u}=all -- str )
+  "The LU factors of a matrix a: p a = l u, where p only puts the rows in another order, l has ones on its diagonal and zeros above it, and u has zeros below its diagonal. [[0, 1], [2, 3]] gives p: [[0, 1], [1, 0]], l: [[1, 0], [0, 1]] and u: [[2, 3], [0, 1]]. part picks one factor, as a matrix for the next step. Whole numbers, fractions and complex numbers give exact factors, with a row exchange only where a pivot would be zero; with a decimal cell the largest pivot is taken. The matrix need not be square. At most 64 rows and columns." doc
+  "Math" category
+  m _mat la:rows :> rows
+  rows la:max-size "lu" la:check-size
+  rows la:lu :> found
+  part {
+    "p" [ found first _vector ]
+    "l" [ found second _vector ]
+    "u" [ found 2 nth _vector ]
+    [ { "p" "l" "u" } found _labelled ]
+  } case ;
+
+META: lu
+  use-when "You want the triangular factors of a matrix, to solve with many right-hand sides or to see the steps of elimination." ;
+  param part "all, or one factor on its own: p (the order of the rows), l (lower) or u (upper)." ;
+  expects "A matrix such as [[2, 1], [6, 8]]" ;
+  see-also qr row-reduce calc:solve ;
+;
+
+: qr ( m:str part:choice{all|q|r}=all -- str )
+  "The QR factors of a matrix a: a = q r, where the columns of q have length 1 and stand at right angles, and r has zeros below its diagonal and no negative number on it. The lengths are square roots, so the factors are decimals: set \"Exact or approximate\" (math.mode) to approx, or write a cell as a decimal; else it is E_RANGE. part picks one factor, as a matrix for the next step. The matrix need not be square; q is. At most 32 rows and columns." doc
+  "Math" category
+  m _mat la:rows :> rows
+  rows la:max-qr-size "qr" la:check-size
+  rows "a QR factorisation" la:need-decimals
+  rows la:qr :> found
+  part {
+    "q" [ found first _vector ]
+    "r" [ found second _vector ]
+    [ { "q" "r" } found _labelled ]
+  } case ;
+
+META: qr
+  use-when "You want right-angled directions from the columns of a matrix, for example to fit data or turn axes." ;
+  param part "all, or one factor on its own: q or r." ;
+  expects "A matrix such as [[3.0, 1], [4, 2]]" ;
+  see-also lu singular-values least-squares ;
+;
+
+: singular-values ( m:str part:choice{values|all|u|v}=values -- str )
+  "The singular values of a matrix, one to a line, largest first: how far it stretches space in each of its main directions. part set to all gives the whole decomposition a = u diag(s) v*, where the columns of u and v have length 1 and stand at right angles and v* is v with rows and columns exchanged (and conjugated); u or v gives one factor. They are square roots, so they are decimals: set \"Exact or approximate\" (math.mode) to approx, or write a cell as a decimal; else it is E_RANGE. A value below 2.2e-16 times the largest and the longer side is only rounding and is given as 0.0. At most 16 rows and 256 columns, or the other way round." doc
+  "Math" category
+  m _mat la:rows :> rows
+  rows "a singular value" la:need-decimals
+  rows la:svd :> found
+  part {
+    "values" [ found second [ value:to-text ] map "\n" join ]
+    "u" [ found first _vector ]
+    "v" [ found 2 nth _vector ]
+    [ { "u" "s" "v" } found _labelled ]
+  } case ;
+
+META: singular-values
+  use-when "You want the main directions of data, the true rank of a noisy matrix, or how close a matrix is to singular." ;
+  param part "values, all (u, s and v), or one factor on its own: u or v." ;
+  expects "A matrix such as [[3.0, 1], [4, 2]]" ;
+  see-also condition-number rank eigenvalues ;
+;
+
+\ ---- sizes ----
+
+: matrix-norm ( m:str kind:choice{column|row|frobenius|spectral}=column -- str )
+  "The size of a matrix as one number. column is the largest sum of the sizes of the cells of a column, and row the same for the rows: both are exact for whole numbers and fractions. frobenius is the root of the sum of the squares of all cells, and spectral the most that the matrix stretches any vector (its largest singular value): these two are decimals, and need \"Exact or approximate\" (math.mode) set to approx or a decimal cell, as column and row do for a complex cell. For [[1, 2], [3, 4]] column gives 6 and row 7. spectral takes at most 16 rows and 256 columns, or the other way round." doc
+  "Math" category
+  m _mat la:rows kind la:size-of _text ;
+
+META: matrix-norm
+  use-when "You want one number for how large a matrix or an error is." ;
+  param kind "column (1-norm), row (infinity norm), frobenius or spectral (2-norm)." ;
+  expects "A matrix such as [[1, 2], [3, 4]]" ;
+  see-also condition-number singular-values ;
+;
+
+: condition-number ( m:str norm:choice{column|row|spectral}=column -- str )
+  "How much solving a x = b can magnify a small error in b: 1 is best, and with 1e8 about eight digits can be lost. It is the norm of a times the norm of its inverse. column and row are exact for whole numbers and fractions: [[1, 2], [3, 4]] gives 21. spectral is the largest singular value over the smallest, a decimal that needs \"Exact or approximate\" (math.mode) set to approx or a decimal cell, and takes a matrix that is not square too, up to 16 by 256. A singular matrix is E_RANGE. At most 32 rows for column and row." doc
+  "Math" category
+  m _mat la:rows :> rows
+  norm "spectral" <> [ rows la:max-qr-size "condition-number" la:check-size ] when
+  rows norm la:condition _text ;
+
+META: condition-number
+  use-when "You solved a linear system, or are about to, and want to know how far to trust the digits." ;
+  param norm "The norm to measure with: column (1-norm), row (infinity norm) or spectral (2-norm)." ;
+  expects "A square matrix such as [[1, 2], [3, 4]]" ;
+  see-also matrix-norm singular-values calc:solve ;
+;
+
+\ ---- least squares ----
+
+: _as-columns ( m:any -- list )
+  m la:rows m _vector? [ la:flip ] when ;
+
+: _as-given ( rows:list b:any -- str )
+  rows b _vector? [ la:flip first ] when _vector ;
+
+: least-squares ( a:str b:ext{matrix} what:choice{solution|residual}=solution -- str )
+  "The x that comes closest to a x = b when no x solves it, as with more equations than unknowns: the sum of the squares of the errors is the least there is. Where many are equally close, as with fewer equations than unknowns, it is the shortest. b is a vector with one number for each row of a, or a matrix with one column for each system. a = [[1, 1], [1, 2], [1, 3]] and b = [1 2 2] give [2/3 1/2]: the best line is y = 2/3 + x/2. what set to residual gives b - a x, the errors left. Whole numbers, fractions and complex numbers of these give an exact answer; with a decimal cell it comes from the singular values. a is at most 16 by 256, either way round." doc
+  "Math" category
+  a _mat la:rows :> rows
+  b _as-columns :> right
+  rows right la:least-squares :> x
+  what "residual" = [ rows x right la:residual ] [ x ] if b _as-given ;
+
+META: least-squares
+  use-when "You have more equations than unknowns, such as measurements to fit a formula to, or a system with no solution or many." ;
+  param b "The right-hand side: a vector such as [1 2 2], or a matrix with one column for each system." ;
+  param what "solution, or residual for the errors b - a x." ;
+  expects "The coefficients, a row for each equation: [[1, 1], [1, 2]]" ;
+  see-also calc:solve condition-number ;
+;
+
+\ ---- Fourier ----
+
+: fourier ( m:str direction:choice{forward|inverse}=forward -- str )
+  "The discrete Fourier transform of a vector: how much of each frequency its numbers hold. Term k (from 0) is the sum of x_j exp(-2 pi i j k / n), with no factor; inverse has the other sign and divides by n, so it brings the vector back. [1 0 0 0] gives [1 1 1 1]. A matrix is transformed along its rows and then its columns. Any length up to 256 works, not only powers of 2, but a large matrix whose sides have large prime factors can pass the limit of steps. Exact cells with sides of 1, 2 or 4 stay exact; any other length needs \"Exact or approximate\" (math.mode) set to approx, or a decimal cell. A part no larger than the rounding of the sums is given as 0.0." doc
+  "Math" category
+  m _mat :> v
+  v la:rows direction "inverse" = la:fourier v _vector? [ first ] when _vector ;
+
+META: fourier
+  use-when "You have samples of a signal and want its frequencies, or have the frequencies and want the signal." ;
+  param direction "forward, or inverse to go back." ;
+  expects "A vector such as [1.0 2 3 4], or a matrix" ;
+  see-also calc:show-matrix ;
 ;
