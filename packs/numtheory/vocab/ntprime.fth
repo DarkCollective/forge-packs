@@ -1,10 +1,10 @@
 \ Copyright 2026 Darkcollective, LLC. Licensed under the Apache License, Version 2.0.
 \ ntprime: primality and factorisation. Internal.
 \
-\ Primality is the Miller-Rabin test with the first 13 primes (2 to 41) as bases. No composite below
-\ 3,317,044,064,679,887,385,961,981 passes all 13 (Sorenson and Webster, "Strong pseudoprimes to twelve prime bases",
-\ Mathematics of Computation 86, 2017; OEIS A014233, term 13), so below that bound the answer is proven. At or above it
-\ a number that passes is only a probable prime.
+\ Primality is util:prime?, the Miller-Rabin test with the first 40 primes (2 to 173) as bases. No composite below
+\ 3,317,044,064,679,887,385,961,981 passes even the first 13 of them (Sorenson and Webster, "Strong pseudoprimes to twelve
+\ prime bases", Mathematics of Computation 86, 2017; OEIS A014233, term 13), so below that bound the answer is proven. At or
+\ above it a number that passes is only a probable prime.
 \
 \ Factorisation divides by the primes below 200, then uses Brent's form of Pollard's rho method with the maps
 \ y -> y * y + c, c = 1, 2, 3, ..., from the start 2, so that the same number is always factored the same way. The work
@@ -12,50 +12,9 @@
 IN: ntprime
 
 : proven-limit ( -- int )
-  "Below this number the Miller-Rabin bases 2 to 41 prove primality." doc
+  "Below this number util:prime? proves primality." doc
   "Number theory" category
   3317044064679887385961981 ;
-
-: _small ( -- list )
-  { 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97 101 103 107 109 113 127 131
-    137 139 149 151 157 163 167 173 179 181 191 193 197 199 } ;
-
-MEMO: _primorial ( -- int )
-  _small 1 [ * ] reduce ;
-
-: _bases ( -- list )
-  { 2 3 5 7 11 13 17 19 23 29 31 37 41 } ;
-
-\ n - 1 = d * 2^s with d odd.
-: _split-two ( n:int -- int int )
-  n 1 - 0
-  [ over 2 mod 0 = ] [ 1 + swap 2 div swap ] while ;
-
-\ One Miller-Rabin round: false means n is certainly composite.
-: _round ( n:int d:int s:int a:int -- bool )
-  n 1 - :> top
-  a d n powmod :> x
-  x 1 = x top = or [ true ] [
-    x 1
-    [ dup s < [ over top <> ] [ false ] if ] [ 1 + swap dup * n mod swap ] while
-    drop top =
-  ] if ;
-
-: _miller-rabin ( n:int -- bool )
-  n _split-two :> s :> d
-  _bases [ :> a n d s a _round not ] find 0 < ;
-
-\ True when n is prime (probably prime at or above proven-limit).
-: prime? ( n:int -- bool )
-  "Whether n is prime (probably prime at or above proven-limit)." doc
-  "Number theory" category
-  {
-    [ n 2 < ] [ false ]
-    [ n 200 < ] [ _small n contains? ]
-    [ n _primorial gcd 1 <> ] [ false ]
-    [ n 40000 < ] [ true ]
-    [ n _miller-rabin ]
-  } cond ;
 
 \ ---- Pollard rho, Brent's form ----
 
@@ -128,7 +87,7 @@ MEMO: _primorial ( -- int )
 \ c is composite: it is replaced in the queue by two proper factors.
 : _split ( c:int rest:list primes:list used:int -- list )
   c ntio:square? [
-    c ntio:isqrt :> r
+    c util:isqrt :> r
     { rest r append r append primes used }
   ] [
     c 150000 used - _rho :> spent :> d
@@ -142,7 +101,7 @@ MEMO: _primorial ( -- int )
   st 0 nth :> queue
   queue 0 nth :> c
   queue 1 queue len slice :> rest
-  c prime? [
+  c util:prime? [
     st 1 nth c append :> primes
     { rest primes st 2 nth }
   ] [ c rest st 1 nth st 2 nth _split ] if ;
@@ -151,7 +110,7 @@ MEMO: _primorial ( -- int )
 : factors ( n:int -- list )
   "The prime factors of n (1 or more), ascending with repeats." doc
   "Number theory" category
-  _small { n { } } [ _strip ] reduce :> st
+  util:small-primes { n { } } [ _strip ] reduce :> st
   st 0 nth :> m
   { m 1 = [ { } ] [ { m } ] if st 1 nth 0 }
   [ dup 0 nth len 0 > ] [ _work ] while

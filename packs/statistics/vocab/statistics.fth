@@ -33,11 +33,11 @@ USING: statdata ;
 \ ---- reports ----
 
 : _frequency-line ( entry:list n:int -- str )
-  entry 0 nth statdata:show " " cat entry 1 nth int>str cat " " cat
-  entry 1 nth n statdata:ratio statdata:show cat ;
+  entry 0 nth math:show " " cat entry 1 nth int>str cat " " cat
+  entry 1 nth n statdata:ratio math:show cat ;
 
 : _line ( label:str value:any -- str )
-  label ": " cat value statdata:show cat ;
+  label ": " cat value math:show cat ;
 
 : _sample-line ( xs:list -- str )
   xs len 2 < [ "sample variance: undefined (needs 2 values)" ]
@@ -116,7 +116,7 @@ USING: statdata ;
 : count ( data:str -- str )
   "How many numbers the input holds (0 for empty input). The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Text that is not a number is E_COERCE." doc
   "Statistics" category
-  data _list len statdata:show ;
+  data _list len math:show ;
 
 META: count
   use-when "You want to know how many numbers a list holds." ;
@@ -126,7 +126,7 @@ META: count
 : total ( data:str -- str )
   "The exact sum of the numbers, as a fraction where needed (0 for empty input): 1/3 and 1/6 give 1/2. Unlike arith:sum it keeps fractions. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Text that is not a number is E_COERCE." doc
   "Statistics" category
-  data _list stat:total statdata:show ;
+  data _list stat:total math:show ;
 
 META: total
   use-when "You want the exact sum of numbers that include fractions." ;
@@ -136,7 +136,7 @@ META: total
 : mean ( data:str -- str )
   "The arithmetic mean, exactly: 1 2 4 give 7/3. Unlike arith:mean, which rounds to 20 decimal places, the result is a fraction. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
   "Statistics" category
-  data _list stat:mean statdata:show ;
+  data _list stat:mean math:show ;
 
 META: mean
   use-when "You want the exact average of a list of numbers, as a fraction rather than a rounded decimal." ;
@@ -146,7 +146,7 @@ META: mean
 : median ( data:str -- str )
   "The median, exactly: the middle value of the sorted numbers, or the mean of the two middle ones. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
   "Statistics" category
-  data _list stat:median statdata:show ;
+  data _list stat:median math:show ;
 
 META: median
   use-when "You want the exact middle value of a list, including fractions." ;
@@ -156,7 +156,7 @@ META: median
 : minimum ( data:str -- str )
   "The smallest number. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
   "Statistics" category
-  data _list stat:minimum statdata:show ;
+  data _list stat:minimum math:show ;
 
 META: minimum
   use-when "You want the smallest value in a list of numbers." ;
@@ -166,7 +166,7 @@ META: minimum
 : maximum ( data:str -- str )
   "The largest number. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE. Text that is not a number is E_COERCE." doc
   "Statistics" category
-  data _list stat:maximum statdata:show ;
+  data _list stat:maximum math:show ;
 
 META: maximum
   use-when "You want the largest value in a list of numbers." ;
@@ -177,7 +177,7 @@ META: maximum
   "The range, the largest number minus the smallest, exactly. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers is E_RANGE." doc
   "Statistics" category
   data _list :> xs
-  xs stat:maximum xs stat:minimum - statdata:show ;
+  xs stat:maximum xs stat:minimum - math:show ;
 
 META: data-range
   use-when "You want how far the largest value of a list is from the smallest." ;
@@ -195,7 +195,7 @@ META: mode
 : quantile ( data:str p:str="1/2" -- str )
   "The quantile of order p (0 to 1) by method 7 of Hyndman and Fan (1996): with the values sorted and counted from 0, the value at position (n - 1) p, interpolated linearly between neighbours; the default of R and of spreadsheets' PERCENTILE.INC. Exact: the quartile of 1 2 3 4 at 1/4 is 7/4. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. p outside 0 to 1 or no numbers is E_RANGE." doc
   "Statistics" category
-  data _list p "p" _param stat:quantile statdata:show ;
+  data _list p "p" _param stat:quantile math:show ;
 
 META: quantile
   use-when "You want a percentile or quartile of a list, for example p = 1/4 for the first quartile." ;
@@ -205,7 +205,7 @@ META: quantile
 : variance ( data:str kind:choice{sample|population}=sample -- str )
   "The variance, exactly: kind sample (the default) divides the sum of squared deviations by n - 1 and needs two values, population divides by n. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values is E_RANGE." doc
   "Statistics" category
-  data _list kind stat:variance statdata:show ;
+  data _list kind stat:variance math:show ;
 
 META: variance
   use-when "You want the exact variance of a list of numbers, as a sample or a population." ;
@@ -213,9 +213,9 @@ META: variance
 ;
 
 : standard-deviation ( data:str kind:choice{sample|population}=sample -- str )
-  "The standard deviation, the square root of the variance (kind sample divides by n - 1, population by n). It is exact when the variance is the square of a fraction; otherwise it is E_RANGE in exact mode and a decimal when the option \"Exact or approximate\" (math.mode) is set to approx. arith:standard-deviation instead rounds to 20 places. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values is E_RANGE." doc
+  "The standard deviation, the square root of the variance (kind sample divides by n - 1, population by n). It is exact when the variance is the square of a fraction; otherwise it is E_RANGE in exact mode and a decimal when the option \"Exact or approximate\" (math.mode) is set to approx. arith:standard-deviation instead rounds to 20 places, and its default is population where this one is sample. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. Too few values is E_RANGE." doc
   "Statistics" category
-  data _list kind stat:standard-deviation statdata:show ;
+  data _list kind stat:standard-deviation math:show ;
 
 META: standard-deviation
   use-when "You want the spread of a list as a standard deviation (set the option \"Exact or approximate\" (math.mode) to approx for irrational results)." ;
@@ -244,7 +244,7 @@ META: summary
 : covariance ( data:str kind:choice{sample|population}=sample -- str )
   "The covariance of paired values, exactly: kind sample divides by n - 1, population by n. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Too few pairs is E_RANGE." doc
   "Statistics" category
-  data _xs data _ys kind stat:covariance statdata:show ;
+  data _xs data _ys kind stat:covariance math:show ;
 
 META: covariance
   use-when "You have paired measurements and want their covariance." ;
@@ -254,7 +254,7 @@ META: covariance
 : correlation ( data:str -- str )
   "Pearson's correlation coefficient r. It is exact when r squared is the square of a fraction (points on a line give 1 or -1); otherwise it is E_RANGE in exact mode and a decimal when the option \"Exact or approximate\" (math.mode) is set to approx. The input holds one x y pair on each line, the numbers separated by commas or spaces. A line that does not hold two numbers is E_COERCE. Fewer than two pairs or a constant variable is E_RANGE." doc
   "Statistics" category
-  data _xs data _ys stat:correlation statdata:show ;
+  data _xs data _ys stat:correlation math:show ;
 
 META: correlation
   use-when "You have paired measurements and want to know how closely they follow a straight line." ;
@@ -346,7 +346,7 @@ META: multiple-regression
     "cdf" [ v m s statdist:normal-cdf ]
     "sf" [ v m s statdist:normal-sf ]
     [ v m s statdist:normal-quantile ]
-  } case statdata:show ;
+  } case math:show ;
 
 META: normal
   use-when "You want a normal probability, density or critical value (set the option \"Exact or approximate\" (math.mode) to approx)." ;
@@ -365,7 +365,7 @@ META: normal
     "cdf" [ v n statdist:t-cdf ]
     "sf" [ v n statdist:t-sf ]
     [ v n statdist:t-quantile ]
-  } case statdata:show ;
+  } case math:show ;
 
 META: student-t
   use-when "You want a t probability or critical value (set the option \"Exact or approximate\" (math.mode) to approx)." ;
@@ -383,7 +383,7 @@ META: student-t
     "cdf" [ v n statdist:chi-square-cdf ]
     "sf" [ v n statdist:chi-square-sf ]
     [ v n statdist:chi-square-quantile ]
-  } case statdata:show ;
+  } case math:show ;
 
 META: chi-square
   use-when "You want a chi-square probability or critical value, for example for a goodness-of-fit test (approx mode)." ;
@@ -402,7 +402,7 @@ META: chi-square
     "cdf" [ v m n statdist:f-cdf ]
     "sf" [ v m n statdist:f-sf ]
     [ v m n statdist:f-quantile ]
-  } case statdata:show ;
+  } case math:show ;
 
 META: f-distribution
   use-when "You want the p-value or critical value of an F test, such as an analysis of variance (ANOVA) or two variances compared (approx mode)." ;
@@ -423,7 +423,7 @@ META: f-distribution
     "cdf" [ v m q statdist:binomial-cdf ]
     "sf" [ v m q statdist:binomial-sf ]
     [ v m q statdist:binomial-quantile ]
-  } case statdata:show ;
+  } case math:show ;
 
 META: binomial
   use-when "You want the exact probability of k successes in n trials, such as coin tosses or pass rates." ;
@@ -442,7 +442,7 @@ META: binomial
     "cdf" [ v m statdist:poisson-cdf ]
     "sf" [ v m statdist:poisson-sf ]
     [ v m statdist:poisson-quantile ]
-  } case statdata:show ;
+  } case math:show ;
 
 META: poisson
   use-when "You want the probability of a count of rare events with a known mean rate (approx mode)." ;
@@ -484,7 +484,7 @@ META: proportion-interval
 : factorial ( n:str -- str )
   "n!, the product of the whole numbers from 1 to n: 5 gives 120, and 0 gives 1. It is the number of orders that n things can be put in. Exact for a whole n up to 5000. For any other number it is gamma(n + 1), a decimal, which needs the option \"Exact or approximate\" (math.mode) set to approx; that ends at 170.6, where the result is beyond the largest float. A negative whole number is E_RANGE." doc
   "Statistics" category
-  n "the input" _param statcount:factorial statdata:show ;
+  n "the input" _param statcount:factorial math:show ;
 
 META: factorial
   use-when "You want n!, the number of orders of n things." ;
@@ -524,7 +524,7 @@ META: permutations
   "The gamma function, which fills in the factorial between the whole numbers: gamma(x) is (x - 1)! for a whole x, so 5 gives 24. That is exact up to 5001. Any other x gives a decimal and needs the option \"Exact or approximate\" (math.mode) set to approx. what set to log gives the natural logarithm of the size of gamma(x), for numbers whose gamma is beyond the largest float (from 171.63 up). Measured relative error under 2e-13; for log it is under 1e-12 of the larger of 1 and the result. Zero and the negative whole numbers, where gamma has no value, are E_RANGE." doc
   "Statistics" category
   x "the input" _param
-  what "log" = [ statcount:ln-gamma ] [ statcount:gamma ] if statdata:show ;
+  what "log" = [ statcount:ln-gamma ] [ statcount:gamma ] if math:show ;
 
 META: gamma
   use-when "You want a factorial between whole numbers, or the logarithm of a very large factorial." ;

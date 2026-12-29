@@ -14,7 +14,7 @@ USING: json base64 ;
 \ ---- errors and bounds ----
 
 : _fail ( why:str at:int -- )
-  "invalid Ion data: " why cat " at offset " cat at int>str cat fail-coerce ;
+  why at "Ion data" binutil:invalid ;
 
 : _max-depth ( -- int )
   64 ;
@@ -23,7 +23,7 @@ USING: json base64 ;
   100000 ;
 
 : _deeper ( depth:int p:int -- )
-  depth _max-depth > [ "nesting is deeper than " _max-depth int>str cat " levels" cat p _fail ] when ;
+  depth _max-depth p "Ion data" binutil:check-depth ;
 
 \ The system symbol table of Ion 1.0: symbol ids 1 to 9. Unknown text is false.
 MEMO: _system ( -- list )
@@ -71,7 +71,7 @@ MEMO: _system ( -- list )
 
 \ The bytes as text; E_COERCE when they are not UTF-8.
 : _text ( b:bytes at:int -- str )
-  [ b bytes>str ] [ drop "text that is not valid UTF-8" at _fail ] try ;
+  b at "Ion data" binutil:utf8 ;
 
 \ ---- the head of a value ----
 
@@ -121,24 +121,6 @@ MEMO: _system ( -- list )
     [ d body end slice false float-bytes>num ]
   } cond ;
 
-\ The text of the decimal of a sign, a coefficient and an exponent in the notation of the General Decimal Arithmetic
-\ specification (the to-scientific-string): positional when the exponent is 0 or below and the adjusted exponent is -6 or
-\ more, else d.dddE+n.
-: _decimal-text ( minus:bool coef:int e:int -- str )
-  coef int>str :> c
-  c len :> n
-  e n + 1 - :> adj
-  n e + :> pos
-  e 0 < adj -6 >= and :> plain
-  {
-    [ e 0 = ] [ c ]
-    [ plain pos 0 > and ] [ c 0 pos slice "." cat c pos n slice cat ]
-    [ plain pos 0 = and ] [ "0." c cat ]
-    [ plain ] [ "0." 0 pos neg zero-pad cat c cat ]
-    [ c 0 1 slice n 1 > [ "." cat c 1 n slice cat ] when "E" cat adj 0 >= [ "+" ] [ "-" ] if cat adj abs int>str cat ]
-  } cond :> body
-  minus [ "-" body cat ] [ body ] if ;
-
 \ A decimal: the coefficient times ten to the exponent. dtext writes it as text (exact); otherwise it is a number: an
 \ int when the exponent is 0 or more, else the nearest double (digits beyond a double's 17 are lost, and so are trailing
 \ zeros).
@@ -147,7 +129,7 @@ MEMO: _system ( -- list )
   d body end _varint :> vnext :> eneg :> emag
   eneg [ emag neg ] [ emag ] if :> e
   d vnext end _sm-int :> cneg :> cmag
-  dtext [ cneg cmag e _decimal-text ] [
+  dtext [ cneg cmag e binutil:decimal-text ] [
     e 0 >= [
       e 5000 > [ "the decimal exponent " e int>str cat " is too large for a JSON number (use the decimals option text)" cat body _fail ] when
       cmag 10 e pow * :> v

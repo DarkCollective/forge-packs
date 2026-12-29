@@ -1,0 +1,17 @@
+{
+  "calculus:antiderivative": ["bc536ea792baddefcf229492fb67dd76a0f76e09902b130ccd0b8d5799d14a25"],
+  "calculus:definite-integral": [
+    "f12c3036f21bd5e2b670efc66db9029274152a6033685e0b5101e532d2a219f5"
+  ],
+  "calculus:derivative": ["0f03af16d981a98897567284b51585210e2d4c626750a8638b28b9c754ca8bf1"],
+  "calculus:differential-equation": [
+    "e5435f0680dd62aabd1c4d1304acd48b240a361b6c2aa12d67c5c91714e491c2"
+  ],
+  "calculus:limit": ["e8c73b18f4fe14c6acb2615795db6bf2b5200e7c12d6b315486a4d2c2b12a252"],
+  "calculus:numeric-differential-equation": [
+    "c64ce9ef73e5ac5dffa369cb5f9c73f2fc32c0589a4cc3d29a92b72303ced943"
+  ],
+  "calculus:numeric-integral": ["beda37b6c5960be163923135f12c5b5c9b0135fb424074678c5655472165d98d"],
+  "calculus:summation": ["56d8fe38b197571dff66d30608ef0473bd3b106127d76cf1c4bf4c80708e67f6"],
+  "calculus:taylor": ["7d4865e167256fbef67d0078a75c307bfbea6680ea5e09f1daf7ac2c4f285513"]
+}

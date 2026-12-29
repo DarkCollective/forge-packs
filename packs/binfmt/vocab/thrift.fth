@@ -14,19 +14,17 @@ USING: json base64 ;
 \ ---- errors and bounds ----
 
 : _fail ( why:str at:int -- )
-  "invalid Thrift data: " why cat " at offset " cat at int>str cat fail-coerce ;
+  why at "Thrift data" binutil:invalid ;
 
 : _max-depth ( -- int )
   64 ;
 
 \ E_COERCE unless the n bytes from p fit before lim; what names the field.
 : _need ( p:int n:int lim:int what:str -- )
-  p n + lim > [
-    what " is cut short: it needs " cat n int>str cat " bytes and " cat lim p - 0 max int>str cat " are left" cat
-    p _fail ] when ;
+  p n lim what "Thrift data" binutil:need ;
 
 : _deeper ( depth:int p:int -- )
-  depth _max-depth > [ "nesting is deeper than " _max-depth int>str cat " levels" cat p _fail ] when ;
+  depth _max-depth p "Thrift data" binutil:check-depth ;
 
 \ ---- type tables ----
 
@@ -130,9 +128,6 @@ MEMO: _ctypes ( -- list )
   h 0 8 slice "-" cat h 8 12 slice cat "-" cat h 12 16 slice cat "-" cat h 16 20 slice cat "-" cat h 20 32 slice cat
   p 16 + ;
 
-: _wrap ( key:str v:any -- record )
-  { { key v } } >record ;
-
 \ The value of a scalar type t (a Binary protocol type number) at p, and the offset after it.
 : _scalar ( d:bytes p:int t:int lim:int comp:bool strs:str -- any int )
   t {
@@ -230,7 +225,7 @@ MEMO: _ctypes ( -- list )
         d q nth 0 = [ q 1 + lid false ] [
           d q lid lim comp _header :> bv :> nq :> ty :> id
           bv 0 >= [ bv nq ] [ d nq ty lim depth 1 + comp strs recurse ] if :> nxt :> val
-          { id int>str _names ty nth val _wrap } emit
+          { id int>str _names ty nth val binutil:one-field } emit
           nxt id true
         ] if
       ] loop :> endl :> endq

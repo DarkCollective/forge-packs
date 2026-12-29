@@ -31,7 +31,7 @@
  */
 import { definePrimitive } from "@forge/lang";
 import type { PrimitiveContext, PrimitiveDef } from "@forge/lang";
-import { rangeFailure } from "../prim-util.js";
+import { rangeFailure } from "@forge/ops/prims";
 
 let tableText: string | undefined;
 let tableMap: ReadonlyMap<number, string> = new Map();

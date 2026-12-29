@@ -28,17 +28,11 @@ IN: statdata
   "Statistics" category
   1 2 rat:make ;
 
-: _isqrt ( n:int -- int )
-  n 2 < [ n ] [
-    1 n 2 int>str-radix len 1 + 2 div shl
-    [ dup n over div + 2 div over < ] [ dup n swap div + 2 div ] while
-  ] if ;
-
 : _root-exact ( x:any -- any bool )
   x rat:num :> n
   x rat:den :> d
-  n _isqrt :> rn
-  d _isqrt :> rd
+  n util:isqrt :> rn
+  d util:isqrt :> rd
   rn rn * n = rd rd * d = and [ rn rd rat:make true ] [ x false ] if ;
 
 : _root-approx ( x:any what:str -- num )
@@ -62,59 +56,29 @@ IN: statdata
 
 \ ---- reading numbers ----
 
-: _bad ( t:str -- )
-  "not a number: " t len 40 > [ t 0 40 slice "..." cat ] [ t ] if cat fail-coerce ;
-
-: _unsign ( s:str -- bool str )
-  s len 0 > [ s 0 1 slice ] [ "" ] if :> c
-  {
-    [ c "-" = ] [ true s 1 s len slice ]
-    [ c "+" = ] [ false s 1 s len slice ]
-    [ false s ]
-  } cond ;
-
 \ str>int checks the digits; the only sign it takes, a leading -, is refused here.
 : _natural ( s:str t:str -- int )
-  s "-" starts-with? [ t _bad ] when
-  [ s str>int ] [ drop t _bad 0 ] try ;
+  s "-" starts-with? [ t util:not-a-number ] when
+  [ s str>int ] [ drop t util:not-a-number 0 ] try ;
 
 : _fraction ( num:str den:str t:str -- any )
-  num _unsign :> rest :> minus
+  num util:unsign :> rest :> minus
   rest t _natural minus [ neg ] when
   den t _natural :> d
-  d 0 = [ t _bad ] when
+  d 0 = [ t util:not-a-number ] when
   d rat:make ;
 
-\ The mantissa: digits with at most one point, one digit at least. ( -- m places )
-: _mantissa ( s:str t:str -- int int )
-  s "." split :> parts
-  parts len 2 > [ t _bad ] when
-  parts len 2 = [ parts 1 nth ] [ "" ] if :> fp
-  parts 0 nth fp cat t _natural fp len ;
-
-: _exponent ( s:str t:str -- int )
-  s _unsign :> rest :> minus
-  rest t _natural :> e
-  e 1000 > [ "the exponent of a number must be between -1000 and 1000" fail-range ] when
-  e minus [ neg ] when ;
-
-: _scaled ( m:int places:int -- any )
-  places 0 <= [ m 10 places neg pow * ] [ m 10 places pow rat:make ] if ;
-
-: _decimal ( s:str t:str -- any )
-  s lower "e" split :> parts
-  parts len 2 > [ t _bad ] when
-  parts len 2 = [ parts 1 nth t _exponent ] [ 0 ] if :> e
-  parts 0 nth _unsign :> rest :> minus
-  rest t _mantissa :> places :> m
-  minus [ m neg ] [ m ] if places e - _scaled ;
+: _decimal ( t:str -- any )
+  t util:decimal-ratio :> r
+  r len 0 = [ t util:not-a-number ] when
+  r 0 nth r 1 nth rat:make ;
 
 : _number-slow ( t:str -- any )
   t "/" split :> parts
   {
-    [ parts len 1 = ] [ t t _decimal ]
+    [ parts len 1 = ] [ t _decimal ]
     [ parts len 2 = ] [ parts 0 nth parts 1 nth t _fraction ]
-    [ t _bad 0 ]
+    [ t util:not-a-number 0 ]
   } cond ;
 
 \ A plain decimal such as -12.5, the common form of measured data, without the full parser. str>int checks the digits:
@@ -135,13 +99,10 @@ IN: statdata
 : _spaced ( text:str -- str )
   text "," split " " join "\t" split " " join "\r" split " " join ;
 
-: _tokens ( line:str -- list )
-  line " " split [ len 0 > ] filter ;
-
 : numbers ( text:str -- list )
   "The numbers of a text, separated by commas, spaces, tabs or line breaks." doc
   "Statistics" category
-  text _spaced "\n" split " " join _tokens [ number ] map ;
+  text _spaced "\n" split " " join util:words [ number ] map ;
 
 : one ( text:str what:str -- any )
   "The one number of a text; none, or more than one, is E_COERCE naming what." doc
@@ -153,7 +114,7 @@ IN: statdata
 : rows ( text:str -- list )
   "The lines of a text that hold numbers, each a list of numbers." doc
   "Statistics" category
-  text _spaced "\n" split [ _tokens [ number ] map ] map [ len 0 > ] filter ;
+  text _spaced "\n" split [ util:words [ number ] map ] map [ len 0 > ] filter ;
 
 : _check-pair ( row:list -- list )
   row len 2 <> [ "every line must hold two numbers, x and y" fail-coerce ] when
@@ -167,24 +128,15 @@ IN: statdata
 
 \ ---- writing numbers ----
 
-: show ( x:any -- str )
-  "The text of a number: an integer, n/d, or a decimal num." doc
-  "Statistics" category
-  x type "ext" = [ x ext>text ] [ x value:to-text ] if ;
-
 : show-lines ( xs:list -- str )
   "The numbers, one per line." doc
   "Statistics" category
-  xs [ show ] map "\n" join ;
+  xs [ math:show ] map "\n" join ;
 
 \ ---- order ----
 
-: _lcm ( a:int b:int -- int )
-  a b gcd :> g
-  a g div b * ;
-
 : _sort-exact ( xs:list -- list )
-  xs 1 [ rat:den _lcm ] reduce :> l
+  xs 1 [ rat:den util:lcm ] reduce :> l
   xs [ :> x x rat:num l x rat:den div * ] sort-by ;
 
 : sorted ( xs:list -- list )

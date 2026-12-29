@@ -1,0 +1,21 @@
+{
+  "fields:ec-add": ["4f82def7c8134cdd78c91edee333345a48812754e2d6d81fd69604d2f1e04dea"],
+  "fields:ec-check": ["3622b816098a3c9ea4f3a42f6bd1be80608b49e754daa4bad94b32e2f8387072"],
+  "fields:ec-count": ["f9c687b138f17de77b47ebf500ae7ce95e4823e58c2fdbb7fb2fde05f28fa95e"],
+  "fields:ec-double": ["cc1e95a43241fc6aa12198ada8072199f96ba6870a0c76b51b887f59c9d26ebd"],
+  "fields:ec-multiply": ["725ec0413dcd29dcb8291cf0459f6b59c45e2369d4d68d9792963051e825df0f"],
+  "fields:ec-negate": ["8518176cca55c3462213ec70516ee687c646ed5176cbe1ea0a0ffde1f861c3b1"],
+  "fields:ec-order": ["19e3f4b6e32c7ba59cb5b465a9fd3ffd92a3e4a4b49a374012a35c101830c178"],
+  "fields:ec-points": ["330a51f06ae864e3ce81eb0f806edb8237e79cafd1e6a89e781d699d9a465cce"],
+  "fields:gfp": ["ffcfa178c961ba813cdbec5f0095929ba3f0873ee7b984b1c990b856be52be6c"],
+  "fields:gfp-calc": ["3b14a21046c06c52c74fe1d807b282301242316270c6ef313f7de981bc1a9074"],
+  "fields:gfpn": ["ec2a914bc33f151170ba2eb3f7a9900267fd8daa98728fd10bdc14ad40403bac"],
+  "fields:gfpn-field": ["d4eb2707722bf24a71e16cd965165bdc191a4fd236862cc6c7ea8d81d9b63483"],
+  "fields:gfpn-order": ["f941f24eb4aaab6119a4ff70c54ec5c295a617406ad27990ab688b453a79d7f5"],
+  "fields:gfpn-table": ["8e6c4b86f9fbfb3dc2248121dadce27d4733754a0b8ac14ef034c4d706a2efc2"],
+  "fields:poly": ["eb14093d31aa938f2f0dc73196583cd9de33e924647063ae7a1a16c66bf58bd1"],
+  "fields:poly-divmod": ["bbf66ef1d4ec492ec8a3517d26a07f31a4374732a3abfa330117ff5b4a5d67b1"],
+  "fields:poly-gcd": ["b169265684a6e053f0da6651957f1ecbdc5eb7c90be2186ade42bbc258ba8f3f"],
+  "fields:poly-irreducible": ["a048ea2e8a0c3a5bec8bd784ffbbf47358a38a520ec678d70f818384f9515b06"],
+  "fields:poly-roots": ["4e0872e7aa9cd0c353ec0cd4e2e4e318e2365fc07fed794d9a24a099f493e3a5"]
+}

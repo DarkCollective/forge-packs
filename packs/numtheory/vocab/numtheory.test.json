@@ -74,8 +74,8 @@
     }
   },
   {
-    "name": "the bound itself passes all 13 bases but is composite",
-    "ref": "Sorenson and Webster, Strong pseudoprimes to twelve prime bases; OEIS A014233 term 13",
+    "name": "the bound itself passes the first 13 bases but is composite",
+    "ref": "Sorenson and Webster, Strong pseudoprimes to twelve prime bases; OEIS A014233 term 13; it is 1287836182261 * 2575672364521",
     "op": "numtheory:primality",
     "params": {},
     "input": {
@@ -83,7 +83,7 @@
       "enc": "utf8"
     },
     "expect": {
-      "value": "probable prime",
+      "value": "composite",
       "enc": "utf8"
     }
   },
@@ -2982,6 +2982,60 @@
     "params": {},
     "input": {
       "value": "2.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a composite that passes the bases 2 to 41 is not called a prime",
+    "ref": "OEIS A014233 term 13 = 1287836182261 * 2575672364521: too hard for the bounded search",
+    "op": "numtheory:factor",
+    "params": {},
+    "input": {
+      "value": "3317044064679887385961981",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a decimal with an exponent",
+    "ref": "1.5e1 is 15",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "1.5e1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[15]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a leading plus sign",
+    "ref": "+7/2 is 7/2",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "+7/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[3; 2]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two signs",
+    "ref": "input rule",
+    "op": "numtheory:continued-fraction",
+    "params": {},
+    "input": {
+      "value": "+-5",
       "enc": "utf8"
     },
     "expect": {

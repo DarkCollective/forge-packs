@@ -25,10 +25,6 @@ IN: cpio
   6 i 8 * + :> a
   h a a 8 + 16 _asc ;
 
-\ The bytes of a field up to its first NUL.
-: _cstr ( field:bytes -- bytes )
-  field bytes>latin1 "\x00" split 0 nth latin1>bytes ;
-
 \ ---- the headers ----
 
 \ Fails unless the data starts with a cpio magic; the format: newc, crc, odc, le or be (the old binary forms).
@@ -141,7 +137,7 @@ IN: cpio
   f "namesize" get :> ns
   ns 1 < [ "cpio header: the name size is 0 (not a cpio archive, or corrupt data)" fail-coerce ] when
   data nstart ns "cpio data" util:need-bytes
-  data nstart nstart ns + slice _cstr :> nb
+  data nstart nstart ns + slice util:cstring :> nb
   nb "TRAILER!!!" str>bytes = [ -1 exit ] when
   fmt _alignment :> al
   nstart ns + al _align :> dstart

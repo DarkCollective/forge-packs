@@ -22,23 +22,12 @@ IN: finance
 
 \ ---- private: numbers in ----
 
-: _trim ( t:str -- str )
-  t [ space? ] trim-start [ space? ] trim-end ;
-
-: _bad ( t:str -- )
-  t len 40 > [ t 0 40 slice "..." cat ] [ t ] if "not a number: " swap cat fail-coerce ;
-
-: _digits ( s:str t:str -- int )
-  s len 0 = s str>codes [ dec-digit? ] all? not or [ t _bad ] when
-  s str>int ;
-
+\ The sign of a number stands in front of the whole of it (_number takes it off), so there is none here.
 : _decimal ( s:str t:str -- any )
-  s "." split :> parts
-  parts len 2 > [ t _bad ] when
-  parts 0 nth t _digits :> whole
-  parts len 1 =
-  [ whole ]
-  [ parts 1 nth t _digits drop parts "" join str>int 10 parts 1 nth len pow rat:make ] if ;
+  s "-" starts-with? s "+" starts-with? or [ t util:not-a-number ] when
+  s util:decimal-ratio :> r
+  r len 0 = [ t util:not-a-number ] when
+  r 0 nth r 1 nth rat:make ;
 
 : _term ( s:str t:str -- any )
   s "%" ends-with? [ s 0 s len 1 - slice t _decimal 100 rat:ratio ] [ s t _decimal ] if ;
@@ -47,15 +36,15 @@ IN: finance
   parts 0 nth t _term :> a
   parts len 1 = [ a ] [
     parts 1 nth t _term :> b
-    b 0 = [ t _bad ] when
+    b 0 = [ t util:not-a-number ] when
     a b rat:ratio
   ] if ;
 
 : _number ( text:str -- any )
-  text _trim :> s
+  text util:trim-space :> s
   s len 10000 > [ "a number may have at most 10000 characters" fail-range ] when
   s "-" starts-with? s "+" starts-with? or [ s 1 s len slice ] [ s ] if "/" split :> parts
-  parts len 2 > [ s _bad ] when
+  parts len 2 > [ s util:not-a-number ] when
   parts s _quotient :> v
   s "-" starts-with? [ v neg ] [ v ] if ;
 
@@ -115,7 +104,7 @@ IN: finance
 
 \ places empty: exact. Else rounded to that many places, halves away from zero.
 : _show ( x:any places:str -- str )
-  places _trim "" =
+  places util:trim-space "" =
   [ x _exact-text ]
   [ places "places" 0 20 _whole :> p x p _units p _point ] if ;
 
@@ -314,31 +303,12 @@ IN: finance
 
 \ ---- private: logarithms and powers near 1 ----
 
-\ { term sum k done } of the series of atanh(v) and of e^y - 1.
-: _atanh-step ( st:list v2:num -- list )
-  st 0 nth v2 * :> t
-  st 2 nth 2 + :> k
-  st 1 nth t k int>num / + :> s
-  { t s k st 1 nth s = } ;
-
-: _expm1-step ( st:list y:num -- list )
-  st 2 nth 1 + :> k
-  st 0 nth y * k int>num / :> t
-  st 1 nth t + :> s
-  { t s k st 1 nth s = } ;
-
 \ ln x of an exact x above 0, accurate also near 1: 2 atanh((x - 1) / (x + 1)) there, from the exact difference.
 : _ln ( x:any -- num )
   x 1 - math:>num :> u
   u abs 0.4 < [
-    u u 2.0 + / :> v
-    v v * :> v2
-    { v v 1 false } [ dup 3 nth not ] [ v2 _atanh-step ] while 1 nth 2.0 *
+    u u 2.0 + / math:atanh-series 2.0 *
   ] [ x math:>num ln ] if ;
-
-\ e^y - 1, accurate also near 0.
-: _expm1 ( y:num -- num )
-  y abs 0.5 < [ { y y 1 false } [ dup 3 nth not ] [ y _expm1-step ] while 1 nth ] [ y exp 1.0 - ] if ;
 
 \ ---- private: the number of periods ----
 
@@ -563,7 +533,7 @@ META: effective-rate
   1 e + math:>num 1.0 m int>num / fpow :> y
   cs y _exact-root :> found
   found len 0 > [ found first 1 - m * places _show ] [
-    1 e + _ln m int>num / _expm1 m int>num * "the nominal rate" _inexact
+    1 e + _ln m int>num / math:expm1 m int>num * "the nominal rate" _inexact
   ] if ;
 
 META: nominal-rate

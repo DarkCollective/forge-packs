@@ -11,7 +11,7 @@ USING: statdata ;
   x 0 <= [ what " must be above 0" cat fail-range ] when ;
 
 : _in-range ( x:any lo:any hi:any what:str -- )
-  x lo < x hi > or [ what " must be from " cat lo show cat " to " cat hi show cat fail-range ] when ;
+  x lo < x hi > or [ what " must be from " cat lo math:show cat " to " cat hi math:show cat fail-range ] when ;
 
 : _probability ( p:any -- )
   p 0 1 "a probability" _in-range ;

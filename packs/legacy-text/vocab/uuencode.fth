@@ -65,13 +65,6 @@ CHOICE: uuencode-alphabet
     end [ { alpha 0 nth } list>bytes emit-all "\n" str>bytes emit-all ] when
   ] collect-bytes ;
 
-\ An encoded name or mode may not break the begin line.
-: _check-name ( name:str -- )
-  name len 0 =
-  [ "the file name cannot be empty" fail-range ] when
-  name str>codes [ dup 32 < swap 127 = or ] any?
-  [ "the file name cannot contain a control character" fail-range ] when ;
-
 : _check-mode ( mode:str -- )
   mode len dup 3 >= swap 4 <= and
   mode str>codes [ 48 55 between? ] all? and not
@@ -84,7 +77,7 @@ CHOICE: uuencode-alphabet
 : encode ( data:bytes name:str="data" mode:str="644" line-length:int[3..63]=45 framing:bool=true alphabet:choice<uuencode-alphabet>=uu -- str )
   "Encode bytes as uuencode text: each line holds a length character and the characters of up to line-length bytes, four characters for every three bytes, and the data ends with a line of zero length. With framing the text starts with the line begin <mode> <name> and ends with the line end, as the Unix uuencode program writes it; without it only the lines of the body are given, each ended by a line feed. The zero is the grave accent, as in modern uuencode (not a space, as in the oldest). The alphabet xx is that of xxencode. The empty input gives only the framing lines." doc
   "Encodings" category
-  name _check-name
+  name legacyutil:check-name
   mode _check-mode
   line-length _check-line-length
   alphabet _alphabet :> alpha

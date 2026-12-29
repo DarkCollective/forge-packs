@@ -1,0 +1,24 @@
+{
+  "numtheory:best-approximation": [
+    "3f2b0f5c7bded7e40da8f7b1d4b9506ebcbf732ff0f2ea3b52ea458530c16741"
+  ],
+  "numtheory:carmichael": ["028d77384d3036433e9f23666a93fbcbf2f47f3e882ee9c0330e3c41f0097052"],
+  "numtheory:convergents": ["65ca7bbf4b19928e5e5aea462597fb1757599c94cd54c8d382e7abdbcebd0b4d"],
+  "numtheory:crt": ["bf030d5942408993115105349b7356a2976fb48a91dd8f05720034d15f219fba"],
+  "numtheory:diophantine": ["bef9e408389328ebd9e1940d8c9d084439a5a8fc89126bf6f0eb374eab03a85a"],
+  "numtheory:divisor-count": ["f99c8227cadfab6633ef303000d3b2dd39e615c3beeec517ea720c91c23b2898"],
+  "numtheory:divisor-sum": ["17379c00acdc13b9ff746e8327b41715626842f4f19cf147c084981e5341aa82"],
+  "numtheory:divisors": ["bdfd9f0bfcc714f9ad3d0706314309dea9465dc7c10727af5a01e05505f53162"],
+  "numtheory:jacobi": ["f969af3927a7cb1c8f2b7d45fc677f146591ffdf36a3b9ad134bbcdef29c083e"],
+  "numtheory:mobius": ["5ceb64ec8f22706ec06533ead1468842ca110b7bb2b2d9f9de492f736ee293f3"],
+  "numtheory:next-prime": ["28019d86405f2855fb04f44bcca9a38c95ca753627b76f5ad291343524dc8872"],
+  "numtheory:order": ["b8d028a880ea5a045108fe1eaceb277f167ff93a18b3a0d4debd03e1270af882"],
+  "numtheory:pell": ["ff474038b9e59da0eeec55ffabb319cd856bbbe4fb9f814ea16b423a1d5bff57"],
+  "numtheory:prev-prime": ["f6d6e509aae8439fcce0181a33b829f9a4caf4c25f4fcea2081e0775b849b35a"],
+  "numtheory:primitive-root": ["850ff32a33c7e17c8cce75e4cd1033c09320e3cf94dfe9e7eae2c132ad0771ff"],
+  "numtheory:sqrt-continued-fraction": [
+    "9ea0408ea988fa84a0cd6e2994449ac145fbf0533c5aad29df82f0754fe5e44b"
+  ],
+  "numtheory:sqrt-mod": ["a2058206c628dfd6f35da799728b0abfc5f75611b871cf6793697b55be35ee9b"],
+  "numtheory:totient": ["14be6eed3583d8d6a12bc278770ba293284eb54ddc0341c0d1d78388eeebdc3f"]
+}

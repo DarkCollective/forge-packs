@@ -50,7 +50,7 @@
  */
 import { definePrimitive } from "@forge/lang";
 import type { PrimitiveDef } from "@forge/lang";
-import { rangeFailure } from "../prim-util.js";
+import { rangeFailure } from "@forge/ops/prims";
 
 const STATES = 17576;
 const TABLE = 676;

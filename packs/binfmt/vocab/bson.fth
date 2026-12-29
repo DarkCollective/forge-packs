@@ -13,16 +13,14 @@ USING: json base64 ;
 \ ---- errors and bounds ----
 
 : _fail ( why:str at:int -- )
-  "invalid BSON: " why cat " at offset " cat at int>str cat fail-coerce ;
+  why at "BSON" binutil:invalid ;
 
 : _max-depth ( -- int )
   64 ;
 
 \ E_COERCE unless the n bytes from p fit before lim; what names the field.
 : _need ( p:int n:int lim:int what:str -- )
-  p n + lim > [
-    what " is cut short: it needs " cat n int>str cat " bytes and " cat lim p - 0 max int>str cat " are left" cat
-    p _fail ] when ;
+  p n lim what "BSON" binutil:need ;
 
 \ ---- reading ----
 
@@ -40,7 +38,7 @@ USING: json base64 ;
 
 \ The bytes as text; E_COERCE when they are not UTF-8.
 : _text ( b:bytes at:int -- str )
-  [ b bytes>str ] [ drop "text that is not valid UTF-8" at _fail ] try ;
+  b at "BSON" binutil:utf8 ;
 
 \ The offset of the first NUL at or after p and before stop. The first 64 bytes are searched first, so that the
 \ short names of the elements do not copy the rest of the document each time.
@@ -67,9 +65,6 @@ USING: json base64 ;
   d s n + 1 - nth 0 <> [ "a string does not end with a NUL byte" s n + 1 - _fail ] when
   d s s n + 1 - slice s _text s n + ;
 
-: _wrap ( key:str v:any -- record )
-  { { key v } } >record ;
-
 \ ---- the scalar types ----
 
 : _double ( d:bytes p:int lim:int canon:bool -- any int )
@@ -82,23 +77,23 @@ USING: json base64 ;
     [ canon ] [ d p p 8 + slice true float-bytes>num 0 json:stringify ]
     [ d p p 8 + slice true float-bytes>num ]
   } cond :> v
-  v type "str" = [ "$numberDouble" v _wrap ] [ v ] if p 8 + ;
+  v type "str" = [ "$numberDouble" v binutil:one-field ] [ v ] if p 8 + ;
 
 : _int32 ( d:bytes p:int lim:int canon:bool -- any int )
   d p lim _i32 :> v
-  canon [ "$numberInt" v int>str _wrap ] [ v ] if p 4 + ;
+  canon [ "$numberInt" v int>str binutil:one-field ] [ v ] if p 4 + ;
 
 : _int64 ( d:bytes p:int lim:int canon:bool -- any int )
   d p lim _i64 :> v
-  canon [ "$numberLong" v int>str _wrap ] [ v ] if p 8 + ;
+  canon [ "$numberLong" v int>str binutil:one-field ] [ v ] if p 8 + ;
 
 \ The date as relaxed Extended JSON writes it: ISO 8601 text to the millisecond (the fraction left out when it is
 \ zero) for the years 1970 to 9999, else, and always for canonical, the milliseconds as a $numberLong.
 : _date-json ( ms:int canon:bool -- any )
   ms 0 >= ms 253402300799999 <= and canon not and
   [ ms util:iso-from-ms :> s
-    "$date" ms 1000 mod 0 = [ s 0 s len 4 - slice ] [ s ] if "Z" cat _wrap ]
-  [ "$date" "$numberLong" ms int>str _wrap _wrap ] if ;
+    "$date" ms 1000 mod 0 = [ s 0 s len 4 - slice ] [ s ] if "Z" cat binutil:one-field ]
+  [ "$date" "$numberLong" ms int>str binutil:one-field binutil:one-field ] if ;
 
 : _date ( d:bytes p:int lim:int canon:bool -- any int )
   d p lim _i64 canon _date-json p 8 + ;
@@ -114,12 +109,12 @@ USING: json base64 ;
     d b lim _i32 n 4 - <> [ "the inner length of an old binary value (subtype 2) does not match its length" b _fail ] when
     d b 4 + b n + slice
   ] [ d b b n + slice ] if :> payload
-  "$binary" { { "base64" payload "standard" true base64:encode } { "subType" sub util:byte>hex } } >record _wrap
+  "$binary" { { "base64" payload "standard" true base64:encode } { "subType" sub util:byte>hex } } >record binutil:one-field
   b n + ;
 
 : _oid ( d:bytes p:int lim:int -- any int )
   p 12 lim "an ObjectId" _need
-  "$oid" d p p 12 + slice bytes>hex _wrap p 12 + ;
+  "$oid" d p p 12 + slice bytes>hex binutil:one-field p 12 + ;
 
 : _bool ( d:bytes p:int lim:int -- any int )
   p 1 lim "a boolean" _need
@@ -130,41 +125,23 @@ USING: json base64 ;
 : _regex ( d:bytes p:int lim:int -- any int )
   d p lim _cstr :> q :> pattern
   d q lim _cstr :> r :> options
-  "$regularExpression" { { "pattern" pattern } { "options" options } } >record _wrap r ;
+  "$regularExpression" { { "pattern" pattern } { "options" options } } >record binutil:one-field r ;
 
 : _dbpointer ( d:bytes p:int lim:int -- any int )
   d p lim _string :> q :> ns
   q 12 lim "a DBPointer id" _need
-  "$dbPointer" { { "$ref" ns } { "$id" "$oid" d q q 12 + slice bytes>hex _wrap } } >record _wrap q 12 + ;
+  "$dbPointer" { { "$ref" ns } { "$id" "$oid" d q q 12 + slice bytes>hex binutil:one-field } } >record binutil:one-field q 12 + ;
 
 \ A string element wrapped under key: code (13) and symbol (14).
 : _keyed-string ( d:bytes p:int lim:int key:str -- any int )
   d p lim _string :> q :> s
-  key s _wrap q ;
+  key s binutil:one-field q ;
 
 : _timestamp ( d:bytes p:int lim:int -- any int )
   p 8 lim "a timestamp" _need
-  "$timestamp" { { "t" d p 4 + 4 le-bytes>int } { "i" d p 4 le-bytes>int } } >record _wrap p 8 + ;
+  "$timestamp" { { "t" d p 4 + 4 le-bytes>int } { "i" d p 4 le-bytes>int } } >record binutil:one-field p 8 + ;
 
 \ ---- Decimal128 (IEEE 754-2008 binary integer decimal, as MongoDB writes it) ----
-
-\ The text of the decimal of a sign, a coefficient and an exponent, as the Decimal128 specification of MongoDB writes it
-\ (the to-scientific-string of the General Decimal Arithmetic specification): positional when the exponent is 0 or
-\ below and the adjusted exponent is -6 or more, else d.dddE+n.
-: _decimal-text ( minus:bool coef:int e:int -- str )
-  coef int>str :> c
-  c len :> n
-  e n + 1 - :> adj
-  n e + :> pos
-  e 0 < adj -6 >= and :> plain
-  {
-    [ e 0 = ] [ c ]
-    [ plain pos 0 > and ] [ c 0 pos slice "." cat c pos n slice cat ]
-    [ plain pos 0 = and ] [ "0." c cat ]
-    [ plain ] [ "0." 0 pos neg zero-pad cat c cat ]
-    [ c 0 1 slice n 1 > [ "." cat c 1 n slice cat ] when "E" cat adj 0 >= [ "+" ] [ "-" ] if cat adj abs int>str cat ]
-  } cond :> body
-  minus [ "-" body cat ] [ body ] if ;
 
 : _decimal ( d:bytes p:int lim:int -- any int )
   p 16 lim "a decimal128" _need
@@ -178,9 +155,9 @@ USING: json base64 ;
   {
     [ g 31 = ] [ "NaN" ]
     [ g 30 = ] [ minus [ "-Infinity" ] [ "Infinity" ] if ]
-    [ minus coef e _decimal-text ]
+    [ minus coef e binutil:decimal-text ]
   } cond :> text
-  "$numberDecimal" text _wrap p 16 + ;
+  "$numberDecimal" text binutil:one-field p 16 + ;
 
 \ ---- one value of any type ----
 
@@ -191,7 +168,7 @@ USING: json base64 ;
     1 [ d p lim canon _double ]
     2 [ d p lim _string ]
     5 [ d p lim _binary ]
-    6 [ "$undefined" true _wrap p ]
+    6 [ "$undefined" true binutil:one-field p ]
     7 [ d p lim _oid ]
     8 [ d p lim _bool ]
     9 [ d p lim canon _date ]
@@ -204,8 +181,8 @@ USING: json base64 ;
     17 [ d p lim _timestamp ]
     18 [ d p lim canon _int64 ]
     19 [ d p lim _decimal ]
-    255 [ "$minKey" 1 _wrap p ]
-    127 [ "$maxKey" 1 _wrap p ]
+    255 [ "$minKey" 1 binutil:one-field p ]
+    127 [ "$maxKey" 1 binutil:one-field p ]
     [ "an unknown element type 0x" t util:byte>hex cat p 1 - _fail ]
   } case ;
 

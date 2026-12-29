@@ -25,8 +25,7 @@
  */
 import { definePrimitive } from "@forge/lang";
 import type { PrimitiveDef } from "@forge/lang";
-import { getLE32 } from "../cipher-util.js";
-import { rangeFailure } from "../prim-util.js";
+import { getLE32, rangeFailure } from "@forge/ops/prims";
 import { tablesFor } from "./gost28147.js";
 
 /**

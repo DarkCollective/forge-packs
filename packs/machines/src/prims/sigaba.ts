@@ -31,7 +31,7 @@
  */
 import { definePrimitive } from "@forge/lang";
 import type { PrimitiveDef } from "@forge/lang";
-import { rangeFailure } from "../prim-util.js";
+import { rangeFailure } from "@forge/ops/prims";
 
 /** The index input (0 to 9) that each control output letter (A to Z) feeds. */
 const INDEX_INPUT = [9, 1, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8];

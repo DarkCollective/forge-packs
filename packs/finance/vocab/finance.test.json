@@ -2524,5 +2524,72 @@
       "value": "106.7",
       "enc": "utf8"
     }
+  },
+  {
+    "name": "an amount with an exponent",
+    "ref": "1e3 is 1000, 100% for one year",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "1",
+      "time": "1"
+    },
+    "input": {
+      "value": "1e3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "interest: 1000\ntotal: 2000",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an amount without a digit before the point",
+    "ref": ".5 is 1/2",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "1",
+      "time": "1"
+    },
+    "input": {
+      "value": ".5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "interest: 0.5\ntotal: 1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a rate with an exponent and a percent sign",
+    "ref": "5e-1% is 0.005",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "5e-1%",
+      "time": "1"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "interest: 5\ntotal: 1005",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a sign after the sign of the number",
+    "ref": "-+5 is not a number",
+    "op": "finance:simple-interest",
+    "params": {
+      "rate": "1",
+      "time": "1"
+    },
+    "input": {
+      "value": "-+5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
   }
 ]

@@ -26,8 +26,7 @@
  */
 import { definePrimitive } from "@forge/lang";
 import type { PrimitiveDef } from "@forge/lang";
-import { checkBlock, getBE32, keyCache, putBE32, rotl32 } from "../cipher-util.js";
-import { rangeFailure } from "../prim-util.js";
+import { checkBlock, getBE32, keyCache, putBE32, rangeFailure, rotl32 } from "@forge/ops/prims";
 
 /** The S-box of GB/T 32907-2016 (section 7.2, figure 1), row-major in the high nibble. */
 const SBOX = Uint8Array.from([

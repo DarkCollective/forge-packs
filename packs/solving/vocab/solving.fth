@@ -13,18 +13,11 @@ IN: solving
 
 \ ---- private: text in, text out ----
 
-: _trim ( t:str -- str )
-  t [ space? ] trim-start [ space? ] trim-end ;
-
 : _in ( t:str -- any )
-  t _trim sym:parse ;
-
-: _condition-text ( c:any -- str )
-  c sym:>str :> t
-  t "neq(" starts-with? t ",0)" ends-with? and [ t 4 t len 3 - slice " != 0" cat ] [ t ] if ;
+  t util:trim-space sym:parse ;
 
 : _when ( conds:list -- str )
-  conds len 0 = [ "" ] [ "  if " conds [ _condition-text ] map " and " join cat ] if ;
+  conds len 0 = [ "" ] [ "  if " conds [ solve:condition-text ] map " and " join cat ] if ;
 
 : _line ( b:record v:str -- str )
   b "value" get :> x
@@ -51,10 +44,10 @@ IN: solving
   t solve:exact-decimals sym:parse ;
 
 : _lines ( t:str -- list )
-  t _trim "\n" split ";" join ";" split [ _trim ] map [ len 0 > ] filter ;
+  t util:trim-space "\n" split ";" join ";" split [ util:trim-space ] map [ len 0 > ] filter ;
 
 : _names-list ( t:str -- list )
-  t "," split [ _trim ] map [ len 0 > ] filter ;
+  t "," split [ util:trim-space ] map [ len 0 > ] filter ;
 
 \ Every letter that the lines of a system write, each once, in order.
 : _letters-used ( lines:list -- list )

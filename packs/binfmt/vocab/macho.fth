@@ -61,12 +61,6 @@ MEMO: _platforms ( -- str )
 MEMO: _tools ( -- str )
   "|1:clang|2:swift|3:ld|4:lld|" ;
 
-MEMO: _weekdays ( -- list )
-  { "Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat" } ;
-
-MEMO: _months ( -- list )
-  { "Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec" } ;
-
 \ The names of a fat header: the architecture by cputype and subtype (hex), then the cputype and subtype constants.
 MEMO: _arch-names ( -- str )
   "|7:3:i386|1000007:3:x86_64|1000007:8:x86_64h|c:5:armv4t|c:6:armv6|c:7:armv5e|c:8:xscale|c:9:armv7|c:b:armv7s|c:c:armv7k|c:e:armv6m|c:f:armv7m|c:10:armv7em|100000c:0:arm64|100000c:2:arm64e|200000c:1:arm64_32|12:0:ppc|1000012:0:ppc64|" ;
@@ -120,24 +114,6 @@ MEMO: _sub-consts ( -- str )
 : _name16 ( e:bytes p:int -- str )
   e p p 16 + slice bytes>latin1 "\x00" split 0 nth ;
 
-\ The text up to the first NUL of e from `from` to `to` (to is at most the end of the command).
-: _cut ( e:bytes from:int to:int -- str )
-  from to >= [ "" ] [
-    e from to slice bytes>latin1 "\x00" split 0 nth ] if ;
-
-\ ctime as llvm-objdump prints it for a time stamp: Thu Jan  1 00:00:02 1970, in UTC.
-: _ctime ( t:int -- str )
-  t 86400 div :> days
-  t 86400 mod :> tod
-  days util:civil-from-days :> d :> m :> y
-  _weekdays days 4 + 7 mod nth " " cat
-  _months m 1 - nth cat " " cat
-  d int>str 2 util:pad-left cat " " cat
-  tod 3600 div 2 util:zero-pad cat ":" cat
-  tod 60 div 60 mod 2 util:zero-pad cat ":" cat
-  tod 60 mod 2 util:zero-pad cat " " cat
-  y int>str cat ;
-
 \ A version word (X.Y.Z in 16.8.8 bits); the patch is left out when 0.
 : _version ( v:int -- str )
   v 16 shr int>str "." cat v 8 shr 255 band int>str cat
@@ -159,12 +135,9 @@ MEMO: _sub-consts ( -- str )
   d 0 <> e 0 <> or [ "." cat d int>str cat ] when
   e 0 <> [ "." cat e int>str cat ] when ;
 
-: _bit? ( v:int m:int -- bool )
-  v m band 0 <> ;
-
 \ The names of the bits of v that a { bit name } table has, each after a space, in the order of the table.
 : _named-bits ( v:int table:list -- str )
-  table "" [ :> p v p 0 nth _bit? [ " " cat p 1 nth cat ] when ] reduce ;
+  table "" [ :> p v p 0 nth binutil:bit? [ " " cat p 1 nth cat ] when ] reduce ;
 
 \ ---- the Mach header ----
 
@@ -187,7 +160,7 @@ MEMO: _sub-consts ( -- str )
 \ The flags: NOUNDEFS with three spaces before it (as otool does), the others with one, then what is left in hex.
 : _flags-text ( f:int -- str )
   f _mh-flags _named-bits :> names
-  f 1 _bit? [ "  " names cat ] [ names ] if :> shown
+  f 1 binutil:bit? [ "  " names cat ] [ names ] if :> shown
   _mh-flags [ 0 nth ] map 0 [ bor ] reduce :> known
   f known 4294967295 bxor band :> rest
   rest 0 <> f 0 = or [ shown " 0x" cat rest 8 _h cat ] [ shown ] if ;
@@ -209,9 +182,9 @@ MEMO: _sub-consts ( -- str )
 
 : _prot ( p:int -- str )
   p 7 > [ "?0x" p 8 _h cat ] [
-    p 1 _bit? [ "r" ] [ "-" ] if
-    p 2 _bit? [ "w" ] [ "-" ] if cat
-    p 4 _bit? [ "x" ] [ "-" ] if cat
+    p 1 binutil:bit? [ "r" ] [ "-" ] if
+    p 2 binutil:bit? [ "w" ] [ "-" ] if cat
+    p 4 binutil:bit? [ "x" ] [ "-" ] if cat
   ] if ;
 
 : _hex-addr ( v:int w:int -- str )
@@ -320,7 +293,7 @@ MEMO: _dyld-info-labels ( -- list )
   e p 8 + 4 _u :> off
   off cs >= [ name " string offset " cat off int>str cat " is outside the command" cat fail-coerce ] when
   name 13 cs _head
-  label 13 e p off + p cs + _cut " (offset " cat off int>str cat ")" cat _f cat ;
+  label 13 e p off + p cs + binutil:text-to-nul " (offset " cat off int>str cat ")" cat _f cat ;
 
 : _hexs ( e:bytes from:int n:int -- str )
   0 n range [ :> k e from k + nth 2 _h ] map "" join upper ;
@@ -369,8 +342,8 @@ MEMO: _dyld-info-labels ( -- list )
   off cs >= [ name " name offset " cat off int>str cat " is outside the command" cat fail-coerce ] when
   e p 12 + 4 _u :> stamp
   name 13 cs _head
-  "name" 13 e p off + p cs + _cut " (offset " cat off int>str cat ")" cat _f cat
-  "time stamp" 13 stamp int>str " " cat stamp _ctime cat _f cat
+  "name" 13 e p off + p cs + binutil:text-to-nul " (offset " cat off int>str cat ")" cat _f cat
+  "time stamp" 13 stamp int>str " " cat stamp binutil:ctime cat _f cat
   "current version" 21 e p 16 + 4 _u _version3 _f cat
   "compatibility version" 21 e p 20 + 4 _u _version3 _f cat ;
 
