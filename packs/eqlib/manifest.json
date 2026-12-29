@@ -3,8 +3,8 @@
   "format": 1,
   "id": "eqlib",
   "name": "Equation library",
-  "summary": "100 textbook equations, with units: find one, rearrange it or work out a value.",
-  "description": "Find equations for motion, forces, energy, fluids, circuits, optics, waves, gases and geometry. Each one explains its letters, their units and when it applies. Rearrange it for another letter, or work out a value: with v0=3[m/s], a=2[m/s^2] and t=4[s], the final velocity is 11[m/s].",
+  "summary": "417 textbook equations, with units: find one, rearrange it or work out a value.",
+  "description": "Find equations for motion, beams, stress, fluids, heat, gases, circuits, magnetism, semiconductors, optics, waves, modern physics, chemistry and geometry. Each one explains its letters, their units and when it applies. Rearrange it for another letter, or work out a value: with v0=3[m/s], a=2[m/s^2] and t=4[s], the final velocity is 11[m/s].",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",
@@ -28,7 +28,7 @@
     "effects": []
   },
   "budget": {
-    "total": 57000,
-    "worker": 57000
+    "total": 100000,
+    "worker": 100000
   }
 }

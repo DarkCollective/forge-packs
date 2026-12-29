@@ -87,16 +87,31 @@ const equations: Equation[] = (() => {
     });
 })();
 
-/** The variables that cannot be isolated, with the reason `solving:isolate` gives. */
-const UNSOLVABLE: Record<string, RegExp> = {
-  // sin and cos of the angle in two terms
-  "dyn-incline theta": /more than one (term|function)/,
-  // a volume raised to a symbolic power
-  "th-adiabatic V1": /exponent that is not a fixed rational number/,
-  "th-adiabatic V2": /exponent that is not a fixed rational number/,
-  // gamma is the exponent on both sides
-  "th-adiabatic gamma": /more than one term/,
-};
+/** The variables that cannot be isolated, by the reason `solving:isolate` gives. The solver form searches for them. */
+const REASONS: readonly (readonly [RegExp, string])[] = [
+  [/more than one (term|function)/, "dyn-incline theta, st-plane-normal theta"],
+  // the unknown is under a power that is a letter, is that letter, or both
+  [
+    /exponent that is not a fixed rational number/,
+    "th-adiabatic V1, th-adiabatic V2, th-adiabatic-temperature V1, th-adiabatic-temperature V2, gf-pressure Ma, gf-density Ma",
+  ],
+  [/both the base and the exponent/, "gf-pressure gamma, gf-density gamma, gf-area gamma"],
+  [
+    /more than one term/,
+    "th-adiabatic gamma, th-adiabatic-temperature gamma, geo-ellipse-perimeter a, geo-ellipse-perimeter b, sol-pyramid-frustum A1, sol-pyramid-frustum A2, st-principal-1 sx, st-principal-1 sy, st-principal-2 sx, st-principal-2 sy, st-von-mises s1, st-von-mises s2, wv-damped m",
+  ],
+  [
+    /more than one factor/,
+    "el-rl-rise R, es-ring-field z, geo-heron s, gf-area Ma, gf-choked gamma, ht-log-mean dT1, ht-log-mean dT2, mg-loop-axis r, mp-energy c, mp-kinetic c, mp-light-doppler c, mp-light-doppler v, mp-momentum v, sol-cone-surface r",
+  ],
+  [
+    /polynomial of degree over 2/,
+    "mp-energy-momentum c, sol-cap h, th-van-der-waals V, th-van-der-waals n",
+  ],
+];
+const UNSOLVABLE: Record<string, RegExp> = Object.fromEntries(
+  REASONS.flatMap(([reason, keys]) => keys.split(", ").map((k) => [k, reason])),
+);
 
 /** Whether the failure of a variable is the listed one; a listed variable that works is a failure too. */
 const unexpected = (key: string, r: RunResult): string[] => {
@@ -107,6 +122,10 @@ const unexpected = (key: string, r: RunResult): string[] => {
     ? []
     : [`${key}: ${r.error.code}: ${r.error.message}`];
 };
+
+/** A section of a free textbook, or a chapter or an entry of a public reference. */
+const SOURCE =
+  /^(OpenStax .+, section \d+\.\d+ |Hu, Modern Semiconductor Devices for Integrated Circuits, section \d+\.\d+ |(USDA Forest Products Laboratory|US Air Force|US Department of Energy|NASA Glenn Research Center|MIT OpenCourseWare 22\.314J|Wolfram MathWorld), )\S/;
 
 const FUNCTIONS = ["sin", "cos", "tan", "sqrt", "exp", "ln", "log10"];
 const names = (text: string): string[] =>
@@ -188,6 +207,12 @@ const difference = (e: Equation, values: Map<string, number>): number => {
 /** The variable computed from the others, where the pick of the values leaves no choice of it. */
 const FORWARD: Record<string, string> = {
   "op-snell": "theta2",
+  // the tangent has a pole, where the bisection would settle
+  "dyn-banked-curve": "v",
+  "op-brewster": "n2",
+  "el-phase": "XL",
+  "st-principal-angle": "txy",
+  "gf-mach-cone": "vw",
   "geo-sines": "b",
   "th-ideal": "p",
   "th-combined": "p2",
@@ -195,6 +220,7 @@ const FORWARD: Record<string, string> = {
   "fl-continuity": "v2",
   "fl-bernoulli": "p2",
 };
+const GAS: Record<string, [number, number]> = { gamma: [1.2, 1.6], Ma: [1.5, 2], M1: [1.5, 2] };
 /** Ranges that keep the values physical; any other variable is between 1 and 5. */
 const RANGES: Record<string, Record<string, [number, number]>> = {
   "dyn-incline": { theta: [0.6, 0.9], mu: [0.1, 0.4] },
@@ -204,6 +230,18 @@ const RANGES: Record<string, Record<string, [number, number]>> = {
   "geo-cosines": { a: [3, 4], b: [3, 4] },
   "geo-sines": { alpha: [0.6, 0.9], beta: [0.3, 0.6] },
   "fl-bernoulli": { p1: [200, 300] },
+  "wv-shm-speed": { A: [4, 5], x: [1, 3] },
+  "geo-heron": { s: [6, 7] },
+  "gf-choked": GAS,
+  "gf-temperature": GAS,
+  "gf-pressure": GAS,
+  "gf-density": GAS,
+  "gf-area": GAS,
+  "gf-shock-mach": GAS,
+  "gf-shock-pressure": GAS,
+  "gf-shock-density": GAS,
+  "th-adiabatic-temperature": GAS,
+  "mp-tunnelling": { E: [1, 2], U0: [3, 4], bet: [0.1, 0.3], L: [1, 2] },
 };
 
 /** A consistent set of values for the variables of an equation. */
@@ -214,7 +252,8 @@ function consistent(e: Equation, seed: number): Map<string, number> {
   const values = new Map<string, number>();
   for (const v of e.variables) {
     if (v.name === forward) continue;
-    const range = RANGES[e.id]?.[v.name] ?? (v.unit === "rad" ? [0.3, 0.7] : [1, 5]);
+    const light: [number, number] | undefined = v.constant === "c0" ? [6, 9] : undefined;
+    const range = RANGES[e.id]?.[v.name] ?? light ?? (v.unit === "rad" ? [0.3, 0.7] : [1, 5]);
     values.set(v.name, r(...(range as [number, number])));
   }
   const f = (x: number): number => difference(e, new Map(values).set(forward, x));
@@ -250,18 +289,17 @@ const results = (text: string): number[] =>
   text.split("\n").map((l) => Number(/= ([^[]+)/.exec(l)?.[1]));
 
 describe("the table", () => {
-  test("has 60 to 100 equations with distinct ids in the nine topics", () => {
-    expect(equations.length).toBeGreaterThanOrEqual(60);
-    expect(equations.length).toBeLessThanOrEqual(100);
+  test("has 417 equations with distinct ids in 21 topics", () => {
+    expect(equations.length).toBe(417);
     expect(new Set(equations.map((e) => e.id)).size).toBe(equations.length);
-    expect(new Set(equations.map((e) => e.topic)).size).toBe(9);
+    expect(new Set(equations.map((e) => e.topic)).size).toBe(21);
   });
 
   test("every equation parses and has a condition and a source line", async () => {
     for (const e of equations) {
       expect(await str(`${lit(e.text)} sym:parse sym:>str`), e.id).toContain("=");
       expect(e.when.length, e.id).toBeGreaterThan(0);
-      expect(e.source, e.id).toMatch(/^OpenStax .+, section \d+\.\d+ /);
+      expect(e.source, e.id).toMatch(SOURCE);
     }
   });
 
@@ -315,11 +353,15 @@ describe("the table", () => {
 });
 
 describe("solving for each variable", () => {
+  /** The angle unit is of no account to an equation without an angle in a function. */
+  const inUnit = (angle: string): Equation[] =>
+    angle === "rad" ? equations : equations.filter((e) => /(sin|cos|tan)\(/.test(e.text));
+
   test.each(["rad", "deg"])(
     "the symbolic solution exists for every variable not listed as unsolvable (math.angle %s)",
     async (angle) => {
       const failed: string[] = [];
-      for (const e of equations) {
+      for (const e of inUnit(angle)) {
         for (const v of e.variables) {
           const r = await run(`${lit(e.id)} ${lit(v.name)} eqlib:solve`, { "math.angle": angle });
           failed.push(...unexpected(`${e.id} ${v.name}`, r));
@@ -346,7 +388,7 @@ describe("solving for each variable", () => {
     async (angle) => {
       const failed: string[] = [];
       let seed = 1;
-      for (const e of equations) {
+      for (const e of inUnit(angle)) {
         const values = consistent(e, seed++);
         for (const v of e.variables) {
           const source = `${lit(given(e, values, v.name))} ${lit(e.id)} ${lit(v.name)} "" eqlib:evaluate`;
@@ -364,6 +406,162 @@ describe("solving for each variable", () => {
     },
     300_000,
   );
+});
+
+describe("values worked out elsewhere", () => {
+  // Each line: equation, the known values, the unknown, its value in SI units and where the value is from.
+  const CASES: readonly (readonly [string, string, string, number, string])[] = [
+    ["rot-ball", "m=5[kg], r=0.1[m]", "Ic", 0.02, "2/5 m r^2"],
+    ["dyn-kepler", "a=1.496e11[m], M=1.989e30[kg]", "Tp", 31560000.0, "the year"],
+    ["dyn-surface-gravity", "M=5.972e24[kg], r=6371[km]", "g", 9.82, "the Earth"],
+    [
+      "en-orbit",
+      "m=1[kg], M=5.972e24[kg], r=6771[km]",
+      "E",
+      -29430000.0,
+      "the space station, per kilogram",
+    ],
+    ["mp-black-hole", "M=1.989e30[kg]", "Rs", 2954, "the Sun"],
+    ["dyn-banked-curve", "r=100[m], theta=31.3[deg]", "v", 24.4, "University Physics 1, 6.3"],
+    ["bm-inertia-rectangle", "b=2[in], h=4[in]", "Ia", 4.439940616875199e-6, "10.67 in^4"],
+    [
+      "bm-simple-uniform",
+      "w=100[lbf/ft], L=10[ft], Ey=1.6e6[psi], Ia=98.93[in^4]",
+      "dfl",
+      0.0036118799999999996,
+      "5wL^4/384EI by hand",
+    ],
+    [
+      "bm-fixed-centre",
+      "P=1000[N], L=4[m], Ey=200[GPa], Ia=1e-6[m^4]",
+      "dfl",
+      0.0016667,
+      "a quarter of the simple beam",
+    ],
+    ["bm-column", "Ey=200[GPa], Ia=1e-6[m^4], Kf=1, L=3[m]", "Pc", 219325, "pi^2 EI/L^2"],
+    ["st-hoop", "p=2[MPa], r=0.5[m], tw=10[mm]", "sh", 100000000.0, "pr/t"],
+    ["st-shear-modulus", "Ey=200[GPa], nu=0.3", "Gs", 76920000000.0, "steel"],
+    ["gf-temperature", "Ma=2, gamma=1.4, Tt=1[K]", "T", 0.55556, "isentropic flow table"],
+    ["gf-pressure", "Ma=2, gamma=1.4, pt=1[Pa]", "p", 0.1278, "isentropic flow table"],
+    ["gf-density", "Ma=2, gamma=1.4, rhot=1[kg/m^3]", "rho", 0.23005, "isentropic flow table"],
+    ["gf-area", "Ma=2, gamma=1.4, At=1[m^2]", "A", 1.6875, "isentropic flow table"],
+    [
+      "gf-choked",
+      "At=1[m^2], pt=101325[Pa], gamma=1.4, Rs=287.05[J/(kg*K)], Tt=288.15[K]",
+      "mdot",
+      241.2,
+      "0.6847 pt/sqrt(R Tt)",
+    ],
+    ["gf-shock-mach", "M1=2, gamma=1.4", "M2", 0.57735, "normal shock table"],
+    ["gf-shock-pressure", "M1=2, gamma=1.4, p1=1[Pa]", "p2", 4.5, "normal shock table"],
+    ["gf-shock-density", "M1=2, gamma=1.4, rho1=1[kg/m^3]", "rho2", 2.6667, "normal shock table"],
+    ["ht-log-mean", "dT1=80[K], dT2=20[K]", "dTm", 43.28, "60/ln 4"],
+    [
+      "ht-net-radiation",
+      "emis=0.97, A=1.5[m^2], T1=306.15[K], T2=295.15[K]",
+      "P",
+      98.7,
+      "a person in a room",
+    ],
+    [
+      "th-van-der-waals",
+      "n=1[mol], V=22.414[L], T=273.15[K], a=0.3640[Pa*m^6/mol^2], b=4.267e-5[m^3/mol]",
+      "p",
+      100810.0,
+      "carbon dioxide",
+    ],
+    ["th-free-path", "T=300[K], p=101325[Pa], r=1.85e-10[m]", "lam", 6.72e-8, "nitrogen"],
+    ["th-mean-speed", "T=300[K], M=28.0134[g/mol]", "va", 476.2, "nitrogen"],
+    ["es-point-field", "q=1[nC], r=1[m]", "Ef", 8.988, "the Coulomb constant"],
+    [
+      "es-accelerated",
+      "V=100[V], q=1.602177e-19[C], m=9.109384e-31[kg]",
+      "v",
+      5931000.0,
+      "an electron",
+    ],
+    ["es-sphere-capacitor", "r=6371[km]", "C", 0.0007089, "the Earth"],
+    ["mg-wire", "I=1[A], r=1[m]", "B", 2e-7, "the old definition of the ampere"],
+    ["mg-parallel", "I1=1[A], I2=1[A], d=1[m]", "fl", 2e-7, "the old definition of the ampere"],
+    ["mg-solenoid", "mur=1, Nt=300, I=2[A], L=0.1[m]", "B", 0.00754, "mu0 n I"],
+    [
+      "mg-hall",
+      "I=100[A], B=1.5[T], nq=5.9e28[1/m^3], d=1[cm]",
+      "VH",
+      1.587e-6,
+      "University Physics 2, 11.6",
+    ],
+    ["mp-time-dilation", "v=2.99e8[m/s], tau=1[s]", "dt", 13.75, "gamma"],
+    [
+      "mp-velocity-addition",
+      "up=224844343.5[m/s], v=224844343.5[m/s]",
+      "u",
+      287800760,
+      "two of 0.75 c give 0.96 c",
+    ],
+    [
+      "mp-energy",
+      "m=9.109384e-31[kg], v=296794533.4[m/s]",
+      "E",
+      5.804e-13,
+      "an electron, 3.62 MeV",
+    ],
+    ["mp-compton", "theta=90[deg]", "dl", 2.4263e-12, "the Compton wavelength"],
+    ["mp-rydberg", "n1=2, n2=3", "lambda", 6.561e-7, "the red line of hydrogen"],
+    ["mp-bohr-energy", "Z=1, n=1", "En", -2.1799e-18, "-13.6 eV"],
+    ["mp-electron-wavelength", "V=54[V]", "lambda", 1.669e-10, "Davisson and Germer"],
+    ["mp-box", "n=1, L=1[nm]", "E", 6.025e-20, "0.376 eV"],
+    ["mp-photon-wavelength", "lambda=500[nm]", "E", 3.973e-19, "2.48 eV"],
+    ["nu-half-life", "lam=1[1/s]", "Th", 0.693147, "ln 2"],
+    ["nu-half-lives", "N0=1000, t=17190[yr], Th=5730[yr]", "N", 125, "three half-lives"],
+    ["nu-binding", "Z=2, Nn=2, M=6.6446573e-27[kg]", "Eb", 4.533e-12, "helium-4, 28.3 MeV"],
+    [
+      "sc-built-in",
+      "T=300[K], Na=1e17[1/cm^3], Nd=1e15[1/cm^3], ni=1e10[1/cm^3]",
+      "Vbi",
+      0.714,
+      "0.0259 V ln 1e12",
+    ],
+    ["sc-thermal-noise", "T=300[K], R=1[kohm], df=1[Hz]", "vn", 4.07e-9, "4 nV"],
+    ["sc-led", "Eg=1.9[eV]", "lambda", 6.526e-7, "red"],
+    ["op-power", "f=0.5[m]", "P", 2, "two dioptres"],
+    [
+      "op-bragg",
+      "m=1, lambda=0.154056[nm], d=0.31356[nm]",
+      "theta",
+      0.24823,
+      "silicon 111 at 14.22 degrees",
+    ],
+    ["wv-sound-rod", "Ey=200[GPa], rho=7850[kg/m^3]", "v", 5048, "steel"],
+    ["ch-ph", "aH=1e-3", "pH", 3, "by definition"],
+    ["ch-nernst", "E0=1.10[V], T=298.15[K], Qr=100, n=2", "E", 1.0408, "0.0592/n per decade"],
+    ["ch-electrolysis", "M=63.546[g/mol], I=1[A], t=1[h], n=2", "m", 0.0011855, "copper"],
+    ["ch-osmosis", "c=0.3[mol/L], T=310.15[K]", "po", 773600.0, "blood, 7.6 atm"],
+    [
+      "ch-arrhenius-two",
+      "k1=1[1/s], T1=298.15[K], T2=308.15[K], Ea=52.9[kJ/mol]",
+      "k2",
+      2.0,
+      "twice as fast for 10 degrees",
+    ],
+    [
+      "ch-vapour-pressure",
+      "p1=101325[Pa], T1=373.15[K], T2=363.15[K], dH=40.7[kJ/mol]",
+      "p2",
+      70680.0,
+      "water at 90 degrees",
+    ],
+    ["geo-heron", "s=6[m], a=3[m], b=4[m], c=5[m]", "A", 6, "the 3 4 5 triangle"],
+    ["geo-ellipse-perimeter", "a=2[m], b=1[m]", "P", 9.6884, "the elliptic integral"],
+    ["geo-sector", "r=2[m], theta=90[deg]", "A", 3.14159, "a quarter circle"],
+    ["sol-cap", "r=1[m], h=1[m]", "V", 2.0944, "half a sphere"],
+    ["sol-frustum", "h=3[m], r1=2[m], r2=1[m]", "V", 21.991, "7 pi"],
+    ["sol-torus", "R=3[m], r=1[m]", "V", 59.218, "6 pi^2"],
+  ];
+  test.each(CASES)("%s from %s gives %s = %d (%s)", async (id, values, v, want) => {
+    const got = results(await str(`${lit(values)} ${lit(id)} ${lit(v)} "" eqlib:evaluate`));
+    expect(got.some((x) => Math.abs(x / want - 1) < 0.006)).toBe(true);
+  });
 });
 
 describe("units and defaults of the constants pack", () => {

@@ -369,7 +369,23 @@ thin-lens|Thin lens and its image|op-lens op-magnification||a thin lens and rays
 string-wave|Wave on a string|wv-speed wv-angular wv-string|v f lambda omega Ft mu|small periodic transverse waves on a flexible string
 ideal-gas|Ideal gas and its molecules|th-ideal th-kinetic th-rms|p V n R T K kB vr M|a dilute gas in equilibrium
 circle|Circle|geo-circle-area geo-circumference|A r Cc|a flat circle
-sphere|Sphere|geo-sphere-volume geo-sphere-area|V r A|a sphere" ;
+sphere|Sphere|geo-sphere-volume geo-sphere-area|V r A|a sphere
+turning|Turning with constant angular acceleration|rot-speed kin-rotation rot-speed-angle||the angular acceleration is constant
+elastic-collision|Head-on elastic collision|dyn-elastic-first dyn-elastic-second|m1 m2|a head-on collision that keeps the kinetic energy
+beam-centre|Rectangular beam with a load at the middle|bm-inertia-rectangle bm-simple-centre bm-simple-centre-moment bm-bending-stress|Ia b h dfl P L Ey M sb y|both ends rest on supports, bending only and a small deflection
+cantilever|Rectangular cantilever with a load at the end|bm-inertia-rectangle bm-cantilever-end bm-cantilever-end-slope bm-cantilever-end-moment bm-bending-stress|Ia b h dfl P L Ey theta M sb y|one end fixed and one free, bending only and a small deflection
+shaft|Twisted round shaft|st-polar-circle st-torsion st-twist|Jp do di tau Tq r theta L Gs|an elastic round shaft
+plane-stress|Principal stresses in a plane|st-max-shear st-stress-sum st-principal-shear st-von-mises|tm sv|plane stress in a ductile material
+isentropic-flow|Isentropic flow of a gas|gf-mach gf-sound gf-temperature gf-pressure gf-density|Ma v a gamma Rs T Tt p pt rho rhot|an ideal gas, reversible flow with no heat exchanged
+normal-shock|Normal shock wave|gf-shock-mach gf-shock-pressure gf-shock-density|M1 M2 gamma p1 p2 rho1 rho2|an ideal gas and M1 above 1
+magnetic-orbit|Charge circling in a magnetic field|mg-orbit mg-orbit-period|r m v q B Tp|a uniform field and speeds far below that of light
+transformer|Ideal transformer|el-transformer el-transformer-current|Vs Vp Ns Np Is Ip|an ideal transformer
+junction|Depletion layer of a junction|sc-built-in sc-depletion sc-junction-capacitance|Vbi kB T Na Nd ni q Wd eps C A|an abrupt junction with a reverse voltage
+mos-saturation|MOS transistor in saturation|sc-mos-saturation sc-mos-transconductance|Id mun Cox W mb L gm|a long channel and Vds above (Vgs-Vt)/mb
+fast-particle|Particle near the speed of light|mp-momentum mp-energy mp-energy-parts mp-energy-momentum|p m v c E K|any speed below that of light
+radioactivity|Decay of a radioactive sample|nu-half-life nu-decay nu-activity|Th lam N N0 t Ac|a large number of nuclei
+cell|Electrochemical cell|ch-nernst ch-cell-energy|R T Qr n F|a cell that delivers no current
+triangle|Triangle and its circles|geo-half-perimeter geo-heron geo-inscribed geo-circumscribed|s a b c A r R|a flat triangle" ;
 
 MEMO: _set-rows ( -- list )
   _set-table "\n" split [ "|" split ] map ;
