@@ -177,6 +177,7 @@ META: singular-values
   param part "values, all (u, s and v), or one factor on its own: u or v." ;
   expects "A matrix such as [[3.0, 1], [4, 2]]" ;
   see-also condition-number rank eigenvalues ;
+  alias svd ;
 ;
 
 \ ---- sizes ----
@@ -229,6 +230,7 @@ META: least-squares
   param what "solution, or residual for the errors b - a x." ;
   expects "The coefficients, a row for each equation: [[1, 1], [1, 2]]" ;
   see-also calc:solve condition-number ;
+  alias lsq ;
 ;
 
 \ ---- Fourier ----
@@ -244,4 +246,5 @@ META: fourier
   param direction "forward, or inverse to go back." ;
   expects "A vector such as [1.0 2 3 4], or a matrix" ;
   see-also calc:show-matrix ;
+  alias fft dft ;
 ;

@@ -405,7 +405,7 @@ META: chi-square
   } case statdata:show ;
 
 META: f-distribution
-  use-when "You want the p-value or critical value of an F test, such as an analysis of variance or two variances compared (approx mode)." ;
+  use-when "You want the p-value or critical value of an F test, such as an analysis of variance (ANOVA) or two variances compared (approx mode)." ;
   param what "cdf, sf, pdf or quantile." ;
   param df1 "Degrees of freedom of the variance above the line." ;
   param df2 "Degrees of freedom of the variance below the line." ;
@@ -503,6 +503,7 @@ META: combinations
   param repeats "Each thing can be chosen more than once." ;
   expects "One number, how many things there are, such as 52" ;
   see-also permutations factorial binomial ;
+  alias ncr choose ;
 ;
 
 : permutations ( n:str chosen:int=2 repeats:bool=false -- str )
@@ -516,6 +517,7 @@ META: permutations
   param repeats "Each thing can be used more than once." ;
   expects "One number, how many things there are, such as 8" ;
   see-also combinations factorial ;
+  alias npr ;
 ;
 
 : gamma ( x:str what:choice{value|log}=value -- str )
