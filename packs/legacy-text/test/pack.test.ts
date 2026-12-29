@@ -103,7 +103,13 @@ describe("the manifest (PACKS.md section 2.4)", () => {
     expect(manifestJson.channel).toBe("stable");
     expect(manifestJson.capabilities.effects).toEqual([]);
     expect(manifestJson.kinds ?? []).toEqual([]);
-    expect(manifestJson.vocabularies.map((v) => v.name)).toEqual(["uuencode", "xxencode", "yenc"]);
+    const names = (internal: boolean): string[] =>
+      manifestJson.vocabularies
+        .filter((v) => (v.internal ?? false) === internal)
+        .map((v) => v.name);
+    expect(names(false)).toEqual(["uuencode", "xxencode", "yenc"]);
+    // the shared helpers: callable from the pack's words, never in the catalogue
+    expect(names(true)).toEqual(["legacyutil"]);
   });
 
   test("the package exports what the registries and the page import", () => {

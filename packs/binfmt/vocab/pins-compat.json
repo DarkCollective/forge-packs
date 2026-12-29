@@ -1,0 +1,26 @@
+{
+  "bson:decode": [
+    "627c532b510c37416f8baa57053c9c7322fa9f4b744130259a960fbdd0882eff"
+  ],
+  "bson:decode-all": [
+    "c0108a309c74620f75ec513e8fe66136116605fc21bbea766b10824b7a952b96"
+  ],
+  "cpio:entry": [
+    "0bd6c731ba0009b70c6620f289500e11b75f36fca8bfbee1b6eb1cf22247aa76"
+  ],
+  "cpio:uncpio": [
+    "ab75f67d72b2e34affda8cb1e69b770b132e29c499c11bccfbfc522799d91e7a"
+  ],
+  "ion:decode": [
+    "51297a815caac3beae12e969180fc8ae6d8891ee170ec684e1faf4a72b4cc1d3"
+  ],
+  "macho:info": [
+    "b94e8c86a62e66b001d51f29fe818c169cd5dc9d57a251240a1364ca393e06ab"
+  ],
+  "pe:info": [
+    "d5207ab4606cf287d52a463352e36a8d9f96c67a06ed82202d94672d2edd2e35"
+  ],
+  "thrift:decode": [
+    "57b8fd42ab519f94b6ccd1dc0f52df3232da20c8c039f02a5ce33b7b4275737e"
+  ]
+}

@@ -40,12 +40,6 @@ MEMO: _directories ( -- list )
     "Reserved"
   } ;
 
-MEMO: _weekdays ( -- list )
-  { "Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat" } ;
-
-MEMO: _months ( -- list )
-  { "Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec" } ;
-
 \ ---- reading ----
 
 \ n bytes at p as an unsigned little-endian integer; E_COERCE when the data ends first.
@@ -122,19 +116,6 @@ MEMO: _months ( -- list )
 : _tline ( label:str value:str -- str )
   label label _tabs cat value cat "\n" cat ;
 
-\ ctime as objdump shows it: Sun Sep 13 12:26:40 2020, in UTC.
-: _ctime ( t:int -- str )
-  t 86400 div :> days
-  t 86400 mod :> tod
-  days util:civil-from-days :> d :> m :> y
-  _weekdays days 4 + 7 mod nth " " cat
-  _months m 1 - nth cat " " cat
-  d int>str 2 util:pad-left cat " " cat
-  tod 3600 div 2 util:zero-pad cat ":" cat
-  tod 60 div 60 mod 2 util:zero-pad cat ":" cat
-  tod 60 mod 2 util:zero-pad cat " " cat
-  y int>str cat ;
-
 \ ---- the DOS header (not in objdump) ----
 
 : _dos-line ( e:bytes label:str p:int -- str )
@@ -170,26 +151,23 @@ MEMO: _months ( -- list )
     [ vs rs min ]
   } cond ;
 
-: _bit? ( c:int m:int -- bool )
-  c m band 0 <> ;
-
 \ The BFD section flags in the order objdump prints them.
 : _sec-flags ( c:int ptr:int -- str )
-  c 32 _bit? c 64 _bit? or :> loaded
+  c 32 binutil:bit? c 64 binutil:bit? or :> loaded
   { }
   ptr 0 <> [ "CONTENTS" append ] when
-  loaded c 128 _bit? or [ "ALLOC" append ] when
+  loaded c 128 binutil:bit? or [ "ALLOC" append ] when
   loaded [ "LOAD" append ] when
-  c 16777216 _bit? [ "RELOC" append ] when
-  c 2147483648 _bit? not [ "READONLY" append ] when
-  c 32 _bit? c 536870912 _bit? or [ "CODE" append ] when
-  c 64 _bit? [ "DATA" append ] when
-  c 512 _bit? [ "DEBUGGING" append ] when
-  c 2 _bit? [ "NEVER_LOAD" append ] when
-  c 2048 _bit? [ "EXCLUDE" append ] when
-  c 268435456 _bit? [ "SHARED" append ] when
-  c 1073741824 _bit? not [ "NOREAD" append ] when
-  c 4096 _bit? [ "LINK_ONCE_DISCARD" append ] when
+  c 16777216 binutil:bit? [ "RELOC" append ] when
+  c 2147483648 binutil:bit? not [ "READONLY" append ] when
+  c 32 binutil:bit? c 536870912 binutil:bit? or [ "CODE" append ] when
+  c 64 binutil:bit? [ "DATA" append ] when
+  c 512 binutil:bit? [ "DEBUGGING" append ] when
+  c 2 binutil:bit? [ "NEVER_LOAD" append ] when
+  c 2048 binutil:bit? [ "EXCLUDE" append ] when
+  c 268435456 binutil:bit? [ "SHARED" append ] when
+  c 1073741824 binutil:bit? not [ "NOREAD" append ] when
+  c 4096 binutil:bit? [ "LINK_ONCE_DISCARD" append ] when
   ", " join ;
 
 \ The section alignment as a power of two: the IMAGE_SCN_ALIGN bits, else the default of BFD, 4 for the code and
@@ -240,54 +218,54 @@ MEMO: _months ( -- list )
 : _bfd-flags ( e:bytes -- int )
   e e _coff 18 + 2 _u :> c
   0
-  c 1 _bit? not [ 1 bor ] when
-  c 2 _bit? [ 258 bor ] when
-  c 4 _bit? not [ 4 bor ] when
-  c 512 _bit? not [ 8 bor ] when
+  c 1 binutil:bit? not [ 1 bor ] when
+  c 2 binutil:bit? [ 258 bor ] when
+  c 4 binutil:bit? not [ 4 bor ] when
+  c 512 binutil:bit? not [ 8 bor ] when
   e e _coff 12 + 4 _u 0 > [ 16 bor ] when
-  c 8 _bit? not [ 32 bor ] when ;
+  c 8 binutil:bit? not [ 32 bor ] when ;
 
 : _flag-names ( f:int -- str )
   { }
-  f 1 _bit? [ "HAS_RELOC" append ] when
-  f 2 _bit? [ "EXEC_P" append ] when
-  f 4 _bit? [ "HAS_LINENO" append ] when
-  f 8 _bit? [ "HAS_DEBUG" append ] when
-  f 16 _bit? [ "HAS_SYMS" append ] when
-  f 32 _bit? [ "HAS_LOCALS" append ] when
-  f 256 _bit? [ "D_PAGED" append ] when
+  f 1 binutil:bit? [ "HAS_RELOC" append ] when
+  f 2 binutil:bit? [ "EXEC_P" append ] when
+  f 4 binutil:bit? [ "HAS_LINENO" append ] when
+  f 8 binutil:bit? [ "HAS_DEBUG" append ] when
+  f 16 binutil:bit? [ "HAS_SYMS" append ] when
+  f 32 binutil:bit? [ "HAS_LOCALS" append ] when
+  f 256 binutil:bit? [ "D_PAGED" append ] when
   ", " join ;
 
 : _characteristics ( c:int -- str )
   "Characteristics 0x" c 16 int>str-radix cat "\n" cat
-  c 1 _bit? [ "\trelocations stripped\n" cat ] when
-  c 2 _bit? [ "\texecutable\n" cat ] when
-  c 4 _bit? [ "\tline numbers stripped\n" cat ] when
-  c 8 _bit? [ "\tsymbols stripped\n" cat ] when
-  c 32 _bit? [ "\tlarge address aware\n" cat ] when
-  c 128 _bit? [ "\tlittle endian\n" cat ] when
-  c 256 _bit? [ "\t32 bit words\n" cat ] when
-  c 512 _bit? [ "\tdebugging information removed\n" cat ] when
-  c 1024 _bit? [ "\tcopy to swap file if on removable media\n" cat ] when
-  c 2048 _bit? [ "\tcopy to swap file if on network media\n" cat ] when
-  c 4096 _bit? [ "\tsystem file\n" cat ] when
-  c 8192 _bit? [ "\tDLL\n" cat ] when
-  c 16384 _bit? [ "\trun only on uniprocessor machine\n" cat ] when
-  c 32768 _bit? [ "\tbig endian\n" cat ] when ;
+  c 1 binutil:bit? [ "\trelocations stripped\n" cat ] when
+  c 2 binutil:bit? [ "\texecutable\n" cat ] when
+  c 4 binutil:bit? [ "\tline numbers stripped\n" cat ] when
+  c 8 binutil:bit? [ "\tsymbols stripped\n" cat ] when
+  c 32 binutil:bit? [ "\tlarge address aware\n" cat ] when
+  c 128 binutil:bit? [ "\tlittle endian\n" cat ] when
+  c 256 binutil:bit? [ "\t32 bit words\n" cat ] when
+  c 512 binutil:bit? [ "\tdebugging information removed\n" cat ] when
+  c 1024 binutil:bit? [ "\tcopy to swap file if on removable media\n" cat ] when
+  c 2048 binutil:bit? [ "\tcopy to swap file if on network media\n" cat ] when
+  c 4096 binutil:bit? [ "\tsystem file\n" cat ] when
+  c 8192 binutil:bit? [ "\tDLL\n" cat ] when
+  c 16384 binutil:bit? [ "\trun only on uniprocessor machine\n" cat ] when
+  c 32768 binutil:bit? [ "\tbig endian\n" cat ] when ;
 
 : _dll-flags ( c:int -- str )
   ""
-  c 32 _bit? [ "\t\t\t\t\tHIGH_ENTROPY_VA\n" cat ] when
-  c 64 _bit? [ "\t\t\t\t\tDYNAMIC_BASE\n" cat ] when
-  c 128 _bit? [ "\t\t\t\t\tFORCE_INTEGRITY\n" cat ] when
-  c 256 _bit? [ "\t\t\t\t\tNX_COMPAT\n" cat ] when
-  c 512 _bit? [ "\t\t\t\t\tNO_ISOLATION\n" cat ] when
-  c 1024 _bit? [ "\t\t\t\t\tNO_SEH\n" cat ] when
-  c 2048 _bit? [ "\t\t\t\t\tNO_BIND\n" cat ] when
-  c 4096 _bit? [ "\t\t\t\t\tAPPCONTAINER\n" cat ] when
-  c 8192 _bit? [ "\t\t\t\t\tWDM_DRIVER\n" cat ] when
-  c 16384 _bit? [ "\t\t\t\t\tGUARD_CF\n" cat ] when
-  c 32768 _bit? [ "\t\t\t\t\tTERMINAL_SERVICE_AWARE\n" cat ] when ;
+  c 32 binutil:bit? [ "\t\t\t\t\tHIGH_ENTROPY_VA\n" cat ] when
+  c 64 binutil:bit? [ "\t\t\t\t\tDYNAMIC_BASE\n" cat ] when
+  c 128 binutil:bit? [ "\t\t\t\t\tFORCE_INTEGRITY\n" cat ] when
+  c 256 binutil:bit? [ "\t\t\t\t\tNX_COMPAT\n" cat ] when
+  c 512 binutil:bit? [ "\t\t\t\t\tNO_ISOLATION\n" cat ] when
+  c 1024 binutil:bit? [ "\t\t\t\t\tNO_SEH\n" cat ] when
+  c 2048 binutil:bit? [ "\t\t\t\t\tNO_BIND\n" cat ] when
+  c 4096 binutil:bit? [ "\t\t\t\t\tAPPCONTAINER\n" cat ] when
+  c 8192 binutil:bit? [ "\t\t\t\t\tWDM_DRIVER\n" cat ] when
+  c 16384 binutil:bit? [ "\t\t\t\t\tGUARD_CF\n" cat ] when
+  c 32768 binutil:bit? [ "\t\t\t\t\tTERMINAL_SERVICE_AWARE\n" cat ] when ;
 
 \ A 32-bit field of the optional header shown as 8 hex digits.
 : _f32 ( e:bytes a32:int a64:int -- str )
@@ -312,7 +290,7 @@ MEMO: _months ( -- list )
   s 8 _h _subsystems s 16 int>str-radix util:name-in-table dup len 0 = [ drop ] [ "\t" swap cat cat ] if ;
 
 : _opt-text ( e:bytes -- str )
-  "Time/Date" e e _coff 4 + 4 _u _ctime _tline
+  "Time/Date" e e _coff 4 + 4 _u binutil:ctime _tline
   "Magic" e _magic-text _tline cat
   "MajorLinkerVersion" e 2 2 1 _ofu int>str _tline cat
   "MinorLinkerVersion" e 3 3 1 _ofu int>str _tline cat
@@ -405,11 +383,6 @@ MEMO: _months ( -- list )
   e sec "ptr" get sec "size" get "the data of section " sec "name" get cat util:need-bytes
   e sec "ptr" get dup sec "size" get + slice ;
 
-\ The text up to the first NUL of d from `from` on, at most to `to`.
-: _cut ( d:bytes from:int to:int -- str )
-  from to >= [ "" ] [
-    d from to slice bytes>latin1 "\x00" split 0 nth ] if ;
-
 \ ---- imports (the layout of pe_print_idata of binutils) ----
 
 \ The five words of the descriptor at offset i of the section data.
@@ -446,7 +419,7 @@ MEMO: _months ( -- list )
   ] [
     low cx "adj" get - :> amt
     "\t" low 4 _h cat "\t " cat d amt 2 _u int>str 4 util:pad-left cat "  " cat
-    d amt 2 + cx "size" get _cut cat
+    d amt 2 + cx "size" get binutil:text-to-nul cat
   ] if
   bound 0 < [ ] [ "\t" bound 4 _h cat cat ] if
   "\n" cat ;
@@ -478,7 +451,7 @@ MEMO: _months ( -- list )
   " " i cx "adj" get + 8 _h cat "\t" cat
   hint 8 _h cat " " cat stamp 8 _h cat " " cat fwd 8 _h cat " " cat dll 8 _h cat " " cat first 8 _h cat "\n" cat
   d cx i _imp-stop? [ ] [
-    "\n\tDLL Name: " cat d dll cx "adj" get - cx "size" get _cut cat "\n" cat
+    "\n\tDLL Name: " cat d dll cx "adj" get - cx "size" get binutil:text-to-nul cat "\n" cat
     "\tvma:  Hint/Ord Member-Name Bound-To\n" cat
     d cx hint 0 = [ first ] [ hint ] if first stamp _thunks cat
     "\n" cat
@@ -518,7 +491,7 @@ MEMO: _months ( -- list )
     "\t[" i int>str 4 util:pad-left cat "] +base[" cat i cx "base" get + int>str 4 util:pad-left cat "] " cat
     member 4 _h cat " " cat
     member cx _in-sec? [
-      "Forwarder RVA -- " cat d member cx "adj" get - cx "size" get _cut cat "\n" cat
+      "Forwarder RVA -- " cat d member cx "adj" get - cx "size" get binutil:text-to-nul cat "\n" cat
     ] [ "Export RVA\n" cat ] if
   ] if ;
 
@@ -529,7 +502,7 @@ MEMO: _months ( -- list )
   name cx "adj" get - :> off
   off 0 < off cx "size" get >= or
   [ "<corrupt offset: " cat name 16 int>str-radix cat ">" cat ]
-  [ d off cx "size" get _cut cat ] if
+  [ d off cx "size" get binutil:text-to-nul cat ] if
   "\n" cat ;
 
 \ A table of count entries of esize bytes at the RVA: is it outside the section?
@@ -571,7 +544,7 @@ MEMO: _months ( -- list )
     "Time/Date stamp \t\t" d o 4 + 4 _u 16 int>str-radix "\n"
     "Major/Minor \t\t\t" d o 8 + 2 _u int>str "/" d o 10 + 2 _u int>str "\n"
     "Name \t\t\t\t" name aw _h
-    name cx _in-sec? [ " " d name cx "adj" get - cx "size" get _cut "\n" cat cat ] [ "(outside .edata section)\n" ] if
+    name cx _in-sec? [ " " d name cx "adj" get - cx "size" get binutil:text-to-nul "\n" cat cat ] [ "(outside .edata section)\n" ] if
     "Ordinal Base \t\t\t" base int>str "\n"
     "Number in:\n"
     "\tExport Address Table \t\t" nf 8 _h "\n"

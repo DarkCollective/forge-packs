@@ -12,6 +12,7 @@
   "requires": { "packApi": 1 },
   "vocabularies": [
     { "name": "ar" },
+    { "name": "binutil", "internal": true },
     { "name": "bson" },
     { "name": "cpio" },
     { "name": "elf" },

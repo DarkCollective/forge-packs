@@ -72,12 +72,6 @@ MEMO: _unescape ( -- bytes )
   data _shift translate bytes>latin1 _escape :> text
   [ 0 [ dup text len < ] [ text per rot _emit-line ] while drop ] collect-bytes ;
 
-: _check-name ( name:str -- )
-  name len 0 =
-  [ "the file name cannot be empty" fail-range ] when
-  name str>codes [ dup 32 < swap 127 = or ] any?
-  [ "the file name cannot contain a control character" fail-range ] when ;
-
 \ The CRC-32 of the data as eight lower case hex digits.
 : _crc ( data:bytes -- str )
   data "CRC-32" crc:checksum bytes>hex ;
@@ -85,7 +79,7 @@ MEMO: _unescape ( -- bytes )
 : encode ( data:bytes name:str="data" line-length:int[2..998]=128 framing:bool=true -- bytes )
   "Encode bytes as yEnc 1.3 text. Each byte plus 42 is written as one character, except that NUL, line feed, carriage return and = are written as = and the character plus 64 (and a tab, space or dot in the first column of a line and a tab or space in the last column of a full line, the same way). Lines are ended by a carriage return and a line feed and hold line-length characters, one more when that would split an escape. With framing the data are preceded by the line =ybegin line=<line-length> size=<size> name=<name> and followed by the line =yend size=<size> crc32=<CRC-32 of the data as eight hex digits>, as the yEnc 1.3 specification asks; without it only the data lines are given. The name is written as UTF-8. The empty input gives only the framing lines." doc
   "Encodings" category
-  name _check-name
+  name legacyutil:check-name
   data len :> n
   data line-length _lines :> body
   framing

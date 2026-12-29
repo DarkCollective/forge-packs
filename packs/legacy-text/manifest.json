@@ -9,7 +9,12 @@
   "channel": "stable",
   "licence": "Apache-2.0",
   "requires": { "packApi": 1 },
-  "vocabularies": [{ "name": "uuencode" }, { "name": "xxencode" }, { "name": "yenc" }],
+  "vocabularies": [
+    { "name": "legacyutil", "internal": true },
+    { "name": "uuencode" },
+    { "name": "xxencode" },
+    { "name": "yenc" }
+  ],
   "entries": { "worker": "src/worker.ts", "page": "src/page.ts" },
   "capabilities": { "effects": [] },
   "budget": { "total": 16000, "worker": 15000, "page": 1000 }
