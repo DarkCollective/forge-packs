@@ -17,6 +17,10 @@
       "name": "eqlib"
     },
     {
+      "name": "eqdata",
+      "internal": true
+    },
+    {
       "name": "eqform",
       "internal": true
     }

@@ -1,0 +1,15 @@
+{
+  "title": "How far does a beam bend, and how hard is it stressed?",
+  "summary": "Solve a set of linked equations for everything that is not given.",
+  "order": 20,
+  "tags": ["Forge", "Equation library"],
+  "input": {
+    "file": "beam.txt",
+    "format": "text",
+    "caption": "Size, load and stiffness with units"
+  },
+  "result": {
+    "view": "text",
+    "caption": "All the other quantities"
+  }
+}

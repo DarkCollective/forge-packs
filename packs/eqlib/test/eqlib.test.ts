@@ -58,7 +58,7 @@ interface Equation {
 
 /** The rows of the table, read from the vocabulary source: the words that read them are private. */
 const equations: Equation[] = (() => {
-  const fth = readFileSync(here("../vocab/eqlib.fth"), "utf8");
+  const fth = readFileSync(here("../vocab/eqdata.fth"), "utf8");
   const start = fth.indexOf('"', fth.indexOf("MEMO: _table")) + 1;
   return fth
     .slice(start, fth.indexOf('"', start))
@@ -286,7 +286,10 @@ const given = (e: Equation, values: Map<string, number>, omit: string): string =
     .join(", ");
 
 const results = (text: string): number[] =>
-  text.split("\n").map((l) => Number(/= ([^[]+)/.exec(l)?.[1]));
+  text
+    .split("\n")
+    .filter((l) => !l.startsWith("#"))
+    .map((l) => Number(/= ([^[]+)/.exec(l)?.[1]));
 
 describe("the table", () => {
   test("has 417 equations with distinct ids in 21 topics", () => {
@@ -377,7 +380,7 @@ describe("solving for each variable", () => {
     expect(text).toContain("thetac = asin(n2*n1^-1)");
     expect(text).toContain("thetac = 180-asin(n2*n1^-1)");
     expect(text).toContain("+ 360*k");
-    const degrees = await str(`"n1=2, n2=1" "op-critical" "thetac" "deg" eqlib:evaluate`, {
+    const degrees = await str(`"n1=2, n2=1" "op-critical" "thetac" "deg" "" eqlib:evaluate`, {
       "math.angle": "deg",
     });
     expect(results(degrees)[0]).toBeCloseTo(30, 9);
@@ -391,11 +394,17 @@ describe("solving for each variable", () => {
       for (const e of inUnit(angle)) {
         const values = consistent(e, seed++);
         for (const v of e.variables) {
-          const source = `${lit(given(e, values, v.name))} ${lit(e.id)} ${lit(v.name)} "" eqlib:evaluate`;
-          const r = await run(source, { "math.angle": angle });
-          failed.push(...unexpected(`${e.id} ${v.name}`, r));
-          if (!r.ok) continue;
           const want = values.get(v.name) as number;
+          // where there is no formula, evaluate searches from the guess
+          const unit = v.unit === "1" ? "" : `[${v.unit}]`;
+          const guess =
+            UNSOLVABLE[`${e.id} ${v.name}`] === undefined ? "" : `${want * 1.02}${unit}`;
+          const source = `${lit(given(e, values, v.name))} ${lit(e.id)} ${lit(v.name)} "" ${lit(guess)} eqlib:evaluate`;
+          const r = await run(source, { "math.angle": angle });
+          if (!r.ok) {
+            failed.push(`${e.id} ${v.name}: ${r.error.code}: ${r.error.message}`);
+            continue;
+          }
           const got = results(String((r.stack[0] as Value & { v: unknown }).v));
           if (!got.some((x) => Math.abs(x - want) <= 1e-6 * Math.abs(want))) {
             failed.push(`${e.id} ${v.name}: want ${want}, got ${got.join(" ")}`);
@@ -559,8 +568,44 @@ describe("values worked out elsewhere", () => {
     ["sol-torus", "R=3[m], r=1[m]", "V", 59.218, "6 pi^2"],
   ];
   test.each(CASES)("%s from %s gives %s = %d (%s)", async (id, values, v, want) => {
-    const got = results(await str(`${lit(values)} ${lit(id)} ${lit(v)} "" eqlib:evaluate`));
+    const got = results(await str(`${lit(values)} ${lit(id)} ${lit(v)} "" "" eqlib:evaluate`));
     expect(got.some((x) => Math.abs(x / want - 1) < 0.006)).toBe(true);
+  });
+});
+
+describe("results as values", () => {
+  test("a result, and a remark with it, is a value for the next equation", async () => {
+    const speed = `"p=1e-19[kg*m/s], m=1.67262192595e-27[kg]" "mp-momentum" "v" "" "" eqlib:evaluate`;
+    expect(await str(speed)).toContain("\n# no formula gives v");
+    const energy = `${speed} "\\nm=1.67262192595e-27[kg]" cat "mp-energy" "E" "" "" eqlib:evaluate`;
+    // sqrt((p c)^2 + (m c^2)^2)
+    const c = 299792458;
+    const want = Math.hypot(1e-19 * c, 1.67262192595e-27 * c * c);
+    expect(results(await str(energy))[0]! / want).toBeCloseTo(1, 9);
+  });
+
+  test.each(["rad", "deg"])("a set with angles is solved with math.angle %s", async (angle) => {
+    const text = await str(`"R=20[m], v0=20[m/s]" "projectile" "" eqlib:solve-set`, {
+      "math.angle": angle,
+    });
+    const turn = angle === "deg" ? 180 / Math.PI : 1;
+    // sin(2 theta) = R g / v0^2
+    const theta = Math.asin((20 * 9.80665) / 400) / 2;
+    const got = [...text.matchAll(/theta = ([\d.]+)\[(\w+)\]/g)];
+    expect(got.map((m) => m[2])).toEqual([angle, angle]);
+    expect(Number(got[0]?.[1])).toBeCloseTo(theta * turn, 9);
+    expect(Number(got[1]?.[1])).toBeCloseTo((Math.PI / 2 - theta) * turn, 9);
+    const given = await str(`"theta=30[deg], v0=20[m/s]" "projectile" "" eqlib:solve-set`, {
+      "math.angle": angle,
+    });
+    expect(Number(/H = ([\d.]+)/.exec(given)?.[1])).toBeCloseTo(100 / (2 * 9.80665), 9);
+  });
+
+  test("a guess chooses the solution of a set that is searched", async () => {
+    const at = async (guess: string): Promise<string> =>
+      str(`"pt=2[bar], p=1[bar], Ma=0.5" "isentropic-flow" ${lit(guess)} eqlib:solve-set`);
+    expect(await at("gamma=1.3")).toMatch(/gamma = [\d.]+\n/);
+    expect(await at("gamma=1.3")).toContain("# found by a search");
   });
 });
 
@@ -569,27 +614,27 @@ describe("units and defaults of the constants pack", () => {
   const e = 1.602176634e-19;
 
   test("evaluate reads eV for a value and for the result", async () => {
-    const energy = await str(`"f=5e14[Hz]" "wv-photon" "E" "eV" eqlib:evaluate`);
+    const energy = await str(`"f=5e14[Hz]" "wv-photon" "E" "eV" "" eqlib:evaluate`);
     expect(energy).toContain("[eV]");
     expect(results(energy)[0]).toBeCloseTo((h * 5e14) / e, 12);
-    const f = await str(`"E=2[eV]" "wv-photon" "f" "" eqlib:evaluate`);
+    const f = await str(`"E=2[eV]" "wv-photon" "f" "" "" eqlib:evaluate`);
     expect(results(f)[0]! / ((2 * e) / h)).toBeCloseTo(1, 12);
   });
 
   test("a unit nothing defines is still refused", async () => {
-    const r = await run(`"f=5[zz]" "wv-photon" "E" "" eqlib:evaluate`);
+    const r = await run(`"f=5[zz]" "wv-photon" "E" "" "" eqlib:evaluate`);
     expect(r.ok ? "ok" : r.error.message).toContain("unknown unit 'zz'");
   });
 
   test("the Wien constant has its default, and a given value overrides it", async () => {
-    const got = await str(`"T=5772[K]" "th-wien" "lambda" "" eqlib:evaluate`);
+    const got = await str(`"T=5772[K]" "th-wien" "lambda" "" "" eqlib:evaluate`);
     expect(results(got)[0]! / (2.897771955e-3 / 5772)).toBeCloseTo(1, 12);
-    const given = await str(`"T=2[K], b=6[m*K]" "th-wien" "lambda" "" eqlib:evaluate`);
+    const given = await str(`"T=2[K], b=6[m*K]" "th-wien" "lambda" "" "" eqlib:evaluate`);
     expect(results(given)[0]).toBe(3);
   });
 
   test("the Rayleigh limit is 1.22 lambda / D", async () => {
-    const got = await str(`"lambda=550[nm], D=0.1[m]" "op-rayleigh" "theta" "" eqlib:evaluate`);
+    const got = await str(`"lambda=550[nm], D=0.1[m]" "op-rayleigh" "theta" "" "" eqlib:evaluate`);
     expect(results(got)[0]! / ((1.22 * 550e-9) / 0.1)).toBeCloseTo(1, 12);
   });
 });

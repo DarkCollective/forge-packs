@@ -848,5 +848,279 @@
       "value": "D ~= (theta*(1.22*lambda)^-1)^-1  if lambda != 0 and theta*(1.22*lambda)^-1 != 0\nholds when: a circular aperture and a small angle",
       "enc": "utf8"
     }
+  },
+  {
+    "name": "a search where there is no formula",
+    "ref": "m v/sqrt(1-v^2/c^2)=p by hand: v=p c/sqrt(m^2 c^2+p^2)=5.8632e7 m/s",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "mp-momentum",
+      "var": "v"
+    },
+    "input": {
+      "value": "p=1e-19[kg*m/s], m=1.67262192595e-27[kg]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "v = 58631827.497825816[m/s]\n# no formula gives v: found by a search from 0, and there may be other values",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a search from a guess, in degrees",
+    "ref": "9.80665 (sin 28.766 - 0.2 cos 28.766) = 3.000",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "dyn-incline",
+      "var": "theta",
+      "to": "deg",
+      "guess": "20[deg]"
+    },
+    "input": {
+      "value": "a=3[m/s^2], mu=0.2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "theta = 28.765986233744222[deg]\n# no formula gives theta: found by a search from 20[deg], and there may be other values",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a line that starts with # is left out",
+    "ref": "hand: 3 + 2*4 = 11",
+    "op": "eqlib:evaluate",
+    "params": {
+      "id": "kin-velocity",
+      "var": "v"
+    },
+    "input": {
+      "value": "# x, y=1\nv0=3[m/s], a=2[m/s^2], t=4[s]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "v = 11[m/s]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the list of sets",
+    "ref": "the table of eqform",
+    "op": "eqlib:sets",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "straight-line  Motion with constant acceleration\nprojectile  Projectile over level ground\nmoving-mass  Force, momentum and energy of a moving mass\ncircular-orbit  Circular orbit\nspring  Mass on a spring\nseries-resistors  Two resistors in series\nparallel-resistors  Two resistors in parallel\nplate-capacitor  Parallel-plate capacitor\nac-series  Series circuit on alternating current\nthin-lens  Thin lens and its image\nstring-wave  Wave on a string\nideal-gas  Ideal gas and its molecules\ncircle  Circle\nsphere  Sphere\nturning  Turning with constant angular acceleration\nelastic-collision  Head-on elastic collision\nbeam-centre  Rectangular beam with a load at the middle\ncantilever  Rectangular cantilever with a load at the end\nshaft  Twisted round shaft\nplane-stress  Principal stresses in a plane\nisentropic-flow  Isentropic flow of a gas\nnormal-shock  Normal shock wave\nmagnetic-orbit  Charge circling in a magnetic field\ntransformer  Ideal transformer\njunction  Depletion layer of a junction\nmos-saturation  MOS transistor in saturation\nfast-particle  Particle near the speed of light\nradioactivity  Decay of a radioactive sample\ncell  Electrochemical cell\ntriangle  Triangle and its circles",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "List the linked equations",
+      "note": "Each line is the id of a set and its title."
+    }
+  },
+  {
+    "name": "one set",
+    "ref": "the table of eqform",
+    "op": "eqlib:sets",
+    "params": {},
+    "input": {
+      "value": " Straight-Line",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "straight-line  Motion with constant acceleration\nv=v0+a*t\ns=v0*t+a*t^2/2\nv^2=v0^2+2*a*s\ns=(v0+v)*t/2\nv: final velocity [m/s]\nv0: initial velocity [m/s]\na: acceleration [m/s^2]\nt: time [s]\ns: displacement [m]\nholds when: the acceleration is constant and the motion is along a straight line",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Look at one set",
+      "note": "Its equations, the letters they share and when they hold."
+    }
+  },
+  {
+    "name": "unknown set",
+    "ref": "the rule of eqlib:sets",
+    "op": "eqlib:sets",
+    "params": {},
+    "input": {
+      "value": "nope",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "two solutions",
+    "ref": "hand: 40 = 3t + t^2 gives t = 5 and t = -8",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "v0=3[m/s], a=2[m/s^2], s=40[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "# solution 1 of 2\nv = -13[m/s]\nt = -8[s]\n\n# solution 2 of 2\nv = 13[m/s]\nt = 5[s]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Solve for all the rest",
+      "note": "Two times fit the distance, so both solutions are given."
+    }
+  },
+  {
+    "name": "a triangle and its circles",
+    "ref": "hand: the 3 4 5 triangle",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "triangle"
+    },
+    "input": {
+      "value": "a=3[m], b=4[m], c=5[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "s = 6[m]\nA = 6[m^2]\nr = 1[m]\nR = 2.5[m]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "what is not fixed is named",
+    "ref": "hand: p = 2*5, K = 2*25/2",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "moving-mass"
+    },
+    "input": {
+      "value": "m=2[kg], v=5[m/s]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "p = 10[kg*m/s]\nK = 25[J]\n# not fixed by these values: F, a",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a name of no variable",
+    "ref": "the rule of eqlib:solve-set",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "t=4[s], q=1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a name twice",
+    "ref": "the rule of eqlib:solve-set",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "t=4[s], t=5[s]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no equals sign",
+    "ref": "the rule of eqlib:solve-set",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "t 4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no unit",
+    "ref": "the rule of eqlib:solve-set",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "t=4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "nothing given",
+    "ref": "the rule of eqlib:solve-set",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "an empty value",
+    "ref": "the rule of eqlib:solve-set",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "t=",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "values that do not fit",
+    "ref": "the rule of eqlib:solve-set",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "v0=1[m/s], v=1[m/s], a=1[m/s^2], t=5[s]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a unit of another dimension",
+    "ref": "the rule of qty:convert",
+    "op": "eqlib:solve-set",
+    "params": {
+      "set": "straight-line"
+    },
+    "input": {
+      "value": "t=4[kg]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_UNITS"
+    }
   }
 ]

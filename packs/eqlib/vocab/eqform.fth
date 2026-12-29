@@ -27,16 +27,16 @@ IN: eqform
 : library ( -- list )
   "The id, topic, title and text of every equation of eqlib." doc
   "Equations" category
-  eqlib:rows [ 0 4 slice ] map ;
+  eqdata:rows [ 0 4 slice ] map ;
 
 : describe ( id:str -- list )
   "An equation of eqlib as { equation holds-when source variables }, each variable { name unit description constant }." doc
   "Equations" category
   id lower :> n
-  eqlib:rows [ 0 nth n = ] filter :> hits
+  eqdata:rows [ 0 nth n = ] filter :> hits
   hits len 0 = [ "no equation " n cat fail-range ] when
   hits first :> row
-  { row 3 nth row 5 nth row 6 nth n eqlib:variables } ;
+  { row 3 nth row 5 nth row 6 nth n eqdata:variables } ;
 
 \ ---- a written equation ----
 
@@ -64,7 +64,7 @@ IN: eqform
 
 \ A value as a decimal, keeping its unit.
 : _decimal ( x:any -- any )
-  x _quantity? [ x qty:value math:>num x qty:unit eqlib:units qty:make-with ] [ x math:>num ] if ;
+  x _quantity? [ x qty:value math:>num x qty:unit eqdata:units qty:make-with ] [ x math:>num ] if ;
 
 : _real ( x:any -- any )
   [ x math:re math:>num x ] [ drop x math:>num dup math:re swap ] try :> z :> re
@@ -101,7 +101,7 @@ IN: eqform
 
 \ The same where the unknown v is t of the unit.
 : _gap ( l:any r:any v:str env:record unit:str t:num -- any )
-  l r env v unit "1" = [ t ] [ t unit eqlib:units qty:make-with ] if put _apart ;
+  l r env v unit "1" = [ t ] [ t unit eqdata:units qty:make-with ] if put _apart ;
 
 : _two ( a:any b:any -- list ) { a b } ;
 
@@ -202,19 +202,19 @@ IN: eqform
   u "N*m" = u "*" index-of 0 < u "/" index-of 0 < and u "^" index-of 0 < and or [ x ] [
     _named-units x [
       :> name :> acc
-      acc qty:unit u <> [ acc ] [ [ x name eqlib:units qty:convert-with ] [ drop x ] try ] if
+      acc qty:unit u <> [ acc ] [ [ x name eqdata:units qty:convert-with ] [ drop x ] try ] if
     ] reduce
   ] if ;
 
 \ A value in the unit `to`, when one is asked for.
 : _in-unit ( x:any to:str -- any )
-  to len 0 = [ x ] [ x to eqlib:units qty:convert-with ] if ;
+  to len 0 = [ x ] [ x to eqdata:units qty:convert-with ] if ;
 
 \ The guess as a number of the unit, or 0.0 when there is none.
 : _guess-in ( guess:str unit:str -- num )
   {
     [ guess len 0 = ] [ 0.0 ]
-    [ guess "[" index-of 0 >= ] [ guess eqlib:quantity unit eqlib:units qty:convert-with qty:value math:>num ]
+    [ guess "[" index-of 0 >= ] [ guess eqdata:quantity unit eqdata:units qty:convert-with qty:value math:>num ]
     [ guess sym:parse { } >record sym:eval math:>num ]
   } cond ;
 
@@ -228,12 +228,12 @@ IN: eqform
     sides first sym:parse :> l
     sides second sym:parse :> r
     [ :> t l r v env "1" t _gap ] guess util:trim-space unit _guess-in v _search
-  ] eqlib:numbers :> got
+  ] eqdata:numbers :> got
   got "unit" get :> unit
   got "method" get
   got "values" get [
     :> x
-    unit "1" = [ x ] [ x unit eqlib:units qty:make-with ] if want _in-unit { } _answer
+    unit "1" = [ x ] [ x unit eqdata:units qty:make-with ] if want _in-unit { } _answer
   ] map { } _result ;
 
 \ The values of a written equation: a record of name to quantity, number or expression.
@@ -243,7 +243,7 @@ IN: eqform
     item first :> name
     item second util:trim-space :> t
     t len 0 = [ acc ] [
-      acc name t "[" index-of 0 >= [ t eqlib:quantity ] [ t sym:parse { } >record sym:eval ] if put
+      acc name t "[" index-of 0 >= [ t eqdata:quantity ] [ t sym:parse { } >record sym:eval ] if put
     ] if
   ] reduce ;
 
@@ -311,7 +311,7 @@ IN: eqform
   guess to units var _guess-unit :> unit
   env keys { } >record [ :> k :> acc acc k env k get _decimal put ] reduce :> numbers
   [ :> t l r var numbers unit t _gap ] guess unit _guess-in var _search :> x
-  "search" { } unit "1" = [ x ] [ x unit eqlib:units qty:make-with ] if to _in-unit { } _answer append { } _result ;
+  "search" { } unit "1" = [ x ] [ x unit eqdata:units qty:make-with ] if to _in-unit { } _answer append { } _result ;
 
 \ When the numbers leave no solution, the letters may: solve:isolate takes a coefficient below 1e-12, such as G, for 0.
 : _lettered-answers ( res:record l:any r:any var:str env:record -- record )
@@ -392,7 +392,7 @@ MEMO: _set-rows ( -- list )
 
 : _set ( id:str -- list )
   _set-rows [ first id = ] filter :> hits
-  hits len 0 = [ "no set " id cat fail-range ] when
+  hits len 0 = [ "no set " id cat ": see eqlib:sets" cat fail-range ] when
   hits first ;
 
 : sets ( -- list )
@@ -405,7 +405,7 @@ MEMO: _set-rows ( -- list )
 
 \ The variables of a set, each once, with the meaning it has where it stands first.
 : _set-variables ( ids:list -- list )
-  ids [ eqlib:variables ] map _joined { } [
+  ids [ eqdata:variables ] map _joined { } [
     :> v :> acc
     acc [ first v first = ] any? [ acc ] [ acc v append ] if
   ] reduce ;
@@ -522,7 +522,7 @@ MEMO: _set-rows ( -- list )
     positive start 0.0 > and [
       [ :> u u 700.0 > [ false ] [ l r v numbers unit u exp _gap ] if ] start ln v _search exp
     ] [ [ :> t l r v numbers unit t _gap ] start v _search ] if :> x
-    unit "1" = [ x ] [ x unit eqlib:units qty:make-with ] if :> value
+    unit "1" = [ x ] [ x unit eqdata:units qty:make-with ] if :> value
     { value }
   ] [ drop false ] try ;
 
@@ -839,31 +839,41 @@ MEMO: _set-rows ( -- list )
     [ env solve-in call ] [ drop env _in-base solve-in call ] try
   ] if ;
 
+\ Whether the angles of a set have to be in degrees, because the run reads the argument of a sine so.
+: _degrees? ( ids:list -- bool )
+  math:angle "deg" = ids [ describe first :> eq { "sin(" "cos(" "tan(" } [ eq swap index-of 0 >= ] any? ] any? and ;
+
+\ The number of a variable { name unit ... } as the run needs it.
+: _turned ( n:num v:list turn:bool -- num )
+  turn v second "rad" = and [ n 180.0 * pi / ] [ n ] if ;
+
 \ The number of a variable of a ready set as a quantity, an angle in the unit asked for.
-: _as-quantity ( vars:list angle:str name:str x:any -- any )
+: _as-quantity ( vars:list angle:str turn:bool name:str x:any -- any )
   vars [ first name = ] filter first second :> unit
-  x math:>num :> n
+  x math:>num :> found
+  unit "rad" = turn and [ found pi * 180.0 / ] [ found ] if :> n
   {
     [ unit "1" = ] [ n ]
-    [ unit "rad" = angle "deg" = and ] [ n 180.0 * pi / "deg" eqlib:units qty:make-with ]
-    [ n unit eqlib:units qty:make-with ]
+    [ unit "rad" = angle "deg" = and ] [ n 180.0 * pi / "deg" eqdata:units qty:make-with ]
+    [ n unit eqdata:units qty:make-with ]
   } cond ;
 
 : known-set ( id:str given:list guesses:list angle:str -- list )
-  "A ready set solved for every variable that has no value, as eqform:written-set does. The calculation is in decimals of the units of the variables, with math.angle as rad; the angles found are given in the unit `angle`." doc
+  "A ready set solved for every variable that has no value, as eqform:written-set does. The calculation is in decimals of the units of the variables; the angles found are given in the unit `angle`." doc
   "Equations" category
   id _set :> set
   set 2 nth util:words :> ids
   ids _set-variables :> vars
+  ids _degrees? :> turn
   given _texts :> have
   vars [ :> v have v first has-key? v 3 nth len 0 > or ] filter { } >record [
     :> v :> acc
-    acc v first have v first has-key? [ have v first get ] [ "" ] if v eqlib:number put
+    acc v first have v first has-key? [ have v first get ] [ "" ] if v eqdata:number v turn _turned put
   ] reduce :> env
   guesses _texts :> texts
   vars [ :> v texts v first has-key? ] filter { } >record [
     :> v :> acc
-    acc v first texts v first get v eqlib:number value:to-text put
+    acc v first texts v first get v eqdata:number v turn _turned value:to-text put
   ] reduce :> starts
   ids [ describe first ] map set 3 nth util:words starts _problem env vars [ first ] map
-  [ :> x :> n vars angle n x _as-quantity ] _solved-set ;
+  [ :> x :> n vars angle turn n x _as-quantity ] _solved-set ;
