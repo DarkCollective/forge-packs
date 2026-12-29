@@ -426,5 +426,643 @@
     "expect": {
       "error": "E_COERCE"
     }
+  },
+  {
+    "name": "all three factors",
+    "ref": "hand: row 2 minus 3 times row 1",
+    "op": "linalg:lu",
+    "params": {},
+    "input": {
+      "value": "[[2, 1], [6, 8]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "p: [[1, 0], [0, 1]]\nl: [[1, 0], [3, 1]]\nu: [[2, 1], [0, 5]]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Factor a matrix into triangles",
+      "note": "Row 2 minus 3 times row 1 clears the corner: the 3 goes into l and what is left into u. Multiply l by u to get the matrix back."
+    }
+  },
+  {
+    "name": "a zero pivot exchanges two rows",
+    "ref": "hand: the rows change places",
+    "op": "linalg:lu",
+    "params": {
+      "part": "p"
+    },
+    "input": {
+      "value": "[[0, 1], [2, 3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[0, 1], [1, 0]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "fractions stay exact",
+    "ref": "hand: 1/3 of row 1 is taken from row 2",
+    "op": "linalg:lu",
+    "params": {
+      "part": "u"
+    },
+    "input": {
+      "value": "[[3, 1], [1, 1]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[3, 1], [0, 2/3]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "more columns than rows",
+    "ref": "hand: row 2 minus 4 times row 1",
+    "op": "linalg:lu",
+    "params": {
+      "part": "u"
+    },
+    "input": {
+      "value": "[[1, 2, 3], [4, 5, 6]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[1, 2, 3], [0, -3, -6]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "dependent rows leave a zero row",
+    "ref": "hand: row 2 = 2 * row 1",
+    "op": "linalg:lu",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [2, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "p: [[1, 0], [0, 1]]\nl: [[1, 0], [2, 1]]\nu: [[1, 2], [0, 0]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decimals take the largest pivot",
+    "ref": "hand: 4 is larger than 2",
+    "op": "linalg:lu",
+    "params": {
+      "part": "l"
+    },
+    "input": {
+      "value": "[[2.0, 1], [4, 1]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[1.0, 0.0], [0.5, 1.0]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "the text form of a matrix needs [",
+    "op": "linalg:lu",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a 3-4-5 column",
+    "ref": "hand: the first column has length 5; r12 = (3*1+4*2)/5",
+    "op": "linalg:qr",
+    "params": {
+      "part": "q"
+    },
+    "input": {
+      "value": "[[3.0], [4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[0.6000000000000001, -0.8], [0.8, 0.6]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the triangle of a diagonal matrix",
+    "ref": "hand: q is the identity",
+    "op": "linalg:qr",
+    "params": {},
+    "input": {
+      "value": "[[2.0, 0], [0, 3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "q: [[1.0, 0.0], [0.0, 1.0]]\nr: [[2.0, 0.0], [0.0, 3.0]]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Factor a matrix with right angles",
+      "note": "The columns already stand at right angles, so q is the identity. One decimal cell makes the whole answer decimal."
+    }
+  },
+  {
+    "name": "an exact matrix in exact mode",
+    "ref": "the lengths are square roots",
+    "op": "linalg:qr",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not a matrix",
+    "ref": "the text form of a matrix needs [",
+    "op": "linalg:qr",
+    "params": {},
+    "input": {
+      "value": "1, 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a diagonal matrix",
+    "ref": "hand: the sizes of the diagonal, largest first",
+    "op": "linalg:singular-values",
+    "params": {},
+    "input": {
+      "value": "[[2.0, 0], [0, -3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3.0\n2.0",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "How far a matrix stretches",
+      "note": "A diagonal matrix stretches each axis by the size of its cell: 3 along the second and 2 along the first."
+    }
+  },
+  {
+    "name": "dependent rows have a zero",
+    "ref": "hand: the length of (1, 2) times the length of (1, 2)",
+    "op": "linalg:singular-values",
+    "params": {},
+    "input": {
+      "value": "[[1.0, 2], [2, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5.0\n0.0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a column",
+    "ref": "hand: its length",
+    "op": "linalg:singular-values",
+    "params": {},
+    "input": {
+      "value": "[[3.0], [4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5.0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an exact matrix in exact mode",
+    "ref": "singular values are square roots",
+    "op": "linalg:singular-values",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "the text form of a matrix needs [",
+    "op": "linalg:singular-values",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "the largest column sum",
+    "ref": "hand: 2 + 4",
+    "op": "linalg:matrix-norm",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "One number for the size of a matrix",
+      "note": "The second column adds up to 6, the first only to 4."
+    }
+  },
+  {
+    "name": "the largest row sum, with signs dropped",
+    "ref": "hand: 3 + 4",
+    "op": "linalg:matrix-norm",
+    "params": {
+      "kind": "row"
+    },
+    "input": {
+      "value": "[[1, 2], [-3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "7",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the root of the sum of the squares",
+    "ref": "hand: 1 + 4 + 4 + 16 = 25",
+    "op": "linalg:matrix-norm",
+    "params": {
+      "kind": "frobenius"
+    },
+    "input": {
+      "value": "[[1.0, 2], [2, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5.0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the largest stretch",
+    "ref": "hand: the larger size on the diagonal",
+    "op": "linalg:matrix-norm",
+    "params": {
+      "kind": "spectral"
+    },
+    "input": {
+      "value": "[[2.0, 0], [0, -3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "3.0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "fractions",
+    "ref": "hand: 1/2 + 1/3",
+    "op": "linalg:matrix-norm",
+    "params": {},
+    "input": {
+      "value": "[[1/2], [-1/3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "5/6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "the text form of a matrix needs [",
+    "op": "linalg:matrix-norm",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a small matrix",
+    "ref": "hand: 6 times 7/2, the column norms of the matrix and its inverse [[-2, 1], [3/2, -1/2]]",
+    "op": "linalg:condition-number",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "21",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "How far to trust a solution",
+      "note": "An error in the right-hand side can grow up to 21 times: about one digit of the answer."
+    }
+  },
+  {
+    "name": "the identity is best",
+    "ref": "hand: 1 times 1",
+    "op": "linalg:condition-number",
+    "params": {
+      "norm": "row"
+    },
+    "input": {
+      "value": "[[1, 0], [0, 1]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the Hilbert matrix of 3 rows",
+    "ref": "the published value of the 1-norm condition number, 748",
+    "op": "linalg:condition-number",
+    "params": {},
+    "input": {
+      "value": "[[1, 1/2, 1/3], [1/2, 1/3, 1/4], [1/3, 1/4, 1/5]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "748",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A matrix that spoils digits",
+      "note": "Nearly parallel rows make this small matrix lose almost three digits."
+    }
+  },
+  {
+    "name": "spectral: the ratio of the stretches",
+    "ref": "hand: 4 / 2",
+    "op": "linalg:condition-number",
+    "params": {
+      "norm": "spectral"
+    },
+    "input": {
+      "value": "[[2.0, 0], [0, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2.0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a singular matrix",
+    "ref": "hand: row 2 = 2 * row 1",
+    "op": "linalg:condition-number",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [2, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not square",
+    "ref": "no inverse",
+    "op": "linalg:condition-number",
+    "params": {},
+    "input": {
+      "value": "[[1, 2]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the best line through three points",
+    "ref": "hand: the normal equations 3a + 6b = 5, 6a + 14b = 11",
+    "op": "linalg:least-squares",
+    "params": {
+      "b": "[1 2 2]"
+    },
+    "input": {
+      "value": "[[1, 1], [1, 2], [1, 3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[2/3 1/2]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Fit a line exactly",
+      "note": "No line goes through (1, 1), (2, 2) and (3, 2). The closest one is y = 2/3 + x/2."
+    }
+  },
+  {
+    "name": "what the line misses",
+    "ref": "hand: 1 - 7/6, 2 - 5/3, 2 - 13/6",
+    "op": "linalg:least-squares",
+    "params": {
+      "b": "[1 2 2]",
+      "what": "residual"
+    },
+    "input": {
+      "value": "[[1, 1], [1, 2], [1, 3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[-1/6 1/3 -1/6]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "See the errors that are left",
+      "note": "The line passes 1/6 above the first and last points and 1/3 below the middle one."
+    }
+  },
+  {
+    "name": "one equation, two unknowns: the shortest",
+    "ref": "hand: the nearest point of x + 2y = 5 to the origin",
+    "op": "linalg:least-squares",
+    "params": {
+      "b": "[5]"
+    },
+    "input": {
+      "value": "[[1, 2]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[1 2]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "dependent rows that contradict",
+    "ref": "SymPy 1.14: Matrix.pinv times b",
+    "op": "linalg:least-squares",
+    "params": {
+      "b": "[1 1]"
+    },
+    "input": {
+      "value": "[[1, 2], [2, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[3/25 6/25]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "two systems at once",
+    "ref": "hand: the inverse of a diagonal matrix",
+    "op": "linalg:least-squares",
+    "params": {
+      "b": "[[2, 4], [3, 6]]"
+    },
+    "input": {
+      "value": "[[2, 0], [0, 3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[1, 2], [1, 2]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a right-hand side of another length",
+    "ref": "2 rows and 3 numbers",
+    "op": "linalg:least-squares",
+    "params": {
+      "b": "[1 2 3]"
+    },
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "one pulse holds every frequency alike",
+    "ref": "hand: every term is 1",
+    "op": "linalg:fourier",
+    "params": {},
+    "input": {
+      "value": "[1 0 0 0]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[1 1 1 1]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "The frequencies of a pulse",
+      "note": "A single pulse is made of every frequency in equal parts."
+    }
+  },
+  {
+    "name": "four samples of a wave",
+    "ref": "hand: sums with 1, -i, -1, i",
+    "op": "linalg:fourier",
+    "params": {},
+    "input": {
+      "value": "[0 1 0 -1]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[0 -2i 0 2i]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Find the frequency of a wave",
+      "note": "One full wave in four samples: only the terms for frequency 1 and its mirror are not zero."
+    }
+  },
+  {
+    "name": "and back",
+    "ref": "hand: the inverse of the vector before",
+    "op": "linalg:fourier",
+    "params": {
+      "direction": "inverse"
+    },
+    "input": {
+      "value": "[0 -2i 0 2i]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[0 1 0 -1]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a matrix, both ways",
+    "ref": "hand: the sum, and the differences",
+    "op": "linalg:fourier",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[10, -2], [-4, 0]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decimals",
+    "ref": "hand: 3 + 1 and 3 - 1",
+    "op": "linalg:fourier",
+    "params": {},
+    "input": {
+      "value": "[3.0 1]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[4.0 2.0]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "three exact numbers in exact mode",
+    "ref": "the third roots of 1 hold the root of 3",
+    "op": "linalg:fourier",
+    "params": {},
+    "input": {
+      "value": "[1 2 3]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "the text form of a matrix needs [",
+    "op": "linalg:fourier",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
   }
 ]

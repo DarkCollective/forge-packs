@@ -5,7 +5,8 @@
 \
 \   count total mean median mode minimum maximum data-range quantile variance standard-deviation frequencies summary
 \   covariance correlation regression residuals polynomial-fit multiple-regression curve-fit curve-predict
-\   normal student-t chi-square binomial poisson mean-interval proportion-interval
+\   normal student-t chi-square f-distribution binomial poisson mean-interval proportion-interval
+\   factorial combinations permutations gamma
 IN: statistics
 
 USING: statdata ;
@@ -390,6 +391,27 @@ META: chi-square
   param df "Degrees of freedom." ;
 ;
 
+: f-distribution ( x:str what:choice{cdf|sf|pdf|quantile}=cdf df1:str="1" df2:str="1" -- str )
+  "The F distribution (Fisher and Snedecor) of a ratio of two variances, with df1 degrees of freedom above the line and df2 below it (each 1/10 to 1000000). what is cdf, sf (the upper tail, the p-value of an F test), pdf or quantile (x is then a probability from 0 to below 1). It needs the option \"Exact or approximate\" (math.mode) set to approx unless the result has an exact form (0 at x of 0 or less). Measured relative error for the arguments as rounded to floats: tails, pdf and quantile under 2e-13 up to 100 degrees of freedom and under 1e-10 up to 1000000. A quantile under the smallest float is 0. Bad df or probability, or the density at 0 with df1 below 2, is E_RANGE." doc
+  "Statistics" category
+  x "the input" _param :> v
+  df1 "the degrees of freedom df1" _param :> m
+  df2 "the degrees of freedom df2" _param :> n
+  what {
+    "pdf" [ v m n statdist:f-pdf ]
+    "cdf" [ v m n statdist:f-cdf ]
+    "sf" [ v m n statdist:f-sf ]
+    [ v m n statdist:f-quantile ]
+  } case statdata:show ;
+
+META: f-distribution
+  use-when "You want the p-value or critical value of an F test, such as an analysis of variance (ANOVA) or two variances compared (approx mode)." ;
+  param what "cdf, sf, pdf or quantile." ;
+  param df1 "Degrees of freedom of the variance above the line." ;
+  param df2 "Degrees of freedom of the variance below the line." ;
+  expects "One number: the F ratio, or a probability for quantile" ;
+;
+
 : binomial ( k:str what:choice{pmf|cdf|sf|quantile}=pmf n:str="10" p:str="1/2" -- str )
   "The binomial distribution of the number of successes in n trials (0 to 1000000) of probability p. what is pmf (exactly k), cdf (at most k), sf (more than k) or quantile (k is then a probability from 0 to 1, and the answer the least count reaching it). For a fraction p and n of at most 1000 every answer is an exact fraction, in either mode; above 1000 it needs the option \"Exact or approximate\" (math.mode) set to approx and is a decimal (measured relative error under 2e-10 up to 1000000 trials, for the smaller of p and 1 - p as rounded to a float). Bad n or p is E_RANGE." doc
   "Statistics" category
@@ -455,4 +477,58 @@ META: proportion-interval
   param trials "The number of trials." ;
   param method "wilson or clopper-pearson." ;
   param level "The confidence level, such as 0.95." ;
+;
+
+\ ---- counting ----
+
+: factorial ( n:str -- str )
+  "n!, the product of the whole numbers from 1 to n: 5 gives 120, and 0 gives 1. It is the number of orders that n things can be put in. Exact for a whole n up to 5000. For any other number it is gamma(n + 1), a decimal, which needs the option \"Exact or approximate\" (math.mode) set to approx; that ends at 170.6, where the result is beyond the largest float. A negative whole number is E_RANGE." doc
+  "Statistics" category
+  n "the input" _param statcount:factorial statdata:show ;
+
+META: factorial
+  use-when "You want n!, the number of orders of n things." ;
+  expects "One number, such as 5" ;
+  see-also permutations combinations gamma ;
+;
+
+: combinations ( n:str chosen:int=2 repeats:bool=false -- str )
+  "The number of ways to choose some of n things when the order does not matter: 5 cards of 52 is 2598960. With repeats each thing can be chosen as often as wanted. Always exact. n is 0 to 1000000000000, and the smaller of chosen and n - chosen at most 5000; more is E_RANGE. Choosing more than there are, without repeats, is 0." doc
+  "Statistics" category
+  n "the number of things" _whole chosen repeats statcount:combinations int>str ;
+
+META: combinations
+  use-when "You want to count hands of cards, lottery tickets, teams or pairs, where the order does not matter." ;
+  param chosen "How many are chosen." ;
+  param repeats "Each thing can be chosen more than once." ;
+  expects "One number, how many things there are, such as 52" ;
+  see-also permutations factorial binomial ;
+  alias ncr choose ;
+;
+
+: permutations ( n:str chosen:int=2 repeats:bool=false -- str )
+  "The number of ways to put some of n things in a row, where the order matters: the first 3 places of 8 runners can fall 336 ways. With repeats each thing can be used as often as wanted: 4 digits of 10 make 10000 codes. Always exact. n is 0 to 1000000000000 and chosen at most 5000; more is E_RANGE. Choosing more than there are, without repeats, is 0." doc
+  "Statistics" category
+  n "the number of things" _whole chosen repeats statcount:permutations int>str ;
+
+META: permutations
+  use-when "You want to count finishing orders, seatings, codes or passwords, where the order matters." ;
+  param chosen "How many places are filled." ;
+  param repeats "Each thing can be used more than once." ;
+  expects "One number, how many things there are, such as 8" ;
+  see-also combinations factorial ;
+  alias npr ;
+;
+
+: gamma ( x:str what:choice{value|log}=value -- str )
+  "The gamma function, which fills in the factorial between the whole numbers: gamma(x) is (x - 1)! for a whole x, so 5 gives 24. That is exact up to 5001. Any other x gives a decimal and needs the option \"Exact or approximate\" (math.mode) set to approx. what set to log gives the natural logarithm of the size of gamma(x), for numbers whose gamma is beyond the largest float (from 171.63 up). Measured relative error under 2e-13; for log it is under 1e-12 of the larger of 1 and the result. Zero and the negative whole numbers, where gamma has no value, are E_RANGE." doc
+  "Statistics" category
+  x "the input" _param
+  what "log" = [ statcount:ln-gamma ] [ statcount:gamma ] if statdata:show ;
+
+META: gamma
+  use-when "You want a factorial between whole numbers, or the logarithm of a very large factorial." ;
+  param what "value, or log for the natural logarithm of its size." ;
+  expects "One number, such as 1/2" ;
+  see-also factorial ;
 ;

@@ -11,15 +11,28 @@
 \   la:null-basis  ( rows:list tol:num -- list )          a basis of the null space, one list for each vector
 \   la:eigenvalues ( m:ext{matrix} -- list )              { value multiplicity } pairs in ascending order
 \   la:eigenspaces ( m:ext{matrix} -- list )              { value multiplicity vectors } triples in the same order
+\   la:lu            ( rows:list -- list )                { p l u } with p a = l u
+\   la:qr            ( rows:list -- list )                { q r } with a = q r
+\   la:svd           ( rows:list -- list )                { u s v } with a = u diag(s) v*
+\   la:size-of       ( rows:list kind:str -- any )        the column, row, Frobenius or spectral norm
+\   la:condition     ( rows:list kind:str -- any )        the condition number in one of these norms
+\   la:least-squares ( a:list b:list -- list )            the shortest x for which a x is nearest to b
+\   la:fourier       ( rows:list inverse:bool -- list )   the discrete Fourier transform, of rows and then of columns
+\
+\ The factors of LU are exact for exact cells. QR and singular values have square roots, so they are decimals: QR by
+\ rotations, singular values by the one-sided Jacobi method (Golub and Van Loan, sections 3.4, 5.2.5 and 8.6.3).
 IN: la
 
 \ The most rows or columns of elimination, and of the eigenvalue ops.
 64 CONSTANT max-size
 12 CONSTANT max-eigen-size
+32 CONSTANT max-qr-size
 
 \ ---- cells ----
 
 : _two ( a:any b:any -- list ) { a b } ;
+
+: _three ( a:any b:any c:any -- list ) { a b c } ;
 
 : _int? ( x:any -- bool ) x type "int" = ;
 
@@ -65,6 +78,15 @@ IN: la
   "Matrices" category
   rows len limit > rows _width limit > or [
     what " takes at most " cat limit int>str cat " rows and columns" cat fail-range
+  ] when ;
+
+\ The sides of a matrix whose singular values are found: the work grows with the square of the shorter one.
+16 CONSTANT _max-short
+256 CONSTANT _max-long
+
+: _check-singular ( rows:list what:str -- )
+  rows len rows _width min _max-short > rows len rows _width max _max-long > or [
+    what " takes at most " cat _max-short int>str cat " by " cat _max-long int>str cat " cells, either way round" cat fail-range
   ] when ;
 
 \ The tolerance of a decimal matrix of zeros: 0.0 would select the exact test.
@@ -484,4 +506,423 @@ IN: la
     a [ [ math:>num ] map ] map :> b
     b _largest b len int>num * :> scale
     pairs scale _same * _gather [ :> pair pair b pair scale _decimal-space append ] map
+  ] if ;
+
+\ ---- results with no exact form ----
+
+: need-decimals ( rows:list what:str -- )
+  "Refuse exact rows for a result with no exact form (what names it), unless math.mode is approx." doc
+  "Matrices" category
+  rows _exact-rows? math:mode "approx" = not and [
+    what " has square roots, so it is not exact: set the option \"Exact or approximate\" (math.mode) to approx for decimals" cat fail-range
+  ] when ;
+
+: _decimals ( rows:list -- list )
+  rows [ [ math:>num ] map ] map ;
+
+: flip ( rows:list -- list )
+  "Rows and columns exchanged." doc
+  "Matrices" category
+  0 rows _width range [ :> j rows [ j nth ] map ] map ;
+
+\ Rows and columns exchanged, every cell replaced by its conjugate.
+: _adjoint ( rows:list -- list )
+  0 rows _width range [ :> j rows [ j nth math:conj ] map ] map ;
+
+: _unit-rows ( n:int one:any zero:any -- list )
+  0 n range [ :> i 0 n range [ i = [ one ] [ zero ] if ] map ] map ;
+
+\ ---- P A = L U ----
+
+\ The work rows are { u l at }: a row of u, its multipliers so far, and the row of a that it came from.
+: _lu-step ( work:list k:int tol:num -- list )
+  work [ first ] map k k tol _pivot-row :> at
+  at 0 < [
+    work [ :> i :> w i k > [ { w first w second 0 append w 2 nth } ] [ w ] if ] mapi
+  ] [
+    work k at _swap-rows :> now
+    now k nth first :> lead
+    now [ :> i :> w i k <= [ w ] [
+      w first k nth lead k nth _quot :> f
+      w first lead f _minus-times [ :> j :> x j k = [ f f - ] [ x ] if ] mapi :> u
+      { u w second f append w 2 nth }
+    ] if ] mapi
+  ] if ;
+
+: lu ( rows:list -- list )
+  "Row-pivoted LU factors { p l u } as rows, with p a = l u: p orders the rows, l has ones on its diagonal and zeros above it, u has zeros below its diagonal. Exact rows take the first pivot that is not zero, decimals the largest." doc
+  "Matrices" category
+  rows len :> m
+  rows _exact-rows? :> exact
+  exact [ 1 ] [ 1.0 ] if :> one
+  one one - :> zero
+  0 m rows _width min range
+  rows [ :> i :> row { row { } i } ] mapi
+  [ exact [ 0.0 ] [ _least ] if _lu-step ] reduce :> work
+  work [ 2 nth :> at 0 m range [ at = [ 1 ] [ 0 ] if ] map ] map :> p
+  work [ :> i :> w 0 m range [ :> j {
+      [ j i = ] [ one ]
+      [ j w second len i min < ] [ w second j nth zero + ]
+      [ zero ]
+    } cond ] map ] mapi :> l
+  { p l work [ first ] map } ;
+
+\ ---- A = Q R, by Householder reflections ----
+
+: _zeros ( n:int -- list )
+  0 n range [ drop 0.0 ] map ;
+
+\ |x|^2 of a decimal cell.
+: _square-of ( x:any -- num )
+  x type "num" = [ x x * ] [ x _re math:>num dup * x _im math:>num dup * + ] if ;
+
+: _square-sum ( v:list -- num )
+  v 0.0 [ _square-of + ] reduce ;
+
+\ c * a + s * b, cell by cell.
+: _blend ( a:list c:any b:list s:any -- list )
+  a [ :> i c * b i nth s * + ] mapi ;
+
+\ The reflection { from v f } that turns the vector x, the cells from row from down, along its first axis: v is x with its first
+\ cell moved away from 0 by the length of x, and f is 2 / |v|^2, or 0.0 where x has nothing to clear.
+: _mirror ( x:list from:int -- list )
+  x _square-sum sqrt :> size
+  x first :> lead
+  lead _size :> r
+  lead r 0.0 = [ drop size ] [ size * r / ] if lead + :> top
+  size r size + * :> half
+  { from { top } x 1 x len slice cat half 0.0 = [ 0.0 ] [ 1.0 half / ] if } ;
+
+\ The rows reflected: from each row from on, its part of v times one combination of these rows.
+: _reflect ( rows:list mirror:list -- list )
+  mirror first :> from
+  mirror second :> v
+  mirror 2 nth :> f
+  f 0.0 = [ rows ] [
+    v len 1 = [ rows ] [
+      0 v len range rows _width _zeros [ :> i 1.0 rows from i + nth v i nth math:conj f * _blend ] reduce :> sum
+      rows [ :> i :> row i from < [ row ] [ row 1.0 sum 0.0 v i from - nth - _blend ] if ] mapi
+    ] if
+  ] if ;
+
+\ Clear column c below the diagonal, and keep the reflection. st is { rows mirrors }.
+: _clear-below ( st:list c:int -- list )
+  st first :> rows
+  rows c rows len slice [ c nth ] map c _mirror :> m
+  rows m _reflect [ :> i :> row i c > [ row [ :> j :> x j c = [ 0.0 ] [ x ] if ] mapi ] [ row ] if ] mapi
+  st second m append _two ;
+
+\ { r mirrors } for decimal rows.
+: _triangle ( rows:list -- list )
+  0 rows len 1 - rows _width min range { rows { } } [ _clear-below ] reduce ;
+
+: _reflect-back ( rows:list mirrors:list -- list )
+  mirrors rev rows [ _reflect ] reduce ;
+
+\ The unit numbers that turn the diagonal of r real and not below 0.
+: _diagonal-turns ( r:list -- list )
+  r [ :> i :> row
+    i row len >= [ 1.0 ] [
+      row i nth :> d
+      d _size :> size
+      size 0.0 = [ 1.0 ] [ d math:conj size / ] if
+    ] if
+  ] mapi ;
+
+\ Rounding left in the imaginary part of the diagonal is dropped.
+: _turned ( row:list i:int turn:any -- list )
+  row [ :> j :> x j i < [ 0.0 ] [ x turn * 0.0 + j i = [ _size ] when ] if ] mapi ;
+
+: qr ( rows:list -- list )
+  "The factors { q r } as rows, with a = q r: q is square with columns of length 1 at right angles, r has zeros below its diagonal and no negative number on it. Decimals only." doc
+  "Matrices" category
+  rows _decimals :> a
+  a _largest dup 0.0 = [ drop 1.0 ] when :> scale
+  a [ [ scale / ] map ] map _triangle :> st
+  st first _diagonal-turns :> turns
+  rows len 1.0 0.0 _unit-rows st second _reflect-back
+  [ [ :> i turns i nth math:conj * 0.0 + ] mapi ] map
+  st first [ :> i i turns i nth _turned [ scale * ] map ] mapi _two ;
+
+\ ---- singular values: rotations on pairs of columns until all are at right angles ----
+
+: _inner ( a:list b:list -- any )
+  0 a len range 0.0 [ :> i a i nth math:conj b i nth * + ] reduce ;
+
+\ st is { columns turned }, a column { a v size }: a column of the matrix, the same mixture of the identity's, and |a|^2.
+: _jacobi-pair ( st:list p:int q:int -- list )
+  st first :> cols
+  cols p nth :> x
+  cols q nth :> y
+  x 2 nth :> aa
+  y 2 nth :> bb
+  x first y first _inner :> g
+  g _size :> r
+  r aa sqrt bb sqrt * _eps * <= [ st ] [
+    bb aa - 2.0 r * / :> z
+    1.0 z abs z z * 1.0 + sqrt + / z 0.0 < [ neg ] when :> t
+    1.0 t t * 1.0 + sqrt / :> c
+    g r / :> turn
+    c t * :> s
+    0.0 s turn math:conj * - :> down
+    s turn * :> up
+    { x first c y first down _blend x second c y second down _blend aa t r * - 0.0 max } :> x2
+    { x first up y first c _blend x second up y second c _blend bb t r * + } :> y2
+    cols [ :> k :> old { [ k p = ] [ x2 ] [ k q = ] [ y2 ] [ old ] } cond ] mapi true _two
+  ] if ;
+
+\ The sizes are taken anew before each round, so that their rounding does not build up.
+: _sweep ( cols:list -- list )
+  cols len :> n
+  cols [ :> pair { pair first pair second pair first _square-sum } ] map :> fresh
+  0 n range { fresh false } [ :> p :> st p 1 + n range st [ p swap _jacobi-pair ] reduce ] reduce ;
+
+: _settle-columns ( cols:list -- list )
+  { cols true 0 } [ dup second ] [
+    :> st
+    st 2 nth 60 > [ "the singular values did not settle in 60 rounds" fail-range ] when
+    st first _sweep :> next
+    { next first next second st 2 nth 1 + }
+  ] while first ;
+
+\ A vector of length 1 at right angles to those of the list, which are too: the unit vector that keeps the most of its length,
+\ with their parts taken off twice.
+: _strip ( v:list others:list -- list )
+  others v [ :> u :> now now 1.0 u 0.0 u now _inner - _blend ] reduce ;
+
+: _fresh ( others:list n:int -- list )
+  n 1.0 0.0 _unit-rows [ others _strip ] map [ _square-sum neg ] sort-by first others _strip :> v
+  1.0 v _square-sum sqrt / :> f
+  v [ f * ] map ;
+
+\ { u s v } with u and v as lists of columns, for square rows with a largest cell near 1; long is the longer side of the matrix.
+: _svd-square ( rows:list long:int -- list )
+  rows len :> m
+  rows _width :> n
+  n 1.0 0.0 _unit-rows :> one
+  rows flip [ :> j one j nth _two ] mapi _settle-columns
+  [ :> pair { pair first _square-sum sqrt pair first pair second } ] map
+  [ first neg ] sort-by :> found
+  found first first long int>num _eps * * :> dust
+  found { { } { } { } } [
+    :> one-of :> acc
+    one-of first :> s
+    s dust <= [ acc first m _fresh ] [ one-of second [ s / ] map ] if :> u
+    { acc first u append acc second s dust <= [ 0.0 ] [ s ] if append acc 2 nth one-of 2 nth append }
+  ] reduce ;
+
+\ The same for rows longer than wide: the triangle under them has the same s and v.
+: _svd-tall ( rows:list -- list )
+  rows len :> m
+  rows _width :> n
+  m n = [ rows m _svd-square ] [
+    rows _triangle :> st
+    st first 0 n slice m _svd-square :> found
+    found first flip 0 m n - range [ drop n _zeros ] map cat st second _reflect-back flip
+    found second found 2 nth _three
+  ] if ;
+
+\ The largest cell of the column of v made real and positive, and the column of u turned with it.
+: _face ( u:list v:list -- list )
+  v 0.0 [ _size max ] reduce :> big
+  v [ _size big 1.0 1e-9 - * >= ] find v swap nth :> lead
+  lead math:conj lead _size / :> turn
+  { u [ turn * _dusted ] map v [ turn * _dusted ] map } ;
+
+: svd ( rows:list -- list )
+  "The singular value decomposition { u s v } with a = u diag(s) v*: s is a list of numbers from the largest down, as many as the shorter side of a, and u and v are rows whose columns have length 1 and stand at right angles. A value below 2.2e-16 times the largest and the longer side is 0.0. Decimals only." doc
+  "Matrices" category
+  rows "a singular value calculation" _check-singular
+  rows _decimals :> a
+  a _largest dup 0.0 = [ drop 1.0 ] when :> scale
+  a [ [ scale / ] map ] map :> b
+  a len a _width >= :> tall
+  tall [ b ] [ b _adjoint ] if _svd-tall :> found
+  tall [ found first ] [ found 2 nth ] if :> u
+  tall [ found 2 nth ] [ found first ] if :> v
+  u [ :> i v i nth _face ] mapi :> faced
+  {
+    faced [ first ] map flip
+    found second [ scale * ] map
+    faced [ second ] map flip
+  } ;
+
+\ ---- norms and the condition number ----
+
+\ The modulus of a cell: exact for a real or an imaginary one, else a decimal where decimals are wanted.
+: _modulus ( x:any what:str -- any )
+  {
+    [ x _im 0 = ] [ x _re abs ]
+    [ x _re 0 = ] [ x _im abs ]
+    [ { { x } } what need-decimals x _size ]
+  } cond ;
+
+: _row-size ( rows:list what:str -- any )
+  rows [ 0 [ what _modulus + ] reduce ] map 0 [ max ] reduce ;
+
+: _frobenius ( rows:list -- num )
+  rows "the Frobenius norm" need-decimals
+  rows _largest :> big
+  big 0.0 = [ 0.0 ] [ rows [ [ big / ] map _square-sum ] map 0.0 [ + ] reduce sqrt big * ] if ;
+
+: size-of ( rows:list kind:str -- any )
+  "The norm of a matrix: column (the largest sum of the sizes of a column), row (the same for rows), frobenius (the root of the sum of the squares) or spectral (the largest singular value)." doc
+  "Matrices" category
+  kind {
+    "column" [ rows _adjoint "the column norm" _row-size ]
+    "row" [ rows "the row norm" _row-size ]
+    "frobenius" [ rows _frobenius ]
+    [ rows "the spectral norm" need-decimals rows svd second first ]
+  } case ;
+
+: _singular ( -- )
+  "the matrix is singular, so its condition number is infinite" fail-range ;
+
+: _spread ( rows:list -- num )
+  rows "the spectral condition number" need-decimals
+  rows svd second :> s
+  s last 0.0 = [ _singular ] when
+  s first s last / ;
+
+: condition ( rows:list kind:str -- any )
+  "The condition number of a matrix: its norm times the norm of its inverse, or for spectral, which needs no square matrix, the largest singular value over the smallest. A singular matrix is E_RANGE." doc
+  "Matrices" category
+  kind "spectral" = [ rows _spread ] [
+    rows "a condition number" _square
+    rows rows tolerance rref second len rows len < rows _exact-rows? and [ _singular ] when
+    [ rows matrix:from-list matrix:inv ] [ drop _singular rows ] try la:rows kind size-of
+    rows kind size-of *
+  ] if ;
+
+\ ---- least squares ----
+
+: _product ( a:list b:list -- list )
+  b flip :> cols
+  a [ :> row cols [ :> col 0 col len range 0 [ :> k row k nth col k nth * + ] reduce ] map ] map ;
+
+\ (m* m)^-1 m* b for m with independent columns, exactly.
+: _normal ( m:list b:list -- list )
+  m _adjoint :> t
+  t b _product :> right
+  t m _product [ :> i :> row row right i nth cat ] mapi 0.0 rref first
+  [ m _width m _width b _width + slice ] map ;
+
+\ With a = c f, where c has the pivot columns of a and f the rows of its echelon form, x = f* (f f*)^-1 (c* c)^-1 c* b.
+: _exact-least ( a:list b:list -- list )
+  a 0.0 rref :> st
+  st second :> pivots
+  pivots len 0 = [ 0 a _width range [ drop 0 b _width range [ drop 0 ] map ] map ] [
+    a [ :> row pivots [ row swap nth ] map ] map :> c
+    st first 0 pivots len slice :> f
+    c b _normal :> y
+    f _adjoint :> t
+    t f t _product [ :> i :> row row y i nth cat ] mapi 0.0 rref first
+    [ pivots len pivots len b _width + slice ] map _product
+  ] if ;
+
+\ x = v diag(1 / s) u* b, without the directions whose singular value is rounding.
+: _decimal-least ( a:list b:list -- list )
+  a svd :> found
+  found second :> s
+  s first a len a _width max int>num * 2.0 * _eps * :> least
+  found first _adjoint b _decimals _product
+  [ :> i s i nth least <= [ [ 0.0 * ] map ] [ [ s i nth / ] map ] if ] mapi
+  found 2 nth swap _product ;
+
+: least-squares ( a:list b:list -- list )
+  "The x that makes the length of a x - b least, one column for each column of b; where many do, the shortest of them. Exact rows give an exact x, whatever the shape and rank of a." doc
+  "Matrices" category
+  a len b len <> [
+    "the right-hand side has " b len int>str cat " rows and the matrix " cat a len int>str cat fail-range
+  ] when
+  a "least-squares" _check-singular
+  a _exact-rows? b _exact-rows? and [ a b _exact-least ] [ a b _decimal-least ] if ;
+
+: residual ( a:list x:list b:list -- list )
+  "b - a x, row by row." doc
+  "Matrices" category
+  a x _product [ :> i :> row row [ :> j b i nth j nth swap - ] mapi ] mapi ;
+
+\ ---- the discrete Fourier transform ----
+
+0.7071067811865476 CONSTANT _half-root
+
+\ { cos sin } of a quarter turn times r / n.
+: _cos-sin ( r:int n:int -- list )
+  1.5707963267948966 r int>num * n int>num / :> t
+  { t cos t sin } ;
+
+\ The same for r from 0 to n - 1, from an angle of at most an eighth of a turn.
+: _quarter-part ( r:int n:int -- list )
+  {
+    [ r 0 = ] [ { 1 0 } ]
+    [ r 2 * n = ] [ { _half-root _half-root } ]
+    [ r 2 * n < ] [ r n _cos-sin ]
+    [ n r - n _cos-sin rev ]
+  } cond ;
+
+: _number ( re:any im:any -- any )
+  im 0 = [ re ] [ re im cplx:make ] if ;
+
+\ exp(-2 pi i k / n), exact at the quarter turns.
+: _turn-of ( k:int n:int -- any )
+  k 4 * n div :> quarter
+  k 4 * n mod n _quarter-part :> at
+  at first :> c
+  at second :> s
+  quarter {
+    0 [ c 0 s - _number ]
+    1 [ 0 s - 0 c - _number ]
+    2 [ 0 c - s _number ]
+    [ s c _number ]
+  } case ;
+
+: _smallest-factor ( n:int -- int )
+  2 [ dup dup * n <= over n swap mod 0 <> and ] [ 1 + ] while :> p
+  p p * n <= [ p ] [ n ] if ;
+
+\ The transform of xs, where turns has the powers of the root of the whole length and step is the whole length over this one.
+: _transform ( xs:list turns:list step:int -- list )
+  xs len :> n
+  n 1 = [ xs ] [
+    n _smallest-factor :> p
+    n p div :> m
+    turns len :> whole
+    0 p range [ :> r 0 m range [ p * r + xs swap nth ] map turns step p * recurse ] map :> parts
+    0 n range [
+      :> k
+      0 p range 0 [
+        :> r
+        parts r nth k m mod nth :> x
+        r k * step * whole mod :> at
+        at 0 = [ x ] [ x turns at nth * ] if +
+      ] reduce
+    ] map
+  ] if ;
+
+: _transform-rows ( rows:list -- list )
+  rows _width :> n
+  0 n range [ n _turn-of ] map :> turns
+  rows [ turns 1 _transform ] map ;
+
+\ A part of a cell that is only rounding, as 0.0.
+: _clear-dust ( x:any dust:num -- any )
+  x _re math:>num :> a
+  x _im math:>num :> b
+  a abs dust <= [ 0.0 ] [ a ] if b abs dust <= [ ] [ b cplx:make ] if ;
+
+: fourier ( rows:list inverse:bool -- list )
+  "The discrete Fourier transform of every row and then of every column, with exp(-2 pi i j k / n) and no factor; the inverse has the other sign and divides by the number of cells. Exact for exact cells where both sides are 1, 2 or 4 long." doc
+  "Matrices" category
+  { 1 2 4 } :> quarters
+  rows _exact-rows? quarters rows len contains? and quarters rows _width contains? and :> exact
+  exact [ rows ] [ rows "this transform" need-decimals rows _decimals ] if
+  inverse [ [ [ math:conj ] map ] map ] when :> now
+  now _transform-rows flip _transform-rows flip :> done
+  rows len rows _width * :> n
+  inverse [ done [ [ math:conj n _quot ] map ] map ] [ done ] if :> scaled
+  exact [ scaled ] [
+    rows 0.0 [ 0.0 [ _size + ] reduce + ] reduce _eps * :> dust
+    inverse [ dust n int>num / ] [ dust ] if :> least
+    scaled [ [ least _clear-dust ] map ] map
   ] if ;
