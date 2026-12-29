@@ -3122,5 +3122,392 @@
     "expect": {
       "error": "E_RANGE"
     }
+  },
+  {
+    "name": "five things",
+    "ref": "hand: 1*2*3*4*5",
+    "op": "statistics:factorial",
+    "params": {},
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "120",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "How many orders can five things have?",
+      "note": "Five choices for the first place, four for the second and so on."
+    }
+  },
+  {
+    "name": "nothing has one order",
+    "ref": "the empty product",
+    "op": "statistics:factorial",
+    "params": {},
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "beyond 64 bits",
+    "ref": "OEIS A000142, n = 25",
+    "op": "statistics:factorial",
+    "params": {},
+    "input": {
+      "value": "25",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "15511210043330985984000000",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a fraction in exact mode",
+    "ref": "gamma(3/2) holds the root of pi",
+    "op": "statistics:factorial",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a negative whole number",
+    "ref": "gamma has a pole there",
+    "op": "statistics:factorial",
+    "params": {},
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "empty input",
+    "ref": "no number",
+    "op": "statistics:factorial",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a hand of cards",
+    "ref": "52! / (5! 47!)",
+    "op": "statistics:combinations",
+    "params": {
+      "chosen": 5
+    },
+    "input": {
+      "value": "52",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "2598960",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "How many hands of 5 cards are there?",
+      "note": "The order in which the cards are dealt does not matter."
+    }
+  },
+  {
+    "name": "the default is pairs",
+    "ref": "hand: 4*3/2",
+    "op": "statistics:combinations",
+    "params": {},
+    "input": {
+      "value": "4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "6",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "with repeats",
+    "ref": "hand: C(5, 3) scoops of 3 from 3 flavours",
+    "op": "statistics:combinations",
+    "params": {
+      "chosen": 3,
+      "repeats": true
+    },
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "10",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Three scoops from three flavours",
+      "note": "With repeats a flavour can come more than once."
+    }
+  },
+  {
+    "name": "more than there are",
+    "ref": "no way",
+    "op": "statistics:combinations",
+    "params": {
+      "chosen": 5
+    },
+    "input": {
+      "value": "3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "not a whole number",
+    "ref": "a count is whole",
+    "op": "statistics:combinations",
+    "params": {},
+    "input": {
+      "value": "2.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the first three of eight",
+    "ref": "hand: 8*7*6",
+    "op": "statistics:permutations",
+    "params": {
+      "chosen": 3
+    },
+    "input": {
+      "value": "8",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "336",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "In how many ways can three medals fall?",
+      "note": "Eight runners, three places, and the order matters."
+    }
+  },
+  {
+    "name": "with repeats: a four-digit code",
+    "ref": "hand: 10^4",
+    "op": "statistics:permutations",
+    "params": {
+      "chosen": 4,
+      "repeats": true
+    },
+    "input": {
+      "value": "10",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "10000",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "How many four-digit codes are there?",
+      "note": "Each digit can be used again, so there are ten choices in each of four places."
+    }
+  },
+  {
+    "name": "none chosen",
+    "ref": "the empty order",
+    "op": "statistics:permutations",
+    "params": {
+      "chosen": 0
+    },
+    "input": {
+      "value": "7",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a negative count",
+    "ref": "a count is 0 or more",
+    "op": "statistics:permutations",
+    "params": {},
+    "input": {
+      "value": "-3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a whole number",
+    "ref": "hand: 4!",
+    "op": "statistics:gamma",
+    "params": {},
+    "input": {
+      "value": "5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "24",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Gamma of a whole number",
+      "note": "gamma(5) is 4!, one step behind the factorial."
+    }
+  },
+  {
+    "name": "the logarithm at 1",
+    "ref": "ln 1",
+    "op": "statistics:gamma",
+    "params": {
+      "what": "log"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a pole",
+    "ref": "gamma has no value at -2",
+    "op": "statistics:gamma",
+    "params": {},
+    "input": {
+      "value": "-2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a half in exact mode",
+    "ref": "the root of pi is not exact",
+    "op": "statistics:gamma",
+    "params": {},
+    "input": {
+      "value": "1/2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "no chance below 0",
+    "ref": "the ratio of two variances is not negative",
+    "op": "statistics:f-distribution",
+    "params": {
+      "df1": "3",
+      "df2": "10"
+    },
+    "input": {
+      "value": "-1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "An F ratio is never negative",
+      "note": "For any other input set \"Exact or approximate\" to approx: 4 with 3 and 10 degrees of freedom and what set to sf then gives 0.0413, the p-value of an F test."
+    }
+  },
+  {
+    "name": "all of it above 0",
+    "ref": "the whole distribution",
+    "op": "statistics:f-distribution",
+    "params": {
+      "what": "sf",
+      "df1": "3",
+      "df2": "10"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the quantile of 0",
+    "ref": "the lower end",
+    "op": "statistics:f-distribution",
+    "params": {
+      "what": "quantile",
+      "df1": "3",
+      "df2": "10"
+    },
+    "input": {
+      "value": "0",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a probability in exact mode",
+    "ref": "no exact form",
+    "op": "statistics:f-distribution",
+    "params": {
+      "df1": "3",
+      "df2": "10"
+    },
+    "input": {
+      "value": "4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "degrees of freedom of 0",
+    "ref": "below 1/10",
+    "op": "statistics:f-distribution",
+    "params": {
+      "df1": "0"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
   }
 ]

@@ -353,6 +353,101 @@ USING: statdata ;
     p math:>num 1 p - math:>num df math:>num _chi-root
   ] if ;
 
+\ ---- the F distribution ----
+\ With a = df1 / 2 and b = df2 / 2, the lower tail at x is the regularized incomplete beta function I(a, b) at
+\ df1 x / (df1 x + df2).
+
+\ That point and its distance from 1, given apart so that neither loses digits.
+: _f-point ( x:num m:num n:num -- list )
+  x m * :> t
+  { t t n + / n t n + / } ;
+
+: _f-pq ( x:num m:num n:num -- list )
+  x m n _f-point :> at
+  m 0.5 * n 0.5 * at first at second statspecial:beta-pq ;
+
+\ The density above 0, as a binomial term with a count that need not be whole: (df1 - 2) / 2 successes, or df1 / 2 where
+\ that would be below 0.
+: _f-density ( x:num m:num n:num -- num )
+  x m n _f-point :> at
+  at first :> p
+  at second :> q
+  m 2.0 >= [
+    m 2.0 - 0.5 * m n + 2.0 - 0.5 * p q statspecial:dbinom m q * 0.5 * *
+  ] [
+    m 0.5 * m n + 0.5 * p q statspecial:dbinom m m * q * 2.0 p * m n + * / *
+  ] if ;
+
+: _f-pdf-zero ( x:any m:any -- any )
+  {
+    [ m 2 > x 0 < or ] [ 0 ]
+    [ m 2 = ] [ 1 ]
+    [ "the F density is infinite at 0 below 2 degrees of freedom" fail-range 0 ]
+  } cond ;
+
+: f-pdf ( x:any m:any n:any -- any )
+  "The density of the F distribution with m and n degrees of freedom at x. It is 0 below 0." doc
+  "Statistics" category
+  m _check-df
+  n _check-df
+  x 0 <= [ x m _f-pdf-zero ] [
+    "the F density" { x m n } need-approx
+    x 1.0e300 _clamped m math:>num n math:>num _f-density
+  ] if ;
+
+: _f-prob ( x:any m:any n:any side:int below:int -- any )
+  m _check-df
+  n _check-df
+  x 0 <= [ below ] [
+    "the F probability" { x m n } need-approx
+    x 1.0e300 _clamped m math:>num n math:>num _f-pq side nth
+  ] if ;
+
+: f-cdf ( x:any m:any n:any -- any )
+  "The probability that an F variable with m and n degrees of freedom is at most x (0 for x of 0 or less)." doc
+  "Statistics" category
+  x m n 0 0 _f-prob ;
+
+: f-sf ( x:any m:any n:any -- any )
+  "The probability that an F variable with m and n degrees of freedom exceeds x (1 for x of 0 or less)." doc
+  "Statistics" category
+  x m n 1 1 _f-prob ;
+
+\ ln of the beta function B(a, b), for the leading terms below.
+: _ln-beta ( a:num b:num -- num )
+  a statspecial:lgamma b statspecial:lgamma + a b + statspecial:lgamma - ;
+
+\ ln of the x at which the leading term (m x / n)^a / (a B(a, b)) of the lower tail is p.
+: _f-ln-leading ( p:num m:num n:num -- num )
+  m 0.5 * :> a
+  p ln a ln + a n 0.5 * _ln-beta + a / n m / ln + ;
+
+\ The x with lower tail p and upper tail q. Beyond 1.0e-280 and 1.0e280 the leading term of the tail is the root: it is 0 once
+\ it is under the smallest float. The upper tail at x is the lower one at 1 / x with the degrees of freedom exchanged.
+: _f-root ( p:num q:num m:num n:num -- num )
+  p m n _f-ln-leading :> low
+  q n m _f-ln-leading neg :> high
+  {
+    [ low 1.0e-280 ln < ] [ low exp ]
+    [ high 1.0e280 ln > ] [ high _t-far-root ]
+    [ p q <= ] [ p 1.0 1.0e300 [ m n _f-pq 0 nth ] [ m n _f-density ] true _solve ]
+    [ q 1.0 1.0e300 [ m n _f-pq 1 nth ] [ m n _f-density ] false _solve ]
+  } cond ;
+
+: f-quantile ( p:any m:any n:any -- any )
+  "The x with the given probability below it, p from 0 to below 1. Exactly 0 at p = 0." doc
+  "Statistics" category
+  p _probability
+  p 1 >= [ "the quantile of probability 1 is infinite" fail-range ] when
+  m _check-df
+  n _check-df
+  p 0 = [ 0 ] [
+    "the F quantile" { p m n } need-approx
+    p math:>num _tail-guard
+    1 p - math:>num _tail-guard
+    p math:>num 1 p - math:>num m math:>num n math:>num _f-root
+  ] if ;
+
 \ ---- binomial ----
 
 : _check-binomial ( n:int p:any -- )
