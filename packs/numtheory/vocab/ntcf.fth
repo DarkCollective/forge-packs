@@ -38,14 +38,14 @@ IN: ntcf
 : period ( r:int -- list )
   "The period of the continued fraction of sqrt(r), r not a square." doc
   "Number theory" category
-  r ntio:isqrt :> a0
+  r util:isqrt :> a0
   [ { 0 1 a0 0 } [ dup 2 nth a0 2 * <> ] [ r a0 _period-step ] while drop ] collect ;
 
 \ The first count partial quotients of sqrt(r).
 : surd-terms ( r:int count:int -- list )
   "The first count partial quotients of sqrt(r)." doc
   "Number theory" category
-  r ntio:isqrt :> a0
+  r util:isqrt :> a0
   r ntio:square? [ { a0 } ] [
     { 0 1 a0 { a0 } }
     [ dup 3 nth len count < ]
@@ -101,7 +101,7 @@ IN: ntcf
 : pell ( n:int -- int int )
   "The fundamental solution x y of Pell's equation for n." doc
   "Number theory" category
-  n ntio:isqrt :> a0
+  n util:isqrt :> a0
   n period :> ps
   ps len :> l
   l 2 mod 0 = [ l 1 - ] [ 2 l * 1 - ] if :> steps

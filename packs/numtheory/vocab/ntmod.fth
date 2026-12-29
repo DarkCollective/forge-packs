@@ -10,9 +10,6 @@ IN: ntmod
   "Number theory" category
   pw 1 [ :> pe pe 0 nth :> p p pe 1 nth 1 - pow p 1 - * * ] reduce ;
 
-: _lcm ( a:int b:int -- int )
-  a a b gcd div b * ;
-
 : _lambda-of ( pe:list -- int )
   pe 0 nth :> p
   pe 1 nth :> e
@@ -21,7 +18,7 @@ IN: ntmod
 : carmichael ( pw:list -- int )
   "Carmichael's lambda from the powers of a number." doc
   "Number theory" category
-  pw 1 [ _lambda-of _lcm ] reduce ;
+  pw 1 [ _lambda-of util:lcm ] reduce ;
 
 : mobius ( pw:list -- int )
   "The Moebius function from the powers of a number." doc
@@ -219,7 +216,7 @@ IN: ntmod
 : square-roots ( a:int p:int -- list )
   "The square roots of a modulo the prime p, ascending." doc
   "Number theory" category
-  p ntprime:prime? not [ _not-prime ] when
+  p util:prime? not [ _not-prime ] when
   a p mod :> r
   {
     [ r 0 = p 2 = or ] [ { r } ]

@@ -43,13 +43,13 @@ IN: numtheory
 
 \ The one word of a part of a line, such as the remainder in " 2 ": other text is E_COERCE.
 : _one ( text:str -- str )
-  text ntio:tokens :> ws
+  text util:tokens :> ws
   ws len 1 <> [ "every line must hold a remainder and a modulus" fail-coerce ] when
   ws 0 nth ;
 
 \ "a m": a remainder and a modulus separated by white space.
 : _two ( text:str -- list )
-  text ntio:tokens :> ws
+  text util:tokens :> ws
   ws len 2 <> [ "every line must hold a remainder and a modulus" fail-coerce ] when
   { ws 0 nth _int ws 1 nth _modulus } ;
 
@@ -64,7 +64,7 @@ IN: numtheory
   line "=" split :> sides
   sides len 2 > [ "every line must hold a remainder and a modulus" fail-coerce ] when
   sides len 2 = [
-    sides 0 nth ntio:trim "x" = not [ "every line must hold a remainder and a modulus" fail-coerce ] when
+    sides 0 nth util:trim-space "x" = not [ "every line must hold a remainder and a modulus" fail-coerce ] when
     sides 1 nth _mod-pair
   ] [
     line lower "mod" split len 2 = [ line _mod-pair ] [ line _two ] if
@@ -80,12 +80,12 @@ IN: numtheory
 \ ---- ops ----
 
 : primality ( data:str -- str )
-  "Whether an integer is prime: the answer is prime, composite, probable prime, or neither prime nor composite (for 0, 1 and negative numbers). Below 3,317,044,064,679,887,385,961,981 the answer is proven: the Miller-Rabin test with the 13 bases 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41 has no composite that passes (Sorenson and Webster; OEIS A014233). At or above that bound a number that passes is called a probable prime, never prime. At most 1000 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
+  "Whether an integer is prime: the answer is prime, composite, probable prime, or neither prime nor composite (for 0, 1 and negative numbers). Below 3,317,044,064,679,887,385,961,981 the answer is proven: no composite passes the Miller-Rabin test with the 13 bases 2 to 41 (Sorenson and Webster; OEIS A014233), and this test uses the first 40 primes, 2 to 173, as bases. At or above that bound a number that passes is called a probable prime, never prime. At most 1000 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
   "Number theory" category
   data 1000 "the input" ntio:integer :> n
   {
     [ n 2 < ] [ "neither prime nor composite" ]
-    [ n ntprime:prime? not ] [ "composite" ]
+    [ n util:prime? not ] [ "composite" ]
     [ n ntprime:proven-limit < ] [ "prime" ]
     [ "probable prime" ]
   } cond ;
@@ -97,10 +97,10 @@ META: primality
 ;
 
 : next-prime ( data:str -- str )
-  "The smallest prime above the integer (2 for any number below 2). A probable prime is a number at or above 3,317,044,064,679,887,385,961,981 that passes the Miller-Rabin test with the bases 2 to 41; a composite is not excluded there. Such a result is marked (probable prime). At most 300 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
+  "The smallest prime above the integer (2 for any number below 2). A probable prime is a number at or above 3,317,044,064,679,887,385,961,981 that passes the Miller-Rabin test with the first 40 primes, 2 to 173, as bases; a composite is not excluded there. Such a result is marked (probable prime). At most 300 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
   "Number theory" category
   data 300 "the input" ntio:integer :> n
-  n 2 < [ 2 ] [ n 1 + 1 bor [ dup ntprime:prime? not ] [ 2 + ] while ] if _prime-text ;
+  n 2 < [ 2 ] [ n 1 + 1 bor [ dup util:prime? not ] [ 2 + ] while ] if _prime-text ;
 
 META: next-prime
   use-when "You want the first prime after a given number." ;
@@ -109,11 +109,11 @@ META: next-prime
 ;
 
 : prev-prime ( data:str -- str )
-  "The largest prime below the integer. A number of 2 or less has none (E_RANGE). A probable prime is a number at or above 3,317,044,064,679,887,385,961,981 that passes the Miller-Rabin test with the bases 2 to 41; a composite is not excluded there. Such a result is marked (probable prime). At most 300 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
+  "The largest prime below the integer. A number of 2 or less has none (E_RANGE). A probable prime is a number at or above 3,317,044,064,679,887,385,961,981 that passes the Miller-Rabin test with the first 40 primes, 2 to 173, as bases; a composite is not excluded there. Such a result is marked (probable prime). At most 300 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
   "Number theory" category
   data 300 "the input" ntio:integer :> n
   n 2 <= [ "there is no prime below this number" fail-range ] when
-  n 3 = [ 2 ] [ n 2 - 1 bor [ dup ntprime:prime? not ] [ 2 - ] while ] if _prime-text ;
+  n 3 = [ 2 ] [ n 2 - 1 bor [ dup util:prime? not ] [ 2 - ] while ] if _prime-text ;
 
 META: prev-prime
   use-when "You want the last prime before a given number." ;
@@ -122,7 +122,7 @@ META: prev-prime
 ;
 
 : factor ( data:str -- str )
-  "The prime factorisation, such as 2^3 * 3^2 * 5 for 360, with -1 * in front of a negative number; 1 gives 1. 0 has no factorisation (E_RANGE). Trial division by the primes below 200, then Pollard's rho method (Brent's form, fixed constants, so the result is the same every time) with a bounded count of steps: it usually finds factors of up to 10 or 11 digits; a composite cofactor that is left is E_RANGE and is never shown as a prime. A probable prime is a number at or above 3,317,044,064,679,887,385,961,981 that passes the Miller-Rabin test with the bases 2 to 41; a composite is not excluded there. Such a factor is marked (probable prime). At most 100 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
+  "The prime factorisation, such as 2^3 * 3^2 * 5 for 360, with -1 * in front of a negative number; 1 gives 1. 0 has no factorisation (E_RANGE). Trial division by the primes below 200, then Pollard's rho method (Brent's form, fixed constants, so the result is the same every time) with a bounded count of steps: it usually finds factors of up to 10 or 11 digits; a composite cofactor that is left is E_RANGE and is never shown as a prime. A probable prime is a number at or above 3,317,044,064,679,887,385,961,981 that passes the Miller-Rabin test with the first 40 primes, 2 to 173, as bases; a composite is not excluded there. Such a factor is marked (probable prime). At most 100 digits, else E_RANGE; text that is not an integer is E_COERCE." doc
   "Number theory" category
   data _int :> n
   n 0 = [ "0 has no prime factorisation" fail-range ] when
@@ -209,7 +209,7 @@ META: mobius
 : crt ( data:str -- str )
   "The Chinese remainder theorem: each line holds a remainder and a modulus, written a m, a mod m or x = a mod m (mod in any letter case, free spacing), so the output can be fed back in; the answer is x = r mod M, with M the least common multiple of the moduli and 0 <= r < M. The moduli need not be coprime; a system without a solution is E_RANGE naming two congruences that disagree. A modulus below 1, no lines, more than 100 lines, a number of more than 100 digits or a combined modulus of more than 1000 digits is E_RANGE; a line that does not hold two integers is E_COERCE." doc
   "Number theory" category
-  data ntio:lines :> ls
+  data util:lines :> ls
   ls len 0 = [ "there are no congruences in the input" fail-range ] when
   ls len 100 > [ "there are more than 100 congruences, the limit" fail-range ] when
   ls [ _congruence ] map ntmod:solve-crt :> r
@@ -224,7 +224,7 @@ META: crt
 : diophantine ( data:str -- str )
   "All integer solutions of a x + b y = c. The input is the three integers a b c. The answer is x = x0 + k t and y = y0 - m t for every integer t, with x0 the least value of x that is not negative (when b is not 0). With a = b = c = 0 every pair is a solution; no solution (gcd(a, b) does not divide c) is E_RANGE. A number of more than 100 digits is E_RANGE; anything but three integers is E_COERCE." doc
   "Number theory" category
-  data ntio:tokens :> ws
+  data util:tokens :> ws
   ws len 3 <> [ "the input must be the three integers a b c" fail-coerce ] when
   ws 0 nth _int ws 1 nth _int ws 2 nth _int ntmod:diophantine ;
 
@@ -300,7 +300,7 @@ META: continued-fraction
   "The continued fraction of the square root of an integer of 0 or more, with the repeating part in parentheses, such as [2; (1, 1, 1, 4)] for 7; a perfect square has one term. A negative number, more than 30 digits, or a period of more than 10000 terms is E_RANGE." doc
   "Number theory" category
   data _radicand :> r
-  r ntio:isqrt :> a0
+  r util:isqrt :> a0
   r ntio:square? [ "[" a0 int>str cat "]" cat ]
   [ "[" a0 int>str cat "; (" cat r ntcf:period [ int>str ] map ", " join cat ")]" cat ] if ;
 
@@ -313,7 +313,7 @@ META: sqrt-continued-fraction
 : convergents ( data:str count:int[1..200]=20 -- str )
   "The convergents p/q of a continued fraction, one per line, from the first, at most count of them. The input is a fraction, an integer, a decimal (each part at most 100 digits), or sqrt(n) with n an integer of 0 or more of at most 30 digits. Other text is E_COERCE." doc
   "Number theory" category
-  data ntio:trim :> t
+  data util:trim-space :> t
   t "sqrt(" starts-with? t ")" ends-with? and
   [ t 5 t len 1 - slice _radicand count ntcf:surd-terms ]
   [ t _rational ntcf:terms ] if :> ts
