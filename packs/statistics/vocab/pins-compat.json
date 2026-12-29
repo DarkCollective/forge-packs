@@ -1,101 +1,41 @@
 {
-  "statistics:binomial": [
-    "60b70ca79a34946f14b549e160e4ca2cb46ac57fdf2a667c7dcbbb8d3d093980"
-  ],
-  "statistics:chi-square": [
-    "64c95750360197f9458e6ffb4e6d973d469c316f6a2f97acab6ea7adb2b63397"
-  ],
-  "statistics:combinations": [
-    "8883c29cc33bab0d1a978d2fa0d23d7d2bb42492f6ba5aaea678f046f04ba391"
-  ],
-  "statistics:correlation": [
-    "8c93c9eaf72e90812e3da2fb6d65de0ed8b0a947ef4f327d279ebc88d6ba6a03"
-  ],
-  "statistics:count": [
-    "cbb5cbc3a4ac962fa36a802c405ce6363b1a0559436b1bd5f9016aacffc0e91c"
-  ],
-  "statistics:covariance": [
-    "9c27cdfc3e6bf87dd6f393e3318dcfec46dd74831860f948cadaf86950a31443"
-  ],
-  "statistics:curve-fit": [
-    "a1a7e87eb3adb4cce56cafc0fee6835385c81887e42c465392964f6dcf475ec0"
-  ],
-  "statistics:curve-predict": [
-    "26a9eda2e24c40326f102ebbc720bb6154761370cd830a968de5a641d4a8f35c"
-  ],
-  "statistics:data-range": [
-    "84d9d320463ef241a38b60a0a374917bcc132bb760b177b191e035da9fef2a95"
-  ],
-  "statistics:f-distribution": [
-    "2f648b9655b04c1744246f09df732f953d851abb45c2ce9e44c212a04d92dbc1"
-  ],
-  "statistics:factorial": [
-    "6ec9f31afa4f5e4d3dbdfdc2a4392eaeac516b4634fb9a5643b0a30629362438"
-  ],
-  "statistics:frequencies": [
-    "ee7d7b9f0984bfaabc272d4bd2b8aba542eb2abd6179923eafa2acb4eff667fe"
-  ],
-  "statistics:gamma": [
-    "eb19851860d369f9b2c6ff5b96e816b79b997c8b0993262c143b7944f3c838c6"
-  ],
-  "statistics:maximum": [
-    "2528ab6dea0bbba2258d25e65c8d0c5a069ac813f00be7dae52c344701285db6"
-  ],
-  "statistics:mean": [
-    "a7703f3fdcef98a57f52abc06fc3a103fe41dcc8684683db05a6650d37524837"
-  ],
-  "statistics:mean-interval": [
-    "7c2fe28b86b2b6bd10032cb0a6084f6acde17482b7125da6549e61814f9818b1"
-  ],
-  "statistics:median": [
-    "7541f47956d23ca2f79bc0e25eb1fda0b049d2d9767a4e6b082b0aca17d76cb4"
-  ],
-  "statistics:minimum": [
-    "00e0909f2f04f147a7696e84b62f7b9d0a2e05fb64065cb9827fafd977584914"
-  ],
-  "statistics:mode": [
-    "9c62d0ce8e560c0388f331b8823fb7589bb1adc9c6d49122a055326ff67daa80"
-  ],
+  "statistics:binomial": ["60b70ca79a34946f14b549e160e4ca2cb46ac57fdf2a667c7dcbbb8d3d093980"],
+  "statistics:chi-square": ["64c95750360197f9458e6ffb4e6d973d469c316f6a2f97acab6ea7adb2b63397"],
+  "statistics:combinations": ["8883c29cc33bab0d1a978d2fa0d23d7d2bb42492f6ba5aaea678f046f04ba391"],
+  "statistics:correlation": ["8c93c9eaf72e90812e3da2fb6d65de0ed8b0a947ef4f327d279ebc88d6ba6a03"],
+  "statistics:count": ["cbb5cbc3a4ac962fa36a802c405ce6363b1a0559436b1bd5f9016aacffc0e91c"],
+  "statistics:covariance": ["9c27cdfc3e6bf87dd6f393e3318dcfec46dd74831860f948cadaf86950a31443"],
+  "statistics:curve-fit": ["a1a7e87eb3adb4cce56cafc0fee6835385c81887e42c465392964f6dcf475ec0"],
+  "statistics:curve-predict": ["26a9eda2e24c40326f102ebbc720bb6154761370cd830a968de5a641d4a8f35c"],
+  "statistics:data-range": ["84d9d320463ef241a38b60a0a374917bcc132bb760b177b191e035da9fef2a95"],
+  "statistics:f-distribution": ["2f648b9655b04c1744246f09df732f953d851abb45c2ce9e44c212a04d92dbc1"],
+  "statistics:factorial": ["6ec9f31afa4f5e4d3dbdfdc2a4392eaeac516b4634fb9a5643b0a30629362438"],
+  "statistics:frequencies": ["ee7d7b9f0984bfaabc272d4bd2b8aba542eb2abd6179923eafa2acb4eff667fe"],
+  "statistics:gamma": ["eb19851860d369f9b2c6ff5b96e816b79b997c8b0993262c143b7944f3c838c6"],
+  "statistics:maximum": ["2528ab6dea0bbba2258d25e65c8d0c5a069ac813f00be7dae52c344701285db6"],
+  "statistics:mean": ["a7703f3fdcef98a57f52abc06fc3a103fe41dcc8684683db05a6650d37524837"],
+  "statistics:mean-interval": ["7c2fe28b86b2b6bd10032cb0a6084f6acde17482b7125da6549e61814f9818b1"],
+  "statistics:median": ["7541f47956d23ca2f79bc0e25eb1fda0b049d2d9767a4e6b082b0aca17d76cb4"],
+  "statistics:minimum": ["00e0909f2f04f147a7696e84b62f7b9d0a2e05fb64065cb9827fafd977584914"],
+  "statistics:mode": ["9c62d0ce8e560c0388f331b8823fb7589bb1adc9c6d49122a055326ff67daa80"],
   "statistics:multiple-regression": [
     "7dea500194f66675bcc509166d9d2479e9eca859fd4011b10c80d78f6ac2141c"
   ],
-  "statistics:normal": [
-    "3f2e8101d1422eeca4397643e466972e3577d89603379b8df1b61439a1fa4e73"
-  ],
-  "statistics:permutations": [
-    "7650a80ec023ded35d13f039ebd580dfe9181f0388caa8955c7b07133144afd2"
-  ],
-  "statistics:poisson": [
-    "ec73d2a6be21077a3e927083cccaf33f3d1bb0f3493d498ed50bac1848c44612"
-  ],
-  "statistics:polynomial-fit": [
-    "3804ac42e5a942d2f2a91a02a10661a2ba6bd3574f821d10cf2215c992aac9bb"
-  ],
+  "statistics:normal": ["3f2e8101d1422eeca4397643e466972e3577d89603379b8df1b61439a1fa4e73"],
+  "statistics:permutations": ["7650a80ec023ded35d13f039ebd580dfe9181f0388caa8955c7b07133144afd2"],
+  "statistics:poisson": ["ec73d2a6be21077a3e927083cccaf33f3d1bb0f3493d498ed50bac1848c44612"],
+  "statistics:polynomial-fit": ["3804ac42e5a942d2f2a91a02a10661a2ba6bd3574f821d10cf2215c992aac9bb"],
   "statistics:proportion-interval": [
     "d21fb88e6966401de07f0b5f402e7c599b6d9be9b2f139b72d05c970670eb937"
   ],
-  "statistics:quantile": [
-    "987ecec4be8f8233086e7a16be9b55105c7cdcbcbbf0c9c05fe099cbfa21314c"
-  ],
-  "statistics:regression": [
-    "b56b712ab9e5ca729df8d2ab1b98bbad14d013e56f0a70a5d65568e346808eaf"
-  ],
-  "statistics:residuals": [
-    "8050bafcea0c77a9a9d8f6b25e13edf993c7f8bacb0afc3f0c68b735ac2b92f3"
-  ],
+  "statistics:quantile": ["987ecec4be8f8233086e7a16be9b55105c7cdcbcbbf0c9c05fe099cbfa21314c"],
+  "statistics:regression": ["b56b712ab9e5ca729df8d2ab1b98bbad14d013e56f0a70a5d65568e346808eaf"],
+  "statistics:residuals": ["8050bafcea0c77a9a9d8f6b25e13edf993c7f8bacb0afc3f0c68b735ac2b92f3"],
   "statistics:standard-deviation": [
     "60787695b191b53a923ea0ce45971c3456d5e4be54e2722d0994a56bf6f28116"
   ],
-  "statistics:student-t": [
-    "70810daa748cc25b4e16ae5e4aa06f835c2eb4bd9b1b5dd3f52568689685d0da"
-  ],
-  "statistics:summary": [
-    "6f2e98d017869cce6efc0583479fb4edb01a1e7ecbee42953835e9b20670762c"
-  ],
-  "statistics:total": [
-    "fdca09d3e5a920a19f58d18634a3f2b4d059b0814e99a55a3d6148efa32fe600"
-  ],
-  "statistics:variance": [
-    "ed264f5e86b908ed90fdd94cbf8699935f0b730adc686ad3054a154791604569"
-  ]
+  "statistics:student-t": ["70810daa748cc25b4e16ae5e4aa06f835c2eb4bd9b1b5dd3f52568689685d0da"],
+  "statistics:summary": ["6f2e98d017869cce6efc0583479fb4edb01a1e7ecbee42953835e9b20670762c"],
+  "statistics:total": ["fdca09d3e5a920a19f58d18634a3f2b4d059b0814e99a55a3d6148efa32fe600"],
+  "statistics:variance": ["ed264f5e86b908ed90fdd94cbf8699935f0b730adc686ad3054a154791604569"]
 }

@@ -1,14 +1,6 @@
 {
-  "constants:describe": [
-    "acf16c159c11482e29a3ce754738f2ca5a8780fbd440bbaf3ec9e8a11475e159"
-  ],
-  "constants:group": [
-    "52b3a0a38e9ed0659eacf532ffe26d45e6d0e514567c7fde33493c22e8bfbeb5"
-  ],
-  "constants:search": [
-    "16323c05bda75fe5f6272435cc092c7c41174fbb6bfa36aa8c3c493636cb82c9"
-  ],
-  "constants:value": [
-    "a64ed18d37237662b2b3e470c2f7f6e4259bd743a410bfa680b9c712447354ae"
-  ]
+  "constants:describe": ["acf16c159c11482e29a3ce754738f2ca5a8780fbd440bbaf3ec9e8a11475e159"],
+  "constants:group": ["52b3a0a38e9ed0659eacf532ffe26d45e6d0e514567c7fde33493c22e8bfbeb5"],
+  "constants:search": ["16323c05bda75fe5f6272435cc092c7c41174fbb6bfa36aa8c3c493636cb82c9"],
+  "constants:value": ["a64ed18d37237662b2b3e470c2f7f6e4259bd743a410bfa680b9c712447354ae"]
 }

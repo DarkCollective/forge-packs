@@ -1,11 +1,5 @@
 {
-  "uuencode:encode": [
-    "100f7179547f83f416e6a328cd3e08b5f2d2510a67562c8ae9c106109bdc5d06"
-  ],
-  "xxencode:encode": [
-    "80cd60609bdccb3751b38a5cb452cf3a296995fc3c9805d6f394e1b12b1198a8"
-  ],
-  "yenc:encode": [
-    "c8a4249a47304ebc6d93082c135ea049638f42e9cdc195d1a580704ed0341336"
-  ]
+  "uuencode:encode": ["100f7179547f83f416e6a328cd3e08b5f2d2510a67562c8ae9c106109bdc5d06"],
+  "xxencode:encode": ["80cd60609bdccb3751b38a5cb452cf3a296995fc3c9805d6f394e1b12b1198a8"],
+  "yenc:encode": ["c8a4249a47304ebc6d93082c135ea049638f42e9cdc195d1a580704ed0341336"]
 }

@@ -1,20 +1,8 @@
 {
-  "solving:isolate": [
-    "844ea87a30bb4f7ce62a37861862155099826dda17656597c481d17d750abd63"
-  ],
-  "solving:linear": [
-    "b5bf40570e31a64538afcc6b834b7031edb6ea1570bdb3313c049a26e1208b72"
-  ],
-  "solving:polynomial": [
-    "7b8b1a8b0140f5a90e0b49f070d212f816f58780d86a70b8cd5c0fea8e90d96b"
-  ],
-  "solving:quadratic": [
-    "676b6c9a3752aa77ca8c41ffa4d28abd751a42fd5a23775773631eef2576adb4"
-  ],
-  "solving:root": [
-    "5c860590d896f09d9ea7cc0881b2dd6d451b7af43b5a753c42e3fefb1a3471fe"
-  ],
-  "solving:roots": [
-    "4163a3608a6b14591649db92c0f2f938bf7feaf475fce6571909f855625900a4"
-  ]
+  "solving:isolate": ["844ea87a30bb4f7ce62a37861862155099826dda17656597c481d17d750abd63"],
+  "solving:linear": ["b5bf40570e31a64538afcc6b834b7031edb6ea1570bdb3313c049a26e1208b72"],
+  "solving:polynomial": ["7b8b1a8b0140f5a90e0b49f070d212f816f58780d86a70b8cd5c0fea8e90d96b"],
+  "solving:quadratic": ["676b6c9a3752aa77ca8c41ffa4d28abd751a42fd5a23775773631eef2576adb4"],
+  "solving:root": ["5c860590d896f09d9ea7cc0881b2dd6d451b7af43b5a753c42e3fefb1a3471fe"],
+  "solving:roots": ["4163a3608a6b14591649db92c0f2f938bf7feaf475fce6571909f855625900a4"]
 }

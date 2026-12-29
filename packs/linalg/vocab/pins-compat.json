@@ -1,38 +1,14 @@
 {
-  "linalg:condition-number": [
-    "2f6a9c0eb52f888b0e951e228df7b8d9971ffd1a55673d7332e07e6e8a2faf0f"
-  ],
-  "linalg:eigenvalues": [
-    "0e6232f22eac8940ed1e5b956833b459c152a61be0c375ba82d94d7d9e33b8f8"
-  ],
-  "linalg:eigenvectors": [
-    "1cc49a9f158af1f40e371cca639ab4a9b114c451a326d12d6eecde0eab5fb7f5"
-  ],
-  "linalg:fourier": [
-    "79035e158a577b3c762748652d4bea86b9dda47ecea911558c56a6733fa8668e"
-  ],
-  "linalg:least-squares": [
-    "f4d89e1368ebb210f69b907b570bdf744a6b8bdd919b6ae6bdc97e9592ef987c"
-  ],
-  "linalg:lu": [
-    "b2635a06bf381260dc61dcc5ed7ae13f07a9a6141ca10186e7c27866dd674999"
-  ],
-  "linalg:matrix-norm": [
-    "7d3e7910be02eed00ab052aa5e3174d45d2704bcc638e038fdd97aaea617a7ff"
-  ],
-  "linalg:null-space": [
-    "837d1b6260e7a3377f17b12e08e08586585e84dedaada71d2d97579c646f81a0"
-  ],
-  "linalg:qr": [
-    "375e5a3124f55593ed655482aa0cee1e420857bd0647851547fc55b0218714e3"
-  ],
-  "linalg:rank": [
-    "7c4468929a368cd5704904b35a4b9dded66b163863405437cb70a6005b34c21a"
-  ],
-  "linalg:row-reduce": [
-    "3fea7b85ea386672277cd8c3e18321117f4675a7095a0a9b2e4caf1f3a038df5"
-  ],
-  "linalg:singular-values": [
-    "618c430109830271c01e705c6d75152078c23b4d6b9ed538fd02156d7ac039ec"
-  ]
+  "linalg:condition-number": ["2f6a9c0eb52f888b0e951e228df7b8d9971ffd1a55673d7332e07e6e8a2faf0f"],
+  "linalg:eigenvalues": ["0e6232f22eac8940ed1e5b956833b459c152a61be0c375ba82d94d7d9e33b8f8"],
+  "linalg:eigenvectors": ["1cc49a9f158af1f40e371cca639ab4a9b114c451a326d12d6eecde0eab5fb7f5"],
+  "linalg:fourier": ["79035e158a577b3c762748652d4bea86b9dda47ecea911558c56a6733fa8668e"],
+  "linalg:least-squares": ["f4d89e1368ebb210f69b907b570bdf744a6b8bdd919b6ae6bdc97e9592ef987c"],
+  "linalg:lu": ["b2635a06bf381260dc61dcc5ed7ae13f07a9a6141ca10186e7c27866dd674999"],
+  "linalg:matrix-norm": ["7d3e7910be02eed00ab052aa5e3174d45d2704bcc638e038fdd97aaea617a7ff"],
+  "linalg:null-space": ["837d1b6260e7a3377f17b12e08e08586585e84dedaada71d2d97579c646f81a0"],
+  "linalg:qr": ["375e5a3124f55593ed655482aa0cee1e420857bd0647851547fc55b0218714e3"],
+  "linalg:rank": ["7c4468929a368cd5704904b35a4b9dded66b163863405437cb70a6005b34c21a"],
+  "linalg:row-reduce": ["3fea7b85ea386672277cd8c3e18321117f4675a7095a0a9b2e4caf1f3a038df5"],
+  "linalg:singular-values": ["618c430109830271c01e705c6d75152078c23b4d6b9ed538fd02156d7ac039ec"]
 }
