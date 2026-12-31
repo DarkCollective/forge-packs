@@ -157,3 +157,67 @@ describe("limits", () => {
     expect(await run("eigenvalues", eye(13))).toBe("E_RANGE");
   });
 });
+
+describe("coordinates", () => {
+  const point = async (src: string, options: Record<string, string>): Promise<number[]> => {
+    const r = await rt.run(`${src} .`, { options });
+    if (!r.ok) throw new Error(`${r.error.code} ${r.error.message}`);
+    return r.output.trim().slice(1, -1).split(" ").map(Number);
+  };
+  const go = (p: readonly number[], from: string, to: string, unit = "rad"): Promise<number[]> =>
+    point(`"[${p.map((x) => x.toFixed(6)).join(" ")}]" "${from}" "${to}" linalg:coordinates`, {
+      "math.angle": unit,
+    });
+
+  test("agree with atan2 and hypot, in both units, and come back", async () => {
+    let s = 1;
+    const next = (): number => ((s = (s * 48271) % 2147483647) / 2147483647) * 20 - 10;
+    for (let i = 0; i < 30; i++) {
+      const p = [next(), next(), next()].map((x) => Number(x.toFixed(6)));
+      const [x = 0, y = 0, z = 0] = p;
+      const r = Math.hypot(x, y);
+      const unit = i % 2 === 0 ? "rad" : "deg";
+      const k = unit === "rad" ? 1 : 180 / Math.PI;
+      const want = {
+        cylindrical: [r, Math.atan2(y, x) * k, z],
+        spherical: [Math.hypot(x, y, z), Math.atan2(y, x) * k, Math.atan2(r, z) * k],
+      };
+      for (const to of ["cylindrical", "spherical"] as const) {
+        (await go(p, "rectangular", to, unit)).forEach((v, j) =>
+          expect(v).toBeCloseTo(want[to][j] ?? NaN, 11),
+        );
+        // the angles are written with six digits
+        (await go(want[to], to, "rectangular", unit)).forEach((v, j) =>
+          expect(v).toBeCloseTo(p[j] ?? NaN, 4),
+        );
+      }
+      (await go(want.spherical, "spherical", "cylindrical", unit)).forEach((v, j) =>
+        expect(v).toBeCloseTo(want.cylindrical[j] ?? NaN, 4),
+      );
+    }
+  });
+
+  test("points on the axes are exact in degrees", async () => {
+    const exact = async (v: string, from: string, to: string): Promise<string> => {
+      const r = await rt.run(`"${v}" "${from}" "${to}" linalg:coordinates .`, {
+        options: { "math.angle": "deg" },
+      });
+      return r.ok ? r.output.trim() : r.error.code;
+    };
+    expect(await exact("[0 3 4]", "rectangular", "cylindrical")).toBe("[3 90 4]");
+    expect(await exact("[0 0 -2]", "rectangular", "spherical")).toBe("[2 0 180]");
+    expect(await exact("[5 90 90]", "spherical", "rectangular")).toBe("[0 5 0]");
+    expect(await exact("[0 0 0]", "rectangular", "spherical")).toBe("[0 0 0]");
+    expect(await exact("[-1 0 2]", "spherical", "rectangular")).toBe("E_RANGE");
+    expect(await exact("[1 i 2]", "rectangular", "spherical")).toBe("E_RANGE");
+  });
+});
+
+describe("random-matrix", () => {
+  test("has its shape and limits, and uses all of them", async () => {
+    const r = await rt.run('"seed" 20 30 -3 3 linalg:random-matrix .');
+    const rows = JSON.parse(r.ok ? r.output : "null") as number[][];
+    expect([rows.length, ...new Set(rows.map((x) => x.length))]).toEqual([20, 30]);
+    expect([...new Set(rows.flat())].sort((a, b) => a - b)).toEqual([-3, -2, -1, 0, 1, 2, 3]);
+  });
+});

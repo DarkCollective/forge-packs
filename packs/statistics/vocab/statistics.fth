@@ -3,7 +3,7 @@
 \ separated by commas, spaces or line breaks) and results are written as integers, fractions or, where there is no exact
 \ form and math.mode is approx, decimals. Everything is FL over stat, statdist and statdata.
 \
-\   count total mean median mode minimum maximum data-range quantile variance standard-deviation frequencies histogram summary
+\   count total mean median mode minimum maximum data-range quantile variance standard-deviation frequencies histogram summary sums
 \   covariance correlation regression residuals polynomial-fit multiple-regression curve-fit curve-predict
 \   normal student-t chi-square f-distribution binomial poisson mean-interval proportion-interval
 \   factorial combinations permutations gamma
@@ -319,6 +319,34 @@ META: histogram
 
 META: summary
   use-when "You want an overview of a list of numbers: centre, spread and extremes in one report." ;
+;
+
+\ The sum of the products of two lists of the same length.
+: _products ( xs:list ys:list -- any )
+  xs ys zip [ :> p p 0 nth p 1 nth * ] map stat:total ;
+
+: sums ( data:str columns:choice{one|two}=one -- str )
+  "The sums that formulas by hand start from, exactly: how many numbers there are, their sum and the sum of their squares. columns set to two reads one x y pair on each line and gives both sums, both sums of squares and the sum of the products. The numbers are integers, fractions such as 3/4 or decimals, separated by commas or spaces, for one column also by line breaks. Text that is not a number, or with two columns a line that does not hold two, is E_COERCE. Empty input gives 0 for each." doc
+  "Statistics" category
+  columns "one" = [
+    data _list :> xs
+    { "count" xs len _line "sum x" xs stat:total _line "sum x^2" xs xs _products _line } "\n" join exit
+  ] when
+  data _xs :> xs
+  data _ys :> ys
+  { "count" xs len _line
+    "sum x" xs stat:total _line
+    "sum y" ys stat:total _line
+    "sum x^2" xs xs _products _line
+    "sum y^2" ys ys _products _line
+    "sum x*y" xs ys _products _line
+  } "\n" join ;
+
+META: sums
+  use-when "You want the sums of squares and of products of data, to work out or check a variance or a line by hand." ;
+  param columns "one for a list of numbers, two for an x y pair on each line." ;
+  expects "Numbers such as 1, 2, 3, or an x y pair on each line" ;
+  see-also summary regression ;
 ;
 
 : covariance ( data:str kind:choice{sample|population}=sample -- str )

@@ -1071,3 +1071,46 @@ describe("a register supplies an end of the interval of root, in a compiled pipe
     expect(await baked(await loadRuntime(), bytes, "ff")).toBe("E_COERCE");
   });
 });
+
+describe("from-roots", () => {
+  const poly = async (roots: string): Promise<string> => {
+    const r = await rt.run(`${JSON.stringify(roots)} "x" solving:from-roots .`);
+    if (!r.ok) throw new Error(r.error.message);
+    return r.output.trim();
+  };
+
+  test("the coefficients are those of a product worked out here", async () => {
+    const next = rng(48);
+    for (let n = 1; n <= 32; n++) {
+      const roots = Array.from({ length: n }, () => next(-9, 9));
+      const cs = roots.reduce<bigint[]>(
+        (acc, r) => [...acc, 0n].map((c, k) => c - (acc[k - 1] ?? 0n) * BigInt(r)),
+        [1n],
+      );
+      const expected = cs
+        .map((c, k) => {
+          if (c === 0n) return "";
+          const e = n - k;
+          const v = e === 0 ? "" : e === 1 ? "x" : `x^${e}`;
+          const size = c < 0n ? -c : c;
+          return `${c < 0n ? "-" : "+"}${size === 1n && v !== "" ? v : `${size}${v && "*"}${v}`}`;
+        })
+        .join("")
+        .slice(1);
+      expect(await poly(roots.join(n % 2 === 0 ? ", " : "\n"))).toBe(expected);
+    }
+  });
+
+  test("polynomial and from-roots undo each other", async () => {
+    for (const p of ["x^3-3*x+2", "x^2-2", "x^2+1", "x^4-10*x^2+1", "x^2-x-1", "x^5"]) {
+      const r = await rt.run(`"${p}" "x" solving:polynomial "x" solving:from-roots .`);
+      expect(r.ok ? r.output.trim() : r.error.message).toBe(p);
+    }
+  });
+
+  test("a multiplicity has to be a number from 1 to 32, and there are at most 32 roots", async () => {
+    for (const bad of ["1 (multiplicity 0)", "1 (multiplicity x)", "1 (multiplicity 33)"])
+      await expect(poly(bad)).rejects.toThrow("multiplicity");
+    await expect(poly("1 (multiplicity 20), 2 (multiplicity 13)")).rejects.toThrow("32 roots");
+  });
+});

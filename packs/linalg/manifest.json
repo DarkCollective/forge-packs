@@ -4,7 +4,7 @@
   "id": "linalg",
   "name": "Linear algebra",
   "summary": "Rank, row reduction, eigenvalues, LU, QR and singular values, least squares and the Fourier transform.",
-  "description": "Reduce a matrix to its echelon form, count its independent rows, and find every solution of a x = 0. Find eigenvalues with how often each repeats, and the eigenvectors that go with them. Factor a matrix as LU, QR, LQ or Schur, or by its singular values, measure its norm and condition number, solve a system in the least-squares sense, and take the discrete Fourier transform. Whole numbers, fractions and complex numbers give exact answers where there is one; otherwise set \"Exact or approximate\" to approx for decimals. Write a matrix as [[1, 2], [3, 4]].",
+  "description": "Reduce a matrix to its echelon form, count its independent rows, and find every solution of a x = 0. Find eigenvalues and eigenvectors. Factor a matrix as LU, QR, LQ or Schur, or by its singular values, find its norm and condition number, solve by least squares, and take the Fourier transform. Turn a point into cylindrical or spherical coordinates, or make a random matrix. Answers are exact where there is one; otherwise set \"Exact or approximate\" to approx for decimals. Write a matrix as [[1, 2], [3, 4]].",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",

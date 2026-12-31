@@ -12,6 +12,8 @@
 \   linalg:matrix-norm, condition-number  how large a matrix is, and how much solving with it magnifies an error
 \   linalg:least-squares                  the best answer to a system with none, or the shortest of many
 \   linalg:fourier                        the discrete Fourier transform and its inverse
+\   linalg:coordinates                    a point in rectangular, cylindrical or spherical coordinates
+\   linalg:random-matrix                  a repeatable matrix of random whole numbers
 IN: linalg
 
 \ ---- private: text in, text out ----
@@ -281,4 +283,73 @@ META: fourier
   expects "A vector such as [1.0 2 3 4], or a matrix" ;
   see-also calc:show-matrix ;
   alias fft dft ;
+;
+
+\ ---- coordinates in space ----
+
+\ A length and an angle as the two sides { a b } at right angles, and back.
+: _sides ( r:any angle:any -- list )
+  r angle cplx:polar :> z { z math:re z math:im } ;
+
+: _length-angle ( a:any b:any -- list )
+  a b cplx:make cplx:norm :> z { z abs z math:arg } ;
+
+: _lower ( p:list -- list )
+  p first p 2 nth _sides :> s
+  { s second p second s first } ;
+
+: _raise ( p:list -- list )
+  p 2 nth p first _length-angle :> s
+  { s first p second s second } ;
+
+: _to-cylindrical ( p:list from:str -- list )
+  from {
+    "rectangular" [ p first p second _length-angle p 2 nth append ]
+    "spherical" [ p _lower ]
+    [ p ]
+  } case ;
+
+: _from-cylindrical ( p:list to:str -- list )
+  to {
+    "rectangular" [ p first p second _sides p 2 nth append ]
+    "spherical" [ p _raise ]
+    [ p ]
+  } case ;
+
+: coordinates ( v:str from:choice{rectangular|cylindrical|spherical}=rectangular to:choice{rectangular|cylindrical|spherical}=spherical -- str )
+  "A point in space in other coordinates. rectangular is [x y z]. cylindrical is [r a z]: the distance from the z axis, the angle around it from the x axis, and the height. spherical is [d a b]: the distance from the origin, the same angle a, and the angle b down from the z axis. Mathematics often writes a as theta and b as phi, physics the other way round. Angles are in radians, or in degrees when the option \"Angle unit\" (math.angle) is deg. [0 3 4] in degrees is [3 90 4] in cylindrical coordinates, exactly; where there is no exact result it is E_RANGE, unless \"Exact or approximate\" (math.mode) is approx or a number is written as a decimal. A distance below 0 is E_RANGE." doc
+  "Math" category
+  v _mat :> m
+  m _vector? not m matrix:to-list len 3 <> or [ "a point is a vector of three numbers, [x y z]" fail-range ] when
+  m matrix:to-list :> p
+  p [ math:im 0 = not ] any? [ "coordinates are real numbers" fail-range ] when
+  from "rectangular" <> [ p first 0 < ] [ false ] if [ "a distance cannot be below 0" fail-range ] when
+  from to = [ p ] [ p from _to-cylindrical to _from-cylindrical ] if _vector ;
+
+META: coordinates
+  use-when "You have a point or a force as [x y z] and want its distance and angles, or the other way round." ;
+  param from "What the three numbers of the input are." ;
+  param to "What the result is." ;
+  expects "A vector of three numbers such as [0 3 4]" ;
+  see-also calc:polar calc:rect ;
+;
+
+\ ---- random ----
+
+: random-matrix ( seed:str rows:int[1..64]=3 columns:int[1..64]=3 from:int[-1000000..1000000]=-9 to:int[-1000000..1000000]=9 -- str )
+  "A matrix of random whole numbers that can be repeated: the data input is the seed, any text, and the same seed with the same settings always gives the same matrix. The cells are from the lower limit to the upper one, both included, and are filled row by row. It is for tests and exercises, not for keys: anyone who knows the seed can work it out. A lower limit above the upper one is E_RANGE." doc
+  "Math" category
+  to from < [ "the lower limit is above the upper one" fail-range ] when
+  to from - 1 + :> span
+  seed rows columns * math:seeded [ span * 2 53 pow div from + ] map :> cells
+  0 rows range [ :> i cells i columns * i 1 + columns * slice ] map _vector ;
+
+META: random-matrix
+  use-when "You want a matrix to try something on, and the same one again later." ;
+  param rows "How many rows." ;
+  param columns "How many columns." ;
+  param from "The smallest cell." ;
+  param to "The largest cell." ;
+  expects "The seed: any text, such as 42" ;
+  see-also calc:random ;
 ;

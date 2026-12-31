@@ -1197,5 +1197,118 @@
     "expect": {
       "error": "E_COERCE"
     }
+  },
+  {
+    "name": "to spherical, in decimals",
+    "ref": "Python: hypot, atan2(2,1), atan2(hypot(1,2),3) = 3.7416573867739413, 1.1071487177940904, 0.6405223126794246",
+    "op": "linalg:coordinates",
+    "params": {},
+    "input": {
+      "value": "[1.0 2 3]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[3.741657386773941 1.1071487177940904 0.6405223126794246]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Distance and angles of a point",
+      "note": "The distance, the angle around the z axis and the angle down from it, in radians."
+    }
+  },
+  {
+    "name": "nothing to change",
+    "ref": "the same coordinates",
+    "op": "linalg:coordinates",
+    "params": {
+      "to": "rectangular"
+    },
+    "input": {
+      "value": "[1 2 3]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[1 2 3]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an angle that is not exact",
+    "ref": "sqrt(5) is not a fraction",
+    "op": "linalg:coordinates",
+    "params": {},
+    "input": {
+      "value": "[1 2 3]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a vector of two",
+    "ref": "a point has three numbers",
+    "op": "linalg:coordinates",
+    "params": {},
+    "input": {
+      "value": "[1 2]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "three by three",
+    "ref": "Python hashlib: r*19 // 2**53 - 9 with r from SHA-256 of 42:0, 42:1, 42:2",
+    "op": "linalg:random-matrix",
+    "params": {},
+    "input": {
+      "value": "42",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[-3, -5, 2], [-7, -9, 2], [5, 4, 6]]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A matrix to practise on",
+      "note": "The seed 42 gives this one each time."
+    }
+  },
+  {
+    "name": "one value",
+    "ref": "only 5 is allowed",
+    "op": "linalg:random-matrix",
+    "params": {
+      "rows": 2,
+      "columns": 1,
+      "from": 5,
+      "to": 5
+    },
+    "input": {
+      "value": "any text",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[5], [5]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "limits the wrong way round",
+    "ref": "5 is above 4",
+    "op": "linalg:random-matrix",
+    "params": {
+      "from": 5,
+      "to": 4
+    },
+    "input": {
+      "value": "42",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
   }
 ]
