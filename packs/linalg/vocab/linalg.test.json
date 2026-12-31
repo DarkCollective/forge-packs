@@ -597,6 +597,139 @@
     }
   },
   {
+    "name": "the triangle of a diagonal matrix",
+    "ref": "hand: q is the identity",
+    "op": "linalg:lq",
+    "params": {},
+    "input": {
+      "value": "[[2.0, 0], [0, 3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "l: [[2.0, 0.0], [0.0, 3.0]]\nq: [[1.0, 0.0], [0.0, 1.0]]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Factor a matrix by its rows",
+      "note": "The rows already stand at right angles, so q is the identity."
+    }
+  },
+  {
+    "name": "one row",
+    "ref": "hand: 3, 4, 5",
+    "op": "linalg:lq",
+    "params": {
+      "part": "l"
+    },
+    "input": {
+      "value": "[[3.0, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[5.0, 0.0]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an exact matrix in exact mode",
+    "ref": "the lengths are square roots",
+    "op": "linalg:lq",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not a matrix",
+    "ref": "the text form of a matrix needs [",
+    "op": "linalg:lq",
+    "params": {},
+    "input": {
+      "value": "1, 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
+    "name": "a triangle is its own form",
+    "ref": "hand: u is the identity",
+    "op": "linalg:schur",
+    "params": {},
+    "input": {
+      "value": "[[2.0, 1], [0, 3]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "u: [[1.0, 0.0], [0.0, 1.0]]\nt: [[2.0, 1.0], [0.0, 3.0]]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A matrix that is its own Schur form",
+      "note": "The eigenvalues 2 and 3 stand on the diagonal of t."
+    }
+  },
+  {
+    "name": "a quarter turn keeps its block",
+    "ref": "hand: the eigenvalues are i and -i, so real factors keep two rows together",
+    "op": "linalg:schur",
+    "params": {
+      "part": "t"
+    },
+    "input": {
+      "value": "[[0.0, -1], [1, 0]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "[[0.0, -1.0], [1.0, 0.0]]",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "an exact matrix in exact mode",
+    "ref": "the axes have square roots",
+    "op": "linalg:schur",
+    "params": {},
+    "input": {
+      "value": "[[1, 2], [3, 4]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not square",
+    "ref": "no eigenvalues",
+    "op": "linalg:schur",
+    "params": {},
+    "input": {
+      "value": "[[1.0, 2]]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "not a matrix",
+    "ref": "the text form of a matrix needs [",
+    "op": "linalg:schur",
+    "params": {},
+    "input": {
+      "value": "1, 2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
+  },
+  {
     "name": "a diagonal matrix",
     "ref": "hand: the sizes of the diagonal, largest first",
     "op": "linalg:singular-values",

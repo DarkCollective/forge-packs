@@ -54,14 +54,19 @@ const packs = {
 
 let rt: ForgeRuntime;
 beforeAll(async () => {
-  const loader = createPackLoader({ core: createNodeProvider(coreRoot), packs });
+  const loader = createPackLoader({
+    core: createNodeProvider(coreRoot),
+    packs,
+  });
   rt = assembleRuntime(await loader.loadBundle("all", Object.keys(packs)));
 });
 
 /** The text an op gives, or the error code. `args` is FL between the matrix and the op. */
 async function run(m: string, args: string, op: string, approx = false): Promise<string> {
   const options: Record<string, string> = approx ? { "math.mode": "approx" } : {};
-  const r = await rt.run(`${JSON.stringify(m)} ${args} linalg:${op} .`, { options });
+  const r = await rt.run(`${JSON.stringify(m)} ${args} linalg:${op} .`, {
+    options,
+  });
   return r.ok ? r.output.trim() : r.error.code;
 }
 
@@ -156,6 +161,12 @@ describe.each([false, true])("random matrices, with imaginary parts: %s", (withI
     expect(distance(product(adjoint(q), q), eye(m))).toBeLessThan(1e-14);
     qr["r"]?.forEach((r, i) => r.forEach((x, j) => j < i && expect(x).toEqual([0, 0])));
 
+    const lq = factors(await run(t, '"all"', "lq"));
+    const rowsOf = lq["q"] ?? [];
+    expect(distance(product(lq["l"] ?? [], rowsOf), a)).toBeLessThan(1e-13);
+    expect(distance(product(rowsOf, adjoint(rowsOf)), eye(n))).toBeLessThan(1e-14);
+    lq["l"]?.forEach((r, i) => r.forEach((x, j) => j > i && expect(x).toEqual([0, 0])));
+
     const all = factors(await run(t, '"all"', "singular-values"));
     const [u = [], s = [], v = []] = [all["u"], all["s"]?.[0], all["v"]];
     const diagonal = s.map((x, i) => s.map((_, j): Complex => (i === j ? x : [0, 0])));
@@ -191,6 +202,105 @@ test("the transform is the sum that defines it, at lengths with every kind of fa
     ];
     expect(distance(got, want), String(n)).toBeLessThan(1e-12);
   }
+});
+
+/** A cell of `t` that must be 0: below the diagonal, but for a block of two real rows with a complex pair of eigenvalues. */
+function checkTriangle(t: Rows, real: boolean): void {
+  t.forEach((r, i) =>
+    r.forEach((x, j) => {
+      if (j > i - 1) return;
+      if (j < i - 1 || !real) return expect(x).toEqual([0, 0]);
+      if (x[0] === 0) return;
+      const [a, b, d] = [at(t, j, j)[0], at(t, j, i)[0], at(t, i, i)[0]];
+      expect(((a - d) / 2) ** 2 + b * x[0], "only a complex pair keeps its block").toBeLessThan(0);
+      if (i > 1) expect(at(t, i - 1, i - 2), "blocks do not touch").toEqual([0, 0]);
+    }),
+  );
+}
+async function schur(a: Rows, real: boolean, name: string, near = 1e-13): Promise<Rows> {
+  const { u = [], t = [] } = factors(await run(text(a), '"all"', "schur"));
+  const size = Math.max(...a.flat().map((x) => Math.hypot(...x)), 1);
+  expect(distance(product(product(u, t), adjoint(u)), a) / size, name).toBeLessThan(near);
+  expect(distance(product(adjoint(u), u), eye(a.length)), name).toBeLessThan(1e-13);
+  if (real) for (const x of [...u, ...t].flat()) expect(x[1], name).toBe(0);
+  checkTriangle(t, real);
+  return t;
+}
+
+describe("the Schur form", () => {
+  test.each([false, true])(
+    "random matrices, with imaginary parts: %s",
+    async (imaginary) => {
+      for (const n of [1, 2, 3, 4, 5, 7, 9, 12])
+        for (const seed of [1, 2, 3]) {
+          const a = random(n, n, n * 1000 + seed, imaginary);
+          const t = await schur(a, !imaginary, `${n}, ${seed}`);
+          const trace = (m: Rows): number => m.reduce((sum, r, i) => sum + (r[i]?.[0] ?? NaN), 0);
+          expect(Math.abs(trace(t) - trace(a))).toBeLessThan(1e-11);
+        }
+    },
+    120_000,
+  );
+
+  test("matrices that are hard to settle", async () => {
+    const real = (rows: number[][]): Rows => rows.map((r) => r.map((x): Complex => [x, 0]));
+    const cases: Record<string, number[][]> = {
+      zero: [
+        [0, 0],
+        [0, 0],
+      ],
+      "a cycle of three": [
+        [0, 0, 1],
+        [1, 0, 0],
+        [0, 1, 0],
+      ],
+      "a cycle of four": [
+        [0, 0, 0, 1],
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+      ],
+      "one eigenvector": [
+        [2, 1, 0],
+        [0, 2, 1],
+        [0, 0, 2],
+      ],
+      "one eigenvector, from below": [
+        [2, 0, 0],
+        [1, 2, 0],
+        [0, 1, 2],
+      ],
+      "equal eigenvalues in a full block": [
+        [3, 1],
+        [-1, 1],
+      ],
+      symmetric: [
+        [4, 1, 2],
+        [1, 3, 0],
+        [2, 0, 1],
+      ],
+      "a large and a small scale": [
+        [10000, 1, 0],
+        [1, 0.001, 0.002],
+        [0, 0.002, 0.0001],
+      ],
+      "two equal complex pairs": [
+        [0, -1, 1, 0],
+        [1, 0, 0, 1],
+        [0, 0, 0, -1],
+        [0, 0, 1, 0],
+      ],
+    };
+    for (const [name, rows] of Object.entries(cases)) {
+      const t = await schur(real(rows), true, name);
+      if (name === "symmetric")
+        t.forEach((r, i) => r.forEach((x, j) => i !== j && expect(x, name).toEqual([0, 0])));
+    }
+  }, 60_000);
+
+  test("takes at most 12 rows", async () => {
+    expect(await run(text(eye(13)), '"t"', "schur")).toBe("E_RANGE");
+  });
 });
 
 describe("the edges", () => {

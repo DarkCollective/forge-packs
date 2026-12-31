@@ -8,7 +8,7 @@
 \   linalg:null-space   ( m:str -- str )  a basis of the x with a x = 0, one vector to a line
 \   linalg:eigenvalues  ( m:str -- str )  the eigenvalues, one to a line, with multiplicities
 \   linalg:eigenvectors ( m:str -- str )  each eigenvalue with a basis of its eigenvectors
-\   linalg:lu, qr, singular-values        a matrix as a product of simpler ones
+\   linalg:lu, qr, lq, schur, singular-values  a matrix as a product of simpler ones
 \   linalg:matrix-norm, condition-number  how large a matrix is, and how much solving with it magnifies an error
 \   linalg:least-squares                  the best answer to a system with none, or the shortest of many
 \   linalg:fourier                        the discrete Fourier transform and its inverse
@@ -149,7 +149,48 @@ META: qr
   use-when "You want right-angled directions from the columns of a matrix, for example to fit data or turn axes." ;
   param part "all, or one factor on its own: q or r." ;
   expects "A matrix such as [[3.0, 1], [4, 2]]" ;
-  see-also lu singular-values least-squares ;
+  see-also lu lq schur singular-values least-squares ;
+;
+
+: lq ( m:str part:choice{all|l|q}=all -- str )
+  "The LQ factors of a matrix a: a = l q, where l has zeros above its diagonal and no negative number on it, and the rows of q have length 1 and stand at right angles. It is the QR factorisation of the matrix with its rows and columns exchanged. The lengths are square roots, so the factors are decimals: set \"Exact or approximate\" (math.mode) to approx, or write a cell as a decimal; else it is E_RANGE. part picks one factor, as a matrix for the next step. The matrix need not be square; q is. At most 32 rows and columns." doc
+  "Math" category
+  m _mat la:rows :> rows
+  rows la:max-qr-size "lq" la:check-size
+  rows "an LQ factorisation" la:need-decimals
+  rows la:lq :> found
+  part {
+    "l" [ found first _vector ]
+    "q" [ found second _vector ]
+    [ { "l" "q" } found _labelled ]
+  } case ;
+
+META: lq
+  use-when "You want right-angled directions from the rows of a matrix, for example to find the shortest solution of a system with too few equations." ;
+  param part "all, or one factor on its own: l or q." ;
+  expects "A matrix such as [[3.0, 4], [1, 2]]" ;
+  see-also qr least-squares ;
+;
+
+: schur ( m:str part:choice{all|u|t}=all -- str )
+  "The Schur form of a square matrix a: a = u t u*, where the columns of u have length 1 and stand at right angles, u* is u with rows and columns exchanged (and conjugated), and t has zeros below its diagonal and the eigenvalues of a on it. A real matrix has real factors: a pair of complex eigenvalues then stands in t as a block of two rows, with one number left of the diagonal. For a symmetric matrix t is diagonal and the columns of u are its eigenvectors. The factors are decimals: set \"Exact or approximate\" (math.mode) to approx, or write a cell as a decimal; else it is E_RANGE. part picks one factor, as a matrix for the next step. At most 12 rows." doc
+  "Math" category
+  m _mat la:rows :> rows
+  rows len rows first len <> [ "a Schur form needs a square matrix" fail-range ] when
+  rows la:max-eigen-size "a Schur form" la:check-size
+  rows "a Schur form" la:need-decimals
+  rows la:schur :> found
+  part {
+    "u" [ found first _vector ]
+    "t" [ found second _vector ]
+    [ { "u" "t" } found _labelled ]
+  } case ;
+
+META: schur
+  use-when "You want the eigenvalues of a square matrix with axes at right angles, which exist even where there are too few eigenvectors." ;
+  param part "all, or one factor on its own: u (the axes) or t (the triangle)." ;
+  expects "A square matrix such as [[2.0, 1], [1, 2]]" ;
+  see-also eigenvalues eigenvectors qr ;
 ;
 
 : singular-values ( m:str part:choice{values|all|u|v}=values -- str )

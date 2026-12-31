@@ -117,6 +117,37 @@ describe("exactness over fractions", () => {
   });
 });
 
+describe("histogram", () => {
+  const rows = (t: string): string[][] => t.split("\n").map((l) => l.split(" "));
+  const read = (t = ""): Q => {
+    const [n = "", d = "1"] = t.split("/");
+    return q(BigInt(n), BigInt(d));
+  };
+  test("random fractions are each in the one bin that holds them", async () => {
+    let seed = 7;
+    const next = (n: number): number => (seed = (seed * 48271) % 2147483647) % n;
+    for (let round = 0; round < 40; round++) {
+      const xs = Array.from({ length: 1 + next(60) }, () =>
+        q(BigInt(next(2000) - 1000), BigInt(1 + next(12))),
+      );
+      const top = xs.reduce((a, b) => (cmp(a, b) < 0 ? b : a));
+      const bins = round % 2 === 0 ? 0 : 1 + next(12);
+      const got = rows(await out(baker, "histogram", xs.map(text).join(" "), { bins }));
+      if (bins > 0) expect(got).toHaveLength(bins);
+      got.forEach(([low, high, count, share], i) => {
+        const closed = bins > 0 && i === bins - 1 && cmp(read(high), top) === 0;
+        const inside = xs.filter(
+          (x) => cmp(x, read(low)) >= 0 && cmp(x, read(high)) < (closed ? 1 : 0),
+        );
+        expect([round, i, count]).toEqual([round, i, String(inside.length)]);
+        expect(share).toBe(text(q(BigInt(inside.length), BigInt(xs.length))));
+        if (i > 0) expect(low).toBe(got[i - 1]?.[1]);
+      });
+      expect(got.reduce((n, r) => n + Number(r[2]), 0)).toBe(xs.length);
+    }
+  }, 60_000);
+});
+
 describe("large inputs under the untrusted limits", () => {
   const LIMITS = { trust: "untrusted" } as const;
   const count = 5000;
@@ -124,7 +155,7 @@ describe("large inputs under the untrusted limits", () => {
   const pairs = Array.from({ length: count }, (_, i) => `${i},${(i * 7919) % 10007}`).join("\n");
 
   test("every descriptive op finishes on 5000 values", async () => {
-    for (const op of ["summary", "mode", "frequencies", "quantile", "variance"]) {
+    for (const op of ["summary", "mode", "frequencies", "histogram", "quantile", "variance"]) {
       const got = await out(baker, op, list, {}, LIMITS);
       expect([op, got.startsWith("error")]).toEqual([op, false]);
     }
