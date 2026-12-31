@@ -1359,5 +1359,121 @@
     "expect": {
       "error": "E_RANGE"
     }
+  },
+  {
+    "name": "three roots",
+    "ref": "hand: (x-1)(x-2)(x-3)",
+    "op": "solving:from-roots",
+    "params": {},
+    "input": {
+      "value": "1, 2, 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^3-6*x^2+11*x-6",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A polynomial from its roots",
+      "note": "Multiplied out, starting with a 1."
+    }
+  },
+  {
+    "name": "radicals",
+    "ref": "hand: x^2 - sqrt(2)^2",
+    "op": "solving:from-roots",
+    "params": {},
+    "input": {
+      "value": "sqrt(2), -sqrt(2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^2-2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "a complex pair",
+    "ref": "hand: (x-2)^2 + 9",
+    "op": "solving:from-roots",
+    "params": {},
+    "input": {
+      "value": "2+3*i; 2-3*i",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^2-4*x+13",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "letters",
+    "ref": "hand: sum and product",
+    "op": "solving:from-roots",
+    "params": {
+      "var": "t"
+    },
+    "input": {
+      "value": "a, b",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "t^2+t*(-a-b)+a*b",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "decimals are read exactly",
+    "ref": "hand: 1/10 + 1/5, 1/10 * 1/5",
+    "op": "solving:from-roots",
+    "params": {},
+    "input": {
+      "value": "0.1, 0.2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^2-3/10*x+1/50",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the lines of polynomial",
+    "ref": "hand: (x-1)^2 (x+2)",
+    "op": "solving:from-roots",
+    "params": {},
+    "input": {
+      "value": "x = -2\nx = 1 (multiplicity 2)",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "x^3-3*x+2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no roots",
+    "ref": "nothing to multiply",
+    "op": "solving:from-roots",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "the letter itself",
+    "ref": "x is the letter of the polynomial",
+    "op": "solving:from-roots",
+    "params": {},
+    "input": {
+      "value": "x",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
   }
 ]

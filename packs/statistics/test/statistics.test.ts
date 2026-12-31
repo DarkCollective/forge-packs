@@ -177,3 +177,36 @@ describe("large inputs under the untrusted limits", () => {
     expect(got).toMatch(/^error E_LIMIT_/);
   }, 60_000);
 });
+
+describe("sums", () => {
+  test("are those of rational arithmetic, for one column and two", async () => {
+    let s = 5n;
+    const next = (): Q => {
+      s = (s * 48271n) % 2147483647n;
+      return q((s % 41n) - 20n, (s % 7n) + 1n);
+    };
+    const plus = (a: Q, b: Q): Q => q(a.n * b.d + b.n * a.d, a.d * b.d);
+    const product = (a: Q, b: Q): Q => q(a.n * b.n, a.d * b.d);
+    const show = (x: Q): string => (x.d === 1n ? `${x.n}` : `${x.n}/${x.d}`);
+    const total = (l: Q[]): string => show(l.reduce(plus, q(0n)));
+    for (let n = 1; n <= 40; n += 3) {
+      const xs = Array.from({ length: n }, next);
+      const ys = Array.from({ length: n }, next);
+      const x2 = total(xs.map((x) => product(x, x)));
+      const pairs = xs.map((x, i) => `${show(x)} ${show(ys[i] as Q)}`).join("\n");
+      expect(await out(baker, "sums", xs.map(show).join(", "))).toBe(
+        `count: ${n}\nsum x: ${total(xs)}\nsum x^2: ${x2}`,
+      );
+      expect(await out(baker, "sums", pairs, { columns: "two" })).toBe(
+        [
+          `count: ${n}`,
+          `sum x: ${total(xs)}`,
+          `sum y: ${total(ys)}`,
+          `sum x^2: ${x2}`,
+          `sum y^2: ${total(ys.map((y) => product(y, y)))}`,
+          `sum x*y: ${total(xs.map((x, i) => product(x, ys[i] as Q)))}`,
+        ].join("\n"),
+      );
+    }
+  });
+});

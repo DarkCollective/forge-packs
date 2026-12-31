@@ -9,6 +9,7 @@
 \   solving:roots      ( x:str var:str sweeps:int -- str )               all complex roots, numeric
 \   solving:root       ( x:str lo:ext{sym} hi:ext{sym} var:str steps:int -- str )  one real root in a bracket, numeric
 \   solving:linear     ( x:str vars:str -- str )                         a small linear system
+\   solving:from-roots ( roots:str var:str -- str )                      the polynomial with given roots
 IN: solving
 
 \ ---- private: text in, text out ----
@@ -150,4 +151,54 @@ META: linear
   param vars "The unknowns, separated by commas; empty means every letter used." ;
   expects "One equation to a line, such as 2*x+y=5" ;
   see-also isolate ;
+;
+
+\ ---- the way back ----
+
+\ The number before the closing parenthesis of "(multiplicity n)".
+: _times ( t:str -- int )
+  t ")" split first util:trim-space :> n
+  [ n str>int ] [ drop "the multiplicity must be a whole number" fail-coerce 0 ] try :> k
+  k 1 < k 32 > or [ "a multiplicity is from 1 to 32" fail-range ] when k ;
+
+\ One root as { value times }: a value alone, or a line as polynomial and roots write it.
+: _root-entry ( t:str -- list )
+  t "(multiplicity" split :> parts
+  parts len 2 > [ "a root is written once on its line" fail-coerce ] when
+  parts first "~=" split len 1 > [ parts first "~=" split last _in ] [ parts first "=" split last _in-exact ] if :> root
+  parts len 2 = [ parts second _times ] [ 1 ] if :> times-given
+  { root times-given } ;
+
+\ The coefficients, highest power first, times one more factor x - root.
+: _grown ( cs:list root:any -- list )
+  0 cs len 1 + range [ :> k
+    k cs len < [ cs k nth ] [ 0 ] if
+    k 0 > [ cs k 1 - nth root * - ] when
+    sym:>sym sym:expand sym:simplify sym:expand sym:simplify
+  ] map ;
+
+\ The term c v^n with its sign in front.
+: _term ( c:any v:any n:int -- str )
+  n 0 = [ c ] [ c v n pow * ] if sym:>sym sym:>str :> t
+  t "-" starts-with? [ t ] [ "+" t cat ] if ;
+
+: from-roots ( roots:str var:str="x" -- str )
+  "The polynomial that has the given roots and starts with a 1, multiplied out: 1, 2, 3 gives x^3-6*x^2+11*x-6. The roots are separated by commas, semicolons or line breaks, and one that repeats is written as often as it does. Whole numbers, fractions, radicals such as sqrt(2), complex numbers such as 2+3*i and letters stay exact, and a decimal is read as the fraction it writes. It also reads the lines that polynomial and roots give, with their multiplicities; a value after ~= stays a decimal. At most 32 roots; none is E_RANGE." doc
+  "Solving" category
+  var sym:var :> v
+  roots "," split ";" join _lines [ _root-entry ] map :> found
+  found len 0 = [ "at least one root is needed" fail-range ] when
+  found 0 [ second + ] reduce 32 > [ "at most 32 roots" fail-range ] when
+  found [ first v sym:>str sym:free-of not ] any? [ "a root cannot hold the letter of the polynomial" fail-range ] when
+  found { 1 } [ :> root :> acc
+    acc root second [ root first _grown ] times
+  ] reduce :> cs
+  cs [ :> k :> c c sym:zero? [ "" ] [ c v cs len 1 - k - _term ] if ] mapi "" join :> t
+  t 1 t len slice ;
+
+META: from-roots
+  use-when "You know where a polynomial is zero and want its coefficients, or want to check roots by going back." ;
+  param var "The letter of the polynomial." ;
+  expects "Roots such as 1, 2, 3" ;
+  see-also polynomial roots ;
 ;

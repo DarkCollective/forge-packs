@@ -4,7 +4,7 @@
   "id": "statistics",
   "name": "Statistics",
   "summary": "Averages and spread, best-fit lines, probability distributions, counting and confidence intervals.",
-  "description": "Summarise a list of numbers with its mean, median, quartiles and variance, count them in ranges, or fit a line or curve to data points and predict from it. Work with the normal, t, chi-square, F, binomial and Poisson distributions and find confidence intervals. Count combinations, permutations and factorials. Many results have no exact form, including all the intervals: for those, set \"Exact or approximate\" to approx.",
+  "description": "Summarise a list of numbers with its mean, median, quartiles and variance, count them in ranges, get their sums of squares, or fit a line or curve to data points and predict from it. Work with the normal, t, chi-square, F, binomial and Poisson distributions and find confidence intervals. Count combinations, permutations and factorials. Many results have no exact form, including all the intervals: for those, set \"Exact or approximate\" to approx.",
   "version": "0.1.0",
   "channel": "stable",
   "licence": "Apache-2.0",

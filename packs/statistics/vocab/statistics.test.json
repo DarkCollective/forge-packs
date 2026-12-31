@@ -3663,5 +3663,68 @@
     "expect": {
       "error": "E_RANGE"
     }
+  },
+  {
+    "name": "a list",
+    "ref": "hand: 1+2+3/2+1/2, 1+4+9/4+1/4",
+    "op": "statistics:sums",
+    "params": {},
+    "input": {
+      "value": "1, 2, 3/2, 0.5",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "count: 4\nsum x: 5\nsum x^2: 15/2",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "pairs",
+    "ref": "hand: 1*2+3*4 = 14",
+    "op": "statistics:sums",
+    "params": {
+      "columns": "two"
+    },
+    "input": {
+      "value": "1 2\n3 4",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "count: 2\nsum x: 4\nsum y: 6\nsum x^2: 10\nsum y^2: 20\nsum x*y: 14",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Sums of squares and products",
+      "note": "What a line fitted by hand starts from."
+    }
+  },
+  {
+    "name": "nothing",
+    "ref": "empty sums are 0",
+    "op": "statistics:sums",
+    "params": {},
+    "input": {
+      "value": "",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "count: 0\nsum x: 0\nsum x^2: 0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "three numbers on a line",
+    "ref": "not an x y pair",
+    "op": "statistics:sums",
+    "params": {
+      "columns": "two"
+    },
+    "input": {
+      "value": "1 2 3",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_COERCE"
+    }
   }
 ]
