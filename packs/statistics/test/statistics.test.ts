@@ -132,7 +132,9 @@ describe("histogram", () => {
       );
       const top = xs.reduce((a, b) => (cmp(a, b) < 0 ? b : a));
       const bins = round % 2 === 0 ? 0 : 1 + next(12);
-      const got = rows(await out(baker, "histogram", xs.map(text).join(" "), { bins }));
+      const got = rows(
+        await out(baker, "histogram", xs.map(text).join(" "), { bins: String(bins) }),
+      );
       if (bins > 0) expect(got).toHaveLength(bins);
       got.forEach(([low, high, count, share], i) => {
         const closed = bins > 0 && i === bins - 1 && cmp(read(high), top) === 0;
