@@ -157,6 +157,11 @@ USING: statdata ;
 : _dot ( a:list b:list -- any )
   a b zip [ :> p p 0 nth p 1 nth * ] map total ;
 
+: products ( xs:list ys:list -- any )
+  "The sum of the products of two lists of the same length." doc
+  "Statistics" category
+  xs ys _dot ;
+
 \ Solve the normal equations (A'A) c = A'y for the columns of A.
 : _normal-solve ( cols:list ys:list -- list )
   cols [ :> a cols [ a _dot ] map ] map matrix:from-list

@@ -321,25 +321,21 @@ META: summary
   use-when "You want an overview of a list of numbers: centre, spread and extremes in one report." ;
 ;
 
-\ The sum of the products of two lists of the same length.
-: _products ( xs:list ys:list -- any )
-  xs ys zip [ :> p p 0 nth p 1 nth * ] map stat:total ;
-
 : sums ( data:str columns:choice{one|two}=one -- str )
   "The sums that formulas by hand start from, exactly: how many numbers there are, their sum and the sum of their squares. columns set to two reads one x y pair on each line and gives both sums, both sums of squares and the sum of the products. The numbers are integers, fractions such as 3/4 or decimals, separated by commas or spaces, for one column also by line breaks. Text that is not a number, or with two columns a line that does not hold two, is E_COERCE. Empty input gives 0 for each." doc
   "Statistics" category
   columns "one" = [
     data _list :> xs
-    { "count" xs len _line "sum x" xs stat:total _line "sum x^2" xs xs _products _line } "\n" join exit
+    { "count" xs len _line "sum x" xs stat:total _line "sum x^2" xs xs stat:products _line } "\n" join exit
   ] when
   data _xs :> xs
   data _ys :> ys
   { "count" xs len _line
     "sum x" xs stat:total _line
     "sum y" ys stat:total _line
-    "sum x^2" xs xs _products _line
-    "sum y^2" ys ys _products _line
-    "sum x*y" xs ys _products _line
+    "sum x^2" xs xs stat:products _line
+    "sum y^2" ys ys stat:products _line
+    "sum x*y" xs ys stat:products _line
   } "\n" join ;
 
 META: sums
