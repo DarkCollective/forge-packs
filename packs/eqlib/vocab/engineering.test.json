@@ -1,0 +1,245 @@
+[
+  {
+    "name": "a smooth pipe",
+    "ref": "Colebrook 1939, solved independently by fixed-point iteration",
+    "op": "engineering:pipe-friction",
+    "params": {
+      "roughness": "0",
+      "factor": "darcy"
+    },
+    "input": {
+      "value": "100000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.017989773084273842",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A smooth pipe",
+      "note": "The Darcy factor at a Reynolds number of 100,000."
+    }
+  },
+  {
+    "name": "a rough pipe, the Fanning factor",
+    "ref": "Colebrook 1939, solved independently by fixed-point iteration",
+    "op": "engineering:pipe-friction",
+    "params": {
+      "roughness": "0.1[mm/m]",
+      "factor": "fanning"
+    },
+    "input": {
+      "value": "100000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.004628466519367913",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A rough pipe, the Fanning factor",
+      "note": "A roughness of 0.1 mm for each metre of diameter. The Fanning factor is a quarter of the Darcy factor."
+    }
+  },
+  {
+    "name": "laminar flow",
+    "ref": "Hagen and Poiseuille: 64/Re",
+    "op": "engineering:pipe-friction",
+    "params": {
+      "roughness": "0.05",
+      "factor": "darcy"
+    },
+    "input": {
+      "value": "1000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.064",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "too rough",
+    "ref": "the roughness is 0.05 at most",
+    "op": "engineering:pipe-friction",
+    "params": {
+      "roughness": "0.2",
+      "factor": "darcy"
+    },
+    "input": {
+      "value": "100000",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a length is no Reynolds number",
+    "ref": "the number has no unit",
+    "op": "engineering:pipe-friction",
+    "params": {
+      "roughness": "0",
+      "factor": "darcy"
+    },
+    "input": {
+      "value": "5[m]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "a gas at twice its critical temperature",
+    "ref": "the zFactor R package, z.DranchukAbuOKassem: 0.9551087",
+    "op": "engineering:gas-compressibility",
+    "params": {
+      "pressure": "1.5"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.9551087338518067",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A gas at twice its critical temperature",
+      "note": "At one and a half times the critical pressure it takes up about 4.5 percent less room than an ideal gas."
+    }
+  },
+  {
+    "name": "close to the critical point",
+    "ref": "the zFactor R package, z.DranchukAbuOKassem: 0.4463987; the chart has 0.426",
+    "op": "engineering:gas-compressibility",
+    "params": {
+      "pressure": "1.5"
+    },
+    "input": {
+      "value": "1.1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.44639866786232263",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "no pressure is an ideal gas",
+    "ref": "z = 1 at p = 0",
+    "op": "engineering:gas-compressibility",
+    "params": {
+      "pressure": "0"
+    },
+    "input": {
+      "value": "2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "1.0",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "below the range",
+    "ref": "the reduced temperature starts at 1.05",
+    "op": "engineering:gas-compressibility",
+    "params": {
+      "pressure": "1"
+    },
+    "input": {
+      "value": "1",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "visible light of the sun",
+    "ref": "Planck's law, integrated independently by Simpson's rule: 0.367658",
+    "op": "engineering:black-body-fraction",
+    "params": {
+      "temperature": "5800[K]",
+      "from": "0.4[um]"
+    },
+    "input": {
+      "value": "0.7[um]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.36765828964342884",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Visible light of the sun",
+      "note": "About 37 percent of what a body at 5800 K radiates lies between 0.4 and 0.7 micrometres."
+    }
+  },
+  {
+    "name": "up to a wavelength",
+    "ref": "Planck's law, integrated independently by Simpson's rule: 0.633726",
+    "op": "engineering:black-body-fraction",
+    "params": {
+      "temperature": "5000[K]",
+      "from": "0"
+    },
+    "input": {
+      "value": "1[um]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "0.6337258719159105",
+      "enc": "utf8"
+    }
+  },
+  {
+    "name": "the ends are the wrong way round",
+    "ref": "from is the shorter one",
+    "op": "engineering:black-body-fraction",
+    "params": {
+      "temperature": "300[K]",
+      "from": "2[um]"
+    },
+    "input": {
+      "value": "1[um]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  },
+  {
+    "name": "silicon at 300 K",
+    "ref": "Misiakos and Tsamakis 1993: (9.7 +- 0.1)e9 per cm^3 at 300 K",
+    "op": "engineering:silicon-density",
+    "params": {},
+    "input": {
+      "value": "300[K]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "9695570927.400055[1/cm^3]",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "Silicon at 300 K",
+      "note": "About 9.7 thousand million free electrons in a cubic centimetre, and as many holes."
+    }
+  },
+  {
+    "name": "outside the measurements",
+    "ref": "measured from 78 to 340 K",
+    "op": "engineering:silicon-density",
+    "params": {},
+    "input": {
+      "value": "400[K]",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
+  }
+]
