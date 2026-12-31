@@ -43,21 +43,15 @@ afterAll(async () => {
 const APPROX = { approx: true } as const;
 const UNTRUSTED = { approx: true, trust: "untrusted" } as const;
 
-async function value(
-  op: string,
-  input: string,
-  params: Params,
-): Promise<number> {
+async function value(op: string, input: string, params: Params): Promise<number> {
   const text = await out(baker, op, input, params, UNTRUSTED);
   const [n, d] = text.split("/");
   const x = d === undefined ? Number(n) : Number(n) / Number(d);
-  if (!Number.isFinite(x))
-    throw new Error(`${op} ${input} ${JSON.stringify(params)}: ${text}`);
+  if (!Number.isFinite(x)) throw new Error(`${op} ${input} ${JSON.stringify(params)}: ${text}`);
   return x;
 }
 
-const relative = (got: number, want: number): number =>
-  Math.abs(got - want) / Math.abs(want);
+const relative = (got: number, want: number): number => Math.abs(got - want) / Math.abs(want);
 
 /** The largest relative error allowed in each family; the op docs and the report quote these. */
 const BOUNDS: Record<string, number> = {
@@ -92,10 +86,7 @@ describe("the reference values", () => {
       );
     }
     for (const [family, w] of worst) {
-      expect([family, w.error <= (BOUNDS[family] ?? 0)]).toEqual([
-        family,
-        true,
-      ]);
+      expect([family, w.error <= (BOUNDS[family] ?? 0)]).toEqual([family, true]);
     }
   }, 300_000);
 
@@ -104,8 +95,7 @@ describe("the reference values", () => {
     for (const [op, input, params, lower, upper] of reference.intervals) {
       const text = await out(baker, op, input, params, UNTRUSTED);
       const found = /^lower: (.*)\nupper: (.*)$/.exec(text);
-      if (found === null)
-        throw new Error(`${op} ${input} ${JSON.stringify(params)}: ${text}`);
+      if (found === null) throw new Error(`${op} ${input} ${JSON.stringify(params)}: ${text}`);
       for (const [got, want] of [
         [Number(found[1]), Number(lower)],
         [Number(found[2]), Number(upper)],
@@ -114,9 +104,7 @@ describe("the reference values", () => {
         worst = Math.max(worst, error);
       }
     }
-    process.stdout.write(
-      `intervals: worst relative error ${worst.toExponential(1)}\n`,
-    );
+    process.stdout.write(`intervals: worst relative error ${worst.toExponential(1)}\n`);
     expect(worst).toBeLessThan(1e-13);
   }, 120_000);
 });
@@ -145,9 +133,7 @@ describe("properties", () => {
         worst = Math.max(worst, relative(again, p));
       }
     }
-    process.stdout.write(
-      `cdf(quantile(p)): worst relative error ${worst.toExponential(1)}\n`,
-    );
+    process.stdout.write(`cdf(quantile(p)): worst relative error ${worst.toExponential(1)}\n`);
     expect(worst).toBeLessThan(1e-9);
   }, 120_000);
 
@@ -187,13 +173,8 @@ describe("properties", () => {
     let sum: readonly [bigint, bigint] = [0n, 1n];
     for (let k = 0; k <= 12; k++) {
       const params = { n: "12", p: "3/7" };
-      const [n, d = "1"] = (
-        await out(baker, "binomial", String(k), params)
-      ).split("/");
-      sum = [
-        sum[0] * BigInt(d) + BigInt(n as string) * sum[1],
-        sum[1] * BigInt(d),
-      ];
+      const [n, d = "1"] = (await out(baker, "binomial", String(k), params)).split("/");
+      sum = [sum[0] * BigInt(d) + BigInt(n as string) * sum[1], sum[1] * BigInt(d)];
       const [cn, cd = "1"] = (
         await out(baker, "binomial", String(k), { ...params, what: "cdf" })
       ).split("/");
@@ -211,13 +192,13 @@ describe("properties", () => {
     ] as [string, Params][]) {
       for (const p of ["0.001", "0.3", "0.5", "0.9", "0.999999"]) {
         const k = await value(op, p, { ...params, what: "quantile" });
-        expect(
-          await value(op, String(k), { ...params, what: "cdf" }),
-        ).toBeGreaterThanOrEqual(Number(p));
+        expect(await value(op, String(k), { ...params, what: "cdf" })).toBeGreaterThanOrEqual(
+          Number(p),
+        );
         if (k > 0) {
-          expect(
-            await value(op, String(k - 1), { ...params, what: "cdf" }),
-          ).toBeLessThan(Number(p));
+          expect(await value(op, String(k - 1), { ...params, what: "cdf" })).toBeLessThan(
+            Number(p),
+          );
         }
       }
     }
@@ -228,23 +209,16 @@ describe("properties", () => {
     expect(await value("normal", "-1e300", {})).toBe(0);
     expect(await value("normal", "1e300", { what: "pdf" })).toBe(0);
     expect(await value("student-t", "1e300", { df: "3" })).toBe(1);
-    expect(await value("student-t", "0.00000000001", { df: "3" })).toBeCloseTo(
-      0.5,
-      9,
-    );
+    expect(await value("student-t", "0.00000000001", { df: "3" })).toBeCloseTo(0.5, 9);
     expect(await value("chi-square", "1e200", { df: "3" })).toBe(1);
-    expect(await value("chi-square", "1e-200", { df: "3" })).toBeLessThan(
-      1e-200,
+    expect(await value("chi-square", "1e-200", { df: "3" })).toBeLessThan(1e-200);
+    expect(await value("normal", "1e-299", { what: "quantile" })).toBeLessThan(-36);
+    expect(await out(baker, "normal", "1e-400", { what: "quantile" }, APPROX)).toBe(
+      "error E_RANGE",
     );
-    expect(await value("normal", "1e-299", { what: "quantile" })).toBeLessThan(
-      -36,
+    expect(await value("chi-square", "0.000001", { df: "0.1", what: "quantile" })).toBeGreaterThan(
+      0,
     );
-    expect(
-      await out(baker, "normal", "1e-400", { what: "quantile" }, APPROX),
-    ).toBe("error E_RANGE");
-    expect(
-      await value("chi-square", "0.000001", { df: "0.1", what: "quantile" }),
-    ).toBeGreaterThan(0);
   });
 });
 
@@ -263,9 +237,7 @@ describe("the exactness rule and the untrusted limits", () => {
       expect(r.ok).toBe(false);
       if (!r.ok) {
         expect(r.error.code).toBe("E_RANGE");
-        expect(r.error.message).toContain(
-          '"Exact or approximate" (math.mode) to approx',
-        );
+        expect(r.error.message).toContain('"Exact or approximate" (math.mode) to approx');
       }
     }
   });
@@ -290,11 +262,7 @@ describe("the exactness rule and the untrusted limits", () => {
       ["binomial", "0.999", { n: "1000", p: "0.3333", what: "quantile" }],
       ["poisson", "1000000", { mean: "1000000", what: "cdf" }],
       ["poisson", "0.999999", { mean: "1000000", what: "quantile" }],
-      [
-        "proportion-interval",
-        "500000",
-        { trials: "1000000", method: "clopper-pearson" },
-      ],
+      ["proportion-interval", "500000", { trials: "1000000", method: "clopper-pearson" }],
     ];
     for (const [op, input, params] of hard) {
       const text = await out(baker, op, input, params, UNTRUSTED);
@@ -304,8 +272,6 @@ describe("the exactness rule and the untrusted limits", () => {
 
   test("an exact binomial whose integers pass maxIntBits is stopped", async () => {
     const params = { n: "1000", p: "12345678/100000007" };
-    expect(await out(baker, "binomial", "500", params, UNTRUSTED)).toBe(
-      "error E_LIMIT_VALUE",
-    );
+    expect(await out(baker, "binomial", "500", params, UNTRUSTED)).toBe("error E_LIMIT_VALUE");
   });
 });

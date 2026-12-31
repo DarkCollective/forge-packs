@@ -35,20 +35,8 @@ describe("precision", () => {
   test.each([
     ["normal", "34.87", { what: "pdf" }, 3.6975155096203997e-265, 1e-14],
     ["normal", "2.1196897", { what: "sf" }, 0.01701611109496696, 1e-14],
-    [
-      "chi-square",
-      "1.5608",
-      { what: "sf", df: "0.1" },
-      0.01675286091877602,
-      1e-13,
-    ],
-    [
-      "chi-square",
-      "45905.736",
-      { what: "sf", df: "35605.6" },
-      7.633583802269848e-275,
-      5e-13,
-    ],
+    ["chi-square", "1.5608", { what: "sf", df: "0.1" }, 0.01675286091877602, 1e-13],
+    ["chi-square", "45905.736", { what: "sf", df: "35605.6" }, 7.633583802269848e-275, 5e-13],
     [
       "binomial",
       "897727",
@@ -83,13 +71,7 @@ describe("chi-square quantiles far in a tail", () => {
     ["0.9999999999028684", "1263.6", 1610.418165612991],
   ])("p = %s with df %s", async (p, df, want) => {
     const got = Number(
-      await out(
-        baker,
-        "chi-square",
-        p,
-        { what: "quantile", df },
-        { approx: true },
-      ),
+      await out(baker, "chi-square", p, { what: "quantile", df }, { approx: true }),
     );
     expect([Math.abs(got / want - 1) < 1e-14, got]).toEqual([true, got]);
   });
@@ -100,24 +82,10 @@ describe("chi-square quantiles far in a tail", () => {
 describe("normal and t quantiles", () => {
   test.each([
     ["student-t", "0.9847683", { df: "593488" }, 2.1640175511020976, 4e-11],
-    [
-      "student-t",
-      "0.499999999998",
-      { df: "100.822" },
-      -5.025702728611473e-12,
-      1e-13,
-    ],
+    ["student-t", "0.499999999998", { df: "100.822" }, -5.025702728611473e-12, 1e-13],
     ["normal", "0.500000000001", {}, 2.506628274631e-12, 1e-12],
   ] as const)("%s at p = %s %o", async (op, p, params, want, bound) => {
-    const got = Number(
-      await out(
-        baker,
-        op,
-        p,
-        { what: "quantile", ...params },
-        { approx: true },
-      ),
-    );
+    const got = Number(await out(baker, op, p, { what: "quantile", ...params }, { approx: true }));
     expect([Math.abs(got / want - 1) < bound, got]).toEqual([true, got]);
   });
 });

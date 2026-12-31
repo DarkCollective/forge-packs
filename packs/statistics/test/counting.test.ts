@@ -38,15 +38,10 @@ afterAll(async () => {
 
 const UNTRUSTED = { approx: true, trust: "untrusted" } as const;
 
-async function value(
-  op: string,
-  input: string,
-  params: Params = {},
-): Promise<number> {
+async function value(op: string, input: string, params: Params = {}): Promise<number> {
   const text = await out(baker, op, input, params, UNTRUSTED);
   const x = Number(text);
-  if (!Number.isFinite(x))
-    throw new Error(`${op} ${input} ${JSON.stringify(params)}: ${text}`);
+  if (!Number.isFinite(x)) throw new Error(`${op} ${input} ${JSON.stringify(params)}: ${text}`);
   return x;
 }
 
@@ -66,8 +61,7 @@ test("every reference value is within the bound of its family, under the untrust
   for (const [family, op, input, params, expected] of reference.values) {
     const want = Number(expected);
     const got = await value(op, input, params);
-    const scale =
-      family === "ln gamma" ? Math.max(1, Math.abs(want)) : Math.abs(want);
+    const scale = family === "ln gamma" ? Math.max(1, Math.abs(want)) : Math.abs(want);
     // Below the normal floats a relative error means nothing.
     if (Math.abs(want) < 1e-300) continue;
     const error = Math.abs(got - want) / scale;
@@ -93,16 +87,8 @@ describe("the F distribution beside the others", () => {
     }
   });
   test("the upper tail at x is the lower one at 1 / x with the two exchanged", async () => {
-    const a = await value("f-distribution", "4", {
-      what: "sf",
-      df1: "3",
-      df2: "10",
-    });
-    const b = await value("f-distribution", "1/4", {
-      what: "cdf",
-      df1: "10",
-      df2: "3",
-    });
+    const a = await value("f-distribution", "4", { what: "sf", df1: "3", df2: "10" });
+    const b = await value("f-distribution", "1/4", { what: "cdf", df1: "10", df2: "3" });
     expect(a / b).toBeCloseTo(1, 13);
   });
   test("a quantile goes back to its probability, far out too", async () => {
@@ -112,18 +98,8 @@ describe("the F distribution beside the others", () => {
         ["2", "3"],
         ["40", "900000"],
       ] as const) {
-        const x = await out(
-          baker,
-          "f-distribution",
-          p,
-          { what: "quantile", df1, df2 },
-          UNTRUSTED,
-        );
-        const back = await value("f-distribution", x, {
-          what: "cdf",
-          df1,
-          df2,
-        });
+        const x = await out(baker, "f-distribution", p, { what: "quantile", df1, df2 }, UNTRUSTED);
+        const back = await value("f-distribution", x, { what: "cdf", df1, df2 });
         expect(Math.abs(back - Number(p)), `${p} ${df1} ${df2}`).toBeLessThan(
           1e-11 * Number(p) + 1e-15,
         );
@@ -135,16 +111,10 @@ describe("the F distribution beside the others", () => {
       out(baker, "f-distribution", x, params, UNTRUSTED);
     expect(await f("0", { what: "pdf", df1: "2", df2: "5" })).toBe("1");
     expect(await f("0", { what: "pdf", df1: "3", df2: "5" })).toBe("0");
-    expect(await f("0", { what: "pdf", df1: "1", df2: "5" })).toBe(
-      "error E_RANGE",
-    );
+    expect(await f("0", { what: "pdf", df1: "1", df2: "5" })).toBe("error E_RANGE");
     expect(await f("1", { what: "quantile" })).toBe("error E_RANGE");
-    expect(await f("1e-200", { what: "quantile", df1: "1/10", df2: "5" })).toBe(
-      "0.0",
-    );
-    expect(await f("1e400", { what: "sf", df1: "5", df2: "5" })).toMatch(
-      /e-\d+$|^0\.0$/,
-    );
+    expect(await f("1e-200", { what: "quantile", df1: "1/10", df2: "5" })).toBe("0.0");
+    expect(await f("1e400", { what: "sf", df1: "5", df2: "5" })).toMatch(/e-\d+$|^0\.0$/);
   });
 });
 
@@ -167,10 +137,7 @@ describe("counts", () => {
       const call = (op: string, repeats: boolean): Promise<string> =>
         out(baker, op, String(n), { chosen: k, repeats } as unknown as Params);
       expect(await call("combinations", false)).toBe(String(choose(N, K)));
-      if (k < 1000)
-        expect(await call("combinations", true)).toBe(
-          String(choose(N + K - 1n, K)),
-        );
+      if (k < 1000) expect(await call("combinations", true)).toBe(String(choose(N + K - 1n, K)));
       if (k < 100) {
         let p = 1n;
         for (let i = 0n; i < K; i++) p *= N - i;
@@ -185,24 +152,13 @@ describe("counts", () => {
     expect(await out(baker, "factorial", "5000")).toBe(String(f));
     expect(await out(baker, "gamma", "5001")).toBe(String(f));
     expect(await out(baker, "factorial", "5001")).toBe("error E_RANGE");
-    expect(await out(baker, "gamma", "5002", {}, UNTRUSTED)).toBe(
-      "error E_RANGE",
-    );
-    expect(await value("gamma", "5002", { what: "log" })).toBeCloseTo(
-      37599.6609020482,
-      9,
-    );
+    expect(await out(baker, "gamma", "5002", {}, UNTRUSTED)).toBe("error E_RANGE");
+    expect(await value("gamma", "5002", { what: "log" })).toBeCloseTo(37599.6609020482, 9);
   });
   test("between the whole numbers", async () => {
-    expect(
-      (await value("factorial", "1/2")) / (Math.sqrt(Math.PI) / 2),
-    ).toBeCloseTo(1, 13);
-    expect(
-      (await value("gamma", "-1/2")) / (-2 * Math.sqrt(Math.PI)),
-    ).toBeCloseTo(1, 13);
+    expect((await value("factorial", "1/2")) / (Math.sqrt(Math.PI) / 2)).toBeCloseTo(1, 13);
+    expect((await value("gamma", "-1/2")) / (-2 * Math.sqrt(Math.PI))).toBeCloseTo(1, 13);
     expect(await out(baker, "gamma", "-180.5", {}, UNTRUSTED)).toBe("0.0");
-    expect(await out(baker, "gamma", "171.7", {}, UNTRUSTED)).toBe(
-      "error E_RANGE",
-    );
+    expect(await out(baker, "gamma", "171.7", {}, UNTRUSTED)).toBe("error E_RANGE");
   });
 });

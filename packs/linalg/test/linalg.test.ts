@@ -27,14 +27,13 @@ import { createNodeProvider } from "@forge/ops/node";
 import type { ForgeRuntime } from "@forge/lang";
 import { beforeAll, describe, expect, test } from "vitest";
 
-const coreRoot = fileURLToPath(
-  new URL("../../../packages/ops", import.meta.url),
-).replace(/\/$/, "");
+const coreRoot = fileURLToPath(new URL("../../../packages/ops", import.meta.url)).replace(
+  /\/$/,
+  "",
+);
 
 function entry(id: string, load: WorkerPackEntry["load"]): WorkerPackEntry {
-  const path = fileURLToPath(
-    new URL(`../../${id}/manifest.json`, import.meta.url),
-  );
+  const path = fileURLToPath(new URL(`../../${id}/manifest.json`, import.meta.url));
   const m = JSON.parse(readFileSync(path, "utf8")) as PackManifest;
   return {
     requires: m.requires.packs ?? [],
@@ -56,24 +55,18 @@ const packs = {
 let rt: ForgeRuntime;
 
 beforeAll(async () => {
-  const loader = createPackLoader({
-    core: createNodeProvider(coreRoot),
-    packs,
-  });
+  const loader = createPackLoader({ core: createNodeProvider(coreRoot), packs });
   rt = assembleRuntime(await loader.loadBundle("all", Object.keys(packs)));
 });
 
 /** The text an op gives for a matrix, or the error code. */
 async function run(op: string, m: string, approx = false): Promise<string> {
-  const options: Record<string, string> = approx
-    ? { "math.mode": "approx" }
-    : {};
+  const options: Record<string, string> = approx ? { "math.mode": "approx" } : {};
   const r = await rt.run(`${JSON.stringify(m)} linalg:${op} .`, { options });
   return r.ok ? r.output.trim() : r.error.code;
 }
 
-const text = (m: number[][]): string =>
-  `[${m.map((r) => `[${r.join(", ")}]`).join(", ")}]`;
+const text = (m: number[][]): string => `[${m.map((r) => `[${r.join(", ")}]`).join(", ")}]`;
 
 /** A repeatable stream of numbers from 0 to 1 (a linear congruential generator). */
 function stream(seed: number): () => number {
@@ -83,31 +76,20 @@ function stream(seed: number): () => number {
 
 /** `[re, im]` of a printed number such as 1.5, -2.0i or 1.0-0.5i. */
 function complex(s: string): [number, number] {
-  const m =
-    /^(?:(-?[\d.]+(?:e[-+]?\d+)?)(?=[-+]|$))?(?:([-+]?[\d.]+(?:e[-+]?\d+)?)i)?$/.exec(
-      s,
-    );
+  const m = /^(?:(-?[\d.]+(?:e[-+]?\d+)?)(?=[-+]|$))?(?:([-+]?[\d.]+(?:e[-+]?\d+)?)i)?$/.exec(s);
   if (m === null) throw new Error(`not a number: ${s}`);
   return [Number(m[1] ?? 0), Number(m[2] ?? 0)];
 }
 
 describe("decimals", () => {
   test("approx gives decimals where the exact mode has radicals or no answer", async () => {
-    const golden = (await run("eigenvalues", "[[1, 1], [1, 0]]", true))
-      .split("\n")
-      .map(Number);
+    const golden = (await run("eigenvalues", "[[1, 1], [1, 0]]", true)).split("\n").map(Number);
     expect(golden[0]).toBeCloseTo((1 - Math.sqrt(5)) / 2, 12);
     expect(golden[1]).toBeCloseTo((1 + Math.sqrt(5)) / 2, 12);
     // numpy.linalg.eigvals (NumPy 2.5)
-    const cubic = await run(
-      "eigenvalues",
-      "[[1, 2, 3], [4, 5, 6], [7, 8, 10]]",
-      true,
-    );
+    const cubic = await run("eigenvalues", "[[1, 2, 3], [4, 5, 6], [7, 8, 10]]", true);
     const want = [-0.9057401795, 0.1982468634, 16.7074933161];
-    cubic
-      .split("\n")
-      .forEach((v, i) => expect(Number(v)).toBeCloseTo(want[i] ?? NaN, 9));
+    cubic.split("\n").forEach((v, i) => expect(Number(v)).toBeCloseTo(want[i] ?? NaN, 9));
   });
 
   test("approx keeps an exact answer that is a number", async () => {
@@ -115,10 +97,7 @@ describe("decimals", () => {
   });
 
   test("a matrix that turns its axes round needs the exceptional shift and settles", async () => {
-    const got = await run(
-      "eigenvalues",
-      "[[0.0,0,0,1],[1,0,0,0],[0,1,0,0],[0,0,1,0]]",
-    );
+    const got = await run("eigenvalues", "[[0.0,0,0,1],[1,0,0,0],[0,1,0,0],[0,0,1,0]]");
     const sizes = got.split("\n").map((v) => Math.hypot(...complex(v)));
     expect(sizes).toHaveLength(4);
     for (const s of sizes) expect(s).toBeCloseTo(1, 12);
@@ -130,54 +109,43 @@ describe("decimals", () => {
     );
   });
 
-  test.each([2, 3, 5, 8, 12])(
-    "random %i by %i: a x = k x, and the values add up",
-    async (n) => {
-      const next = stream(n * 7919);
-      for (let round = 0; round < 4; round++) {
-        const m = Array.from({ length: n }, () =>
-          Array.from(
-            { length: n },
-            () => Number((next() * 20 - 10).toFixed(4)) + 0.00001,
-          ),
-        );
-        if (round % 2 === 1) {
-          for (let i = 0; i < n; i++)
-            for (let j = 0; j < i; j++)
-              (m[i] as number[])[j] = (m[j] as number[])[i] as number;
-        }
-        const lines = (await run("eigenvectors", text(m))).split("\n");
-        expect(lines).toHaveLength(n);
-        let sum = 0;
-        for (const line of lines) {
-          const [value = "", rest = ""] = line.split(": ");
-          const [a, b] = complex(value);
-          sum += a;
-          const x = rest.slice(1, rest.indexOf("]")).split(" ").map(complex);
-          for (const row of m) {
-            const re = row.reduce((t, c, j) => t + c * (x[j]?.[0] ?? NaN), 0);
-            const im = row.reduce((t, c, j) => t + c * (x[j]?.[1] ?? NaN), 0);
-            const [u, v] = x[m.indexOf(row)] ?? [NaN, NaN];
-            expect(re).toBeCloseTo(a * u - b * v, 6);
-            expect(im).toBeCloseTo(a * v + b * u, 6);
-          }
-        }
-        expect(sum).toBeCloseTo(
-          m.reduce((t, r, i) => t + (r[i] ?? NaN), 0),
-          8,
-        );
+  test.each([2, 3, 5, 8, 12])("random %i by %i: a x = k x, and the values add up", async (n) => {
+    const next = stream(n * 7919);
+    for (let round = 0; round < 4; round++) {
+      const m = Array.from({ length: n }, () =>
+        Array.from({ length: n }, () => Number((next() * 20 - 10).toFixed(4)) + 0.00001),
+      );
+      if (round % 2 === 1) {
+        for (let i = 0; i < n; i++)
+          for (let j = 0; j < i; j++) (m[i] as number[])[j] = (m[j] as number[])[i] as number;
       }
-    },
-  );
+      const lines = (await run("eigenvectors", text(m))).split("\n");
+      expect(lines).toHaveLength(n);
+      let sum = 0;
+      for (const line of lines) {
+        const [value = "", rest = ""] = line.split(": ");
+        const [a, b] = complex(value);
+        sum += a;
+        const x = rest.slice(1, rest.indexOf("]")).split(" ").map(complex);
+        for (const row of m) {
+          const re = row.reduce((t, c, j) => t + c * (x[j]?.[0] ?? NaN), 0);
+          const im = row.reduce((t, c, j) => t + c * (x[j]?.[1] ?? NaN), 0);
+          const [u, v] = x[m.indexOf(row)] ?? [NaN, NaN];
+          expect(re).toBeCloseTo(a * u - b * v, 6);
+          expect(im).toBeCloseTo(a * v + b * u, 6);
+        }
+      }
+      expect(sum).toBeCloseTo(
+        m.reduce((t, r, i) => t + (r[i] ?? NaN), 0),
+        8,
+      );
+    }
+  });
 });
 
 describe("limits", () => {
   const eye = (n: number): string =>
-    text(
-      Array.from({ length: n }, (_, i) =>
-        Array.from({ length: n }, (_, j) => +(i === j)),
-      ),
-    );
+    text(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j))));
 
   test("64 rows are reduced and 65 columns are refused", async () => {
     expect(await run("rank", eye(64))).toBe("64");
