@@ -24,14 +24,16 @@ import { createBakerCore } from "@forge/worker";
 import type { Baker, BakeResult } from "@forge/worker";
 
 const root = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
-const coreRoot = fileURLToPath(new URL("../../../packages/ops", import.meta.url)).replace(
-  /\/$/,
-  "",
-);
+const coreRoot = fileURLToPath(
+  new URL("../../../packages/ops", import.meta.url),
+).replace(/\/$/, "");
 const readManifest = (dir: string): PackManifest =>
   JSON.parse(readFileSync(`${dir}/manifest.json`, "utf8")) as PackManifest;
 
-function entry(m: PackManifest, load: WorkerPackEntry["load"]): WorkerPackEntry {
+function entry(
+  m: PackManifest,
+  load: WorkerPackEntry["load"],
+): WorkerPackEntry {
   return {
     requires: m.requires.packs ?? [],
     vocabularies: m.vocabularies.map((v) => v.name),
@@ -50,7 +52,10 @@ export async function startBaker(): Promise<Baker> {
   const packLoader = createPackLoader({
     core: createNodeProvider(coreRoot),
     packs: {
-      math: entry(readManifest(`${root}/../math`), () => import("@forge/pack-math/worker")),
+      math: entry(
+        readManifest(`${root}/../math`),
+        () => import("@forge/pack-math/worker"),
+      ),
       statistics: entry(readManifest(root), () => import("../src/worker.js")),
     },
   });
@@ -84,5 +89,7 @@ export async function out(
 ): Promise<string> {
   const r = await bake(baker, op, input, params, options);
   if (!r.ok) return `error ${r.error.code}`;
-  return r.output.kind === "str" ? r.output.text : `unexpected ${r.output.kind}`;
+  return r.output.kind === "str"
+    ? r.output.text
+    : `unexpected ${r.output.kind}`;
 }

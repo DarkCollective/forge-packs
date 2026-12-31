@@ -67,12 +67,24 @@ describe("Student's t far out", () => {
   });
 
   test("a tail under the smallest float is 0, and a quantile over the largest is E_RANGE", async () => {
-    expect(await out(baker, "student-t", "-1e200", { what: "cdf", df: "1000000" }, APPROX)).toBe(
-      "0.0",
-    );
-    expect(await out(baker, "student-t", "1e-300", { what: "quantile", df: "0.1" }, APPROX)).toBe(
-      "error E_RANGE",
-    );
+    expect(
+      await out(
+        baker,
+        "student-t",
+        "-1e200",
+        { what: "cdf", df: "1000000" },
+        APPROX,
+      ),
+    ).toBe("0.0");
+    expect(
+      await out(
+        baker,
+        "student-t",
+        "1e-300",
+        { what: "quantile", df: "0.1" },
+        APPROX,
+      ),
+    ).toBe("error E_RANGE");
   });
 });
 
@@ -90,7 +102,9 @@ describe("the chi-square quantile close to 0", () => {
       ["1e-200", "0.1"],
       ["1e-300", "1"],
     ] as const) {
-      expect(await out(baker, "chi-square", p, { what: "quantile", df }, APPROX)).toBe("0.0");
+      expect(
+        await out(baker, "chi-square", p, { what: "quantile", df }, APPROX),
+      ).toBe("0.0");
     }
   });
 });

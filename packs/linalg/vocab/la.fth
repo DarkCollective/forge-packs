@@ -13,6 +13,8 @@
 \   la:eigenspaces ( m:ext{matrix} -- list )              { value multiplicity vectors } triples in the same order
 \   la:lu            ( rows:list -- list )                { p l u } with p a = l u
 \   la:qr            ( rows:list -- list )                { q r } with a = q r
+\   la:lq            ( rows:list -- list )                { l q } with a = l q
+\   la:schur         ( rows:list -- list )                { u t } with a = u t u*
 \   la:svd           ( rows:list -- list )                { u s v } with a = u diag(s) v*
 \   la:size-of       ( rows:list kind:str -- any )        the column, row, Frobenius or spectral norm
 \   la:condition     ( rows:list kind:str -- any )        the condition number in one of these norms
@@ -20,7 +22,7 @@
 \   la:fourier       ( rows:list inverse:bool -- list )   the discrete Fourier transform, of rows and then of columns
 \
 \ The factors of LU are exact for exact cells. QR and singular values have square roots, so they are decimals: QR by
-\ rotations, singular values by the one-sided Jacobi method (Golub and Van Loan, sections 3.4, 5.2.5 and 8.6.3).
+\ rotations, the Schur form by QR steps (a double shift for real cells, sections 7.4 and 7.5), singular values by the one-sided Jacobi method (Golub and Van Loan, sections 3.4, 5.2.5 and 8.6.3).
 IN: la
 
 \ The most rows or columns of elimination, and of the eigenvalue ops.
@@ -321,16 +323,21 @@ IN: la
       } cond ] mapi
   ] map ;
 
-: _hessenberg ( a:list -- list )
+\ st is { h u }: the rotation as a similarity of h, and collected in the columns of u.
+: _rotate ( st:list i:int g:list -- list )
+  st first i g _turn-rows i g _turn-columns
+  st second i g _turn-columns _two ;
+
+\ { h u } with h zero below its first subdiagonal and a = u h u*. Only a u with rows is collected.
+: _hessenberg ( a:list u:list -- list )
   a len :> n
-  0 n 2 - 0 max range a [
+  0 n 2 - 0 max range { a u } [
     :> k
     k 2 + n range rev swap [
-      :> i :> h
-      h i nth k nth 0.0 _null? [ h ] [
-        h i 1 - nth k nth h i nth k nth _givens :> g
-        h i 1 - g _turn-rows i 1 - g _turn-columns
-      ] if
+      :> i :> st
+      st first i 1 - nth k nth :> up
+      st first i nth k nth :> low
+      low 0.0 _null? [ st ] [ st i 1 - up low _givens _rotate ] if
     ] reduce
   ] reduce ;
 
@@ -410,7 +417,7 @@ IN: la
 \ The work list holds blocks { rows turns }, the found list the eigenvalues.
 : _qr-values ( a:list -- list )
   a _largest a len int>num * :> scale
-  a _hessenberg 0 _two :> all
+  a { } _hessenberg first 0 _two :> all
   { all } { }
   [ over len 0 > ] [ scale _work-off ] while nip ;
 
@@ -593,7 +600,7 @@ IN: la
   size r size + * :> half
   { from { top } x 1 x len slice cat half 0.0 = [ 0.0 ] [ 1.0 half / ] if } ;
 
-\ The rows reflected: from each row from on, its part of v times one combination of these rows.
+\ The rows reflected: from each row from on, as many as v has cells, its part of v times one combination of these rows.
 : _reflect ( rows:list mirror:list -- list )
   mirror first :> from
   mirror second :> v
@@ -601,7 +608,7 @@ IN: la
   f 0.0 = [ rows ] [
     v len 1 = [ rows ] [
       0 v len range rows _width _zeros [ :> i 1.0 rows from i + nth v i nth math:conj f * _blend ] reduce :> sum
-      rows [ :> i :> row i from < [ row ] [ row 1.0 sum 0.0 v i from - nth - _blend ] if ] mapi
+      rows [ :> i :> row i from < i from v len + >= or [ row ] [ row 1.0 sum 0.0 v i from - nth - _blend ] if ] mapi
     ] if
   ] if ;
 
@@ -643,6 +650,127 @@ IN: la
   rows len 1.0 0.0 _unit-rows st second _reflect-back
   [ [ :> i turns i nth math:conj * 0.0 + ] mapi ] map
   st first [ :> i i turns i nth _turned [ scale * ] map ] mapi _two ;
+
+: lq ( rows:list -- list )
+  "The factors { l q } as rows, with a = l q: q is square with rows of length 1 at right angles, l has zeros above its diagonal and no negative number on it. Decimals only." doc
+  "Matrices" category
+  rows _adjoint qr :> found
+  { found second _adjoint found first _adjoint } ;
+
+\ ---- A = U T U*: QR steps on the last block that has not split, on the whole matrix ----
+
+\ st is { h u } here; h is changed as a similarity, and u collects the changes in its columns.
+: _reflect-both ( st:list mirror:list -- list )
+  st first mirror _reflect flip mirror _reflect flip
+  st second flip mirror _reflect flip _two ;
+
+: _set-zero ( h:list i:int j:int -- list )
+  h [ :> k :> row k i = [ row [ :> m :> x m j = [ 0.0 ] [ x ] if ] mapi ] [ row ] if ] mapi ;
+
+: _cell ( h:list i:int j:int -- any )
+  h i nth j nth ;
+
+\ The start of a double step on the block from lo to hi: the first column of h h - s h + t, where s and t are the sum and the
+\ product of the two shifts. These are the eigenvalues of the last two rows, or numbers made up after ten steps in vain.
+: _double-start ( h:list lo:int hi:int turn:int -- list )
+  h hi 1 - hi 1 - _cell :> a
+  h hi hi _cell :> d
+  h hi hi 1 - _cell abs h hi 1 - hi 2 - _cell abs + :> w
+  turn 10 mod 9 = :> stuck
+  stuck [ 1.5 w * ] [ a d + ] if :> s
+  stuck [ w w * ] [ a d * h hi 1 - hi _cell h hi hi 1 - _cell * - ] if :> t
+  h lo lo _cell :> p
+  h lo 1 + lo _cell :> q
+  {
+    p p s - * h lo lo 1 + _cell q * + t +
+    q p h lo 1 + lo 1 + _cell + s - *
+    q h lo 2 + lo 1 + _cell *
+  } ;
+
+\ Both shifts at once, so that real cells stay real: reflections of three rows chase the bulge down.
+: _double-step ( st:list lo:int hi:int turn:int -- list )
+  lo hi range st [
+    :> k :> now
+    now first :> h
+    k lo = [ h lo hi turn _double-start ] [
+      k k 3 + hi 1 + min range [ h swap k 1 - _cell ] map
+    ] if k _mirror :> m
+    now m _reflect-both :> next
+    k lo = [ next ] [
+      k 1 + k 3 + hi 1 + min range next first [ k 1 - _set-zero ] reduce next second _two
+    ] if
+  ] reduce ;
+
+\ One shift, for complex cells.
+: _single-step ( st:list lo:int hi:int turn:int -- list )
+  st first lo hi 1 + _block turn _shift :> mu
+  lo hi range { st first 0.0 mu - _add-diagonal { } } [
+    :> i :> job
+    job first :> now
+    now i i _cell now i 1 + i _cell _givens :> g
+    now i g _turn-rows i 1 + i _set-zero job second i g _two append _two
+  ] reduce :> job
+  job second { job first st second } [
+    :> turn-of :> now
+    turn-of first :> i
+    turn-of second :> g
+    now first i g _turn-columns now second i g _turn-columns _two
+  ] reduce :> done
+  done first mu _add-diagonal done second _two ;
+
+\ Two real rows at i: with real eigenvalues, turned so that the lower left cell is 0; a complex pair keeps its block.
+: _open-pair ( st:list i:int -- list )
+  st first :> h
+  h i i _cell :> a
+  h i i 1 + _cell :> b
+  h i 1 + i _cell :> c
+  h i 1 + i 1 + _cell :> d
+  a d - 2.0 / :> half
+  half half * b c * + 0.0 < [ st ] [
+    a b c d _pair first _re math:>num :> v
+    v d - :> x
+    b abs v a - abs + c abs x abs + > [ b v a - ] [ x c ] if _givens :> g
+    st i g _rotate :> next
+    next first i 1 + i _set-zero next second _two
+  ] if ;
+
+\ One turn of the search. The job is { st hi turn }: rows below hi are done.
+: _settle-last ( job:list real:bool scale:num -- list )
+  job first :> now
+  job second :> hi
+  job 2 nth :> turn
+  now first 0 hi 1 + _block scale _split-at :> at
+  at 0 > [ now first at at 1 - _set-zero now second _two ] [ now ] if :> st
+  turn 60 > [ "the Schur form did not settle in 60 steps" fail-range ] when
+  {
+    [ at hi = ] [ st hi 1 - 0 _three ]
+    [ real at hi 1 - = and ] [ st at _open-pair hi 2 - 0 _three ]
+    [ st at hi turn real [ _double-step ] [ _single-step ] if hi turn 1 + _three ]
+  } cond ;
+
+\ The unit number that makes the largest cell of a column real and positive.
+: _column-turn ( v:list -- any )
+  v 0.0 [ _size max ] reduce :> big
+  v [ _size big 1.0 1e-9 - * >= ] find v swap nth :> lead
+  lead math:conj lead _size / ;
+
+: schur ( rows:list -- list )
+  "The Schur form { u t } of square rows, with a = u t u*: the columns of u have length 1 and stand at right angles, and t is upper triangular with the eigenvalues on its diagonal. Real rows give real factors, where a complex pair of eigenvalues is a block of two rows. The largest cell of each column of u is positive. Decimals only." doc
+  "Matrices" category
+  rows _decimals :> a
+  a _largest dup 0.0 = [ drop 1.0 ] when :> scale
+  a [ [ scale / ] map ] map :> near
+  near [ [ _real? ] all? ] all? :> real
+  near len :> n
+  near n 1.0 0.0 _unit-rows _hessenberg :> bent
+  \ The rounding that the rotations left where zeros belong would grow in the steps below.
+  bent first [ :> i [ :> j :> x j i 1 - < [ 0.0 ] [ x ] if ] mapi ] mapi bent second _two n 1 - 0 _three
+  [ dup second 0 > ] [ real n int>num _settle-last ] while first :> st
+  st second flip [ _column-turn ] map :> turns
+  st second [ [ :> j turns j nth * _dusted ] mapi ] map
+  st first [ :> i :> row row [ :> j :> x
+    j i 1 - < [ 0.0 ] [ x turns j nth * turns i nth math:conj * _dusted scale * ] if
+  ] mapi ] mapi _two ;
 
 \ ---- singular values: rotations on pairs of columns until all are at right angles ----
 

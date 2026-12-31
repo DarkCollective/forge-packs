@@ -3,7 +3,7 @@
 \ separated by commas, spaces or line breaks) and results are written as integers, fractions or, where there is no exact
 \ form and math.mode is approx, decimals. Everything is FL over stat, statdist and statdata.
 \
-\   count total mean median mode minimum maximum data-range quantile variance standard-deviation frequencies summary
+\   count total mean median mode minimum maximum data-range quantile variance standard-deviation frequencies histogram summary
 \   covariance correlation regression residuals polynomial-fit multiple-regression curve-fit curve-predict
 \   normal student-t chi-square f-distribution binomial poisson mean-interval proportion-interval
 \   factorial combinations permutations gamma
@@ -71,6 +71,70 @@ USING: statdata ;
 
 : _interval ( bounds:list -- str )
   "lower" bounds 0 nth _line "\n" cat "upper" bounds 1 nth _line cat ;
+
+\ ---- counts in bins of one width ----
+
+\ The power of ten at or below a positive exact number.
+: _ten-below ( x:any -- any )
+  x math:exponent :> e
+  10 e abs pow :> p
+  e 0 < [ 1 p rat:make ] [ p ] if ;
+
+\ 1, 2 or 5 times a power of ten: the least that is not below x.
+: _nice ( x:any -- any )
+  x _ten-below :> u
+  { 1 2 5 10 } [ u * ] map [ x >= ] find { 1 2 5 10 } swap nth u * ;
+
+\ Sturges' number of bins for n values, 1 + log2 n rounded up.
+: _sturges ( n:int -- int )
+  1 [ dup 1 - 2 swap pow n < ] [ 1 + ] while ;
+
+1000 CONSTANT _max-bins
+
+\ { start width bins closed }. closed: the last bin holds its upper end too, as when the bins end at the largest value.
+: _bin-plan ( xs:list bins:int from:str width:str -- list )
+  xs stat:minimum :> lo
+  xs stat:maximum :> hi
+  from "" = [ { } ] [ { from "from" _param } ] if :> given
+  width "" = [ { } ] [ { width "width" _param } ] if :> wide
+  wide len 0 > [ wide first 0 <= [ "width must be above 0" fail-range ] when ] when
+  given len 0 > [ given first ] [ lo ] if :> base
+  wide len 0 = bins 0 > and :> split
+  {
+    [ wide len 0 > ] [ wide first ]
+    [ hi base <= ] [ 1 ]
+    [ split ] [ hi base - bins statdata:ratio ]
+    [ hi base - xs len _sturges statdata:ratio _nice ]
+  } cond :> w
+  {
+    [ given len 0 > ] [ base ]
+    [ split hi lo = and ] [ lo bins 2 statdata:ratio - ]
+    [ split ] [ lo ]
+    [ lo w statdata:ratio statdata:floor-int w * ]
+  } cond :> start
+  bins 0 > [ bins ] [ hi start - w statdata:ratio statdata:floor-int 1 + 1 max ] if :> n
+  n _max-bins > [ "that makes more than 1000 bins: give a larger width" fail-range ] when
+  { start w n split hi base > and } ;
+
+: _bin-line ( low:any high:any count:int n:int -- str )
+  { low math:show high math:show count int>str count n statdata:ratio math:show } " " join ;
+
+: _histogram ( xs:list plan:list -- str )
+  plan first :> start
+  plan second :> w
+  plan 2 nth :> n
+  start n w * + :> end
+  xs [
+    :> x
+    x end = plan 3 nth and [ n 1 - ] [ x start - w statdata:ratio statdata:floor-int -1 max n min ] if
+  ] map stat:frequencies :> found
+  [ :> at found [ first at = ] find :> i i 0 < [ 0 ] [ found i nth second ] if ] :> count-of
+  -1 count-of call :> under
+  n count-of call :> over-end
+  under 0 > [ { "below " start math:show cat ": " cat under int>str cat } ] [ { } ] if
+  0 n range [ :> i start i w * + start i 1 + w * + i count-of call xs len _bin-line ] map cat
+  over-end 0 > [ { end math:show " or more: " cat over-end int>str cat } ] [ { } ] if cat
+  "\n" join ;
 
 \ ---- fitted curves ----
 
@@ -230,6 +294,22 @@ META: standard-deviation
 
 META: frequencies
   use-when "You want how often each value occurs in a list, with each share of the total." ;
+;
+
+: histogram ( data:str bins:int[0..1000]=0 from:str="" width:str="" -- str )
+  "Counts in bins of one width: one line for each bin, with its lower end, its upper end, how many values it holds and their share of the total, separated by spaces. A value on the border of two bins is in the upper one. With no settings the bins have a round width (1, 2 or 5 times a power of ten) and there are about 1 + log2 n of them for n values. bins alone cuts the range from the smallest to the largest value into that many, and the last one holds the largest value too. from is the lower end of the first bin and width the width of each; values outside the bins are counted on lines of their own, below and or more. The input is a list of numbers (integers, fractions such as 3/4 or decimals) separated by commas, spaces or line breaks, read exactly. No numbers, or more than 1000 bins, is E_RANGE." doc
+  "Statistics" category
+  data _list :> xs
+  xs len 0 = [ "the list holds no numbers" fail-range ] when
+  xs xs bins from width _bin-plan _histogram ;
+
+META: histogram
+  use-when "You have measurements that seldom repeat exactly and want to see how they spread, as counts in ranges such as 0 to 10 and 10 to 20." ;
+  param bins "How many bins. 0 chooses, or takes as many as the width needs." ;
+  param from "The lower end of the first bin, such as 0. Empty takes the smallest value, or a round number at or below it." ;
+  param width "The width of each bin, such as 10 or 1/2. Empty works it out." ;
+  see-also frequencies summary ;
+  alias bins ;
 ;
 
 : summary ( data:str -- str )
