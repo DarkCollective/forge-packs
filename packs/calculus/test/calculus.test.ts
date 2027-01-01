@@ -287,6 +287,12 @@ describe("math.angle deg", () => {
     expect(out).toBe(await op(name, args));
   });
 
+  test("gradians are refused in the same way", async () => {
+    const grad: Options = { "math.angle": "grad" };
+    expect(await op("derivative", ["sin(x)", "x", 1], grad)).toMatch(RAD);
+    expect(await op("derivative", ["x^2", "x", 1], grad)).toBe("2*x");
+  });
+
   test("an exact value is not taken from an inverse trig antiderivative; approx gives the number", async () => {
     const args = ["1/(1+x^2)", "x", "0", "1"];
     expect(await op("definite-integral", args, deg)).toMatch(

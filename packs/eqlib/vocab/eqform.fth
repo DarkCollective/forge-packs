@@ -839,22 +839,22 @@ MEMO: _set-rows ( -- list )
     [ env solve-in call ] [ drop env _in-base solve-in call ] try
   ] if ;
 
-\ Whether the angles of a set have to be in degrees, because the run reads the argument of a sine so.
+\ Whether the angles of a set have to be in degrees, or in gradians, because the run reads the argument of a sine so.
 : _degrees? ( ids:list -- bool )
-  math:angle "deg" = ids [ describe first :> eq { "sin(" "cos(" "tan(" } [ eq swap index-of 0 >= ] any? ] any? and ;
+  math:half-turn 0 > ids [ describe first :> eq { "sin(" "cos(" "tan(" } [ eq swap index-of 0 >= ] any? ] any? and ;
 
 \ The number of a variable { name unit ... } as the run needs it.
 : _turned ( n:num v:list turn:bool -- num )
-  turn v second "rad" = and [ n 180.0 * pi / ] [ n ] if ;
+  turn v second "rad" = and [ n math:half-turn int>num * pi / ] [ n ] if ;
 
 \ The number of a variable of a ready set as a quantity, an angle in the unit asked for.
 : _as-quantity ( vars:list angle:str turn:bool name:str x:any -- any )
   vars [ first name = ] filter first second :> unit
   x math:>num :> found
-  unit "rad" = turn and [ found pi * 180.0 / ] [ found ] if :> n
+  unit "rad" = turn and [ found pi * math:half-turn int>num / ] [ found ] if :> n
   {
     [ unit "1" = ] [ n ]
-    [ unit "rad" = angle "deg" = and ] [ n 180.0 * pi / "deg" eqdata:units qty:make-with ]
+    [ unit "rad" = angle "rad" <> and ] [ n angle "deg" = [ 180.0 ] [ 200.0 ] if * pi / angle eqdata:units qty:make-with ]
     [ n unit eqdata:units qty:make-with ]
   } cond ;
 

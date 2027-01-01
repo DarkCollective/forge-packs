@@ -317,7 +317,7 @@ META: fourier
   } case ;
 
 : coordinates ( v:str from:choice{rectangular|cylindrical|spherical}=rectangular to:choice{rectangular|cylindrical|spherical}=spherical -- str )
-  "A point in space in other coordinates. rectangular is [x y z]. cylindrical is [r a z]: the distance from the z axis, the angle around it from the x axis, and the height. spherical is [d a b]: the distance from the origin, the same angle a, and the angle b down from the z axis. Mathematics often writes a as theta and b as phi, physics the other way round. Angles are in radians, or in degrees when the option \"Angle unit\" (math.angle) is deg. [0 3 4] in degrees is [3 90 4] in cylindrical coordinates, exactly; where there is no exact result it is E_RANGE, unless \"Exact or approximate\" (math.mode) is approx or a number is written as a decimal. A distance below 0 is E_RANGE." doc
+  "A point in space in other coordinates. rectangular is [x y z]. cylindrical is [r a z]: the distance from the z axis, the angle around it from the x axis, and the height. spherical is [d a b]: the distance from the origin, the same angle a, and the angle b down from the z axis. Mathematics often writes a as theta and b as phi, physics the other way round. Angles are in radians, or in degrees or gradians when the option \"Angle unit\" (math.angle) is deg or grad. [0 3 4] in degrees is [3 90 4] in cylindrical coordinates, exactly; where there is no exact result it is E_RANGE, unless \"Exact or approximate\" (math.mode) is approx or a number is written as a decimal. A distance below 0 is E_RANGE." doc
   "Math" category
   v _mat :> m
   m _vector? not m matrix:to-list len 3 <> or [ "a point is a vector of three numbers, [x y z]" fail-range ] when

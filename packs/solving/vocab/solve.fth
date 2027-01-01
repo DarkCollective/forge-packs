@@ -194,9 +194,9 @@ META: condition-text
 ;
 
 : half-turn ( -- num )
-  "Half a turn in the unit of the angle option, as a decimal: 180 in degrees, else pi." doc
+  "Half a turn in the unit of the angle option, as a decimal: 180 in degrees, 200 in gradians, else pi." doc
   "Solving" category
-  math:angle "deg" = [ 180.0 ] [ pi ] if ;
+  math:half-turn :> h h 0 > [ h int>num ] [ pi ] if ;
 
 META: half-turn
   helper ;
@@ -312,7 +312,7 @@ META: exact-decimals
   name arg "" _cond ;
 
 : _half-turn ( -- any )
-  math:angle "deg" = [ 180 ] [ "pi" _p ] if ;
+  math:half-turn :> h h 0 > [ h ] [ "pi" _p ] if ;
 
 : _value ( x:any env:record -- any )
   x _s env sym:eval math:>num ;
@@ -457,7 +457,7 @@ META: exact-decimals
 : _samples ( -- list )
   { 0.7 0.3 _z 1.3 2.9 -1.1 _z 0.35 5.2 0.8 _z -1.7 0.9 _z 2.6 0.45 -0.25 _z 4.5 1.1 1.7 _z 0.8 -0.6 -0.4 _z } ;
 
-\ With math.angle deg a complex angle is read in radians (MD19), so 180 - asin(y) is a solution only where asin(y) is a
+\ With math.angle deg or grad a complex angle is read in radians (MD19), so 180 - asin(y) is a solution only where asin(y) is a
 \ real angle: an equation that holds the unknown in a trigonometric function or an inverse one is sampled at real values
 \ of the other letters. A plain number has no complex arc sine or square root, so no angle there is complex.
 : _real-samples ( -- list )
@@ -615,11 +615,11 @@ META: exact-decimals
 : _sampled ( l:any r:any v:str value:any conds:list -- str )
   l r value v _others :> params
   params len 0 = [ 1 ] [ 12 ] if :> n
-  math:angle "deg" = [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
+  math:half-turn 0 > [ l _str v _in-trig? r _str v _in-trig? or ] [ false ] if [ _real-samples ] [ _samples ] if
   :> samples
   0 n range [ :> k l r v value conds params samples k _sample-env _try-sample ] map :> results
   results "pass" contains? results "fail" contains? or params len 0 = or [ results ] [
-    params conds math:angle "deg" = [ _more-real-samples ] [ _more-samples ] if _more-envs
+    params conds math:half-turn 0 > [ _more-real-samples ] [ _more-samples ] if _more-envs
     [ :> env l r v value conds env _try-sample ] map
   ] if :> checked
   { [ checked "fail" contains? ] [ "fail" ] [ checked "pass" contains? ] [ "pass" ] [ "skip" ] } cond ;
@@ -820,7 +820,7 @@ META: exact-decimals
   } cond ;
 
 : _turns ( halves:int rad:bool -- str )
-  math:angle "deg" = rad not and [ halves 180 * int>str ] [ halves 1 = [ "pi" ] [ halves int>str "*pi" cat ] if ] if ;
+  math:half-turn 0 > rad not and [ halves math:half-turn * int>str ] [ halves 1 = [ "pi" ] [ halves int>str "*pi" cat ] if ] if ;
 
 \ The inverse of a function of one argument: a list of { value conditions period } for f(u) = r.
 : _way ( value:any conds:list period:str -- record )
@@ -845,7 +845,7 @@ META: exact-decimals
 \ f(r) for an inverse trigonometric f; in radians (in deg mode) for an argument that names pi.
 : _arc ( f:str r:any rad:bool -- any )
   f r _app :> a
-  math:angle "deg" = rad and [ a "pi/180" _p _mul ] [ a ] if ;
+  math:half-turn 0 > rad and [ a "pi/" math:half-turn int>str cat _p _mul ] [ a ] if ;
 
 : _sin-ways ( r:any rad:bool -- list )
   "asin" r rad _arc :> a
@@ -870,10 +870,10 @@ META: exact-decimals
 : _no-inverse ( what:str -- )
   "cannot isolate the unknown: " what cat fail-range ;
 
-\ In deg mode an inverse function cannot equal an angle written with pi: the sin of it would be read in radians.
+\ In deg and grad mode an inverse function cannot equal an angle written with pi: the sin of it would be read in radians.
 : _degrees-only ( r:any -- )
-  math:angle "deg" = r _str _names-pi? and
-  [ "with the option \"Angle unit\" (math.angle) set to deg, an inverse function that equals an angle written with pi: write the angle in degrees" _no-inverse ]
+  math:half-turn 0 > r _str _names-pi? and
+  [ "with the option \"Angle unit\" (math.angle) set to " math:angle cat ", an inverse function that equals an angle written with pi: write the angle in that unit" cat _no-inverse ]
   when ;
 
 : _inverses ( f:str r:any rad:bool -- list )
