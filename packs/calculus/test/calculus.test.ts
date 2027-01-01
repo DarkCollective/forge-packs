@@ -520,33 +520,77 @@ describe("the rule library", () => {
 });
 
 describe("the guides run as written", () => {
+  type Params = Readonly<Record<string, string | number>>;
   const dir = fileURLToPath(new URL("../guides", import.meta.url));
   const stages = readdirSync(dir).flatMap((slug) => {
     const guide = JSON.parse(readFileSync(`${dir}/${slug}/guide.json`, "utf8")) as {
       stages: { input: { file: string }; pipeline: string }[];
     };
-    return guide.stages.map(
-      (s, i) => [`${slug} stage ${i + 1}`, `${dir}/${slug}`, i + 1, s] as const,
-    );
+    return guide.stages.map((s, i) => [`${slug} stage ${i + 1}`, slug, i, s] as const);
   });
 
-  test.each(stages)("%s", async (_name, root, n, stage) => {
+  test.each(stages)("%s", async (_name, slug, i, stage) => {
+    const root = `${dir}/${slug}`;
     const recipe = JSON.parse(readFileSync(`${root}/${stage.pipeline}`, "utf8")) as {
-      steps: { op: string }[];
+      steps: { op: string; params?: Params }[];
     };
-    const input = readFileSync(`${root}/stage-${n}/${stage.input.file}`, "utf8");
-    const out = await r.text([q(input), ...recipe.steps.map((s) => defaults(s.op))].join(" "));
-    expect(out).toBe(`str:${GUIDE_RESULTS[n - 1]}`);
+    const input = readFileSync(`${root}/stage-${i + 1}/${stage.input.file}`, "utf8");
+    const calls = recipe.steps.map((s) => call(s.op, s.params));
+    const out = await r.text([q(input), ...calls].join(" "));
+    // a table follows the first line of a solution: the page of the guide in Forge holds all of it
+    const shown = slug === "solve-a-stiff-equation" ? out.split("\n")[0] : out;
+    expect(shown).toBe(`str:${GUIDE_RESULTS[slug]?.[i]}`);
   });
 
-  function defaults(name: string): string {
-    if (name === "calculus:derivative") return `"x" 1 ${name}`;
-    if (name === "calculus:numeric-integral") return `"x" "0" "1" ${name}`;
-    return `"x" ${name}`;
+  test("the standard method stops on stage 2 of the stiff guide with the message it quotes", async () => {
+    const root = `${dir}/solve-a-stiff-equation`;
+    const input = readFileSync(`${root}/stage-2/e.txt`, "utf8");
+    const name = "calculus:numeric-differential-equation";
+    const out = await r.text(`${q(input)} ${call(name, { start: "0", rows: 5 })}`);
+    const message = "too many steps, so it may be stiff (try the method stiff) or oscillate fast";
+    expect(out).toMatch(/^error E_RANGE/);
+    expect(out).toContain(message);
+    const prose = readFileSync(`${root}/prose.html`, "utf8").replace(/\s+/g, " ");
+    expect(prose).toContain(message);
+  });
+
+  /** The call of a step: its settings over the defaults of the operation, in the order of its parameters. */
+  function call(name: string, params: Params = {}): string {
+    const all: Params = { ...GUIDE_DEFAULTS[name], ...params };
+    const values = Object.values(all).map((v) => (typeof v === "string" ? q(v) : String(v)));
+    return [...values, name].join(" ");
   }
 });
 
-const GUIDE_RESULTS = ["cos(x)+x*sin(x)", "x*cos(x)", "0.746824132812427\n7.887024366937112e-13"];
+const GUIDE_DEFAULTS: Readonly<Record<string, Readonly<Record<string, string | number>>>> = {
+  "algebra:approximate": { bindings: "" },
+  "calculus:antiderivative": { var: "x" },
+  "calculus:derivative": { var: "x", order: 1 },
+  "calculus:numeric-integral": { var: "x", from: "0", to: "1" },
+  "calculus:numeric-differential-equation": {
+    var: "x",
+    from: "0",
+    to: "1",
+    start: "1",
+    rows: 10,
+    method: "standard",
+  },
+};
+
+const GUIDE_RESULTS: Readonly<Record<string, readonly string[]>> = {
+  "integrate-a-function": [
+    "cos(x)+x*sin(x)",
+    "x*cos(x)",
+    "0.746824132812427\n7.887024366937112e-13",
+  ],
+  "solve-a-stiff-equation": [
+    "at x = 1: y = 0.55690896",
+    "at x = 1: y = 0.54030315",
+    "at x = 5: y = 0.0067446917, y' = -0.0067446917",
+    "0.006744691690776243",
+    "at x = 40: a = 0.71582707, b = 0.0000091855348, c = 0.28416375",
+  ],
+};
 
 describe("limits and points are expression parameters", () => {
   const integral = (to: string): Promise<string> => op("definite-integral", ["x", "x", "0", to]);

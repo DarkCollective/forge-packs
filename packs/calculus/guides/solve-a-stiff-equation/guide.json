@@ -1,0 +1,73 @@
+{
+  "title": "Why does my differential equation need too many steps?",
+  "summary": "See what makes a differential equation stiff, solve one with the method made for it, and check the answer against a formula.",
+  "order": 20,
+  "packs": ["calculus", "symbolic"],
+  "stages": [
+    {
+      "question": "How does an ordinary equation behave?",
+      "input": {
+        "file": "e.txt",
+        "format": "text",
+        "caption": "A value y that is pulled towards cos(x)"
+      },
+      "pipeline": "stage-1/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: y at the end, then a table"
+      }
+    },
+    {
+      "question": "What if the pull is much stronger?",
+      "input": {
+        "file": "e.txt",
+        "format": "text",
+        "caption": "The same equation with a far stronger pull"
+      },
+      "pipeline": "stage-2/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result of the stiff method"
+      }
+    },
+    {
+      "question": "Can I trust the stiff method?",
+      "input": {
+        "file": "e.txt",
+        "format": "text",
+        "caption": "A stiff equation that also has a formula for its solution"
+      },
+      "pipeline": "stage-3/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: y and y' at the end, then a table"
+      }
+    },
+    {
+      "question": "What does the formula say?",
+      "input": {
+        "file": "e.txt",
+        "format": "text",
+        "caption": "The exact solution of the last equation"
+      },
+      "pipeline": "stage-4/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: y at x = 5 from the formula"
+      }
+    },
+    {
+      "question": "What does a real case look like?",
+      "input": {
+        "file": "e.txt",
+        "format": "text",
+        "caption": "The amounts of three substances, one equation to a line"
+      },
+      "pipeline": "stage-5/recipe.json",
+      "result": {
+        "view": "text",
+        "caption": "The result: the three amounts"
+      }
+    }
+  ]
+}
