@@ -1751,5 +1751,45 @@
     "expect": {
       "error": "E_RANGE"
     }
+  },
+  {
+    "name": "a stiff reaction",
+    "ref": "Robertson 1966; two other solvers give 0.71582707, 9.1855348e-6, 0.28416375 at 40",
+    "op": "calculus:numeric-differential-equation",
+    "params": {
+      "var": "t",
+      "to": "40",
+      "start": "1,0,0",
+      "rows": 1,
+      "method": "stiff"
+    },
+    "input": {
+      "value": "u'=-0.04*u+1e4*v*w\nv'=0.04*u-1e4*v*w-3e7*v^2\nw'=3e7*v^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "value": "at t = 40: u = 0.71582707, v = 0.0000091855348, w = 0.28416375\n\nt\tu\tv\tw\n0\t1\t0\t0\n40\t0.71582707\t0.0000091855348\t0.28416375",
+      "enc": "utf8"
+    },
+    "example": {
+      "title": "A stiff reaction",
+      "note": "Three substances that react at speeds a thousand million times apart. The method stiff takes a few dozen steps."
+    }
+  },
+  {
+    "name": "stiff, with no end",
+    "ref": "y = 1/(1-x)",
+    "op": "calculus:numeric-differential-equation",
+    "params": {
+      "to": "2",
+      "method": "stiff"
+    },
+    "input": {
+      "value": "y'=y^2",
+      "enc": "utf8"
+    },
+    "expect": {
+      "error": "E_RANGE"
+    }
   }
 ]

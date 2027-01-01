@@ -13,7 +13,7 @@
 \   calculus:definite-integral ( x:str var from to -- str )               from, to: ext{sym}
 \   calculus:numeric-integral  ( x:str var from to -- str )       from, to: ext{sym}; value, then error estimate
 \   calculus:differential-equation         ( x:str var start -- str )      a formula
-\   calculus:numeric-differential-equation ( x:str var from to start rows -- str )  the end values, then a table
+\   calculus:numeric-differential-equation ( x:str var from to start rows method -- str )  the end values, then a table
 \ Words on expressions (public, marked helper, so not ops): lib, deriv, deriv-with, taylor-of, sum-of, limit-of, integrate,
 \ integrate-with, integrate-def, integrate-num.
 IN: calculus
@@ -2046,8 +2046,11 @@ MEMO: _shapes ( -- ext{symlib} )
   pairs [ second ] map ;
 
 \ The slopes of the state ys at t. eqs is as _equation-in gives it.
+: _state-env ( names:list var:str t:num ys:list -- record )
+  0 names len range { } >record var t put [ :> i :> acc acc names i nth ys i nth put ] reduce ;
+
 : _slopes ( eqs:list names:list var:str t:num ys:list -- list )
-  0 names len range { } >record var t put [ :> i :> acc acc names i nth ys i nth put ] reduce :> env
+  names var t ys _state-env :> env
   eqs [
     :> q
     1 q second range [ :> k env q first k _derived get ] map
@@ -2112,7 +2115,7 @@ MEMO: _shapes ( -- ext{symlib} )
   run [
     :> now
     now first goal = [ now false ] [
-      now 4 nth 6000 >= [ var now first "too many steps, so it may be stiff or oscillate fast" _stuck ] when
+      now 4 nth 6000 >= [ var now first "too many steps, so it may be stiff (try the method stiff) or oscillate fast" _stuck ] when
       now 3 nth abs now first abs goal abs max 1.0e-6 max 1.0e-13 * < [
         var now first "it seems to grow without bound there, or the equation has no value" _stuck
       ] when
@@ -2120,18 +2123,129 @@ MEMO: _shapes ( -- ext{symlib} )
     ] if
   ] loop ;
 
+\ ---- private: differential equations, numeric, stiff ----
+\
+\ Extrapolation of the linearly implicit Euler method (Deuflhard; Hairer and Wanner, Solving Ordinary Differential
+\ Equations II, section IV.9). A step H is taken 8 times over, in 1, 2, ... 8 parts h = H/m, each part solving
+\ (I - h J) (z2 - z) = h f(t2, z) with the Jacobian J of the start. The 8 results have an error that is a series in h, so
+\ one weighted sum of them is of order 8, and the sum without the first, of order 7, gives the error.
+
+: _weights-8 ( -- list )
+  { -0.0001984126984126984 0.17777777777777778 -9.1125 113.77777777777777 -542.5347222222222 1166.4 -1143.8097222222223 416.1015873015873 } ;
+
+: _weights-7 ( -- list )
+  { 0.0 0.08888888888888889 -6.075 85.33333333333333 -434.02777777777777 972.0 -980.4083333333333 364.0888888888889 } ;
+
+\ The rows of the Jacobian as formulas, or { } with angles in degrees. A function without a rule leaves a formula with no value.
+: _jacobian ( eqs:list names:list -- list )
+  math:half-turn 0 > [ { } ] [
+    [
+      eqs [
+        :> q
+        1 q second range [ :> k names [ q first k _derived = [ 1.0 ] [ 0.0 ] if ] map ] map
+        names [ :> n q 2 nth n _free? [ 0.0 ] [ q 2 nth n calculus:lib _d1 ] if ] map append
+      ] map { } [ cat ] reduce
+    ] [ drop { } ] try
+  ] if ;
+
+: _real-cell ( v:any -- num ) v math:>num :> n n type "num" = [ n ] [ "the slope is not real" fail-range ] if ;
+
+: _jacobian-at ( rows:list env:record -- any )
+  rows [ [ :> e e type "num" = [ e ] [ e env _num-at _real-cell ] if ] map ] map matrix:from-list ;
+
+\ The same by differences: each component moved a little in turn.
+: _jacobian-near ( f:quot t:num ys:list slopes:list -- any )
+  ys [
+    :> i :> y
+    y 1.0e-16 y abs 0.00001 max * sqrt + :> moved
+    t ys i moved set-nth f call :> there
+    there [ :> k :> s s slopes k nth - moved y - / ] mapi
+  ] mapi matrix:from-list matrix:transpose ;
+
+\ The slopes as _slopes gives them, from one formula for each component; in the inner loop every word counts.
+: _formulas ( eqs:list -- list )
+  eqs [ :> q 1 q second range [ :> k q first k _derived sym:var ] map q 2 nth append ] map { } [ cat ] reduce ;
+
+: _quick-slopes ( formulas:list names:list var:str t:num ys:list -- list )
+  ys [ { } swap names swap nth append swap append ] mapi >record var t put :> env
+  formulas [ env sym:eval math:>num ] map ;
+
+\ One of the 8 results: the step h from t in m parts.
+: _implicit-euler ( f:quot t:num start:any eye:any jac:any h:num m:int -- list )
+  h m int>num / :> part
+  eye jac part * - matrix:inv part * :> g
+  1 m 1 + range start [
+    :> i :> z
+    z g t i int>num part * + z matrix:to-list f call matrix:from-list * +
+  ] reduce matrix:to-list ;
+
+\ { state error }, the error relative to the tolerance.
+: _stiff-step ( f:quot t:num ys:list jac:any h:num -- list )
+  ys matrix:from-list :> start
+  ys len matrix:identity :> eye
+  1 9 range [ :> m f t start eye jac h m _implicit-euler ] map matrix:from-list matrix:transpose :> results
+  results _weights-8 matrix:from-list * matrix:to-list :> next
+  results _weights-7 matrix:from-list * matrix:to-list :> lower
+  next [ type "num" = ] all? not [ "the solution is not real" fail-range ] when
+  ys [
+    :> i :> y
+    next i nth :> z
+    z lower i nth - abs 1.0e-12 1.0e-9 y abs z abs max * + /
+  ] mapi 0.0 [ max ] reduce :> err
+  next err _pair ;
+
+\ The run is { t state jacobian h count }; the Jacobian is { } after a step, and kept after one that is tried again.
+: _stiff-advance ( f:quot jac-at:quot run:list goal:num -- list )
+  run first :> t
+  run second :> ys
+  run 2 nth :> kept
+  kept type "list" = [ t ys jac-at call ] [ kept ] if :> jac
+  goal t - :> left
+  run 3 nth :> h
+  h abs left abs >= :> last?
+  last? [ left ] [ h ] if :> step
+  [ f t ys jac step _stiff-step ] [ drop { } 1000000000.0 _pair ] try :> r
+  r second :> err
+  err 0.0 = [ 5.0 ] [ 0.85 err -0.125 fpow * 0.1 max 5.0 min ] if :> factor
+  run 4 nth 1 + :> count
+  err 1.0 <= [
+    { last? [ goal ] [ t step + ] if r first { } last? factor 1.0 >= and [ h ] [ step factor * ] if count }
+  ] [ { t ys jac step factor * count } ] if ;
+
+: _stiff-to-point ( f:quot jac-at:quot run:list goal:num var:str -- list )
+  run [
+    :> now
+    now first goal = [ now false ] [
+      now 4 nth 3000 >= [ var now first "too many steps: the solution changes too fast" _stuck ] when
+      now 3 nth abs now first abs 1.0e-13 * goal abs 1.0e-25 * max 1.0e-290 max < [
+        var now first "it seems to grow without bound there, or the equation has no value" _stuck
+      ] when
+      f jac-at now goal _stiff-advance true
+    ] if
+  ] loop ;
+
 \ The states at the ends of equal parts of [a, b], as { t state } rows from a to b.
-: _solve-numeric ( eqs:list var:str a:num b:num ys:list parts:int -- list )
+: _solve-numeric ( eqs:list var:str a:num b:num ys:list parts:int stiff:bool -- list )
   eqs _components [ :> c c first c second _derived ] map :> names
   [ :> at :> t eqs names var t at _slopes ] :> f
   [ a ys f call ] [ "message" get "the equations have no value at the start: " swap cat fail-range { } ] try :> k1
   k1 0.0 [ abs max ] reduce :> top
   b a - 100.0 / :> h0
-  top 0.0 = [ h0 ] [ h0 abs 0.01 top / min 1.0e-6 max h0 0.0 < [ neg ] when ] if :> h
-  { a ys k1 h 0 } a ys _pair _one _pair :> start
+  stiff [ h0 abs 0.00000001 * ] [ 1.0e-6 ] if :> least
+  top 0.0 = [ h0 ] [ h0 abs 0.01 top / min least max h0 0.0 < [ neg ] when ] if :> h
+  eqs _formulas :> right
+  [ :> at :> t right names var t at _quick-slopes ] :> quick
+  stiff [ eqs names _jacobian ] [ { } ] if :> formulas
+  [
+    :> at :> t
+    [ formulas len 0 = [ "no formulas" fail-range ] when formulas names var t at _state-env _jacobian-at ]
+    [ drop f t at t at f call _jacobian-near ] try
+  ] :> jac-at
+  [ :> run :> goal stiff [ quick jac-at run goal var _stiff-to-point ] [ f run goal var _to-point ] if ] :> go
+  { a ys stiff [ { } ] [ k1 ] if h 0 } a ys _pair _one _pair :> start
   1 parts 1 + range start [
     :> i :> acc
-    f acc first i parts = [ b ] [ b a - i int>num * parts int>num / a + ] if var _to-point :> run
+    i parts = [ b ] [ b a - i int>num * parts int>num / a + ] if acc first go call :> run
     { run first run second run 2 nth run 3 nth 0 } acc second run first run second _pair append _pair
   ] reduce second ;
 
@@ -2139,7 +2253,7 @@ MEMO: _shapes ( -- ext{symlib} )
   { var } labels cat "\t" join
   rows [ :> r { r first _short } r second [ _short ] map cat "\t" join ] map "\n" join "\n" swap cat cat ;
 
-: _numeric-equation ( x:str var:str a:num b:num start:str rows:int -- str )
+: _numeric-equation ( x:str var:str a:num b:num start:str rows:int stiff:bool -- str )
   x util:lines :> lines
   lines len 0 = [ "write an equation such as y' = x*y" fail-range ] when
   lines [ _equation-in ] map :> eqs
@@ -2152,7 +2266,7 @@ MEMO: _shapes ( -- ext{symlib} )
   others len 0 > [ "these letters have no value: " others ", " join cat fail-range ] when
   comps [ :> c c first c second _label ] map :> labels
   start comps _start-values :> ys
-  eqs var a b ys rows _solve-numeric :> table
+  eqs var a b ys rows stiff _solve-numeric :> table
   "at " var cat " = " cat b _short cat ": " cat
   labels [ :> i :> l l " = " cat table last second i nth _short cat ] mapi ", " join cat
   "\n\n" cat table labels var _table-text cat ;
@@ -2815,10 +2929,10 @@ META: differential-equation
   see-also numeric-differential-equation antiderivative ;
 ;
 
-: numeric-differential-equation ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" start:str="1" rows:int[1..200]=10 -- str )
-  "The solution of a differential equation from a starting point, as decimals: y' = y from 0 to 1 with the start 1 gives y = 2.7182818 at 1. The first line has the values at the end; a table follows, with rows equal parts of the way, its columns separated by tabs. Write derivatives with ': y'' = -y has the start values of y and y'. An equation that is not solved for its highest derivative is solved for it, as in y''+y=0, and a right side alone stands for y'. For a system write one equation to a line, up to the fifth derivative of each function. Start values are separated by commas, in the order y, y' and so on, or written as y=1, y'=0. The method is Dormand and Prince's of order 5 with a step that adapts to a relative error of 1e-10 for each step; 8 digits are shown, which an unstable equation may not reach. A solution that grows without bound before the end, a stiff equation (6000 steps for a row) and a letter without a value are E_RANGE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE." doc
+: numeric-differential-equation ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" start:str="1" rows:int[1..200]=10 method:choice{standard|stiff}=standard -- str )
+  "The solution of a differential equation from a starting point, as decimals: y' = y from 0 to 1 with the start 1 gives y = 2.7182818 at 1. The first line has the values at the end; a table follows, with rows equal parts of the way, its columns separated by tabs. Write derivatives with ': y'' = -y has the start values of y and y'. An equation that is not solved for its highest derivative is solved for it, as in y''+y=0, and a right side alone stands for y'. For a system write one equation to a line, up to the fifth derivative of each function. Start values are separated by commas, in the order y, y' and so on, or written as y=1, y'=0. The standard method is Dormand and Prince's of order 5 with a step that adapts to a relative error of 1e-10 for each step. Choose stiff for an equation that mixes very fast and very slow changes, as in a chemical reaction, where the standard one needs too many steps: it is the linearly implicit Euler method, extrapolated to order 8, with a relative error of 1e-9 for each step. 8 digits are shown, which an unstable equation may not reach; a value far below 1 is good to about 1e-12 only. A solution that grows without bound before the end, one that needs too many steps (6000 for a row, 3000 with stiff) and a letter without a value are E_RANGE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE." doc
   "Calculus" category
-  x var _var-in from "the start" _number-in to "the end" _number-in start rows _numeric-equation ;
+  x var _var-in from "the start" _number-in to "the end" _number-in start rows method "stiff" = _numeric-equation ;
 
 META: numeric-differential-equation
   use-when "You have a differential equation such as y' = x-y^2 with a starting value and want the values of its solution." ;
@@ -2827,6 +2941,7 @@ META: numeric-differential-equation
   param to "Where the solution ends; it may be below the start." ;
   param start "The start values: of y, then y' and so on, separated by commas." ;
   param rows "How many equal parts the table has." ;
+  param method "standard for most equations; stiff where that one needs too many steps." ;
   expects "An equation such as y' = x*y; for a system one to a line" ;
   see-also numeric-integral ;
 ;
