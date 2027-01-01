@@ -189,7 +189,7 @@ MEMO: _shapes ( -- ext{symlib} )
 
 \ ---- private: the angle unit ----
 
-\ The rules for trig and inverse trig functions hold in radians only: with math.angle deg nothing is computed for them.
+\ The rules for trig and inverse trig functions hold in radians only: with math.angle deg or grad nothing is computed for them.
 \ Whether a call of one of them stands anywhere in the text of e.
 : _trig-name? ( e:any -- bool )
   e sym:>str str>codes [ _name-code ] map codes>str "(" split "( " join " " split
@@ -211,8 +211,8 @@ MEMO: _shapes ( -- ext{symlib} )
   ] if ;
 
 : _radians ( e:any var:str -- )
-  math:angle "deg" = [ e var _trig-of? ] [ false ] if [
-    "calculus needs the option \"Angle unit\" (math.angle) set to rad: its rules for trig and inverse trig functions do not hold in degrees" fail-range
+  math:half-turn 0 > [ e var _trig-of? ] [ false ] if [
+    "calculus needs the option \"Angle unit\" (math.angle) set to rad: its rules for trig and inverse trig functions hold in radians only" fail-range
   ] when ;
 
 \ ---- private: derivatives ----
@@ -1798,8 +1798,8 @@ MEMO: _shapes ( -- ext{symlib} )
     [
       "no exact value: the antiderivative was not found or is not shown valid on the interval; "
       others var _advice cat others len 0 = [ " or set the option \"Exact or approximate\" (math.mode) to approx" cat ] when
-      math:angle "deg" = [
-        " (with the option \"Angle unit\" (math.angle) set to deg no antiderivative with a trig function is used: set it to rad for one)" cat
+      math:half-turn 0 > [
+        " (with the option \"Angle unit\" (math.angle) set to " math:angle cat " no antiderivative with a trig function is used: set it to rad for one)" cat cat
       ] when fail-range 0 { }
     ]
   } cond ;
@@ -2776,7 +2776,7 @@ META: limit-of
 : _var-in ( t:str -- str ) t util:trim-space _check-var ;
 
 : derivative ( x:str var:str="x" order:int[0..32]=1 -- str )
-  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. A power of 0 with the variable in its exponent (0^x) has no derivative: E_RANGE. The derivative of abs(u) holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "Differentiate an expression with respect to a variable, once or order times: x^3 gives 3*x^2 and sin(x^2) gives 2*x*cos(x^2). Every other letter is a constant. A power of 0 with the variable in its exponent (0^x) has no derivative: E_RANGE. The derivative of abs(u) holds for real u only. asin and acos have no derivative on their cuts (real arguments beyond -1 and 1): the usual formula given has there the sign of the other side of the cut. A function with no rule stays as d(f(x),x). The text is an expression such as x^2*sin(x); no implicit multiplication. A bad text is E_COERCE; an equation is E_RANGE; an expression that grows past the limits is E_LIMIT_VALUE or E_LIMIT_STEPS. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in order calculus:deriv sym:>str ;
 
@@ -2789,7 +2789,7 @@ META: derivative
 ;
 
 : taylor ( x:str var:str="x" point:ext{sym}="0" order:int[0..32]=6 -- str )
-  "The Taylor polynomial of an expression about a point, up to the given power: exp(x) about 0 to order 3 gives 1+x+x^2/2+x^3/6. Coefficients are exact where the derivatives are. The point is a number or an expression without the variable. A function that is not analytic at the point (ln(x) at 0) is E_RANGE; a bad text is E_COERCE; high orders of large expressions may pass the limits. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "The Taylor polynomial of an expression about a point, up to the given power: exp(x) about 0 to order 3 gives 1+x+x^2/2+x^3/6. Coefficients are exact where the derivatives are. The point is a number or an expression without the variable. A function that is not analytic at the point (ln(x) at 0) is E_RANGE; a bad text is E_COERCE; high orders of large expressions may pass the limits. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in point order calculus:taylor-of sym:>str ;
 
@@ -2803,7 +2803,7 @@ META: taylor
 ;
 
 : differential-equation ( x:str var:str="x" start:str="" -- str )
-  "The solution of a differential equation as a formula: y'' + y = 0 gives y = C1*cos(x)+C2*sin(x), and with the starting conditions y(0)=0, y'(0)=1 it gives y = sin(x). Write derivatives with '. Covered: linear equations with constant coefficients, up to the fifth order where the characteristic polynomial splits into rational roots and one quadratic; linear equations of the first order; x^2*y''+a*x*y'+b*y = f(x); y' = a(x)*y+b(x)*y^2; and y' = g(x)*h(y), whose solution stands as an equation between y and x where y cannot be freed. Every formula for y is put back into the equation before it is returned. C1, C2 and so on are constants; other letters are real and generic, so y''+w^2*y=0 has sines and cosines. Constant solutions of an equation that is not linear, where its right side is 0, are not listed unless the starting condition is on one, and a solution holds on an interval without a pole. Anything else is E_RANGE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE." doc
+  "The solution of a differential equation as a formula: y'' + y = 0 gives y = C1*cos(x)+C2*sin(x), and with the starting conditions y(0)=0, y'(0)=1 it gives y = sin(x). Write derivatives with '. Covered: linear equations with constant coefficients, up to the fifth order where the characteristic polynomial splits into rational roots and one quadratic; linear equations of the first order; x^2*y''+a*x*y'+b*y = f(x); y' = a(x)*y+b(x)*y^2; and y' = g(x)*h(y), whose solution stands as an equation between y and x where y cannot be freed. Every formula for y is put back into the equation before it is returned. C1, C2 and so on are constants; other letters are real and generic, so y''+w^2*y=0 has sines and cosines. Constant solutions of an equation that is not linear, where its right side is 0, are not listed unless the starting condition is on one, and a solution holds on an interval without a pole. Anything else is E_RANGE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE." doc
   "Calculus" category
   x var _var-in start _exact-equation ;
 
@@ -2816,7 +2816,7 @@ META: differential-equation
 ;
 
 : numeric-differential-equation ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" start:str="1" rows:int[1..200]=10 -- str )
-  "The solution of a differential equation from a starting point, as decimals: y' = y from 0 to 1 with the start 1 gives y = 2.7182818 at 1. The first line has the values at the end; a table follows, with rows equal parts of the way, its columns separated by tabs. Write derivatives with ': y'' = -y has the start values of y and y'. An equation that is not solved for its highest derivative is solved for it, as in y''+y=0, and a right side alone stands for y'. For a system write one equation to a line, up to the fifth derivative of each function. Start values are separated by commas, in the order y, y' and so on, or written as y=1, y'=0. The method is Dormand and Prince's of order 5 with a step that adapts to a relative error of 1e-10 for each step; 8 digits are shown, which an unstable equation may not reach. A solution that grows without bound before the end, a stiff equation (6000 steps for a row) and a letter without a value are E_RANGE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE." doc
+  "The solution of a differential equation from a starting point, as decimals: y' = y from 0 to 1 with the start 1 gives y = 2.7182818 at 1. The first line has the values at the end; a table follows, with rows equal parts of the way, its columns separated by tabs. Write derivatives with ': y'' = -y has the start values of y and y'. An equation that is not solved for its highest derivative is solved for it, as in y''+y=0, and a right side alone stands for y'. For a system write one equation to a line, up to the fifth derivative of each function. Start values are separated by commas, in the order y, y' and so on, or written as y=1, y'=0. The method is Dormand and Prince's of order 5 with a step that adapts to a relative error of 1e-10 for each step; 8 digits are shown, which an unstable equation may not reach. A solution that grows without bound before the end, a stiff equation (6000 steps for a row) and a letter without a value are E_RANGE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE." doc
   "Calculus" category
   x var _var-in from "the start" _number-in to "the end" _number-in start rows _numeric-equation ;
 
@@ -2832,7 +2832,7 @@ META: numeric-differential-equation
 ;
 
 : limit ( x:str var:str="x" point:ext{sym}="0" side:choice{both|left|right}=both -- str )
-  "The limit of an expression as a variable goes to a point: sin(x)/x at 0 gives 1, and (1+1/x)^x at oo gives e. The point is a number, an expression without the variable, oo or -oo; the result may be oo or -oo too. With side both, limits that differ from the left and the right are E_RANGE with both of them in the message; a side on which the expression is not real does not count. The limit is found from a series that holds powers, logarithms and exponentials, and compared with values near the point. Other letters are generic: (x^2-a^2)/(x-a) at a gives 2*a; where the answer depends on the sign of one it is E_RANGE. An expression that keeps oscillating, such as sin(1/x) at 0, an exponential of an exponential, and a function without a rule are E_RANGE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "The limit of an expression as a variable goes to a point: sin(x)/x at 0 gives 1, and (1+1/x)^x at oo gives e. The point is a number, an expression without the variable, oo or -oo; the result may be oo or -oo too. With side both, limits that differ from the left and the right are E_RANGE with both of them in the message; a side on which the expression is not real does not count. The limit is found from a series that holds powers, logarithms and exponentials, and compared with values near the point. Other letters are generic: (x^2-a^2)/(x-a) at a gives 2*a; where the answer depends on the sign of one it is E_RANGE. An expression that keeps oscillating, such as sin(1/x) at 0, an exponential of an exponential, and a function without a rule are E_RANGE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in point side calculus:limit-of _goes-text ;
 
@@ -2846,7 +2846,7 @@ META: limit
 ;
 
 : summation ( x:str var:str="k" from:ext{sym}="1" to:ext{sym}="n" -- str )
-  "The sum of an expression for a variable from one bound to another, both included: k from 1 to n gives n/2+n^2/2. Polynomial and geometric terms have closed forms, which with a symbolic bound assume to >= from - 1 and a common ratio other than 1 (a symbolic ratio with integer bounds is added term by term instead); other summands need integer bounds at most 1000 apart and are added term by term. A numeric to below from is 0. The bound to may be oo: 1/2^k from 0 to oo gives 2, and a sum that diverges is E_RANGE. No closed form, or a bound that is not an integer, is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "The sum of an expression for a variable from one bound to another, both included: k from 1 to n gives n/2+n^2/2. Polynomial and geometric terms have closed forms, which with a symbolic bound assume to >= from - 1 and a common ratio other than 1 (a symbolic ratio with integer bounds is added term by term instead); other summands need integer bounds at most 1000 apart and are added term by term. A numeric to below from is 0. The bound to may be oo: 1/2^k from 0 to oo gives 2, and a sum that diverges is E_RANGE. No closed form, or a bound that is not an integer, is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in from to calculus:sum-of sym:>str ;
 
@@ -2860,7 +2860,7 @@ META: summation
 ;
 
 : antiderivative ( x:str var:str="x" -- str )
-  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, one over the square root of a quadratic with number coefficients, polynomials, rational functions whose denominator splits into rational linear factors and quadratics (of degree at most 12, so a quadratic to a power of at most 6), polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
+  "An antiderivative (indefinite integral, without the constant) of an expression: x*cos(x) gives cos(x)+x*sin(x). Covered: a table of elementary functions with a linear argument, one over the square root of a quadratic with number coefficients, polynomials, rational functions whose denominator splits into rational linear factors and quadratics (of degree at most 12, so a quadratic to a power of at most 6), polynomial times exp, sin, cos, sinh or cosh, polynomial times ln or atan, and exp times sin or cos. The result is checked by differentiating it. Parameters are taken to be generic: 1/(a*x+b) gives ln(a*x+b)/a, for a other than 0; x^n gives x^(n+1)/(n+1), for n other than -1; a^x gives a^x/ln(a), for a other than 0 and 1. Logarithms are complex: ln(x) stands for ln(abs(x)) up to a constant when x < 0. Nothing found is E_RANGE; a bad text is E_COERCE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. So is an expression whose antiderivative has one, such as 1/(1+x^2)." doc
   "Calculus" category
   x _in var _var-in calculus:integrate sym:>str ;
 
@@ -2872,7 +2872,7 @@ META: antiderivative
 ;
 
 : definite-integral ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" -- str )
-  "The exact integral of an expression between two limits, through an antiderivative: x^2 from 0 to 1 gives 1/3. It is returned only when the expression is shown to be continuous on the whole interval, so 1/x from -1 to 1 is refused. Parameters are taken to be generic (a divisor such as a is not 0). Where the antiderivative is continuous only for real parameters, the value is followed by the condition: x+atan(x*a) gives a result ending in if real(a). Without an exact value the result is E_RANGE in exact mode, and the numeric value in approx mode. A limit may be oo or -oo: exp(-x) from 0 to oo gives 1, a polynomial times exp of a quadratic such as exp(-x^2) has its value over the whole line or from its centre, and an integral that diverges is E_RANGE. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. In degrees an exact value is not taken from an antiderivative with such a function (1/(1+x^2)); approx mode gives the numeric value." doc
+  "The exact integral of an expression between two limits, through an antiderivative: x^2 from 0 to 1 gives 1/3. It is returned only when the expression is shown to be continuous on the whole interval, so 1/x from -1 to 1 is refused. Parameters are taken to be generic (a divisor such as a is not 0). Where the antiderivative is continuous only for real parameters, the value is followed by the condition: x+atan(x*a) gives a result ending in if real(a). Without an exact value the result is E_RANGE in exact mode, and the numeric value in approx mode. A limit may be oo or -oo: exp(-x) from 0 to oo gives 1, a polynomial times exp of a quadratic such as exp(-x^2) has its value over the whole line or from its centre, and an integral that diverges is E_RANGE. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad. In degrees an exact value is not taken from an antiderivative with such a function (1/(1+x^2)); approx mode gives the numeric value." doc
   "Calculus" category
   x _in var _var-in from to _integrate-def :> conds :> value
   value sym:>str conds len 0 > [ "  if " conds " and " join cat cat ] when ;
@@ -2887,7 +2887,7 @@ META: definite-integral
 ;
 
 : numeric-integral ( x:str var:str="x" from:ext{sym}="0" to:ext{sym}="1" -- str )
-  "The integral of an expression between two limits as a decimal, by adaptive Gauss-Kronrod G7/K15 quadrature: the value on the first line and an estimate of its absolute error on the second. It works where there is no closed form, such as exp(-x^2). A limit may be oo or -oo. The value is checked against many small intervals, placed closely where a function has a linear or quadratic argument, so that a narrow peak is found; the estimate is still not a bound. Every other variable must be absent. A divergent or wild integrand (not converged in 200 intervals) is E_RANGE, as is a value that is not real; 1/x at its zero may be E_DIV_ZERO. With the option \"Angle unit\" (math.angle) set to deg, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
+  "The integral of an expression between two limits as a decimal, by adaptive Gauss-Kronrod G7/K15 quadrature: the value on the first line and an estimate of its absolute error on the second. It works where there is no closed form, such as exp(-x^2). A limit may be oo or -oo. The value is checked against many small intervals, placed closely where a function has a linear or quadratic argument, so that a narrow peak is found; the estimate is still not a bound. Every other variable must be absent. A divergent or wild integrand (not converged in 200 intervals) is E_RANGE, as is a value that is not real; 1/x at its zero may be E_DIV_ZERO. With the option \"Angle unit\" (math.angle) set to deg or grad, a trig or inverse trig function of the variable is E_RANGE: calculus needs the option \"Angle unit\" (math.angle) set to rad." doc
   "Calculus" category
   x _in var _var-in from to calculus:integrate-num :> err :> value
   value sym:>str "\n" cat err sym:>str cat ;

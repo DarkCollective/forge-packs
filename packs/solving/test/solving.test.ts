@@ -584,6 +584,23 @@ describe("trigonometric equations in degrees", () => {
     60_000,
   );
 
+  test("gradians are like degrees, with 200 for 180", async () => {
+    const options = { "math.angle": "grad" };
+    const out = await text("isolate", ["sin(x)=1/2", "x"], { options });
+    expect(out.split("\n")).toEqual([
+      "x = 100/3",
+      "x = 500/3",
+      "for every integer k, x = asin(1/2) + 400*k is also a solution (not listed)",
+      "for every integer k, x = 200-asin(1/2) + 400*k is also a solution (not listed)",
+    ]);
+    const tangent = await text("isolate", ["tan(x)=0.3", "x"], { options });
+    close(numbers(tangent), [(Math.atan(0.3) * 200) / Math.PI], tangent);
+    expect(tangent).toContain("+ 200*k");
+    const pi = await text("isolate", ["sin(pi*x)=1/2", "x"], { options });
+    expect(pi.split("\n").slice(0, 2)).toEqual(["x = 1/6", "x = 5/6"]);
+    expect(await code("isolate", ["asin(x)=pi/6", "x"], { options })).toBe("E_RANGE");
+  });
+
   test("an argument written with pi is in radians", async () => {
     const out = await text("isolate", ["sin(pi*x)=1/2", "x"], { options: degrees });
     expect(out.split("\n").slice(0, 2)).toEqual(["x = 1/6", "x = 5/6"]);

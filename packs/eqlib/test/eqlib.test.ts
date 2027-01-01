@@ -360,7 +360,7 @@ describe("solving for each variable", () => {
   const inUnit = (angle: string): Equation[] =>
     angle === "rad" ? equations : equations.filter((e) => /(sin|cos|tan)\(/.test(e.text));
 
-  test.each(["rad", "deg"])(
+  test.each(["rad", "deg", "grad"])(
     "the symbolic solution exists for every variable not listed as unsolvable (math.angle %s)",
     async (angle) => {
       const failed: string[] = [];
@@ -386,7 +386,7 @@ describe("solving for each variable", () => {
     expect(results(degrees)[0]).toBeCloseTo(30, 9);
   });
 
-  test.each(["rad", "deg"])(
+  test.each(["rad", "deg", "grad"])(
     "a variable left out of consistent values comes back (math.angle %s)",
     async (angle) => {
       const failed: string[] = [];
@@ -584,22 +584,25 @@ describe("results as values", () => {
     expect(results(await str(energy))[0]! / want).toBeCloseTo(1, 9);
   });
 
-  test.each(["rad", "deg"])("a set with angles is solved with math.angle %s", async (angle) => {
-    const text = await str(`"R=20[m], v0=20[m/s]" "projectile" "" eqlib:solve-set`, {
-      "math.angle": angle,
-    });
-    const turn = angle === "deg" ? 180 / Math.PI : 1;
-    // sin(2 theta) = R g / v0^2
-    const theta = Math.asin((20 * 9.80665) / 400) / 2;
-    const got = [...text.matchAll(/theta = ([\d.]+)\[(\w+)\]/g)];
-    expect(got.map((m) => m[2])).toEqual([angle, angle]);
-    expect(Number(got[0]?.[1])).toBeCloseTo(theta * turn, 9);
-    expect(Number(got[1]?.[1])).toBeCloseTo((Math.PI / 2 - theta) * turn, 9);
-    const given = await str(`"theta=30[deg], v0=20[m/s]" "projectile" "" eqlib:solve-set`, {
-      "math.angle": angle,
-    });
-    expect(Number(/H = ([\d.]+)/.exec(given)?.[1])).toBeCloseTo(100 / (2 * 9.80665), 9);
-  });
+  test.each(["rad", "deg", "grad"])(
+    "a set with angles is solved with math.angle %s",
+    async (angle) => {
+      const text = await str(`"R=20[m], v0=20[m/s]" "projectile" "" eqlib:solve-set`, {
+        "math.angle": angle,
+      });
+      const turn = angle === "rad" ? 1 : (angle === "deg" ? 180 : 200) / Math.PI;
+      // sin(2 theta) = R g / v0^2
+      const theta = Math.asin((20 * 9.80665) / 400) / 2;
+      const got = [...text.matchAll(/theta = ([\d.]+)\[(\w+)\]/g)];
+      expect(got.map((m) => m[2])).toEqual([angle, angle]);
+      expect(Number(got[0]?.[1])).toBeCloseTo(theta * turn, 9);
+      expect(Number(got[1]?.[1])).toBeCloseTo((Math.PI / 2 - theta) * turn, 9);
+      const given = await str(`"theta=30[deg], v0=20[m/s]" "projectile" "" eqlib:solve-set`, {
+        "math.angle": angle,
+      });
+      expect(Number(/H = ([\d.]+)/.exec(given)?.[1])).toBeCloseTo(100 / (2 * 9.80665), 9);
+    },
+  );
 
   test("a guess chooses the solution of a set that is searched", async () => {
     const at = async (guess: string): Promise<string> =>

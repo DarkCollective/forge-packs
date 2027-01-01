@@ -196,7 +196,7 @@ describe("the search from a guess", () => {
 
   test("an angle of the library is searched for in the angle unit of the run", async () => {
     const values = "a=1.3[m/s^2], mu=3.1";
-    for (const angle of ["rad", "deg"]) {
+    for (const angle of ["rad", "deg", "grad"]) {
       const r = (await known("dyn-incline", values, "theta", {
         guess: "60[deg]",
         to: "rad",

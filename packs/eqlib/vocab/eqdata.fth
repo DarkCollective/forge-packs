@@ -472,7 +472,7 @@ MEMO: _rows ( -- list )
 
 \ The number that converts radians to the angle unit of the run.
 : _turn ( -- num )
-  math:angle "deg" = [ 180.0 pi / ] [ 1.0 ] if ;
+  math:half-turn :> h h 0 > [ h int>num pi / ] [ 1.0 ] if ;
 
 : _offset? ( t:str -- bool )
   t "[degC]" _has? t "[degF]" _has? or ;
@@ -724,7 +724,7 @@ META: number
   [ angle [ eq v env _angle-values ] [ eq v env _branch-values ] if ]
   [ drop angle [ false ] [ [ eq v solving:isolate drop true ] [ drop false ] try ] if [ { } ] [ false ] if ] try :> found
   found type "bool" = [
-    { eq v env angle math:angle "deg" = and [ "deg" ] [ unit ] if search call } row target _kept-numbers "search"
+    { eq v env angle math:half-turn 0 > and [ math:angle ] [ unit ] if search call } row target _kept-numbers "search"
   ] [
     found row target _kept-numbers "formula"
   ] if :> method :> kept

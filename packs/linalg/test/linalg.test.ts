@@ -169,15 +169,15 @@ describe("coordinates", () => {
       "math.angle": unit,
     });
 
-  test("agree with atan2 and hypot, in both units, and come back", async () => {
+  test("agree with atan2 and hypot, in every unit, and come back", async () => {
     let s = 1;
     const next = (): number => ((s = (s * 48271) % 2147483647) / 2147483647) * 20 - 10;
     for (let i = 0; i < 30; i++) {
       const p = [next(), next(), next()].map((x) => Number(x.toFixed(6)));
       const [x = 0, y = 0, z = 0] = p;
       const r = Math.hypot(x, y);
-      const unit = i % 2 === 0 ? "rad" : "deg";
-      const k = unit === "rad" ? 1 : 180 / Math.PI;
+      const unit = (["rad", "deg", "grad"] as const)[i % 3] ?? "rad";
+      const k = { rad: Math.PI, deg: 180, grad: 200 }[unit] / Math.PI;
       const want = {
         cylindrical: [r, Math.atan2(y, x) * k, z],
         spherical: [Math.hypot(x, y, z), Math.atan2(y, x) * k, Math.atan2(r, z) * k],

@@ -18,11 +18,6 @@ IN: statspecial
 
 \ ---- logarithms and log-gamma ----
 
-: log1p ( u:num -- num )
-  "The natural logarithm of 1 + u, accurate when u is near 0 (u above -1)." doc
-  "Statistics" category
-  u abs 0.4 < [ u u 2.0 + / math:atanh-series 2.0 * ] [ 1.0 u + ln ] if ;
-
 \ The correction term of Stirling's series, for z of 10 and above.
 : _stirling-tail ( z:num -- num )
   1.0 z z * / :> w
@@ -85,7 +80,7 @@ IN: statspecial
 
 \ ln q where p + q = 1, from whichever of the two keeps its digits.
 : _ln-other ( p:num q:num -- num )
-  p 0.5 < [ p neg log1p ] [ q ln ] if ;
+  p 0.5 < [ p neg math:log1p ] [ q ln ] if ;
 
 : _dbinom-zero ( n:num p:num q:num -- num )
   n p q _ln-other * exp ;

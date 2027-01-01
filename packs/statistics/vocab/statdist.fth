@@ -162,7 +162,7 @@ USING: statdata ;
 \ ln gamma(a + 1/2) - ln gamma(a), without the cancellation of the two for large a.
 : _ln-half-ratio ( a:num -- num )
   a 10.0 > [
-    -0.5 a / statspecial:log1p a * 0.5 +
+    -0.5 a / math:log1p a * 0.5 +
     a 0.5 - statspecial:stirlerr + a statspecial:stirlerr - a ln 0.5 * +
   ] [ a 0.5 + statspecial:lgamma a statspecial:lgamma - ] if ;
 
@@ -177,7 +177,7 @@ USING: statdata ;
 : _t-density ( t:num df:num -- num )
   t abs :> a
   df 0.5 * _ln-half-ratio df 3.141592653589793 * ln 0.5 * -
-  df 1.0 + -0.5 * t _t-far? [ a ln 2.0 * df ln - ] [ a a * df / statspecial:log1p ] if * + exp ;
+  df 1.0 + -0.5 * t _t-far? [ a ln 2.0 * df ln - ] [ a a * df / math:log1p ] if * + exp ;
 
 \ ln of 2 P(T > t) for a far t, without the term h (ln df - 2 ln t), where h = df / 2.
 : _t-far-factor ( h:num -- num )
