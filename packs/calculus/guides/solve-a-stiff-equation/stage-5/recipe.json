@@ -1,0 +1,15 @@
+{
+  "forge": 1,
+  "steps": [
+    {
+      "kind": "op",
+      "op": "calculus:numeric-differential-equation",
+      "params": {
+        "to": "40",
+        "start": "1, 0, 0",
+        "rows": 4,
+        "method": "stiff"
+      }
+    }
+  ]
+}
