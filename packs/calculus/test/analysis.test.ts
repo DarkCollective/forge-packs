@@ -156,7 +156,15 @@ describe("differential equations", () => {
   test.each(EQUATIONS)("%s: the formula and the decimals agree", async (e, start, ys, a, b) => {
     const formula = await op("differential-equation", [e, "x", start]);
     expect(formula).toMatch(/^y = [^\n]*$/);
-    const decimals = await op("numeric-differential-equation", [e, "x", `${a}`, `${b}`, ys, 1]);
+    const decimals = await op("numeric-differential-equation", [
+      e,
+      "x",
+      `${a}`,
+      `${b}`,
+      ys,
+      1,
+      "standard",
+    ]);
     const end = Number(/: y = ([^,\n]+)/.exec(decimals)?.[1]);
     const exact = await at(formula.slice(4), b);
     expect(Math.abs(end - exact)).toBeLessThanOrEqual(1e-7 * (1 + Math.abs(exact)));
@@ -181,13 +189,134 @@ describe("differential equations", () => {
       ["y''+y^2=0", "x", ""],
       "it is not linear, and above the first order",
     ],
-    ["numeric-differential-equation", ["y'=a*y", "x", "0", "1", "1", 1], "no value: a"],
-    ["numeric-differential-equation", ["y''=y", "x", "0", "1", "1", 1], "for y, y'"],
-    ["numeric-differential-equation", ["y'=1/x", "x", "0", "1", "1", 1], "no value at the start"],
-    ["numeric-differential-equation", ["y'=y^2", "x", "0", "2", "1", 1], "stopped at x = 1"],
+    ["numeric-differential-equation", ["y'=a*y", "x", "0", "1", "1", 1, "standard"], "no value: a"],
+    ["numeric-differential-equation", ["y''=y", "x", "0", "1", "1", 1, "standard"], "for y, y'"],
+    [
+      "numeric-differential-equation",
+      ["y'=1/x", "x", "0", "1", "1", 1, "standard"],
+      "no value at the start",
+    ],
+    [
+      "numeric-differential-equation",
+      ["y'=y^2", "x", "0", "2", "1", 1, "standard"],
+      "stopped at x = 1",
+    ],
   ])("%s of %j is refused", async (name, args, message) => {
     const out = await op(name, args);
     expect(out).toMatch(/^error E_/);
     expect(out).toContain(message);
+  });
+});
+
+/** The values at the end, by the method stiff. */
+async function stiff(e: string, v: string, b: string, start: string): Promise<number[]> {
+  const out = await op("numeric-differential-equation", [e, v, "0", b, start, 1, "stiff"]);
+  expect(out).not.toMatch(/^error/);
+  return [...(out.split("\n")[0] ?? "").matchAll(/ = (-?[\d.e-]+)(?=,|$)/g)].map((m) =>
+    Number(m[1]),
+  );
+}
+
+describe("stiff differential equations", () => {
+  const ROBERTSON = "u'=-0.04*u+1e4*v*w\nv'=0.04*u-1e4*v*w-3e7*v^2\nw'=3e7*v^2";
+  const HIRES = [
+    "a'=-1.71*a+0.43*b+8.32*c+0.0007",
+    "b'=1.71*a-8.75*b",
+    "c'=-10.03*c+0.43*d+0.035*f",
+    "d'=8.32*b+1.71*c-1.12*d",
+    "f'=-1.745*f+0.43*g+0.43*h",
+    "g'=-280*g*k+0.69*d+1.71*f-0.43*g+0.69*h",
+    "h'=280*g*k-1.81*h",
+    "k'=-280*g*k+1.81*h",
+  ].join("\n");
+
+  // The reference values of the Test Set for Initial Value Problem Solvers (Mazzia and Magherini, 2008), which were
+  // computed with much smaller tolerances: [equations, variable, end, start, values]
+  test.each<[string, string, string, string, string, number[]]>([
+    [
+      "the chemical reaction of Robertson",
+      ROBERTSON,
+      "t",
+      "1e11",
+      "1,0,0",
+      [2.083340149701255e-8, 8.333360770334713e-14, 0.999999979166505],
+    ],
+    [
+      "the oscillator of Van der Pol",
+      "y''=1000000*((1-y^2)*y'-y)",
+      "t",
+      "2",
+      "2,0",
+      [1.706167732170483, -0.8928097010247975],
+    ],
+    [
+      "the light reaction of a plant (HIRES)",
+      HIRES,
+      "t",
+      "321.8122",
+      "1,0,0,0,0,0,0,0.0057",
+      [7.371312573325668e-4, 1.442485726316185e-4],
+    ],
+  ])(
+    "%s",
+    async (_name, e, v, b, start, want) => {
+      const got = await stiff(e, v, b, start);
+      // 8 digits are shown, and a small value is good to 1e-12
+      want.forEach((w, i) =>
+        expect(Math.abs((got[i] ?? NaN) - w)).toBeLessThan(1e-12 + 5.1e-8 * Math.abs(w)),
+      );
+    },
+    60_000,
+  );
+
+  test("the fast part has an exact solution to compare with", async () => {
+    for (const start of ["1", "2"]) {
+      const [y = NaN] = await stiff("y'=-1000000*(y-cos(x))-sin(x)", "x", "10", start);
+      expect(y).toBeCloseTo(Math.cos(10), 7);
+    }
+    const [u = NaN, v = NaN] = await stiff("u'=998*u+1998*v\nv'=-999*u-1999*v", "x", "1", "1,0");
+    expect(u).toBeCloseTo(2 * Math.exp(-1), 7);
+    expect(v).toBeCloseTo(-Math.exp(-1), 7);
+  });
+
+  test("agrees with the standard method where both work, backwards too", async () => {
+    for (const [e, v, a, b, ys] of [
+      ["y''+2*y'+5*y=x^2", "x", "0", "2", "1,-1"],
+      ["y'=x*(1+y)", "x", "1", "-1", "2"],
+      ["y'=sqrt(y)", "x", "0", "3", "1"],
+      ["y'=-y*abs(y)", "x", "0", "3", "1"],
+      ["u'=v\nv'=-u", "t", "0", "6", "1,0"],
+    ] as const) {
+      const by = (method: string) =>
+        op("numeric-differential-equation", [e, v, a, b, ys, 3, method]);
+      expect(await by("stiff"), e).toBe(await by("standard"));
+    }
+  });
+
+  test("in degrees and gradians, where there are no formulas for the slopes", async () => {
+    for (const angle of ["deg", "grad"]) {
+      const by = (method: string) =>
+        op(
+          "numeric-differential-equation",
+          ["y'=-50*(y-2-sin(y))", "x", "0", "1", "1", 1, method],
+          {
+            "math.angle": angle,
+          },
+        );
+      expect(await by("stiff")).toBe(await by("standard"));
+    }
+  });
+
+  test("the standard method names it, and it stops where the solution does", async () => {
+    const e = ["y''=1000000*((1-y^2)*y'-y)", "t", "0", "2", "2,0", 1];
+    expect(await op("numeric-differential-equation", [...e, "standard"])).toMatch(
+      /method stiff|E_LIMIT/,
+    );
+    expect(
+      await op("numeric-differential-equation", ["y'=y^2", "x", "0", "2", "1", 1, "stiff"]),
+    ).toContain("stopped at x = 1");
+    expect(
+      await op("numeric-differential-equation", ["y'=-sqrt(y)", "x", "0", "3", "1", 1, "stiff"]),
+    ).toMatch(/^error E_RANGE|= 0/);
   });
 });
