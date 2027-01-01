@@ -1,121 +1,108 @@
 <!--prose:intro-->
 <p>
-  Forge solves a differential equation in small steps. Some equations force
-  those steps to be tiny, although the solution itself looks smooth. Such an
-  equation is called stiff. This guide shows one, solves it, and checks the
-  method against a formula.
+  Forge solves a differential equation in small steps. Some equations force those steps to be tiny,
+  although the solution itself looks smooth. Such an equation is called stiff. This guide shows one,
+  solves it, and checks the method against a formula.
 </p>
 <p>
-  The input is the equation, with <code>y'</code> for the derivative of y. The
-  settings say where x starts and ends and what y is at the start.
+  The input is the equation, with <code>y'</code> for the derivative of y. The settings say where x
+  starts and ends and what y is at the start.
 </p>
 
 <!--prose:stage-1:question-->
 <p>
-  Here y is pulled towards <code>cos(x)</code>. The further away it is, the
-  faster it moves, and the number in front says how strong the pull is. It
-  starts at 0, a long way from <code>cos(0)</code>, which is 1. The method is
-  <code>standard</code>, the one you get if you choose nothing.
+  Here y is pulled towards <code>cos(x)</code>. The further away it is, the faster it moves, and the
+  number in front says how strong the pull is. It starts at 0, a long way from <code>cos(0)</code>,
+  which is 1. The method is <code>standard</code>, the one you get if you choose nothing.
 </p>
 
 <!--prose:stage-1:read-->
 <p>
-  The first line is y at the end. In the table, y has jumped close to 1 by the
-  second row and then follows the cosine down. So there is a very fast change at
-  the start and a slow one after it.
+  The first line is y at the end. In the table, y has jumped close to 1 by the second row and then
+  follows the cosine down. So there is a very fast change at the start and a slow one after it.
 </p>
 
 <!--prose:stage-1:decide-->
 <p>
-  That mix of fast and slow is what to look for. Here the standard method copes.
-  The next stage makes the pull stronger.
+  That mix of fast and slow is what to look for. Here the standard method copes. The next stage
+  makes the pull stronger.
 </p>
 
 <!--prose:stage-2:question-->
 <p>
-  Now the number in front is a million. The fast change is over almost at once,
-  and after it y stays very near the cosine. With the setting
-  <code>method</code> at <code>standard</code> this equation ends in the error
-  <code>E_RANGE</code>: the message says where the solution stopped, and
-  <code
-    >too many steps, so it may be stiff (try the method stiff) or oscillate
-    fast</code
-  >. This stage takes that advice.
+  Now the number in front is a million. The fast change is over almost at once, and after it y stays
+  very near the cosine. With the setting
+  <code>method</code> at <code>standard</code> this equation ends in the error <code>E_RANGE</code>:
+  the message says where the solution stopped, and
+  <code>too many steps, so it may be stiff (try the method stiff) or oscillate fast</code>. This
+  stage takes that advice.
 </p>
 
 <!--prose:stage-2:read-->
 <p>
-  The table is complete, and the values are close to the cosine from the second
-  row on. The standard method would need tiny steps all the way, even where y
-  hardly changes, because a longer step makes it overshoot. The stiff method can
-  take long steps there.
+  The table is complete, and the values are close to the cosine from the second row on. The standard
+  method would need tiny steps all the way, even where y hardly changes, because a longer step makes
+  it overshoot. The stiff method can take long steps there.
 </p>
 
 <!--prose:stage-2:decide-->
 <p>
-  If you see that message, set <code>method</code> to <code>stiff</code> first.
-  If it does not help, the solution may swing very fast, and then a shorter
-  stretch of x is the way out.
+  If you see that message, set <code>method</code> to <code>stiff</code> first. If it does not help,
+  the solution may swing very fast, and then a shorter stretch of x is the way out.
 </p>
 
 <!--prose:stage-3:question-->
 <p>
-  This equation has a fast part that dies out at once and a slow part that
-  lasts. It can also be solved on paper, so it is a good test. It has a second
-  derivative, so it needs two start values: y is 1 and <code>y'</code> is 0.
+  This equation has a fast part that dies out at once and a slow part that lasts. It can also be
+  solved on paper, so it is a good test. It has a second derivative, so it needs two start values: y
+  is 1 and <code>y'</code> is 0.
 </p>
 
 <!--prose:stage-3:read-->
 <p>
-  The first line has y and its derivative at x = 5. Both are small, and they
-  differ only in their sign: only the slow part is left, and it falls at a rate
-  equal to its own size.
+  The first line has y and its derivative at x = 5. Both are small, and they differ only in their
+  sign: only the slow part is left, and it falls at a rate equal to its own size.
 </p>
 
 <!--prose:stage-3:decide-->
-<p>
-  Keep the value of y at the end in mind. The next stage gets it from the
-  formula.
-</p>
+<p>Keep the value of y at the end in mind. The next stage gets it from the formula.</p>
 
 <!--prose:stage-4:question-->
 <p>
-  The input is the solution found on paper, and the setting puts in 5 for x.
-  Nothing is solved in steps here.
+  The input is the solution found on paper, and the setting puts in 5 for x. Nothing is solved in
+  steps here.
 </p>
 
 <!--prose:stage-4:read-->
 <p>
-  The digits agree with y from the last stage, all eight that it shows. So the
-  long steps did not cost accuracy.
+  The digits agree with y from the last stage, all eight that it shows. So the long steps did not
+  cost accuracy.
 </p>
 
 <!--prose:stage-4:decide-->
 <p>
-  You will not often have a formula to compare with. Solve the equation once
-  more with the other method over a short stretch instead, and see whether the
-  two agree.
+  You will not often have a formula to compare with. Solve the equation once more with the other
+  method over a short stretch instead, and see whether the two agree.
 </p>
 
 <!--prose:stage-5:question-->
 <p>
-  Stiff equations are common in chemistry, where one reaction can be very much
-  faster than another. This is a well-known test for such methods. Substance a
-  turns slowly into b, and b turns very quickly into c. At the start there is
-  only a.
+  Stiff equations are common in chemistry, where one reaction can be very much faster than another.
+  This is a well-known test for such methods. Substance a turns slowly into b, and b turns very
+  quickly into c. At the start there is only a.
 </p>
 
 <!--prose:stage-5:read-->
 <p>
-  The first line has the amounts at the end. About seven tenths of a is left.
-  There is hardly any b at any time, because it is used up as fast as it
-  appears. Add the three amounts of any row: apart from the last digit, which is
-  rounded, they make 1. That is as it should be, since nothing is lost.
+  The first line has the amounts at the end. About seven tenths of a is left. There is hardly any b
+  at any time, because it is used up as fast as it appears. Add the three amounts of any row: apart
+  from the last digit, which is rounded, they make 1. That is as it should be, since nothing is
+  lost.
 </p>
 
 <!--prose:stage-5:decide-->
 <p>
-  Use <code>stiff</code> when an equation mixes very fast and very slow changes.
-  Keep <code>standard</code> for the rest: it is the better choice for a smooth
-  solution, and for one that swings back and forth.
+  Use <code>stiff</code> when an equation mixes very fast and very slow changes. Keep
+  <code>standard</code> for the rest: it is the better choice for a smooth solution, and for one
+  that swings back and forth.
 </p>
